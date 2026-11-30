@@ -1,7 +1,6 @@
 """B4 statistics fixed before results: primary moderators, FDR, pooling.
 
-The plan lives in `config/B/B4.yaml` (status
-``proposed_before_results``). Three analyses use the per-dataset gains of
+The approved plan lives in `config/B/B4.yaml`. Three analyses use the per-dataset gains of
 ``aggregate.dataset_gains`` restricted to the headline grid (median over decision models per
 decision mode, and each embedding/TAR recipe), each predictor separately:
 

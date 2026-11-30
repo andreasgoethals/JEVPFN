@@ -8,7 +8,7 @@ A 2 x 2 design on the JOINT question with probability features only:
 | LoRA-trained torso | LoRA only (head frozen) | LoRA + head |
 
 Every trained cell starts from Strands' released adapter and head and uses Strands' own
-published recipe (`config/C/adaptation.yaml`, each value with its source line
+published recipe (`config/C/C2.yaml`, each value with its source line
 in the pinned snapshot). Targets are the true class; regression uses nine equal-frequency bins
 from the fit's optimizer rows, mapped lowest-first to Strands' nine ordered levels.
 
@@ -709,9 +709,10 @@ def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max
             return log_probs, [None] * len(rows), loss
     else:
         from src.jev.inputs import iter_prepared_inputs
+        from src.jev.strands_hidden import dispatched_payload
 
         needed = {int(joint[r]) for r in np.concatenate([fit_rows, scored])}
-        payloads = {rec["input_no"]: rec["payload"] for rec in iter_prepared_inputs(
+        payloads = {rec["input_no"]: dispatched_payload(rec) for rec in iter_prepared_inputs(
             paths.dataset_question_path(meta.dataset_id), input_set_id=identity,
             input_numbers=needed if len(needed) <= 900 else None) if rec["input_no"] in needed}
 

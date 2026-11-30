@@ -145,6 +145,11 @@ def _zero(ax, axis="x"):
     (ax.axvline if axis == "x" else ax.axhline)(0, color=style.MEDIAN_COLOR, lw=0.7, zorder=1)
 
 
+def _count_range(values):
+    low, high = int(values.min()), int(values.max())
+    return str(low) if low == high else f"{low}–{high}"
+
+
 def _family_title(ax, family, n):
     unit = TASK_UNITS[family]
     ax.set_title(f"{'Classification' if family == 'classification' else 'Regression'} ({unit}, {n} datasets)",
@@ -352,10 +357,10 @@ def gain_forest(summary, representations, *, name, what, share=False, separators
         layout.light_grid(ax)
         ax.tick_params(axis="x", labelsize=7)
         if share:
-            n = int(part.datasets.max())
-            ax.set_xlabel(f"Share of the baseline headroom gained (all {n} datasets)", fontsize=7.5)
+            n = _count_range(part.datasets)
+            ax.set_xlabel(f"Share of baseline headroom gained ({n} datasets)", fontsize=7.5)
         else:
-            n = int(part.datasets.max())
+            n = _count_range(part.datasets)
             _family_title(ax, panel, n)
             ax.set_xlabel(f"Gain over no text ({TASK_UNITS[panel]})", fontsize=7.5)
     axes[0, 0].set_yticks(range(len(rows)), [_label(r) for r in rows], fontsize=7)
@@ -367,6 +372,7 @@ def gain_forest(summary, representations, *, name, what, share=False, separators
     if median:
         handles.append(Line2D([], [], ls="none", marker=None, label="filled = mean, open = median"))
     fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, fontsize=7)
+    coverage = f" The plotted estimates cover {_count_range(data.datasets)} datasets and {len(models)} predictors."
     quantity = ("share of the baseline headroom gained, (score with text - score without) / (1 - "
                 "score without), pooled over all datasets" if share else
                 "gain over the same predictor's no-text baseline, per task family (ROC-AUC or macro "
@@ -375,7 +381,7 @@ def gain_forest(summary, representations, *, name, what, share=False, separators
         f"{what}: equal-dataset mean (filled marker) and median (open marker) {quantity}; lines are "
         "95% percentile intervals of the mean from resampling datasets (2,000 draws). One marker "
         "shape per predictor; colour marks the representation. Each dataset contributes its five-fold "
-        "mean; median-model rows take the per-dataset median over the complete decision-model cohort.")
+        "mean; median-model rows take the per-dataset median over the complete decision-model cohort." + coverage)
 
 
 NORMALIZED_TEXT = (
@@ -424,8 +430,8 @@ def normalized_score_forest(summary, representations, *, name, what, separators=
     ax.set_xlim(-0.02, 1.02)
     layout.light_grid(ax)
     ax.tick_params(axis="x", labelsize=7)
-    n, k = int(data.datasets.max()), int(data.configurations.max())
-    ax.set_xlabel(f"Normalised score (0 = worst, 1 = best of {k} configurations; all {n} datasets)",
+    n, k = _count_range(data.datasets), _count_range(data.configurations)
+    ax.set_xlabel(f"Normalised score (0 = worst, 1 = best of {k} configurations; {n} datasets)",
                   fontsize=7.5)
     ax.set_yticks(range(len(rows)), [label(r) for r in rows], fontsize=7)
     for tick, r in zip(ax.get_yticklabels(), rows):

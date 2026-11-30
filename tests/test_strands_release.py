@@ -28,13 +28,39 @@ def hidden_store(tmp_path, monkeypatch):
         "inputs", {}, {"unique_inputs": len(planned)}, matrix, joint))
     (tmp_path / sh.HEAD).write_bytes(b"serialized head")
     recipe = {"schema": sh.SCHEMA, "dataset_id": "D", "input_set_id": "inputs", "settings_sha256": "native",
-              "head_sha256": file_sha256(tmp_path / sh.HEAD)}
+              "head_sha256": file_sha256(tmp_path / sh.HEAD), "code_sha256": file_sha256(sh.Path(sh.__file__))}
     positions = {"tokens": 10, "state_end": 1, "question_end": 4, "answer": 9, "options": [5, 6]}
     records = [sh.encode_record(i, "noul", positions, np.ones((6, 4)),
                                 np.ones((2, 4)) if i in joint else None, [0.3, 0.7], 0.0002)
                for i in planned]
     checks = [(i, 0.0001) for i in planned[:sh.config()["extraction"]["engine_check_requests"]]]
     return tmp_path / sh.STORE, recipe, records, checks
+
+
+@pytest.mark.parametrize("limit", [1, None])
+def test_c1_requires_c0_even_for_a_bounded_production_write(tmp_path, monkeypatch, limit):
+    from src.evaluation import design
+    from src.jev import self_hosted
+
+    version, = design.decision_versions(["strands"])
+    settings = {"model": version["model"], "version": version["version"],
+                "request_configuration": {"runtime_revision": version["runtime_revision"]}}
+    monkeypatch.setattr(self_hosted, "inference_environment", lambda: None)
+    monkeypatch.setattr(self_hosted, "SelfHostedClient", lambda *a, **kw: SimpleNamespace(settings=settings))
+    monkeypatch.setattr(sh, "input_plan", lambda _: (None, None, None, None, None))
+    monkeypatch.setattr(sh, "_pilot_paths", lambda _: (tmp_path, tmp_path / "missing.json"))
+    production = tmp_path / "production"
+    with pytest.raises(ValueError, match="requires a passing C0"):
+        sh._extract("D", {}, limit, production, {"datasets": ["D"]}, pilot=False)
+    assert not production.exists()
+
+
+def test_c1_cannot_certify_an_older_store_using_current_pilots(hidden_store, tmp_path):
+    store, recipe, records, checks = hidden_store
+    sh.write_records(store, {**recipe, "code_sha256": "0" * 64}, records, checks)
+    with pytest.raises(ValueError, match="different hidden-state extractor"):
+        sh.finalize("D")
+    assert not (tmp_path / "manifest.json").exists()
 
 
 def test_c1_exact_reproduction_evidence_survives_resume_and_identity_is_stable(hidden_store, tmp_path):
@@ -275,6 +301,8 @@ def native_double(monkeypatch):
                     SimpleNamespace(step=lambda: None))
 
         def prompt_batch(self, payloads, targets, kind, *, train, rng):
+            assert all(list(p["state"]) == ["context", "row"] for p in payloads)
+            payloads = [p["state"]["row"] for p in payloads]
             if train:
                 calls.train.extend(zip(payloads, targets))
             elif targets is None:
@@ -293,7 +321,7 @@ def test_c2_epoch_uses_every_optimizer_row_and_isolates_regression_bins(monkeypa
     joint = np.arange(len(dataset.frame))
     monkeypatch.setattr(sa, "_joint_inputs", lambda _: ("questions", joint))
     monkeypatch.setattr(inputs, "iter_prepared_inputs", lambda path, **kw: (
-        {"input_no": n, "payload": n} for n in sorted(kw["input_numbers"])))
+        {"input_no": n, "payload": {"state": {"row": n, "context": "text"}}} for n in sorted(kw["input_numbers"])))
 
     def run():
         return sa.train_fit(dataset, split, 0, 0, "lora_only", seed=5, max_epochs=1, input_set_id="questions")

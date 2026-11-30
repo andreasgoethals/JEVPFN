@@ -75,7 +75,12 @@ def test_b1_model_tables_rank_every_model_and_never_mix_units(exports):
 
 
 def test_fold_win_rates_pool_predictors_as_cells_of_the_same_dataset(exports):
-    head = views.fold_long(exports["B1"]["folds"])
+    head = views.fold_long(exports["B1"]["folds"]).assign(pairing_identity="same protocol")
+    mixed = head.copy()
+    one = mixed.representation.str.startswith("decision/both/") & mixed.outer_fold.eq(0)
+    mixed.loc[one, "pairing_identity"] = "changed"
+    with pytest.raises(ValueError, match="pairing_identity"):
+        views.median_fold_scores(mixed, roster=ROSTER)
     head = pd.concat([head, views.median_fold_scores(head, roster=ROSTER)], ignore_index=True)
     rates = views.fold_win_rates(head, ["decision/both/median"], resamples=100)
     pooled = rates[rates.model_id.eq("all")].iloc[0]
@@ -277,6 +282,8 @@ def test_confirmatory_family_runs_on_the_declared_contrasts(exports):
     results, forest = result["results"], result["forest"]
     assert len(results) == len(forest) == 21 and results.holm_family_size.eq(21).all()
     assert results.datasets.eq(18).all() and forest.datasets.eq(18).all()
+    np.testing.assert_allclose(results.mean_oriented_delta, forest["mean"])
+    assert (forest.mean_low <= forest.mean_high).all()
     assert ((forest.low <= forest.estimate) & (forest.estimate <= forest.high)).all()
     fig, name, _ = confirmatory_forest(forest)
     assert name == "confirmatory_family"

@@ -422,7 +422,8 @@ def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
     elif study in REPRESENTATION_STUDIES:
         from src.evaluation import complementarity
 
-        pairs, _ = complementarity.summaries(cohort=cohort, headline_folds=head)
+        families = {"embedding"} if study == "B2" else {"tar", "probe"}
+        pairs, _ = complementarity.summaries(cohort=cohort, headline_folds=head, families=families)
         pairs = pairs[pairs.provider.isin(roster)] if not pairs.empty else pairs
         tables.update(median_gains=medians, median_roster_gaps=gaps,
                       contrasts=contrasts(gains, roster=roster) if not gains.empty else gains,

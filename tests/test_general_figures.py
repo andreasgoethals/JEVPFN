@@ -341,6 +341,22 @@ def test_glance_table_keeps_task_families_apart_and_pools_only_the_share():
     plt.close(fig)
 
 
+def test_glance_coverage_counts_only_defined_headroom_without_losing_raw_gains():
+    from src.evaluation.synthesis_overview import GLANCE_ARMS, glance_table
+
+    frames = fixture_gains()
+    arm = GLANCE_ARMS[0]
+    gains = frames[arm[1]][arm[2]]
+    first, second = gains.dataset_id.unique()[:2]
+    gains.loc[gains.dataset_id.eq(first), "headroom_share"] = np.nan
+    gains.loc[gains.index[gains.dataset_id.eq(second)][0], "headroom_share"] = np.nan
+    table = glance_table(frames, arms=[arm], n_boot=10)
+    pooled = table[table.scope.eq("pooled")]
+    assert pooled.datasets.eq(17).all()
+    assert pooled.predictors.eq(6).all() and pooled.predictors_max.eq(7).all()
+    assert table[~table.scope.eq("pooled")].datasets.eq(9).all()
+
+
 def test_confirmatory_forest_and_qualification_matrix_draw():
     from src.visualize.overview import confirmatory_forest
     from src.visualize.study import qualification_figure

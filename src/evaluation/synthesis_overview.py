@@ -11,6 +11,7 @@ No arm is selected by its outcome: the Strands row is the prespecified LoRA + he
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from src.evaluation import group_b
@@ -48,10 +49,13 @@ def glance_table(frames_by_study: dict, *, arms=GLANCE_ARMS, n_boot=group_b.N_BO
         if gains.empty:
             continue
         level = _dataset_level(gains).assign(representation=label)
-        pooled = group_b.summarize(level, keys=("representation",), n_boot=n_boot)
+        # A perfect baseline leaves no headroom. Count only contributing predictors
+        # and datasets for this scale; their raw gains are still available.
+        share_level = _dataset_level(gains[np.isfinite(gains.headroom_share)]).assign(representation=label)
+        pooled = group_b.summarize(share_level, keys=("representation",), n_boot=n_boot)
         families = group_b.summarize_by_family(level, keys=("representation",), n_boot=n_boot)
-        predictors = (int(level.predictors.min()), int(level.predictors.max()))
         for s in pooled.itertuples():
+            predictors = (int(share_level.predictors.min()), int(share_level.predictors.max()))
             rows.append([label, "pooled", "mean", s.mean_headroom_share, s.share_ci_low, s.share_ci_high,
                          s.datasets, *predictors])
             rows.append([label, "pooled", "median", s.median_headroom_share, s.median_share_ci_low,

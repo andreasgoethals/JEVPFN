@@ -14,7 +14,7 @@ Everything uses training rows only:
   cross-fitting parts (unstratified, so neither the model nor the partition depends on the
   row's own label); that model's regression bin edges and C use only its own four parts;
 * every other row receives the prediction of one model fitted on all training rows (bins and
-  C from all training rows).
+  C from the training rows with text for that block).
 
 Missing text stays missing (all probe outputs NaN for that block); the joint view imputes an
 absent column with its training mean when at least one text column of the row is present.
@@ -22,7 +22,7 @@ Blocks too small for cross-fitting receive a fixed uniform distribution on prese
 Within a cross-fit part with a single training class, its training prior is sufficient.
 
 Full-size arms read features prepared once per dataset/encoder/outer fold on a CPU allocation
-(`python -m src.evaluation.label_probe --dataset D --encoder E`); B4 small-sample arms fit the
+(`python -m src.evaluation.label_probe --dataset D --encoder E`); B5 small-sample arms fit the
 probe inline on the sampled rows. Numeric arrays only, no pickle.
 """
 
@@ -46,7 +46,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.utils.serialization import canonical_json, digest, scalar
 
-VERSION = "supervised-probe-v3"  # Label-independent sparse fallback and fold-local tuning bins.
+VERSION = "supervised-probe-v4"  # Each block defines regression quantiles on its own text-bearing rows.
 C_GRID = (0.001, 0.01, 0.1, 1.0, 10.0)
 INNER_FOLDS = 3
 CROSSFIT_FOLDS = 5
@@ -173,17 +173,14 @@ class SupervisedProbe:
 
     def fit_transform(self, x, y):
         """Cross-fitted features for the training rows; keeps full-training models."""
-        if self.task_type == "regression":
-            self.edges_ = regression_bins(y)
-        labels_all = encode_target(y, self.task_type, self.classes, getattr(self, "edges_", None))
         self.models_, self.diagnostics_ = [], []
         out = {}
         for b, (name, columns) in enumerate(self._blocks()):
             present = self._present(x, columns)
             matrix = x.loc[present, columns].to_numpy(dtype=float)
-            labels = labels_all[present]
+            targets = np.asarray(y, dtype=object)[present]
             values = np.full((len(x), self.n_outputs), np.nan)
-            n = len(labels)
+            n = len(targets)
             diagnostic = {"block": name, "training_rows": int(n), "fallback": None}
             if n < max(self.crossfit_folds, self.inner_folds) * 2:
                 model = _Prior(np.arange(self.n_outputs), self.n_outputs) if n else None
@@ -194,7 +191,10 @@ class SupervisedProbe:
                 diagnostic["selected_C"] = None
             else:
                 stream = self.seed + 7919 * b
-                targets = np.asarray(y, dtype=object)[present]
+                edges = regression_bins(targets) if self.task_type == "regression" else None
+                labels = encode_target(targets, self.task_type, self.classes, edges)
+                if edges is not None:
+                    diagnostic["regression_bin_edges"] = edges.tolist()
                 chosen, losses = self._choose_c(matrix, labels, targets, stream)
                 crossfit = np.full((n, self.n_outputs), np.nan)
                 part_c = []
@@ -301,7 +301,7 @@ class ProbeControl:
 
     With `prepared_cache`, features prepared on CPU for this exact training partition are read
     (training rows cross-fitted, other rows from the full-training model); otherwise the probe
-    is fitted inline on the supplied training rows (B4 small samples).
+    is fitted inline on the supplied training rows (B5 small samples).
     """
 
     def __init__(self, estimator, groups, *, view, task_type, classes, seed,

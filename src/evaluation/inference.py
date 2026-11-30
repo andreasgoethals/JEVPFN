@@ -328,7 +328,8 @@ def bayesian_signed_rank(differences, rope, *, prior_strength=0.5, samples=50_00
     }
 
 
-def compare_learners(scores, *, higher_is_better, control=None, rope, alpha=0.05, pairwise=True):
+def compare_learners(scores, *, higher_is_better, control=None, rope, alpha=0.05, pairwise=True,
+                     comparisons=None):
     """Full multi-learner report on per-dataset scores (columns dataset_id, learner, score).
 
     Returns the omnibus test and one row per pairwise comparison (with `control`, only
@@ -357,6 +358,11 @@ def compare_learners(scores, *, higher_is_better, control=None, rope, alpha=0.05
         if control is not None
         else list(combinations(learners, 2))
     )
+    if comparisons is not None:
+        pairs = list(comparisons)
+        if (control is not None or len({frozenset(pair) for pair in pairs}) != len(pairs)
+                or any(a == b or a not in learners or b not in learners for a, b in pairs)):
+            raise ValueError("Invalid declared learner comparisons")
     rows = []
     for first, second in pairs if pairwise else ():
         differences = (matrix[first] - matrix[second]).to_numpy()
@@ -379,7 +385,8 @@ def compare_learners(scores, *, higher_is_better, control=None, rope, alpha=0.05
                                       "median_oriented_difference", "p_wilcoxon", "mean_rank_difference",
                                       "bayes_p_worse", "bayes_p_equivalent", "bayes_p_better"])
     table["p_holm"] = holm(table.p_wilcoxon)
-    table["comparison"] = "versus_control" if control is not None else "all_pairwise"
+    table["comparison"] = ("declared_pairs" if comparisons is not None
+                           else "versus_control" if control is not None else "all_pairwise")
     table["rope"] = rope
     table.attrs["control"] = control
     return omnibus, table
@@ -479,6 +486,7 @@ def pooled_confirmatory_tests(pooled, plan, *, datasets=None):
             "contrast_type": contrast["type"],
             "score": score,
             "datasets": len(differences),
+            "mean_oriented_delta": float(np.mean(differences)),
             "median_oriented_delta": float(np.median(differences)),
             "p_raw": wilcoxon_p(differences),
             **exact_resolution(differences),

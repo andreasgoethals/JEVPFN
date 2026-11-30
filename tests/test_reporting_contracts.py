@@ -297,9 +297,9 @@ def test_a2_canonicalized_field_order_and_descriptive_jensen_are_distinguished()
         plt.close(fig)
     framework = fx.approved_analysis()["framework"]
     assert framework["confirmatory_scores"]["A2"] == "proper_score_skill"
-    for name in ("B1_decision_features", "B2_frozen_embeddings"):
+    for name in ("B1_decision_features", "B2_frozen_embeddings", "B3_label_trained"):
         entry = framework["application"][name]
-        assert entry["inference"] == "confirmatory" and entry["holm_family"].endswith("within_each_predictor")
+        assert entry["inference"] == "secondary" and entry["holm_family"].endswith("within_each_predictor")
 
 
 def test_moderator_properties_read_verified_current_and_legacy_a1_archives(tmp_path, monkeypatch):

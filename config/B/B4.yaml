@@ -1,11 +1,9 @@
 # B4 moderator analysis plan, fixed before any benchmark result exists.
-# Read by src.evaluation.moderator_statistics. Proposed 19 November 2026 for owner review.
-# The registry already owns the stem `analysis` (config/general/4_synthesis/analysis.yaml), so this
-# folder's plan uses the unique stem `when_text_helps`.
+# Moderator analysis approved with the Group B design on 20 November 2026.
 schema: jevpfn.b4_analysis.v1
-status: proposed_before_results
+status: approved
 proposed: 19-11-2026
-approved_by: null
+approved_by: owner
 # Unit: one headroom-normalised gain per dataset × predictor × representation
 # (aggregate.dataset_gains); raw (unnormalised) gain is always reported alongside.
 outcomes: [gain, raw_gain]
@@ -35,16 +33,16 @@ meta_analysis:
   interval: normal_95
 
 # ---------------------------------------------------------------------------------------
-# Group B, B3 "when and for whom" (approved grid 20 November 2026), fixed before results.
+# Group B, B4 "when and for whom" (approved grid 20 November 2026), fixed before results.
 # Datasets: label-free properties (moderators.dataset_covariates: text length, empty share,
 # repetition/uniqueness, number of text columns, rows) plus decision redundancy (how well the
 # non-text columns predict each model's joint decision output; group_b.decision_redundancy,
 # label-free). Every property x predictor x representation is reported with Spearman rho and
 # one BH adjustment across all of them (primary_moderators stays empty). Decision models:
 # Group A diagnostics vs usefulness, exploratory (n = 17). Text columns: refits without one
-# column (text_column_refits.yaml). Rows: row_benefit cohorts (availability/length, baseline
+# column (B4/text_column_refits). Rows: row_benefit cohorts (availability/length, baseline
 # uncertainty, decision confidence, cross-model agreement); novelty and prediction-shift
-# cohorts, permutation importance, SHAP and top-10% turnover analyses are not part of B3.
+# cohorts, permutation importance, SHAP and top-10% turnover analyses are not part of B4.
 group_b:
   tie_tolerance: 0.001  # |raw gain| <= this counts as a tie (headline-metric units)
   bootstrap: {n_boot: 2000, seed: 20261120, unit: dataset}
@@ -78,7 +76,7 @@ predict_in_advance:
 # The text-column refits of B4 (load_yaml('B4/text_column_refits')).
 sections:
   text_column_refits:
-    # B3 text columns (approved 20 November 2026): which text column carries the decision gain?
+    # B4 text columns (approved 20 November 2026): which text column carries the decision gain?
     # Each decision model's per-column arm is refitted WITHOUT one text column's decision block
     # (its availability flag stays), for every text column of every dataset with at least two
     # text columns, on all seven predictors and the shared five folds. Column importance =

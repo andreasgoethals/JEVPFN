@@ -387,7 +387,16 @@ def test_b3_regret_matches_the_lodo_evaluation_policy_regret():
     result = learner_scores.run_application("B4_when_text_helps", {"lodo_predictions": table},
                                             analysis=approved_analysis(), design=design())
     assert result["groups"][0]["status"] == "compared" and result["rope"] == 0.01
-    assert not result["higher_is_better"] and result["groups"][0]["table"].comparison.eq("all_pairwise").all()
+    pairs = result["groups"][0]["table"]
+    assert not result["higher_is_better"] and pairs.comparison.eq("declared_pairs").all()
+    assert set(zip(pairs.learner, pairs.versus)) == {
+        (f"rule/{rule}", ref) for rule in design().lodo_input_sets for ref in ("always", "never")}
+    assert pairs.holm_family_size.eq(6).all()
+    np.testing.assert_allclose(pairs.p_holm, inference.holm(pairs.p_wilcoxon))
+    table.loc[table.index[0], "predicted"] = np.nan
+    stopped = learner_scores.run_application("B4_when_text_helps", {"lodo_predictions": table},
+                                             analysis=approved_analysis(), design=design())
+    assert stopped["status"] == "stopped" and "nonfinite" in stopped["reason"]
     assert "fold_level" not in result["groups"][0]  # B3 regret has no fold-level scores
 
 

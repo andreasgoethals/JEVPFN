@@ -392,6 +392,8 @@ def b4_groups(frames, design: Design) -> list[Group]:
                 raise ValueError(f"{model}/{dataset}: input sets disagree on the actual gain")
             oracle = max(actual[0], 0.0)
             for name, row in g.set_index("input_set").iterrows():
+                if not np.isfinite(row.predicted):
+                    raise ValueError(f"{model}/{dataset}/{name}: nonfinite held-out rule prediction")
                 use = row.predicted > design.lodo_threshold
                 rows.append({"dataset_id": dataset, "representation": f"rule/{name}",
                              "score": oracle - (row.actual if use else 0.0)})
@@ -613,10 +615,14 @@ def run_application(name: str, frames: dict | None = None, *, analysis: dict | N
             out["groups"].append(record | {"status": "stopped", "reason": reason,
                                            "cells": bad[["dataset_id", "learner", "status"]].to_dict("records")})
             continue
+        comparisons = None
+        if name == "B4_when_text_helps":
+            comparisons = [(rule, reference) for rule in group.learners if rule.startswith("rule/")
+                           for reference in ("always", "never")]
         omnibus, table = compare_learners(
             group.scores[["dataset_id", "learner", "score"]], higher_is_better=spec.higher_is_better,
             control=group.control, rope=rope, alpha=alpha,
-            pairwise=not descriptive)
+            pairwise=not descriptive, comparisons=comparisons)
         table["holm_family"] = f"{name}/{group.group}"
         table["holm_family_size"] = len(table)
         if name == "C2_strands_adaptation":
@@ -738,16 +744,18 @@ def contrast_label(contrast: dict) -> str:
 def confirmatory_forest_table(pooled: pd.DataFrame, contrasts, results: pd.DataFrame, *,
                               n_boot: int = group_b.N_BOOT, seed: int = group_b.SEED) -> pd.DataFrame:
     """One row per declared pooled contrast for `visualize.overview.confirmatory_forest`: the
-    median oriented per-dataset difference with a 95% percentile interval from resampling
-    datasets, the Holm p over the whole family and the Bayesian signed-rank posteriors."""
+    mean and median oriented differences with dataset-bootstrap percentile intervals, the Holm p over the whole family and the Bayesian signed-rank posteriors."""
     from src.evaluation.inference import POOLED_CONTRASTS, _pooled_values
 
     rows = []
     rng = np.random.default_rng(seed)
     for contrast, result in zip(contrasts, results.to_dict("records")):
         values = _pooled_values(pooled, contrast)
-        medians = np.median(values[rng.integers(0, len(values), (n_boot, len(values)))], axis=1)
+        samples = values[rng.integers(0, len(values), (n_boot, len(values)))]
+        means, medians = samples.mean(axis=1), np.median(samples, axis=1)
         rows.append({"contrast": contrast_label(contrast), "estimate": float(np.median(values)),
+                     "mean": float(values.mean()), "mean_low": float(np.quantile(means, 0.025)),
+                     "mean_high": float(np.quantile(means, 0.975)),
                      "low": float(np.quantile(medians, 0.025)), "high": float(np.quantile(medians, 0.975)),
                      "p_holm": result["p_holm"], "p_left": result.get("bayes_p_worse", np.nan),
                      "p_rope": result.get("bayes_p_equivalent", np.nan),

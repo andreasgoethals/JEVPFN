@@ -42,7 +42,7 @@ import pandas as pd
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
-from src.utils.serialization import digest, file_sha256, write_json
+from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
 SCHEMA = "jevpfn.strands_hidden.v2"
 CONFIG = "C1"
@@ -83,6 +83,16 @@ def _last_token(offsets, start: int, end: int) -> int:
     if found < 0:
         raise ValueError(f"No token covers characters [{start}, {end})")
     return found
+
+
+def dispatched_payload(record):
+    """Match the JSON object order seen by the released Strands engine.
+
+    The input bank rebuilds a dictionary from separate text and metadata tables.
+    Production serializes that dictionary before dispatch. Strands renders nested
+    fields in received order, so equal dictionaries can give different tokens.
+    """
+    return json.loads(canonical_json(record["payload"]))
 
 
 def option_token_index(offsets, spans) -> list[int]:
@@ -432,6 +442,8 @@ def _finalize(dataset_id, *, qualified_settings=None):
     head_hash = file_sha256(folder / HEAD)
     if recipe["head_sha256"] != head_hash:
         raise ValueError(f"{dataset_id}: released head changed after extraction")
+    if recipe.get("code_sha256") != file_sha256(Path(__file__)):
+        raise ValueError(f"{dataset_id}: C0 qualifies a different hidden-state extractor than this store")
     if qualified_settings is None:
         _require_hidden_pilots(recipe["settings_sha256"], load_yaml("C0")["hidden_pilots"], extraction)
     elif qualified_settings != recipe["settings_sha256"]:
@@ -604,7 +616,7 @@ def _require_hidden_pilots(settings_id, spec, extraction):
 
 
 def extract(dataset_id: str, *, execute=False, limit: int | None = None, pilot=False) -> dict:
-    """Resumable B200 extraction for one dataset. ``limit`` bounds a pilot (no manifest)."""
+    """Resumable B200 extraction for one dataset. ``limit`` bounds a qualified production run (no manifest)."""
     cfg = config()
     extraction = cfg["extraction"]
     pilot_spec = load_yaml("C0")["hidden_pilots"]
@@ -680,6 +692,9 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     if (client.settings["model"] != producer["model"] or client.settings["version"] != producer["version"]
             or client.settings["request_configuration"].get("runtime_revision") != producer.get("runtime_revision")):
         raise ValueError("The Strands runtime differs from its registered model revision")
+    settings_id = digest(client.settings)
+    if not pilot:
+        _require_hidden_pilots(settings_id, pilot_spec, extraction)
     engine, model = client.model, client.model.model
     from strands_decider import prompting
 
@@ -694,13 +709,10 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     middle_layer, = (module for name, module in model.torso.named_modules()
                      if name.endswith(f".layers.{LAYERS[0]}"))
     hidden = int(model.hidden_size(model.torso))
-    settings_id = digest(client.settings)
     sampled = None
     if pilot:
         sampled = pilot_inputs(matrix, recipe_inputs["slots"], pilot_spec["requests_per_view"])
         folder = _pilot_store(folder, identity, settings_id, sampled, extraction["probability_tolerance"])
-    elif limit is None:
-        _require_hidden_pilots(settings_id, pilot_spec, extraction)
     folder.mkdir(parents=True, exist_ok=True)
     head_state = {k: v.detach().float().cpu().numpy() for k, v in model.head.state_dict().items()}
     head_meta = {"temperature": float(model.config.temperature),
@@ -747,7 +759,7 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
             continue
         if limit is not None and new >= limit:
             break
-        payload = record["payload"]
+        payload = dispatched_payload(record)
         question = semantic_question(payload["question"])
         request = client.request_class(state=payload["state"], questions={QUESTION_ID: question})
         parsed = request.questions[QUESTION_ID]

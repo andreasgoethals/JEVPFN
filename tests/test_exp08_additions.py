@@ -151,7 +151,7 @@ def test_unseen_and_free_text_shares_are_label_free():
 
 def test_plan_config_singles_out_no_moderator_in_advance():
     plan = ms.load_plan()
-    assert plan["status"] == "proposed_before_results"
+    assert plan["status"] == "approved"
     assert ms.primary_columns(plan) == {}  # Owner decision 19-11-2026.
     broken = copy.deepcopy(plan)
     broken["exploratory_correction"] = "none"
@@ -356,6 +356,8 @@ def test_saved_predictions_to_complementarity_export(isolated_output, monkeypatc
         ("B1", "non_text_plus_joint", {"provider": "jev", "selector": {**selector, "version": "older"}}),
         ("B1", "non_text_plus_joint", {"provider": "jev"}),
         ("B2", "non_text_plus_frozen_e5", {"provider": None, "embedding": embedding}),
+        ("B3", "non_text_plus_tar", {"embedding": {**embedding, "encoder_id": "e5_small_v2_tar"}}),
+        ("B3", "non_text_plus_supervised_probe", {"embedding": embedding, "probe": {"view": "per_column"}}),
     ]:
         evaluate_cv(ds, features, DummyClassifier, specification=spec, model_id="linear",
                     checkpoint_id="fixture", feature_set=feature_set, phase=phase,
@@ -376,29 +378,40 @@ def test_saved_predictions_to_complementarity_export(isolated_output, monkeypatc
     report_path = comp.run(name, decision_loader=loader, cohort="all")
     body = json.loads(report_path.read_text())
     assert body["schema"] == comp.SCHEMA and not body["incomplete_or_unmatched"]
-    (pair,) = body["pairs"]
+    assert {p["other_family"] for p in body["pairs"]} == {"embedding", "tar", "probe"}
+    pair = next(p for p in body["pairs"] if p["other_family"] == "embedding")
     assert pair["decision_representation"] == "decision/joint/jev"
     assert pair["other_representation"] == "embedding/e5_small_v2/per_column32"
     assert pair["n_rows"] == rows
     assert {g["x_axis"] for g in body["data_map"]} == set(comp.X_AXES)
     assert all(g["rows"] == rows and g["providers"] == ["jev"] for g in body["data_map"])
     pairs, grids = comp.summaries(cohort="all")
-    assert len(pairs) == 1 and len(grids) == 2 and grids.dataset_id.eq(name).all()
+    assert len(pairs) == 3 and len(grids) == 2 and grids.dataset_id.eq(name).all()
     monkeypatch.setenv("JEVPFN_DECISION_COHORT", "all")
     monkeypatch.setattr(benchmark_export, "coverage", lambda *args, **kwargs: pd.DataFrame())
     monkeypatch.setattr(benchmark_export.study_export, "require_mindwell_cpu", lambda study: None)
     monkeypatch.setattr(benchmark_export.study_export, "job_origin", lambda: "synthetic")
-    monkeypatch.setattr(benchmark_export, "export_path", lambda *args: isolated_output / "b2.zip")
+    monkeypatch.setattr(benchmark_export, "export_path", lambda study, *args: isolated_output / f"{study}.zip")
     benchmark_export.build("B2")
     tables, receipt = benchmark_export.read("B2")
     assert receipt["decision_cohort"] == "all"
     folds = tables["folds"]
     assert folds.metric.eq("roc_auc").sum() == 3 * 5
-    assert rb.Pairing(name, cohort="open_weight").arms.keys() == {
-        ("B2", folds.loc[folds.phase.eq("B2"), "recipe_id"].iloc[0])}
+    benchmark_export.build("B3")
+    b3, _ = benchmark_export.read("B3")
+    assert set(b3["complementarity_pairs"].other_family) == {"tar", "probe"}
+    assert set(tables["complementarity_pairs"].other_family) == {"embedding"}
+    assert set(rb.Pairing(name, cohort="open_weight").arms) == {
+        (r.phase, r.recipe_id) for table in (folds, b3["folds"]) for r in table.itertuples()
+        if r.phase in ("B2", "B3")}
     result = tables["complementarity_pairs"]
     assert result.iloc[0].decision_recipe_id == pair["decision_recipe_id"]
-    head = group_b.headline(folds)
+    sources = ["dataset_id", "task_type", "model_id", "checkpoint_id", "split_id",
+               "data_identity", "representation", "recipe_id", "outer_fold"]
+    head = pd.concat([group_b.headline(table)[sources] for table in (folds, b3["folds"])]).drop_duplicates()
+    partial = head[~(head.representation.eq("decision/joint/jev") & head.outer_fold.eq(4))]
+    with pytest.raises(ValueError, match="sources differ from the benchmark folds"):
+        comp.summaries(cohort="all", headline_folds=partial)
     missing, _ = comp.summaries(folder=isolated_output / "no-reports", cohort="all", headline_folds=head)
     assert missing.empty
     with pytest.raises(ValueError, match="selected decision-model cohort"):

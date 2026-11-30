@@ -149,9 +149,9 @@ framework:
     A1_outputs: {comparison: selected_decision_model_cohort, procedure: friedman_ranks_cd_diagram, metric: log_loss_joint_requests, inference: descriptive}
     A2_stability: {comparison: averaged_presentations_vs_canonical_per_model, procedure: wilcoxon_holm_within_factor_over_selected_models_plus_bayesian, metric: proper_score_skill, descriptive_metrics: [log_loss, ranked_probability_score, brier, roc_auc], inference: confirmatory, holm_family: selected_models_vs_original_within_each_factor}
     A3_geometry: {inference: descriptive_only}
-    B1_decision_features: {comparison: decision_modes_vs_non_text_control_per_predictor, procedure: wilcoxon_holm_plus_bayesian, ranking: friedman_cd_over_arms, inference: confirmatory, holm_family: decision_modes_vs_non_text_within_each_predictor}
-    B2_frozen_embeddings: {comparison: decision_vs_frozen_embeddings_and_decision_plus_frozen, procedure: wilcoxon_holm_plus_bayesian, inference: confirmatory, holm_family: frozen_representations_vs_decision_control_within_each_predictor}
-    B3_label_trained: {comparison: decision_vs_tar_and_label_trained_classifier, procedure: wilcoxon_holm_plus_bayesian, inference: confirmatory, holm_family: label_trained_representations_vs_decision_control_within_each_predictor}
+    B1_decision_features: {comparison: decision_modes_vs_non_text_control_per_predictor, procedure: wilcoxon_holm_plus_bayesian, ranking: friedman_cd_over_arms, inference: secondary, holm_family: decision_modes_vs_non_text_within_each_predictor}
+    B2_frozen_embeddings: {comparison: decision_vs_frozen_embeddings_and_decision_plus_frozen, procedure: wilcoxon_holm_plus_bayesian, inference: secondary, holm_family: frozen_representations_vs_decision_control_within_each_predictor}
+    B3_label_trained: {comparison: decision_vs_tar_and_label_trained_classifier, procedure: wilcoxon_holm_plus_bayesian, inference: secondary, holm_family: label_trained_representations_vs_decision_control_within_each_predictor}
     B4_when_text_helps: {comparison: three_lodo_rules_vs_always_and_never, procedure: wilcoxon_on_regret_plus_bayesian, inference: exploratory}
     B5_data_efficiency: {comparison: arms_vs_baseline_per_size, procedure: wilcoxon_holm_vs_control, inference: exploratory}
     B6_native_text_systems: {comparison: native_text_systems, procedure: friedman_cd_diagram, inference: descriptive}

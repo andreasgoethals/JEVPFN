@@ -108,7 +108,7 @@ def pair_statistics(a, b, *, top_share: float = TOP_SHARE) -> dict:
 
 def complementarity_pairs(benefits: dict, *, dataset_id: str, task_type: str,
                           top_share: float = TOP_SHARE) -> pd.DataFrame:
-    """All decision × (embedding | TAR) pairs within each predictor of one dataset.
+    """All decision × (frozen embedding | TAR | supervised probe) pairs within each predictor of one dataset.
 
     ``benefits`` maps ``(model_id, checkpoint_id)`` to ``{representation: {"family",
     "values"}}`` where ``values`` is a full-length row-benefit vector in dataset row order.
@@ -287,7 +287,13 @@ def _verify_benchmark_pairs(pairs, body, folds):
     identity = [*keys, "representation", "recipe_id"]
     matched = folds[folds.dataset_id.eq(body["dataset"]) & folds.task_type.eq(body["task"])
                     & folds.split_id.eq(body["split_id"]) & folds.data_identity.eq(body["data_identity"])]
-    expected = matched[identity].drop_duplicates()
+    # The native row-benefit report uses five outer folds. A partial benchmark
+    # export cannot attest to that report even when its recipe ID is identical.
+    from src.evaluation.group_b import validate_outer_folds
+
+    validate_outer_folds(matched.outer_fold)
+    coverage = matched.groupby(identity, sort=False).outer_fold.agg(["size", "nunique"])
+    expected = coverage[coverage["size"].eq(5) & coverage["nunique"].eq(5)].reset_index()[identity]
     # The historical attribution label for a pure frozen arm begins with "embedding/".
     other = pairs.other_representation.str.replace(r"^embedding/", "frozen/", regex=True)
     supplied = pd.concat([
@@ -304,7 +310,7 @@ def _verify_benchmark_pairs(pairs, body, folds):
                          "regenerate the report from the matching recipes")
 
 
-def summaries(folder=None, *, cohort=None, headline_folds=None):
+def summaries(folder=None, *, cohort=None, headline_folds=None, families=None):
     """Compact per-dataset exports -> ``(pairs, data_map)``; empty frames when pending."""
     from src.evaluation.benchmark_export import cohort_record
 
@@ -323,7 +329,12 @@ def summaries(folder=None, *, cohort=None, headline_folds=None):
                     or not values.provider.isin(scope["decision_roster"]).all()
                     or not values.decision_representation.eq("decision/" + values.decision_mode + "/" + values.provider).all()):
                 raise ValueError("Complementarity pairs disagree with their dataset or decision-model cohort")
-            if headline_folds is not None:
+            family = values.other_representation.str.split("/").str[0]
+            if not (family.isin({"embedding", "tar", "probe"}) & family.eq(values.other_family)).all():
+                raise ValueError("Complementarity representation disagrees with its family")
+            if families is not None:
+                values = values[values.other_family.isin(families)]
+            if headline_folds is not None and not values.empty:
                 _verify_benchmark_pairs(values, body, headline_folds)
         pairs.append(values)
         if any(set(grid["providers"]) - set(scope["decision_roster"]) for grid in body["data_map"]):

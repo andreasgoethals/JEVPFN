@@ -12,7 +12,7 @@ computation of the export; it regroups the exported per-dataset gains for the no
 * the C1 head-reproduction contract and the C2 fit diagnostics are exposed as tables for the
   study audit (`general/3_study_audit`).
 
-References (Strands' own probabilities = B1 Strands arm, TAR, the B2 label-trained classifier)
+References (Strands' own probabilities = B1 Strands arm, TAR, the B3 label-trained classifier)
 are read from the Group C exports themselves, which carry those B arms on identical folds.
 """
 

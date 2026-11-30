@@ -188,9 +188,9 @@ def over_draws(per_draw, cfg=None):
     keys = ["dataset_id", "task_type", "model_id", "representation", "training_size"]
     draw_ids = per_draw["draw"].to_numpy(dtype=float)
     if not (np.isfinite(draw_ids) & (draw_ids >= 0) & (draw_ids == np.floor(draw_ids))).all():
-        raise ValueError("B4 draw identities must be nonnegative integers")
+        raise ValueError("B5 draw identities must be nonnegative integers")
     if per_draw.duplicated([*keys, "draw"]).any():
-        raise ValueError("Several records for one B4 draw")
+        raise ValueError("Several records for one B5 draw")
     out = per_draw.groupby(keys, as_index=False).agg(
         raw_gain=("raw_gain", "mean"), headroom_share=("headroom_share", "mean"),
         baseline=("baseline", "mean"), draws=("draw", "size"),

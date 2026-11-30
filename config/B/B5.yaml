@@ -1,4 +1,4 @@
-# B4: how much labelled data? Owner-approved Group B design (20 November 2026).
+# B5: how much labelled data? Owner-approved Group B design (20 November 2026).
 # This study DELIBERATELY subsamples outer-training rows. It is an explicit, recorded design
 # (sizes, draws and row identities enter every split identity), not a silent cap: test rows,
 # classes, columns and features are never dropped. The full-data result is B1/B2 itself.
@@ -32,7 +32,7 @@ curves:
     - REG_TEXT_SCIMAGOJR_IMPACT
     sizes: [128, 256, 512, 1024, 2048, 4096, 8192, 16384]
 # Arms (all seven predictors): baseline; each decision model's "both" view; frozen embeddings
-# with per-text-column PCA32 (the per-column view is used for B4); the label-trained classifier
+# with per-text-column PCA32 (the per-column view is used for B5); the label-trained classifier
 # on E5-small-v2, per-text-column view. PCA and classifier fit only on the sampled rows.
 arms:
   decision_feature_set: non_text_plus_both

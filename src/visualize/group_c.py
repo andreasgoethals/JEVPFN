@@ -273,7 +273,7 @@ def c2_context(summary, *, name):
         summary, [], groups=groups, labels=labels, name=name, xlabel="Difference A − B ({unit})",
         caption=_forest_caption(
             "Each C2 cell (zero-shot, head only, LoRA only, LoRA + head) minus each label-using "
-            "reference: TAR E5-small with per-column PCA32 or joint PCA64, and the B2 label-trained "
+            "reference: TAR E5-small with per-column PCA32 or joint PCA64, and the B3 label-trained "
             "classifier on the joint request with E5-small, E5-large or Qwen3-Emb-0.6B (context comparisons)",
             difference=True))
 

@@ -185,6 +185,25 @@ def _probe_data(task="binary_classification", n=120, seed=0):
     return x, y, classes
 
 
+def test_regression_probe_ignores_targets_without_text_in_its_block():
+    x, y, _ = _probe_data("regression")
+    cols = ["e0", "e1", "e2"]
+    train, test = x.iloc[:100], x.iloc[100:]
+    masked = train[cols].isna().all(axis=1)
+    assert 0 < masked.sum() < len(train)
+    y = y.iloc[:100]
+    changed = y.mask(masked, y.max() + 1000)
+    def fit(target):
+        p = label_probe.SupervisedProbe([cols], view="per_column", task_type="regression",
+                                        classes=[], seed=11, c_grid=(1.0,))
+        oof = p.fit_transform(train, target)
+        np.testing.assert_allclose(p.diagnostics_[0]["regression_bin_edges"],
+                                   label_probe.regression_bins(y[~masked]))
+        return oof, p.transform(test)
+    for a, b in zip(fit(y), fit(changed), strict=True):
+        pd.testing.assert_frame_equal(a, b)
+
+
 @pytest.mark.parametrize("task,width", [("binary_classification", 1),
                                         ("multiclass_classification", 3), ("regression", 9)])
 def test_probe_width_matches_decision_features_and_missing_text_stays_missing(task, width):

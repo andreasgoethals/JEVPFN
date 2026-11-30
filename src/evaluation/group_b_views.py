@@ -162,6 +162,8 @@ def view_contrasts(gains: pd.DataFrame, *, roster, text_columns: dict) -> pd.Dat
         if view in wide and "per_column" in wide:
             parts.append(wide.assign(contrast=f"{view}_minus_per_column",
                                      difference=wide[view] - wide["per_column"]))
+    if not parts:
+        return pd.DataFrame()
     long = pd.concat(parts, ignore_index=True).dropna(subset=["difference"])
     return _spread(long, ["dataset_id", "provider", "contrast"], "difference")
 
@@ -184,6 +186,9 @@ def median_fold_scores(head: pd.DataFrame, *, roster, modes=MODES, family="decis
     if data.empty:
         return data
     keys = ["dataset_id", "task_type", "model_id", "checkpoint_id", "split_id", "outer_fold", "mode"]
+    group_b.validate_fold_identities(data)
+    if "pairing_identity" in data:
+        keys.append("pairing_identity")
     if data.duplicated([*keys, "provider"]).any():
         raise ValueError("Duplicate decision-model score within a fold")
     data["value"] = data.value.where(np.isfinite(data.value.to_numpy(float)))
@@ -462,7 +467,7 @@ def cohort_benefits(cells: pd.DataFrame) -> pd.DataFrame:
         predictors=("model", "nunique"), datasets=("datasets", "first"))
 
 
-# --------------------------------------------------------------------------- B4
+# --------------------------------------------------------------------------- B5
 
 
 def size_draw_gains(head: pd.DataFrame, *, roster) -> pd.DataFrame:
@@ -539,7 +544,7 @@ def size_slopes(head: pd.DataFrame, *, roster, representations, max_size=2048, o
     return _spread(slopes[complete], ["dataset_id", "representation"], "slope_per_doubling")
 
 
-# --------------------------------------------------------------------------- B5
+# --------------------------------------------------------------------------- B6
 
 
 def native_scores(head: pd.DataFrame, *, roster) -> pd.DataFrame:
@@ -677,7 +682,7 @@ def merged_heads(*folds_tables) -> pd.DataFrame:
     if merged.duplicated(FOLD_KEYS).any():
         raise ValueError("Overlapping exports disagree on the identity or value of a headline fold")
     group_b.validate_fold_identities(merged)
-    return merged[keys]
+    return merged[[*keys, *(["pairing_identity"] if "pairing_identity" in merged else [])]]
 
 
 def normalized_view(head: pd.DataFrame, representations, *, roster, n_boot=N_BOOT, seed=SEED):
@@ -699,7 +704,8 @@ def normalized_view(head: pd.DataFrame, representations, *, roster, n_boot=N_BOO
         if modes:
             medians.append(median_fold_scores(head, roster=roster, modes=tuple(modes), family=family))
     fold = pd.concat([head, *medians], ignore_index=True)
-    fold = fold[fold.representation.isin(wanted)][FOLD_KEYS + ["checkpoint_id", "split_id", "value"]]
+    fold = fold[fold.representation.isin(wanted)]
+    group_b.validate_fold_identities(fold)
     if fold.empty:
         return pd.DataFrame(), pd.DataFrame()
     per_dataset = group_b.normalized_scores(fold)

@@ -17,8 +17,8 @@ ARM_COLORS = {
     "TAR E5-small, per-column PCA32": style.TAR_COLOR,
     "Strands LoRA + head (C2)": style.STRANDS_COLORS["lora_head"],
 }
-SCOPES = (("pooled", "Headroom-normalised gain\n(all datasets)"),
-          ("normalized", "Normalised score, 0–1\n(all datasets)"),
+SCOPES = (("pooled", "Headroom-normalised gain\n(across tasks)"),
+          ("normalized", "Normalised score, 0–1\n(across tasks)"),
           ("classification", "ΔAUC, classification"), ("regression", "ΔR², regression"))
 #: Reference arm of the normalised scope, drawn as a vertical line (the gain panels draw 0).
 NO_TEXT = "No text (same predictor)"
@@ -33,7 +33,7 @@ def study_at_a_glance(table):
         return None
     scopes = [s for s in SCOPES if s[0] in set(table.scope)]
     fig, axes = plt.subplots(1, len(scopes), figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.3 + 0.32 * len(arms))),
-                             sharey=True, squeeze=False)
+                             sharey=True, squeeze=False, layout="constrained")
     axes = axes[0]
     y = np.arange(len(arms))
     for ax, (scope, label) in zip(axes, scopes):
@@ -59,7 +59,9 @@ def study_at_a_glance(table):
             ax.axvline(0, color=style.NON_TEXT_COLOR, linewidth=0.8, zorder=0)
         n_min, n_max = int(part.datasets.min()), int(part.datasets.max())
         n = str(n_max) if n_min == n_max else f"{n_min}–{n_max}"
-        ax.set_xlabel(f"{label}\n(N = {n} datasets)", fontsize=7)
+        low_k, high_k = int(part.predictors.min()), int(part.get("predictors_max", part.predictors).max())
+        k = str(high_k) if low_k == high_k else f"{low_k}–{high_k}"
+        ax.set_xlabel(f"{label}\n{n} datasets · {k} predictors", fontsize=7)
         layout.light_grid(ax)
     axes[0].set_yticks(y, arms, fontsize=7)
     axes[0].set_ylim(len(arms) - 0.5, -0.5)
@@ -101,16 +103,22 @@ def confirmatory_forest(results):
         return None
     data = results.reset_index(drop=True)
     y = np.arange(len(data))
-    fig, axes = plt.subplots(1, 2, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.2 + 0.3 * len(data))),
-                             sharey=True, gridspec_kw={"width_ratios": [2.2, 1]})
-    ax = axes[0]
+    fig, (ax, p_axis, bar) = plt.subplots(
+        1, 3, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.2 + 0.3 * len(data))),
+        sharey=True, layout="constrained", gridspec_kw={"width_ratios": [2.2, 0.55, 1]})
+    p_axis.set_axis_off()
+    p_axis.set_title("Holm p", fontsize=7)
     significant = data.p_holm.lt(0.05)
     for i, row in data.iterrows():
         color = style.CD_SIGNIFICANT_COLOR if significant[i] else style.MEDIAN_COLOR
         ax.hlines(i, row.low, row.high, color=color, linewidth=1)
         ax.scatter(row.estimate, i, s=18, color=color, marker="D" if significant[i] else "o", zorder=3)
-        ax.text(1.0, i, f" p(Holm) = {row.p_holm:.3f}", transform=ax.get_yaxis_transform(), fontsize=6.5,
-                va="center", ha="left", color=color)
+        if "mean_low" in data:
+            ax.hlines(i + 0.22, row.mean_low, row.mean_high, color=style.NON_TEXT_COLOR, linewidth=0.7)
+            ax.scatter(row["mean"], i + 0.22, s=13, edgecolors=style.NON_TEXT_COLOR, facecolors="none",
+                       linewidths=0.8, zorder=3)
+        p_axis.text(0.5, i, f"{row.p_holm:.3f}", transform=p_axis.get_yaxis_transform(),
+                    fontsize=6.5, va="center", ha="center", color=color)
     ax.axvline(0, color=style.NON_TEXT_COLOR, linewidth=0.8)
     labels = []
     for contrast in data.contrast:
@@ -122,7 +130,6 @@ def confirmatory_forest(results):
     headroom = "score_type" in data and data.score_type.eq("headroom_normalised_gain").all()
     ax.set_xlabel("Difference in headroom-normalised gain" if headroom else "Paired effect", fontsize=7)
     layout.light_grid(ax)
-    bar = axes[1]
     # The two ends of EFFECT_CMAP (BrBG): brown = second arm better, teal = first arm better.
     colors = ("#A6611A", style.MISSING_COLOR, "#018571")
     left = np.zeros(len(data))
@@ -139,8 +146,8 @@ def confirmatory_forest(results):
     rope = f" (±{ropes[0]:g})" if len(ropes) == 1 else ""
     count = f" across {int(data.datasets.iloc[0])} datasets" if "datasets" in data and data.datasets.nunique() == 1 else ""
     return fig, "confirmatory_family", (
-        f"All {len(data)} prespecified comparisons{count}. Each point is the median paired dataset "
-        "difference, oriented so that a positive value favours the first arm. Lines are 95% "
+        f"All {len(data)} prespecified comparisons{count}. Filled markers give the median paired dataset "
+        "difference. Hollow circles give the paired mean where supplied. Positive values favour the first arm. Lines are 95% "
         "dataset-bootstrap percentile intervals. Red diamonds mark two-sided Wilcoxon tests with "
         "Holm-adjusted p < 0.05 across the full family. The bars give Bayesian signed-rank posterior "
         f"probabilities below, within and above the region of practical equivalence{rope}."
