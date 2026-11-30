@@ -645,7 +645,7 @@ def test_interrupted_fixture_resumes_and_its_durable_predictions_reproduce(isola
 
     data = next(iter(pc.fixtures()))
     case = next(pc.feature_cases(data, "linear"))
-    monkeypatch.setattr(pc, "fixtures", lambda: iter([data]))
+    monkeypatch.setattr(pc, "fixtures", lambda model=None: iter([data]))
     monkeypatch.setattr(pc, "feature_cases", lambda *args: iter([case]))
     monkeypatch.setattr(pc, "estimator_factory", lambda *args, **kwargs: DummyClassifier)
     monkeypatch.setattr("src.cluster.containers.active_identity", lambda: {"container_id": "test"})
