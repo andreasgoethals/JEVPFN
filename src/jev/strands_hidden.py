@@ -615,6 +615,51 @@ def extract(dataset_id: str, *, execute=False, limit: int | None = None, pilot=F
         return _extract(dataset_id, extraction, limit, folder, pilot_spec, pilot=pilot)
 
 
+def capture_engine_vectors(client, request, middle_layer, token_ids, positions):
+    """Observe the publisher's real single-question forward, including its mask and padding."""
+    from contextlib import ExitStack
+
+    torch = client.torch
+    model = client.model.model
+    captured = {}
+    rows = [positions[pos] for pos in POSITIONS]
+
+    def verify_input(module, args, kwargs):
+        ids, mask = kwargs["input_ids"], kwargs["attention_mask"]
+        if ids.shape[0] != 1 or mask[0].nonzero().flatten().tolist() != list(range(len(token_ids))):
+            raise ValueError("Unexpected Strands padding or number of requests")
+        if ids[0, :len(token_ids)].tolist() != token_ids or kwargs["opt_idx"][0].tolist() != positions["options"]:
+            raise ValueError("Publisher token or option positions differ from the audited request")
+
+    def middle(module, args, kwargs):
+        hidden = args[0] if args else kwargs["hidden_states"]
+        captured["middle"] = hidden[0, rows].detach()
+
+    def last(module, args, output):
+        hidden = output.last_hidden_state
+        captured["last"] = hidden[0, rows].detach()
+        captured["keys"] = hidden[0, positions["options"]].detach()
+
+    def head_input(module, args):
+        if not (torch.equal(args[0][0], captured["last"][-1].float())
+                and torch.equal(args[1][0], captured["keys"].float())):
+            raise ValueError("Captured vectors differ from the released pointer head inputs")
+
+    def output_probs(module, args, output):
+        captured["probabilities"] = output["log_probs"][0].exp().double().detach().cpu().numpy()
+
+    with ExitStack() as hooks:
+        hooks.callback(model.register_forward_pre_hook(verify_input, with_kwargs=True).remove)
+        hooks.callback(middle_layer.register_forward_pre_hook(middle, with_kwargs=True).remove)
+        hooks.callback(model.torso.register_forward_hook(last).remove)
+        hooks.callback(model.head.register_forward_pre_hook(head_input).remove)
+        hooks.callback(model.register_forward_hook(output_probs).remove)
+        client.evaluate(request)
+    block = torch.stack((captured["middle"], captured["last"]), dim=1).flatten(0, 1)
+    return (block.half().cpu().numpy(), captured["keys"].half().cpu().numpy(),
+            captured["probabilities"])
+
+
 def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     from src.evaluation.design import decision_versions
     from src.jev.self_hosted import SelfHostedClient, inference_environment
@@ -626,9 +671,8 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     if (client.settings["model"] != producer["model"] or client.settings["version"] != producer["version"]
             or client.settings["request_configuration"].get("runtime_revision") != producer.get("runtime_revision")):
         raise ValueError("The Strands runtime differs from its registered model revision")
-    torch = client.torch
     engine, model = client.model, client.model.model
-    from strands_decider import modeling, prompting
+    from strands_decider import prompting
 
     from src.jev.inputs import iter_prepared_inputs, prepared_request
     from src.jev.provider import QUESTION_ID, semantic_question
@@ -637,6 +681,9 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     layers = int(torso_cfg.num_hidden_layers)
     if layers != extraction["num_hidden_layers"]:
         raise ValueError(f"Strands torso has {layers} layers, not {extraction['num_hidden_layers']}")
+    # HF hidden_states[12] is the input to the thirteenth decoder block.
+    middle_layer, = (module for name, module in model.torso.named_modules()
+                     if name.endswith(f".layers.{LAYERS[0]}"))
     hidden = int(model.hidden_size(model.torso))
     settings_id = digest(client.settings)
     sampled = None
@@ -704,27 +751,12 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
             state_enc.offsets, question_enc.offsets)
         if positions["tokens"] != client.counter(payload) or positions["tokens"] > model.config.max_length:
             raise ValueError("Token count differs from the audited Strands count; stop")
-        ids = torch.tensor([state_enc.ids + question_enc.ids], device="cuda")
-        mask = torch.ones_like(ids)
-        with torch.inference_mode():
-            out = model.torso(input_ids=ids, attention_mask=mask, use_cache=False,
-                              output_hidden_states=True, return_dict=True)
-            states = out.hidden_states
-            if len(states) != layers + 1 or not torch.equal(states[layers], out.last_hidden_state):
-                raise ValueError("hidden_states indexing differs from the pointer head's input")
-            last = states[layers].float()
-            decide = modeling.pool_last_token(last, mask)  # the head's own query (Strands code)
-            opt_idx = torch.tensor([positions["options"]], device="cuda")
-            keys = modeling.gather_options(last, opt_idx)
-            if not torch.equal(decide[0], last[0, positions["answer"]]):
-                raise ValueError("The <answer> position differs from Strands' pooled query")
-            logits = model.head(decide, keys)
-            kind = rendered.kind
-            temperature = temperature_for(kind, head_meta)
-            probabilities = torch.softmax(logits[0] / temperature, dim=-1).double().cpu().numpy()
-            block = torch.stack([states[layer][0, positions[pos]] for pos, layer in BLOCK])
-            block = block.float().cpu().numpy().astype(np.float16)
-            keys16 = keys[0].cpu().numpy().astype(np.float16)
+        frozen_request = prepared_request(record, settings=client.settings, provenance={"dataset_id": dataset_id})
+        kind = rendered.kind
+        temperature = temperature_for(kind, head_meta)
+        block, keys16, probabilities = capture_engine_vectors(
+            client, frozen_request, middle_layer, state_enc.ids + question_enc.ids, positions
+        )
         deviation = check_reproduction(block[block_index("answer", 24)], keys16, head, temperature,
                                        probabilities, tolerance=tolerance)
         if number in check_ids:
@@ -748,7 +780,7 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     report = {"dataset_id": dataset_id, "new_inputs": new, "stored": len(done) + new,
               "planned": len(planned) if pilot else summary["unique_inputs"],
               "seconds": time.perf_counter() - started,
-              "peak_gpu_allocated_bytes": torch.cuda.max_memory_allocated(),
+              "peak_gpu_allocated_bytes": client.torch.cuda.max_memory_allocated(),
               "job_id": os.environ.get("SLURM_JOB_ID")}
     with log.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(report) + "\n")

@@ -164,9 +164,9 @@ def inference_timings(folder=None, *, journal_report=None) -> pd.DataFrame:
     summary contributes only if its run is outside that snapshot. Cache reuse, model
     loading and publication are separate activities. No raw timing database is scanned.
     """
+    import re
     from collections import Counter
     from math import isfinite
-    import re
 
     folder = Path(folder or paths.manifests_dir("feature_creation") / "timings")
     report_path = Path(journal_report or folder.parent / "compute" / "timing_journal_coverage.json")

@@ -527,7 +527,12 @@ class _Fit:
             self.head = modeling.build_head(config_, hidden)
             self.head.load_state_dict(modeling.load_head_state(str(self.folder)))
         else:
-            self.model = modeling.StrandsDeciderModel.load(str(self.folder), trainable=True).to("cuda")
+            # The pinned publisher loads the released PEFT adapter in inference mode.
+            # Select that same adapter for training, preserving its learned weights.
+            self.model = modeling.StrandsDeciderModel.load(str(self.folder)).to("cuda")
+            if set(self.model.torso.peft_config) != {"default"}:
+                raise ValueError("Expected the single released Strands LoRA adapter")
+            self.model.torso.set_adapter("default")
             self.head = self.model.head
             self._check_adapter()
         # init_from (train.py 52401): fitted temperatures are reset; train and predict at T = 1.

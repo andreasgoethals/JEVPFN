@@ -771,3 +771,10 @@ def save_comparison(result: Comparison, cfg: dict, notebook: str):
         },
     )
     return folder
+
+
+def probability_gap(left, right):
+    a, b = np.asarray(left, dtype=float), np.asarray(right, dtype=float)
+    if a.shape != b.shape or a.ndim != 1 or not a.size or not np.isfinite([a, b]).all():
+        raise ValueError("Invalid paired Strands probability vectors")
+    return float(np.max(np.abs(a - b)))

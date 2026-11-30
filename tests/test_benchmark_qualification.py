@@ -774,3 +774,20 @@ def test_0b_gate_checks_the_declared_kumo_override_profile(tmp_path, reports, mo
     bodies[-1]["resources"]["gpu_name"] = "NVIDIA H100"
     with pytest.raises(ValueError, match="kumo_max_columns_override_b200_profile"):
         q.benchmark_evidence(write_approval(tmp_path / "fail", bodies), arm)
+
+
+def test_tabstar_wide_fixture_can_stratify_each_outer_training_holdout():
+    from math import ceil
+
+    from sklearn.model_selection import StratifiedKFold, train_test_split
+
+    from src.cluster.predictor_contracts import fixtures
+
+    wide = next(d for d in fixtures("tabstar") if len(d.metadata.classes) == 30)
+    standard = next(d for d in fixtures("linear") if len(d.metadata.classes) == 30)
+    assert wide.metadata.dataset_id != standard.metadata.dataset_id
+    y = wide.frame[wide.metadata.target]
+    for train, _ in StratifiedKFold(5).split(wide.frame, y):
+        a, b = train_test_split(train, test_size=ceil(len(train) * 0.1), stratify=y.iloc[train],
+                                random_state=42)
+        assert y.iloc[a].nunique() == y.iloc[b].nunique() == 30

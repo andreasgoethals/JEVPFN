@@ -533,3 +533,49 @@ def test_c2_recipe_pins_checkpoint_image_prepared_inputs_and_head_only_vectors(t
     prepared["data_identity"] = "outdated"
     with pytest.raises(ValueError, match="different rows"):
         sa.fold_recipe(dataset, split, 0, "lora_only")
+
+
+def test_hidden_capture_observes_single_publisher_forward_and_removes_hooks():
+    from types import SimpleNamespace
+
+    torch = pytest.importorskip("torch")
+
+    class Torso(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.middle = torch.nn.Identity()
+
+        def forward(self, input_ids):
+            hidden = self.middle(input_ids.float().unsqueeze(-1).repeat(1, 1, 2))
+            return SimpleNamespace(last_hidden_state=hidden + 100)
+
+    class Head(torch.nn.Module):
+        def forward(self, decide, options):
+            return (decide.unsqueeze(1) * options).sum(-1)
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.torso = Torso()
+            self.head = Head()
+
+        def forward(self, *, input_ids, attention_mask, opt_idx):
+            hidden = self.torso(input_ids).last_hidden_state
+            query = hidden[:, attention_mask.sum()-1]
+            logits = self.head(query, hidden[:, opt_idx[0]])
+            return {"log_probs": logits.log_softmax(-1)}
+
+    model = Model()
+    client = SimpleNamespace(torch=torch, model=SimpleNamespace(model=model))
+    client.evaluate = lambda req: model(input_ids=torch.tensor([[1, 2, 3, 0]]),
+                                        attention_mask=torch.tensor([[1, 1, 1, 0]]),
+                                        opt_idx=torch.tensor([[0, 1]]))
+    pos = dict(state_end=0, question_end=1, answer=2, options=[0, 1])
+    args = (client, object(), model.torso.middle)
+    block, keys, probs = sh.capture_engine_vectors(*args, [1, 2, 3], pos)
+    assert block[:, 0].tolist() == [1, 101, 2, 102, 3, 103]
+    assert keys[:, 0].tolist() == [101, 102]
+    assert np.isclose(probs.sum(), 1)
+    with pytest.raises(ValueError, match="audited request"):
+        sh.capture_engine_vectors(*args, [1, 3, 2], pos)
+    assert all(not m._forward_hooks and not m._forward_pre_hooks for m in model.modules())

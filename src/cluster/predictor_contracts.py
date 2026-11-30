@@ -69,10 +69,14 @@ def required_fixture_cases(model):
     }
 
 
-def fixtures():
+def fixtures(model=None):
     for kind, classes in FIXTURE_CLASSES.items():
         # Binary inner training must have more than 64 rows after missing blocks.
-        count = max(180, 6 * classes)
+        # TabSTAR reserves 10% of each outer training fold for stratified validation.
+        # Give its 30-class case a separate split identity and enough rows for every class.
+        wide_tabstar = model == "tabstar" and classes == 30
+        count = 15 * classes if wide_tabstar else max(180, 6 * classes)
+        fixture_id = f"{kind}_tabstar" if wide_tabstar else kind
         values = np.arange(count)
         frame = pd.DataFrame(
             {
@@ -94,13 +98,13 @@ def fixtures():
         meta = extract_metadata(
             frame,
             official,
-            dataset_id=f"EXP0_PREDICTOR_{kind}",
+            dataset_id=f"EXP0_PREDICTOR_{fixture_id}",
             dataset_name=kind,
             text_columns=["text", "notes"],
         )
         yield LoadedDataset(
             frame, meta, official,
-            {"data_identity": digest({"fixture": kind, "version": CONTRACT_VERSION})}, [],
+            {"data_identity": digest({"fixture": fixture_id, "version": CONTRACT_VERSION})}, [],
         )
 
 
@@ -242,7 +246,7 @@ def run(model, *, execute=False):
     write_json(manifest, report)
     try:
         for dataset, (case, features, components) in (
-            (item, case) for item in fixtures() for case in feature_cases(item, model)
+            (item, case) for item in fixtures(model) for case in feature_cases(item, model)
         ):
             base_factory = estimator_factory(
                 model, dataset.metadata, settings, allow_model_runs=True
@@ -324,7 +328,7 @@ def verify_published_fixtures(report):
 
     if paths.on_vsc() and paths.staging_override() != paths.durable_project_override():
         raise ValueError("Verify published B0 fixtures outside scratch on durable PROJECT")
-    datasets = {(d.metadata.task_type, len(d.metadata.classes)): d for d in fixtures()}
+    datasets = {(d.metadata.task_type, len(d.metadata.classes)): d for d in fixtures(report["model"])}
     for case in report["fixtures"]:
         task = case["task_type"]
         data = datasets[task, case["classes"]]
