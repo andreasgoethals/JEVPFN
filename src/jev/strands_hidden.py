@@ -621,7 +621,7 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
 
     inference_environment()
     identity, recipe_inputs, summary, matrix, joint = input_plan(dataset_id)
-    client = SelfHostedClient("strands", allow_model_runs=True)  # A100/storage/freeze/checkpoint gates
+    client = SelfHostedClient("strands", allow_model_runs=True)
     producer, = decision_versions(["strands"])
     if (client.settings["model"] != producer["model"] or client.settings["version"] != producer["version"]
             or client.settings["request_configuration"].get("runtime_revision") != producer.get("runtime_revision")):
