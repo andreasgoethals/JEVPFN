@@ -40,6 +40,15 @@ def test_five_folds_become_one_dataset_unit_and_undefined_stays_visible():
     assert across_datasets(result).iloc[0].complete_datasets == 3
 
 
+def test_dataset_summaries_reject_invalid_folds_and_infinite_differences():
+    _, rows = example()
+    with pytest.raises(ValueError, match="outer folds"):
+        dataset_differences(rows.assign(outer_fold=rows.outer_fold + 1))
+    rows.loc[0, "difference"] = np.inf
+    with pytest.raises(ValueError, match="Infinite fold difference"):
+        dataset_differences(rows)
+
+
 def test_inference_requires_prespecified_complete_dataset_family():
     base, rows = example()
     datasets = dataset_differences(rows)

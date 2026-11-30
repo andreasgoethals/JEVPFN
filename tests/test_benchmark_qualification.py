@@ -203,7 +203,7 @@ def test_full_fold_profile_reads_saved_binary_outer_and_oof_predictions(
     records = evaluate_cv(
         dataset, features, DummyClassifier, specification=split,
         model_id="linear", checkpoint_id="test", feature_set="non_text",
-        phase="0", allow_model_runs=True, fold_numbers=[0],
+        phase="B0", allow_model_runs=True, fold_numbers=[0],
         estimator_settings={"fixture": "dummy", "execution_runtime": {"container_id": "test"}},
         representation_recipe={"provider": None, "embedding": None},
     )
@@ -583,6 +583,20 @@ def test_later_phase_coverage_and_independent_c_release():
     assert {a["training_size"] for a in b4} == {128, 16384}
     assert {q.profile_fold_number(a) for a in b4} == {0, 1}
     assert {a["model"] for a in b4} == set(MAIN_MODELS)
+    second = [a for a in b4 if a["draw"] == 1]
+    assert {a["feature_set"] for a in second} == {
+        "non_text", "non_text_plus_both", "non_text_plus_frozen_e5", "non_text_plus_supervised_probe",
+    }
+    assert {a["encoder"] for a in second if a["feature_set"] == "non_text_plus_frozen_e5"} == {
+        "e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b",
+    }
+    assert all(a["model"] == "linear" and a["training_size"] == 128 for a in second)
+    fields = [a for a in core if a["phase"] == "B4" and a["model"] == "linear"]
+    assert any(
+        {0, 1} <= {a["dropped_text_column"] for a in fields
+                   if (a["dataset_id"], a["provider"]) == (witness["dataset_id"], witness["provider"])}
+        for witness in fields
+    )
     assert all(a["phase"] not in q.GROUP_C_PHASES and a.get("provider") != "jev" for a in core)
     for phase in q.GROUP_C_PHASES:
         later = q.profile_plan([a for a in arms if a["phase"] == phase])
@@ -671,7 +685,7 @@ def test_real_b4_profile_binds_sample_size_parent_and_whole_test_fold(isolated_o
                training_size=128, draw=0, predictor_columns=matrix.shape[1])
     runtime = {"container_id": "test"}
     records = evaluate_cv(data, matrix, DummyClassifier, specification=sample,
-                          model_id="linear", checkpoint_id="test", feature_set="non_text", phase="0",
+                          model_id="linear", checkpoint_id="test", feature_set="non_text", phase="B0",
                           allow_model_runs=True, fold_numbers=[1], binary_threshold_policy="fixed_0_5",
                           estimator_settings={"execution_runtime": runtime},
                           representation_recipe={"subsample": sample["subsample"]})

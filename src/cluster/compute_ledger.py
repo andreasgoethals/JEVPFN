@@ -44,6 +44,7 @@ STAGES = (
     ("jevpfn-prepare-probe", "label_trained_classifier"),
     ("jevpfn-c1-hidden", "strands_hidden_states"),
     ("jevpfn-c0-pilot", "strands_qualification"),
+    ("jevpfn-c0-hidden", "strands_qualification"),
     ("jevpfn-c2-adaptation", "strands_adaptation"),
     ("jevpfn-group-b-export", "result_export"),
     ("jevpfn-group-c-export", "result_export"),

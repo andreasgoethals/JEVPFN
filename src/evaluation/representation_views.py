@@ -1,9 +1,12 @@
 """Descriptive contrasts of complete saved arms; no tuning or winner selection."""
 
+import numpy as np
 import pandas as pd
 
 from src.evaluation.design import pca_grid
 from src.evaluation.endpoints import HEADLINES
+from src.evaluation.features import EMBEDDING_BASELINE
+from src.evaluation.group_b import validate_outer_folds
 
 PAIR_KEYS = ["dataset_id", "task_type", "model_id", "checkpoint_id", "split_id", "outer_fold", "metric"]
 MODES = ["non_text_plus_joint", "non_text_plus_per_column", "non_text_plus_both"]
@@ -11,9 +14,10 @@ MODES = ["non_text_plus_joint", "non_text_plus_per_column", "non_text_plus_both"
 
 def _complete_headlines(folds, phases):
     chosen = folds[folds.phase.isin(phases) & folds.metric.eq(folds.task_type.map(HEADLINES))]
+    validate_outer_folds(chosen.outer_fold)
     if chosen.duplicated(["arm_id", "outer_fold"]).any():
         raise ValueError("Multiple headline records for one arm and fold; select one campaign")
-    complete = chosen.groupby("arm_id").value.count()
+    complete = np.isfinite(chosen.value).groupby(chosen.arm_id, observed=True).sum()
     return chosen[chosen.arm_id.isin(complete[complete.eq(5)].index)]
 
 
@@ -27,7 +31,9 @@ def decision_vs_embedding(folds, phase="B2"):
         return pd.DataFrame()
     chosen = _complete_headlines(folds, ("B1", phase))
     decisions = chosen[chosen.phase.eq("B1") & chosen.feature_set.isin(MODES)]
-    embeddings = chosen[chosen.phase.eq(phase) & chosen.encoder.notna()]
+    embedding_feature_set = {"B2": EMBEDDING_BASELINE, "B3": "non_text_plus_tar"}[phase]
+    embeddings = chosen[chosen.phase.eq(phase) & chosen.feature_set.eq(embedding_feature_set)
+                        & chosen.encoder.notna()]
     embedding_recipe = pd.MultiIndex.from_frame(embeddings[["pca_scope", "pca_components"]])
     embeddings = embeddings[embedding_recipe.isin(pca_grid())]
     if decisions.empty or embeddings.empty:
@@ -47,7 +53,9 @@ def decision_vs_embedding(folds, phase="B2"):
 
 
 def measured_extraction():
-    """Read full-extraction timing summaries separately from pilots and predictions.
+    """Read finalized, all-stage extraction summaries separately from pilots and predictions.
+
+    For inference compute including interrupted runs, use study_audit.inference_timings.
 
     No hardware-normalized price is invented. Reports retain run/hardware identity;
     partial runs are not automatically joined to a completed feature artifact.
@@ -72,8 +80,10 @@ def tar_vs_frozen(folds):
         return pd.DataFrame()
     chosen = _complete_headlines(folds, ("B2", "B3"))
     keys = PAIR_KEYS + (["pairing_identity"] if "pairing_identity" in folds else []) + ["pca_scope", "pca_components"]
-    tar = chosen[chosen.phase.eq("B3")]
-    frozen = chosen[chosen.phase.eq("B2") & chosen.encoder.eq("e5_small_v2")]
+    tar = chosen[chosen.phase.eq("B3") & chosen.feature_set.eq("non_text_plus_tar")
+                 & chosen.encoder.eq("e5_small_v2_tar")]
+    frozen = chosen[chosen.phase.eq("B2") & chosen.feature_set.eq(EMBEDDING_BASELINE)
+                    & chosen.encoder.eq("e5_small_v2")]
     if tar.empty or frozen.empty:
         return pd.DataFrame()
     if tar.duplicated(keys).any() or frozen.duplicated(keys).any():

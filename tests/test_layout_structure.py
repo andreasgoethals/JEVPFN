@@ -281,12 +281,13 @@ def test_migration_previews_by_default_then_moves_with_verified_receipt(tmp_path
     receipt = layout_migration.migrate(root, writers_stopped=True)
     assert receipt["verified"] and receipt["deleted_files"] == 0
     assert receipt["archive"] == str(tmp_path / "archive")
+    new_receipts = [p for p in (root / "manifests").glob("layout_migration_*.json")
+                    if p.relative_to(root).as_posix() not in before]
+    assert len(new_receipts) == 1 and json.loads(new_receipts[0].read_text(encoding="utf-8")) == receipt
     after = {p.relative_to(tmp_path).as_posix(): file_sha256(p) for p in tmp_path.rglob("*")
-             if p.is_file() and not p.name.startswith("layout_migration_2026112")}
+             if p.is_file() and p != new_receipts[0]}
     expected = {}
     for old, value in before.items():
-        if old.startswith("manifests/layout_migration_"):
-            continue
         new = structure.translate_output(PurePosixPath(old)) or PurePosixPath(old)
         expected[layout_migration.destination_path(root, new).relative_to(tmp_path).as_posix()] = value
     assert after == expected

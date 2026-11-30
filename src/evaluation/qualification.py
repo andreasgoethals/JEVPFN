@@ -214,8 +214,16 @@ def _phase_profiles(phase, model, arms, rows, semantics):
 
     if phase == "B4":
         # Stress the widest retained per-column block. A second field is dropped where possible.
-        return [max(arms, key=lambda a: (a["predictor_columns"], rows[a["dataset_id"]],
-                                         a["dropped_text_column"] == 1)), *task_witnesses(arms)]
+        widest = max(arms, key=lambda a: (a["predictor_columns"], rows[a["dataset_id"]],
+                                          a["dropped_text_column"] == 1))
+        cases = [widest, *task_witnesses(arms)]
+        if model == "linear" and widest["dropped_text_column"] != 0:
+            # Check the opposite side of the field-slot indexing on identical data and inputs.
+            first_fields = [a for a in arms if a["dropped_text_column"] == 0 and all(
+                a[key] == widest[key] for key in ("dataset_id", "provider")
+            )]
+            cases.extend(first_fields[:1])
+        return cases
     if phase == "B5":
         cases = []
         for dataset, feature, size in (
@@ -228,6 +236,15 @@ def _phase_profiles(phase, model, arms, rows, semantics):
                         and a["training_size"] == size and a["draw"] == 0]
             if matching:
                 cases.append(next((a for a in matching if a.get("provider") == "strands"), matching[0]))
+        if model == "linear":
+            # B5 has its own sampling, threshold and sampled PCA/probe route. Qualify
+            # a second draw without multiplying the large predictor stress profiles.
+            sampled = [a for a in arms if a["dataset_id"] == "MUL_TEXT_WINE_REVIEW"
+                       and a["training_size"] == 128 and a["draw"] == 1]
+            families = {}
+            for a in sampled:
+                families.setdefault((a["feature_set"], a.get("encoder")), a)
+            cases.extend(families.values())
         return cases
     if phase == "C1":
         cases = []
@@ -253,7 +270,7 @@ def _phase_profiles(phase, model, arms, rows, semantics):
 
 
 def profile_fold_number(arm):
-    # Small-sample sparse probes exercise fold 0, B3 and other B4 paths also cover a later fold.
+    # Small-sample supervised probes exercise fold 0. B4 and other B5 profiles use fold 1.
     if arm["phase"] == "B4" or (arm["phase"] == "B5" and not arm.get("probe_view")):
         return 1
     return 0
@@ -343,7 +360,7 @@ def verify_arm_recipe(metadata, arm, artifact_ids, runtime):
 
 
 def save_profile(arm, dataset, features, runtime, records, *, specification=None):
-    """Read back the real profile fold, including the B4 training sample and full held-out rows."""
+    """Read back the real profile fold, including the B5 training sample and full held-out rows."""
     from src.evaluation.protocol import shared_splits
     from src.evaluation.store import read_predictions
 
@@ -399,6 +416,7 @@ def save_profile(arm, dataset, features, runtime, records, *, specification=None
         raise ValueError("Wide Kumo profile lacks its recorded kumo_max_columns_override")
     report = {
         "status": "full_fold_profile_passed",
+        "storage_phase": "B0",
         "fold_recipe_id": fold_ids.pop(),
         "evaluation_identity": evaluation_identity(),
         "arm": arm,
@@ -645,13 +663,20 @@ def feature_evidence(report):
     return data, decisions, embeddings
 
 
+def profile_storage_phase(report):
+    phase = report.get("storage_phase", "0")  # Historical receipts used general/0.
+    if phase not in {"0", "B0"}:
+        raise ValueError("Predictor qualification references a non-qualification store")
+    return phase
+
+
 def verify_published_profile(report, *, dataset=None, specification=None):
     """Reopen the durable records, including their Parquet payloads, at B0 review."""
     from src.evaluation.store import RecordRef, database, read_predictions, readonly
 
     if paths.on_vsc() and paths.staging_override() != paths.durable_project_override():
         raise ValueError("Verify published B0 profiles against durable PROJECT, outside scratch")
-    db = database(report["arm"]["dataset_id"], "0")
+    db = database(report["arm"]["dataset_id"], profile_storage_phase(report))
     with readonly(db) as connection:
         marker = connection.execute("SELECT recipe, records FROM folds WHERE id=?", (report.get("fold_recipe_id"),)).fetchone()
     if marker is None or digest(json.loads(marker[0])) != report["fold_recipe_id"]:
@@ -878,9 +903,8 @@ def benchmark_evidence(filename, arm, *, verify_publication=False, required_coho
             raise ValueError(
                 f"B0 lacks a current full-fold profile for {planned['model']}/{planned['phase']}"
             )
-        # A full-fold profile scores the whole first outer fold: its test rows are one fifth of
-        # the dataset (balanced folds differ by at most one row) and its inner OOF rows are the
-        # complete outer training partition. A subsample is a silent row cap, not a profile.
+        # Every profile scores its full assigned outer test fold. B5 varies the number
+        # of training rows. Binary profiles with inner predictions cover all outer training rows.
         sizes = {item["role"]: item["rows"] for item in report["roles"]}
         total = dataset["rows"]
         training = planned["training_size"] if sampled else total - sizes["outer_test"]
@@ -891,7 +915,8 @@ def benchmark_evidence(filename, arm, *, verify_publication=False, required_coho
             != total - sizes["outer_test"]
         ):
             raise ValueError(
-                f"B0 full-fold profile rows differ from the complete first fold for {planned['model']}"
+                f"B0 profile row counts differ from the design for {planned['model']} "
+                f"on outer fold {profile_fold_number(planned)}"
             )
         if planned == wide or planned.get("kumo_max_columns_override"):
             verify_kumo_override_profile(report, planned)

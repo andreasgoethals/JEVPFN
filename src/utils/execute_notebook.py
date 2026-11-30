@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 import threading
 import time
@@ -14,7 +15,35 @@ from jupyter_client import AsyncKernelManager
 from jupyter_client.kernelspec import KernelSpec, KernelSpecManager
 from nbclient import NotebookClient
 
+from src.utils.config import load_yaml
 from src.utils.files import atomic_text
+
+
+def portable_outputs(notebook, root, account):
+    """Keep results and embedded figures readable outside the author's checkout."""
+    replacements = {}
+    for prefix, alias in ((root, "."), (Path.home(), "~")):
+        for value in (str(prefix), prefix.as_posix(), str(prefix).replace("\\", "\\\\")):
+            replacements[value] = alias
+
+    def display(text):
+        for prefix, alias in replacements.items():
+            text = text.replace(prefix, alias)
+        text = re.sub(r"/(?:vsc-hard-mounts/leuven-data|data/leuven)/\d+/vsc\d+(?=/|\b)", "$VSC_DATA", text)
+        text = re.sub(r"/(?:gpfs1|lustre1)/project/(?:prj|stg)_\d+(?=/|\b)", "$VSC_PROJECT", text)
+        text = re.sub(r"/(?:gpfs1|lustre1)/scratch/\d+/vsc\d+(?=/|\b)", "$VSC_SCRATCH", text)
+        return text.replace(account, "$SLURM_JOB_ACCOUNT") if account else text
+
+    for cell in notebook.cells:
+        for output in cell.get("outputs", []):
+            if output.output_type == "stream":
+                output.text = display(output.text)
+            if output.output_type == "error":
+                output.traceback = [display(line) for line in output.traceback]
+                output.evalue = display(output.evalue)
+            for mime, value in output.get("data", {}).items():
+                if mime.startswith("text/") and isinstance(value, str):
+                    output.data[mime] = display(value)
 
 
 class LocalKernelSpecs(KernelSpecManager):
@@ -97,6 +126,7 @@ def execute(path: Path, *, root: Path, capture: Path, backup: Path, timeout: int
             if o.output_type == "stream"
         ]
         atomic_text(capture, "".join(streams))
+        portable_outputs(notebook, root, load_yaml("0/scheduling")["account"])
         executed = nbformat.writes(notebook)
         # Never overwrite edits made by someone while a long notebook was running.
         if hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(original).digest():

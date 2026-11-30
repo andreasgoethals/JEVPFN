@@ -218,6 +218,42 @@ def test_batched_gpu_rate_uses_requests_inside_batches(tmp_path):
     assert study_audit.dataset_rates(timings).gpu_hours_per_1000.iloc[0] == pytest.approx(1.25)
 
 
+def test_partial_journal_recovery_supersedes_final_summary_and_counts_attempts(tmp_path):
+    folder = tmp_path / "timings"
+    folder.mkdir()
+    context = {"job_id": "gpu-run"}
+    old = {"run_id": "run1", "name": "glide", "context": context, "stages": [
+        {"stage": "decision_inference", "dataset_id": "ds", "items": 8, "wall_seconds": 36}]}
+    (folder / "glide_run1.json").write_text(json.dumps(old))
+    extra = dict(old, run_id="run3", stages=[dict(old["stages"][0], failures=1)])
+    (folder / "glide_run3.json").write_text(json.dumps(extra))
+    (folder / "glide_run3_repeated.json").write_text(json.dumps(extra))
+    report_path = tmp_path / "coverage.json"
+    journals, rows = {}, []
+    for run, status, n in (("run1", "different", 10), ("run2", "missing", 3)):
+        journal = dict(model="glide", context=context, source_journal=run + ".sqlite3",
+                       source_sha256="c" * 64, summary_status=status, measurement_count=3)
+        journals[run] = journal
+        rows.append(dict(journal, run_id=run, stage="decision_inference", dataset_id="ds",
+                         total_items=n+1, successful_items=n, attempts=3, failures=1,
+                         wall_seconds=20, successful_wall_seconds=15))
+    report = dict(schema="jevpfn.measured_journal_coverage.v1", journals=journals, measurements=rows,
+                  by_run={"different": 1, "missing": 1}, logical_comparison_sha256="f" * 64)
+    report_path.write_text(json.dumps(report))
+    timings = study_audit.inference_timings(folder, journal_report=report_path)
+    assert timings.requests.sum() == 13 and timings.gpu_seconds.sum() == 30
+    assert timings.attempted_items.sum() == 23 and timings.attempted_seconds.sum() == 76
+    c = timings.attrs["timing_coverage"]
+    assert c["native_journals"] == 2 and c["additional_finalized_summaries"] == 1
+    assert c["native_journals_without_final_summary"] == c["mixed_summary_cells_without_success_time"] == 1
+    work = study_audit.extraction_workload(timings, models=["glide"], encoders=())
+    assert work.iloc[0].attempted_items == 23 and work.iloc[0].timed_requests == 13
+    assert work.attrs["timing_coverage"] == c
+    report_path.write_text(json.dumps(report | {"measurements": rows + [rows[0]]}))
+    with pytest.raises(ValueError, match="Conflicting compact timing"):
+        study_audit.inference_timings(folder, journal_report=report_path)
+
+
 def test_jev_spend_counts_each_request_once_across_snapshots(tmp_path):
     path = tmp_path / "BIN_TEXT_FAKE_JOB_POSTING.sqlite3"
     request = json.dumps({"settings": {"provider": "jev"}})

@@ -11,13 +11,16 @@ repository-code: https://github.com/andreasgoethals/JEVPFN
 url: https://github.com/andreasgoethals/JEVPFN
 license: MIT
 abstract: >-
-  Research software studying how decision models represent text and when their outputs improve tabular prediction. Supervised decision-model adaptation is a proposed extension. It compares decision features, frozen text
-  embeddings, supervised target-aware E5 embeddings and native-text prediction
-  systems on 18 selected MulTaBench datasets. Decision requests use fixed task
-  definitions and row text without fitting to dataset labels. Decision and embedding
-  comparisons share seven tabular predictors and five outer cross-validation folds;
-  supervised adaptation and fitted preprocessing remain within training partitions.
-  The software retains predictions, feature provenance, timings and validation evidence.
+  JEVPFN studies how task-conditioned decision models represent text fields and
+  when their probabilities improve prediction from structured data. The first
+  release compares 16 open-weight decision models on 18 MulTaBench datasets.
+  Controlled replays test sensitivity to presentation, and matched text pairs
+  compare decision probabilities with frozen encoder representations. Seven
+  downstream predictors share five outer folds. Comparisons include frozen
+  embeddings, supervised text representations and native-text systems. A
+  separate experiment evaluates hidden states and supervised adaptation within
+  Strands 2B. The software retains predictions, feature provenance, timings and
+  qualification evidence.
 keywords:
   - tabular prediction
   - decision models

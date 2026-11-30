@@ -45,11 +45,12 @@ def test_execution_switch_and_acceptance_path_do_not_change_0b_identity(configur
     configuration["C2"]["pilot_enabled"] = True
     configuration["C2"]["training_enabled"] = True
     configuration["C1"]["extraction"]["enabled"] = True
+    configuration["C0"]["hidden_pilots"]["enabled"] = True
     assert acceptance.evaluation_identity() == before
 
 
 @pytest.mark.parametrize("change", ["checkpoint", "seed", "pca", "classes", "encoder",
-                                    "c1_extraction_layer", "c1_pca_grid"])
+                                    "c1_extraction_layer", "c1_pca_grid", "c0_hidden_sample"])
 def test_untested_recipes_invalidate_0b_identity(configuration, change):
     before = acceptance.evaluation_identity()
     if change == "checkpoint":
@@ -66,6 +67,8 @@ def test_untested_recipes_invalidate_0b_identity(configuration, change):
         configuration["C1"]["extraction"]["layers"]["middle"] = 11
     elif change == "c1_pca_grid":
         configuration["C1"]["arms"]["views"]["joint"]["pca_components"] = 32
+    elif change == "c0_hidden_sample":
+        configuration["C0"]["hidden_pilots"]["requests_per_view"] = 4
     else:
         configuration["feature_creation/embedding_models"]["models"]["e5_small_v2"]["revision"] = (
             "other"

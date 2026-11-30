@@ -8,7 +8,7 @@ per dataset the five-fold mean gives the raw gain and its share of the baseline'
 bootstrap interval over datasets, and win/tie/loss counts use a fixed tie band. Headline
 metrics are fixed (binary ROC-AUC, multiclass macro one-vs-rest ROC-AUC, regression R2).
 
-B3 adds label-free dataset properties (including decision redundancy), exploratory
+B4 adds label-free dataset properties (including decision redundancy), exploratory
 model-level relations (n = selected decision models), text-column refit importance and a
 leave-one-dataset-out (LODO) rule that predicts each dataset's gain in advance. The rule runs
 on three nested input sets (owner decision 23-11-2026): label-free properties only ("should I
@@ -89,6 +89,11 @@ def headline(folds: pd.DataFrame) -> pd.DataFrame:
 PAIR_KEYS = ["dataset_id", "task_type", "model_id", "checkpoint_id", "split_id", "outer_fold"]
 
 
+def validate_outer_folds(folds: pd.Series) -> None:
+    if not folds.isin(range(5)).all():
+        raise ValueError("Expected outer folds numbered 0 to 4")
+
+
 def validate_fold_identities(head: pd.DataFrame, *, extra=()) -> None:
     """Require one split per dataset and one checkpoint per predictor at a given size/draw."""
     if head.empty:
@@ -100,8 +105,7 @@ def validate_fold_identities(head: pd.DataFrame, *, extra=()) -> None:
     for column, by in identities:
         if head[column].isna().any() or head.groupby(by, dropna=False)[column].nunique().gt(1).any():
             raise ValueError(f"Cannot compare folds with missing or different {column} identities")
-    if not head.outer_fold.isin(range(5)).all():
-        raise ValueError("Expected outer folds numbered 0 to 4")
+    validate_outer_folds(head.outer_fold)
 
 
 def fold_gains(rows: pd.DataFrame, baseline: pd.DataFrame | None = None, *, extra_keys=()) -> pd.DataFrame:
@@ -125,6 +129,7 @@ def dataset_gains(paired: pd.DataFrame, extra_keys=()) -> pd.DataFrame:
     if paired.empty:
         return pd.DataFrame(columns=[*keys, "augmented", "baseline", "raw_gain", "fold_variance",
                                      "folds", "headroom", "headroom_share", "family"])
+    validate_outer_folds(paired.outer_fold)
     identity = [c for c in ("split_id", "checkpoint_id", "pairing_identity") if c in paired]
     mixed = paired.groupby(keys, dropna=False)[identity].nunique(dropna=False).gt(1).any(axis=1)
     if mixed.any():

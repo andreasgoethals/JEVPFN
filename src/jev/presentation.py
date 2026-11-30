@@ -17,31 +17,32 @@ def show_request(request):
     task = body["state"]["task"]
     question = body["questions"]["semantic"]
     escape = html.escape
-    text = "".join(
-        f"<h4>{escape(column)} · {len(str(value)):,} characters</h4>"
-        f"<blockquote>{escape(str(value)[:650])}{' … [display excerpt]' if len(str(value)) > 650 else ''}</blockquote>"
+    # Keep real column names, lengths, task wording and options in public notebooks.
+    # Row text remains in its source dataset and frozen request store.
+    body["state"]["text"] = {
+        column: f"[Source text omitted: {len(value):,} characters]"
         for column, value in body["state"]["text"].items()
-    )
+    }
     feature = {
         "noul": "One numeric feature: P(positive class), between 0 and 1.",
         "choice": "K numeric features: one probability for each target class. They sum to 1.",
-        "score": "One main numeric feature: Σ direction × P(direction), between −4 and +4. Retain all nine probabilities.",
+        "score": "Nine numeric features: the probabilities of the ordered evidence levels from −4 to +4.",
     }[question["type"]]
     display(
         HTML(
             f"<h3>{escape(origin['dataset_id'])} · {escape(origin['representation'])}</h3>"
             f"<p><b>Source row:</b> {escape(str(origin['row_id']))} · <b>Target name:</b> {escape(str(task['target']))}</p>"
-            + text
             + f"<p><b>Fixed question:</b> {escape(question['instructions'])}</p>"
             + f"<p><b>Output:</b> {feature} This preview performs no inference.</p>"
-            + "<details><summary>Complete API body, including answer options</summary><pre>"
+            + "<details><summary>Request structure, frozen question and answer options (row text omitted)</summary><pre>"
             + escape(json.dumps(body, ensure_ascii=False, indent=2))
             + "</pre></details>"
         )
     )
     record(
-        {"origin": origin, "api_body": body, "expected_feature_schema": feature},
-        "Actual request example — no API call",
+        {"dataset": origin["dataset_id"], "view": origin["representation"], "api_body_without_row_text": body,
+         "expected_feature_schema": feature},
+        "Frozen request with text lengths",
     )
 
 

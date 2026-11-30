@@ -18,11 +18,173 @@ pooled proper-score skill (log loss or RPS) belongs to A2, where the export prov
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 
 N_BOOT = 2000
 SEED = 0
+
+
+def replay_pilot_table(receipts):
+    """One row per saved native pilot attempt. Historical receipts may lack an archive comparison."""
+    from src.utils.serialization import digest
+
+    rows = []
+    for path in sorted(receipts):
+        body = json.loads(path.read_text(encoding="utf-8"))
+        design = body["design"]
+        sample = {int(n): item for n, item in body["sample"].items()}
+        if (design.get("pilot") is not True or digest(design) != path.stem
+                or digest(sample) != design["sample"] or digest(body["decision_settings"]) != design["settings"]):
+            raise ValueError(f"Inconsistent native pilot identity in {path.name}")
+        comparison = body.get("extraction_comparison") or {}
+        delta = comparison.get("max_abs_difference")
+        if comparison:
+            checked, exact = comparison["checked"], comparison["exact"]
+            if (type(checked) is not int or type(exact) is not int or not 0 <= exact <= checked <= len(sample)
+                    or delta is None or not np.isfinite(delta) or not 0 <= delta <= 1
+                    or comparison.get("passed") is not (checked == len(sample) and delta <= design["parity_tolerance"])):
+                raise ValueError(f"Inconsistent archived probability comparison in {path.name}")
+        rows.append({"provider": design["provider"], "dataset": design["dataset"], "receipt": path.stem,
+                     "experiment code": design["experiment_code"], "configuration": design["config"],
+                     "question bank": design["source"], "runtime": design["settings"],
+                     "completed": body.get("completed") is True, "original requests": len(sample),
+                     "unmeasured variants": sum(c["count"] for c in body["counts"] if c["status"] != "measured"),
+                     "archive comparison": ("unavailable" if not comparison else
+                                            "passed" if comparison.get("passed") is True else "outside tolerance"),
+                     "max difference (pp)": None if delta is None else 100 * delta})
+    table = pd.DataFrame(rows)
+    if not table.empty and table.receipt.duplicated().any():
+        raise ValueError("Duplicate native pilot receipt")
+    return table
+
+
+def replay_pilot_coverage(attempts):
+    """Count dataset cells within one code/configuration, keeping conflicting revisions visible."""
+    keys = ["experiment code", "configuration", "provider"]
+    rows = []
+    for identity, group in attempts.groupby(keys, sort=True):
+        cells = group.groupby("dataset")
+        singles = group[group.dataset.isin(cells.size().loc[lambda size: size.eq(1)].index)]
+        rows.append(dict(zip(keys, identity, strict=True)) | {
+            "datasets with receipts": len(cells),
+            "multiple revisions": cells.size().gt(1).sum(),
+            "archive matched": singles["completed"].where(singles["archive comparison"].eq("passed"), False).sum(),
+            "outside tolerance": singles["archive comparison"].eq("outside tolerance").sum(),
+            "no comparison": singles["archive comparison"].eq("unavailable").sum(),
+            "datasets with unmeasured variants": singles["unmeasured variants"].gt(0).sum(),
+        })
+    return pd.DataFrame(rows)
+
+
+def _batch_sample(provider, dataset, extraction, pilots, targets):
+    """Link diagnostic input numbers to one frozen bank and exact archived request keys."""
+    import sqlite3
+    from contextlib import closing
+
+    from src.evaluation.portable_features import portable_path
+    from src.jev.inputs import iter_prepared_inputs, prepared_request
+    from src.utils import paths
+    from src.utils.serialization import digest
+
+    bank = paths.dataset_question_path(dataset)
+    store = portable_path(dataset)
+    if not bank.is_file() or not store.is_file():
+        return None
+    with closing(sqlite3.connect(store.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        manifests = [m for raw, in db.execute("SELECT manifest_json FROM feature_artifacts")
+                     if (m := json.loads(raw)["identity"])["provider"] == provider
+                     and m["representation"] == "per_column" and m["settings_sha256"] == extraction]
+    if len(manifests) != 1:
+        raise ValueError(f"Ambiguous archived batch settings for {provider} on {dataset}")
+    manifest = manifests[0]
+    if not pilots:
+        return None
+    old = {key: manifest[key] for key in pilots[0]["decision_settings"]}
+    if digest(old) != extraction:
+        raise ValueError("Archived pilot settings differ from the batch plan")
+    with closing(sqlite3.connect(bank.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        available = {r[0] for r in db.execute("SELECT input_set_id FROM input_sets")}
+    linked = set()
+    # The feature manifest's question-bank fingerprint and the prepared SQLite input-set
+    # ID identify different objects. Exact payload bytes + extraction settings identify a call.
+    for source in {p["design"]["source"] for p in pilots} & available:
+        selected = [r for r in pilots if r["design"]["source"] == source]
+        for rec in iter_prepared_inputs(bank, input_set_id=source, input_numbers=list(targets)):
+            n = rec["input_no"]
+            if not any(r["sample"].get(str(n), {}).get("key") == rec["payload_sha256"] for r in selected):
+                continue
+            request = prepared_request(rec, settings=old, provenance={})
+            if targets[n] == request.cache_key:
+                linked.add(n)
+    return linked
+
+
+def batch_parity_table(result_paths, pilot_paths):
+    """Report one row per native diagnostic job using only intersecting archived request identities."""
+    from src.utils.serialization import digest
+
+    pilots = {}
+    for path in pilot_paths:
+        r = json.loads(path.read_text(encoding="utf-8"))
+        d = r["design"]
+        if d["pilot"] and digest(d) == path.stem:
+            pilots.setdefault((d["provider"], d["dataset"], d["settings"]), []).append(r)
+    summary = []
+    for path in sorted(result_paths):
+        result = json.loads(path.read_text(encoding="utf-8"))
+        provider = result["provider"]
+        plan = json.loads(path.with_name(provider + "_batches.json").read_text(encoding="utf-8"))
+        if result["plan"] != digest(plan) or plan["provider"] != provider:
+            raise ValueError("Historical-batch diagnostic does not match its saved plan")
+        items = pd.DataFrame(result["items"])
+        if items.empty or items.duplicated(["dataset", "input_no"]).any():
+            raise ValueError("Missing or repeated historical-batch target")
+        matched = []
+        for ds, observations in items.groupby("dataset"):
+            cell = plan["datasets"][ds]
+            targets = {v["number"]: k for k, v in cell["targets"].items()}
+            if len(targets) != len(cell["targets"]) or not set(observations.input_no) <= targets.keys():
+                raise ValueError("Unexpected historical-batch target in native diagnostic")
+            linked = _batch_sample(provider, ds, cell["settings"],
+                                   pilots.get((provider, ds, result["settings"]), []), targets)
+            if linked is None:
+                continue
+            for row in observations.itertuples():
+                candidates = cell["targets"][targets[row.input_no]]["batch_candidates"]
+                if (len(candidates) != 1 or row.batch_candidates != 1 or len(candidates[0]) != row.archived_batch_size
+                        or targets[row.input_no] not in candidates[0]):
+                    raise ValueError("Historical-batch diagnostic has an ambiguous batch")
+            matched.append(observations[observations.input_no.isin(linked)])
+        compared = pd.concat(matched) if matched else items.iloc[:0]
+        measures = compared[["old_vs_single", "single_vs_repeat", "old_vs_batch"]]
+        if not np.isfinite(measures).all().all() or not ((measures >= 0) & (measures <= 1)).all().all():
+            raise ValueError("Invalid probability difference in historical-batch diagnostic")
+        summary.append({"provider": provider, "job": result["job"], "plan": result["plan"],
+                        "diagnostic requests": len(items), "linked requests": len(compared),
+                        "linked datasets": compared.dataset.nunique(),
+                        "archived batch sizes": ", ".join(map(str, sorted(compared.archived_batch_size.unique()))),
+                        "exact in archived batch": compared.old_vs_batch.eq(0).sum(),
+                        "max single gap (pp)": 100 * compared.old_vs_single.max(),
+                        "max batch gap (pp)": 100 * compared.old_vs_batch.max(),
+                        "max repeat gap (pp)": 100 * compared.single_vs_repeat.max()})
+    return pd.DataFrame(summary)
+
+
+def original_parity_table(report):
+    """Summarize one dated archive diagnostic; sample sizes count original requests."""
+    body = json.loads(report.read_text(encoding="utf-8"))
+    rows = pd.DataFrame(body["comparisons"])
+    if (rows.empty or rows.duplicated(["provider", "dataset"]).any()
+            or not np.isfinite(rows.max_delta).all() or not rows.max_delta.between(0, 1).all()
+            or not rows.n.gt(0).all() or not rows.exact.between(0, rows.n).all()):
+        raise ValueError("Invalid modelâ€“dataset cells in replay parity diagnostic")
+    table = rows.groupby("provider").agg(datasets=("dataset", "size"), requests=("n", "sum"),
+                                         exact=("exact", "sum"), largest=("max_delta", "max"))
+    table["largest difference (pp)"] = 100 * table.pop("largest")
+    return table.reset_index()
 CLASSIFICATION = ("binary_classification", "multiclass_classification")
 #: A1 strip metrics: (export table, column) and the task families each one covers.
 A1_METRICS = {
@@ -198,21 +360,21 @@ def geometry_by_dataset(comparisons: pd.DataFrame) -> pd.DataFrame:
     if comparisons.empty:
         return pd.DataFrame(columns=columns)
     frame = comparisons.copy()
+    keys = ["dataset", "encoder", "provider"]
+    if frame.duplicated([*keys, "field"]).any():
+        raise ValueError("Duplicate geometry result for a dataset, text field, encoder and decision model")
     for column in ("spearman", "null_mean", "neighbour_overlap", "chance_overlap"):
         if column not in frame:
             frame[column] = np.nan
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
     frame["measured"] = frame.status.eq("measured") if "status" in frame else frame.spearman.notna()
-    measured = frame[frame.measured]
-    out = (measured.groupby(["dataset", "encoder", "provider"], sort=False)
-           [["spearman", "null_mean", "neighbour_overlap", "chance_overlap"]].mean())
-    out["fields"] = measured.groupby(["dataset", "encoder", "provider"], sort=False).size()
-    out = out.reset_index()
-    undefined = (frame[~frame.measured].groupby(["dataset", "encoder", "provider"]).size()
-                 .rename("undefined_fields").reset_index())
-    out = out.merge(undefined, how="left", on=["dataset", "encoder", "provider"])
-    out["undefined_fields"] = out.undefined_fields.fillna(0).astype(int)
-    return out[columns]
+    metrics = ["spearman", "null_mean", "neighbour_overlap", "chance_overlap"]
+    frame.loc[~frame.measured, metrics] = np.nan
+    groups = frame.groupby(keys, sort=False)
+    out = groups[metrics].mean()
+    out["fields"] = groups.measured.sum()
+    out["undefined_fields"] = groups.size() - out["fields"]
+    return out.reset_index()[columns]
 
 
 def geometry_summary(comparisons: pd.DataFrame, metric: str = "spearman", **bootstrap) -> pd.DataFrame:
@@ -232,6 +394,8 @@ def encoder_reference_summary(references: pd.DataFrame, metric: str = "spearman"
     if references.empty or metric not in references:
         return pd.DataFrame(columns=columns)
     frame = references.copy()
+    if frame.duplicated(["dataset", "field", "left_encoder", "right_encoder"]).any():
+        raise ValueError("Duplicate encoder reference for a dataset and text field")
     frame[metric] = pd.to_numeric(frame[metric], errors="coerce")
     per = frame.dropna(subset=[metric]).groupby(["left_encoder", "right_encoder", "dataset"])[metric].mean()
     out = per.groupby(["left_encoder", "right_encoder"]).agg(datasets="size", mean="mean").reset_index()

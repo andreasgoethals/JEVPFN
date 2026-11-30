@@ -106,11 +106,13 @@ def validate_splits(dataset, specification):
         raise ValueError("Split belongs to another dataset version")
     expected = set(range(len(dataset.frame)))
     tests = []
-    # B4 (owner-approved, 20 November 2026): an explicit, recorded training-row subsample
+    # B5 (owner-approved, 20 November 2026): an explicit, recorded training-row subsample
     # of the shared outer folds; test rows are unchanged. Never a silent cap.
     subsample = body.get("subsample")
     for fold in body["folds"]:
         train, test = fold["train"], fold["test"]
+        if any(type(i) is not int and not isinstance(i, np.integer) for positions in (train, test) for i in positions):
+            raise ValueError("Outer folds require integer row positions")
         covered = set(train) | set(test)
         if (
             len(train) != len(set(train))
@@ -207,6 +209,7 @@ def evaluate_cv(
     validate_splits(dataset, specification)
     if phase not in {
         "0",
+        "B0",
         "B1",
         "B2",
         "B3",

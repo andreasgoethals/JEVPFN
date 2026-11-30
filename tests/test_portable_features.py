@@ -11,7 +11,7 @@ from src.jev.merge import ARTIFACT_SQL
 from src.utils.serialization import digest, file_sha256
 
 
-def bundle(tmp_path, provider, version="first"):
+def bundle(tmp_path, provider, version="first", *, feature_bytes=b"x"):
     db_path = tmp_path / f"{provider}-{version}.sqlite3"
     artifacts = []
     with closing(sqlite3.connect(db_path)) as db, db:
@@ -22,7 +22,7 @@ def bundle(tmp_path, provider, version="first"):
             identity = {"dataset_id": "fixture", "provider": provider, "representation": rep, "version": version}
             aid = digest(identity)
             manifest = {"identity": identity, "artifact_id": aid, "row_count": 1, "feature_columns": []}
-            db.execute("INSERT INTO feature_artifacts VALUES (?,?,?,?)", (aid, json.dumps(manifest), b"x", b"y"))
+            db.execute("INSERT INTO feature_artifacts VALUES (?,?,?,?)", (aid, json.dumps(manifest), feature_bytes, b"y"))
             artifacts.append(aid)
     path = db_path.with_suffix(".zip")
     with zipfile.ZipFile(path, "w") as archive:
@@ -46,6 +46,14 @@ def test_portable_import_can_add_a_verified_provider_without_dropping_or_mixing_
     second = bundle(tmp_path, "decision3")
     conflicting = bundle(tmp_path, "decision3", version="different")
     portable_features.import_bundle(first, file_sha256(first))
+    refresh = tmp_path / "refresh"
+    refresh.mkdir()
+    changed = bundle(refresh, "liquid", feature_bytes=b"different")
+    installed = root / "fixture.sqlite3"
+    before = file_sha256(installed)
+    with pytest.raises(ValueError, match="Conflicting portable records"):
+        portable_features.import_bundle(changed, file_sha256(changed))
+    assert file_sha256(installed) == before
     with pytest.raises(ValueError, match="would drop"):
         portable_features.import_bundle(second, file_sha256(second))
     for _ in range(2):

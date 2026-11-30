@@ -3,12 +3,14 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.data.loaders import load_catalog
 from src.evaluation.campaign import benchmark_plan
 from src.evaluation.endpoints import HEADLINES
 from src.evaluation.features import DECISION_FEATURE_SETS
+from src.evaluation.group_b import validate_outer_folds
 from src.utils import paths
 from src.utils.config import load_yaml
 
@@ -33,7 +35,10 @@ def planned_coverage(folds, phase):
         if "view" not in observed:
             observed["view"] = "main"
         observed["view"] = observed["view"].fillna("main")
-        observed["defined"] = observed.value.notna()
+        validate_outer_folds(observed.outer_fold)
+        if observed.duplicated(["arm_id", "outer_fold"]).any():
+            raise ValueError("Duplicate headline record within a fold")
+        observed["defined"] = np.isfinite(observed.value.to_numpy(dtype=float, na_value=np.nan))
         by_arm = observed.groupby(RECIPE + ["arm_id"], dropna=False).agg(
             outer_folds=("outer_fold", "nunique"), defined_folds=("defined", "sum")
         ).reset_index()
@@ -59,14 +64,13 @@ def headline_summary(folds):
     if folds.empty:
         return pd.DataFrame(columns=IDENTITY + ["metric", "mean", "descriptive_fold_sd", "defined_folds"])
     table = folds[folds.metric.eq(folds.task_type.map(HEADLINES))]
+    validate_outer_folds(table.outer_fold)
     if table.duplicated(["arm_id", "outer_fold", "metric"]).any():
         raise ValueError("Duplicate headline record within a fold")
-    complete = table.groupby("arm_id").outer_fold.transform(lambda x: set(x) == set(range(5)))
-    return table.loc[complete].groupby(IDENTITY + ["metric"], dropna=False).value.agg(
+    finite = np.isfinite(table.value.to_numpy(dtype=float, na_value=np.nan))
+    return table.loc[finite].groupby(IDENTITY + ["metric"], dropna=False, observed=True).value.agg(
         mean="mean", descriptive_fold_sd="std", defined_folds="count"
     ).reset_index().loc[lambda x: x.defined_folds.eq(5)]
-
-
 
 
 def artifact_coverage():

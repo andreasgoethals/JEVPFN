@@ -606,7 +606,11 @@ def representations(*exports: dict) -> dict:
     for name in dict.fromkeys(k for e in present for k in e):
         parts = [e[name] for e in present if isinstance(e.get(name), pd.DataFrame) and not e[name].empty]
         if parts:
-            combined[name] = pd.concat(parts, ignore_index=True).drop_duplicates().reset_index(drop=True)
+            columns = list(dict.fromkeys(column for part in parts for column in part.columns))
+            # Some recorded quantities only apply to one representation. Infer their
+            # dtype from observed values, and retain even wholly unmeasured columns.
+            data = pd.concat([p.dropna(axis=1, how="all") for p in parts], ignore_index=True)
+            combined[name] = data.reindex(columns=columns).drop_duplicates().reset_index(drop=True)
         else:
             combined[name] = next(e[name] for e in present if name in e)
     return combined

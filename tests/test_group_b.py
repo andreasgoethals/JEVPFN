@@ -306,8 +306,23 @@ def test_b4_subsamples_are_nested_stratified_and_keep_test_rows():
         source = {"data_identity": "x"}
 
     validate_splits(Dataset(), specs[128])
+    for invalid in (True, 1.0):
+        bad = {**parent, "folds": [{"train": f["train"],
+                                  "test": [invalid if r == 1 else r for r in f["test"]]} for f in folds]}
+        bad["split_id"] = digest({k: v for k, v in bad.items() if k != "split_id"})
+        with pytest.raises(ValueError, match="integer row positions"):
+            validate_splits(Dataset(), bad)
     regression = data_efficiency.subsample_specification(parent, None, 64, 0, seed=9)
     assert all(len(f["train"]) == 64 for f in regression["folds"])
+    for size, draw in ((0, 0), (-1, 0), (True, 0), (16, -1)):
+        with pytest.raises(ValueError, match="training size"):
+            data_efficiency.subsample_specification(parent, labels, size, draw, seed=9)
+    corrupt = {**parent, "folds": [dict(train=folds[0]["train"], test=folds[0]["train"][:len(folds[0]["test"])])]}
+    with pytest.raises(ValueError, match="checksum"):
+        data_efficiency.subsample_specification(corrupt, labels, 16, 0, seed=9)
+    corrupt["split_id"] = digest({k: v for k, v in corrupt.items() if k != "split_id"})
+    with pytest.raises(ValueError, match="partition"):
+        data_efficiency.subsample_specification(corrupt, labels, 16, 0, seed=9)
 
 
 def test_b4_fixed_dataset_sets_draws_and_grid():

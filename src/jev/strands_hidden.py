@@ -403,7 +403,7 @@ def finalize(dataset_id: str) -> dict:
         return _finalize(dataset_id)
 
 
-def _finalize(dataset_id):
+def _finalize(dataset_id, *, qualified_settings=None):
     folder = store_dir(dataset_id)
     identity, _, summary, matrix, joint = input_plan(dataset_id)
     planned = np.unique(matrix[matrix >= 0]).tolist()
@@ -430,6 +430,10 @@ def _finalize(dataset_id):
     head_hash = file_sha256(folder / HEAD)
     if recipe["head_sha256"] != head_hash:
         raise ValueError(f"{dataset_id}: released head changed after extraction")
+    if qualified_settings is None:
+        _require_hidden_pilots(recipe["settings_sha256"], load_yaml("C0")["hidden_pilots"], extraction)
+    elif qualified_settings != recipe["settings_sha256"]:
+        raise ValueError("Hidden-state finalization uses a different qualified runtime")
     contracts = {"status": "passed", "requests": len(expected), "input_numbers": expected,
                  "max_abs_difference": max(checks.values()), "tolerance": tolerance}
     body = {
@@ -489,23 +493,129 @@ def vector_frame(dataset, *, view: str, position: str, layer: int) -> pd.DataFra
 # ------------------------------------------------------------------ extraction (B200)
 
 
-def extract(dataset_id: str, *, execute=False, limit: int | None = None) -> dict:
+def pilot_inputs(matrix, slots, limit):
+    """Deterministically cover both views; a deduplicated request can cover both."""
+    if type(limit) is not int or not 1 <= limit <= 500:
+        raise ValueError("Hidden-state pilot requires 1–500 requests per view")
+    selected = {}
+    for view in ("per_column", "joint"):
+        positions = [i for i, slot in enumerate(slots) if slot["representation"] == view]
+        numbers = np.unique(matrix[:, positions])
+        numbers = numbers[numbers >= 0]
+        if not len(numbers):
+            raise ValueError(f"Hidden-state pilot has no {view} inputs")
+        indices = np.linspace(0, len(numbers) - 1, min(limit, len(numbers)), dtype=int)
+        selected[view] = numbers[indices].tolist()
+    return selected
+
+
+def _pilot_paths(dataset_id):
+    folder = paths.group_c_dir("C0", "hidden_pilots", dataset_id)
+    receipt = paths.manifests_dir("C0") / "hidden_pilot" / f"{dataset_id}.json"
+    return folder, receipt
+
+
+def _pilot_readback(folder, recipe, planned, joint, tolerance, option_width, expected_kind):
+    """Reopen the same SQLite schema production uses, including its stored probability bytes."""
+    store = folder / STORE
+    with closing(_connect(store, readonly=True)) as db:
+        saved_recipe, = db.execute("SELECT value FROM meta WHERE key='recipe'").fetchone()
+        if (json.loads(saved_recipe) != recipe
+                or db.execute("PRAGMA quick_check").fetchall() != [("ok",)]):
+            raise ValueError("Hidden-state pilot store failed recipe or integrity checks")
+        data = db.execute("SELECT * FROM vectors ORDER BY input_no").fetchall()
+        checks = dict(db.execute("SELECT input_no,max_abs_difference FROM engine_checks"))
+    if {row[0] for row in data} != planned or set(checks) != planned:
+        raise ValueError("Hidden-state pilot did not save and compare every planned request")
+    hidden = recipe["hidden_size"]
+    for number, kind, width, tokens, raw_positions, block, options, scores, deviation, checksum in data:
+        p = np.frombuffer(scores, dtype="<f4")
+        keys = None if options is None else np.frombuffer(options, dtype="<f2")
+        positions = json.loads(raw_positions)
+        offsets = [positions["state_end"], positions["question_end"], *positions["options"], positions["answer"]]
+        if (
+            kind != expected_kind
+            or width != option_width or p.shape != (option_width,)
+            or not np.isfinite(p).all() or np.any(p < 0) or not np.isclose(p.sum(), 1, rtol=0, atol=1e-5)
+            or positions["tokens"] != tokens or len(positions["options"]) != option_width
+            or any(type(offset) is not int for offset in offsets)
+            or offsets != sorted(set(offsets)) or offsets[0] < 0 or offsets[-1] != tokens - 1
+            or len(block) != len(BLOCK) * hidden * 2 or not np.isfinite(np.frombuffer(block, dtype="<f2")).all()
+            or (keys is None) != (number not in joint)
+            or keys is not None and (len(keys) != option_width * hidden or not np.isfinite(keys).all())
+            or not 0 <= deviation <= tolerance or not 0 <= checks[number] <= tolerance
+            or hashlib.sha256(block + (options or b"") + scores).hexdigest() != checksum
+        ):
+            raise ValueError("Saved hidden-state pilot vector, option keys or runtime comparison differs")
+    return max(checks.values())
+
+
+def _require_hidden_pilots(settings_id, spec, extraction):
+    source = file_sha256(Path(__file__))
+    if not spec["datasets"]:
+        raise ValueError("C1 requires registered C0 hidden-state pilot datasets")
+    for dataset_id in spec["datasets"]:
+        folder, receipt = _pilot_paths(dataset_id)
+        if not receipt.is_file():
+            raise ValueError(f"C1 requires a passing C0 hidden-state pilot for {dataset_id}")
+        report = json.loads(receipt.read_text(encoding="utf-8"))
+        views = report.get("checked_inputs", {})
+        if (set(views) != {"per_column", "joint"}
+                or any(not items or len(items) > spec["requests_per_view"] for items in views.values())
+                or len(set().union(*views.values())) != report.get("stored")
+                or report.get("planned") != report.get("stored")):
+            raise ValueError(f"Incomplete C0 hidden-state pilot for {dataset_id}")
+        bank, bank_recipe, _, matrix, joint = input_plan(dataset_id)
+        if views != pilot_inputs(matrix, bank_recipe["slots"], spec["requests_per_view"]):
+            raise ValueError(f"Incomplete or substituted C0 request sample for {dataset_id}")
+        if (
+            report.get("status") != "passed" or report.get("dataset_id") != dataset_id
+            or report.get("input_set_id") != bank or report.get("settings_sha256") != settings_id
+            or not str(report.get("job_id", "")).isdigit()
+            or report.get("code_sha256") != source
+            or report.get("requests_per_view") != spec["requests_per_view"]
+            or report.get("probability_tolerance") != extraction["probability_tolerance"]
+            or set(report.get("files", {})) != {STORE, HEAD}
+            or any(not (folder / name).is_file() or file_sha256(folder / name) != checksum
+                   for name, checksum in report["files"].items())
+        ):
+            raise ValueError(f"C0 hidden-state pilot differs from current C1 inputs or runtime for {dataset_id}")
+        with closing(_connect(folder / STORE, readonly=True)) as db:
+            stored_recipe = json.loads(db.execute("SELECT value FROM meta WHERE key='recipe'").fetchone()[0])
+        if (stored_recipe.get("input_set_id") != bank or stored_recipe.get("dataset_id") != dataset_id
+                or stored_recipe.get("settings_sha256") != settings_id or stored_recipe.get("pilot_inputs") != views
+                or stored_recipe.get("head_sha256") != report["files"][HEAD] or stored_recipe.get("code_sha256") != source):
+            raise ValueError("C0 SQLite recipe differs from its pilot receipt")
+        task = load_yaml("dataset_semantics")["datasets"][dataset_id]["task_type"]
+        kind = {"binary_classification": "noul", "multiclass_classification": "choice", "regression": "score"}[task]
+        worst = _pilot_readback(folder, stored_recipe, set().union(*views.values()), joint,
+                                extraction["probability_tolerance"], option_count(dataset_id), kind)
+        if report.get("max_engine_difference") != worst:
+            raise ValueError("Reported C0 probability difference differs from the stored measurements")
+
+
+def extract(dataset_id: str, *, execute=False, limit: int | None = None, pilot=False) -> dict:
     """Resumable B200 extraction for one dataset. ``limit`` bounds a pilot (no manifest)."""
     cfg = config()
     extraction = cfg["extraction"]
-    if not execute or extraction["enabled"] is not True:
-        raise RuntimeError("C1 extraction is disabled; enable representations.extraction and pass --execute")
+    pilot_spec = load_yaml("C0")["hidden_pilots"]
+    if pilot and (dataset_id not in pilot_spec["datasets"] or limit is not None):
+        raise ValueError("Use a registered C0 hidden-state pilot dataset without --limit")
+    enabled = pilot_spec["enabled"] if pilot else extraction["enabled"]
+    if not execute or enabled is not True:
+        raise RuntimeError(f"{'C0 hidden-state pilot' if pilot else 'C1 extraction'} is disabled")
     if not paths.on_vsc() or not os.environ.get("SLURM_JOB_ID"):
         raise RuntimeError("C1 extraction runs only inside a VSC B200 allocation")
     if (os.environ.get("SLURM_CLUSTER_NAME"), os.environ.get("SLURM_JOB_PARTITION")) != ("mindwell", "gpu_b200"):
         raise RuntimeError("C1 extraction requires Mindwell gpu_b200")
     if limit is not None and limit < 1:
         raise ValueError("A pilot limit must be positive")
-    with file_lock(store_dir(dataset_id) / ".extraction.lock"):
-        return _extract(dataset_id, extraction, limit)
+    folder = _pilot_paths(dataset_id)[0] if pilot else store_dir(dataset_id)
+    with file_lock(folder / ".extraction.lock"):
+        return _extract(dataset_id, extraction, limit, folder, pilot_spec, pilot=pilot)
 
 
-def _extract(dataset_id, extraction, limit):
+def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     from src.evaluation.design import decision_versions
     from src.jev.self_hosted import SelfHostedClient, inference_environment
 
@@ -528,7 +638,12 @@ def _extract(dataset_id, extraction, limit):
     if layers != extraction["num_hidden_layers"]:
         raise ValueError(f"Strands torso has {layers} layers, not {extraction['num_hidden_layers']}")
     hidden = int(model.hidden_size(model.torso))
-    folder = store_dir(dataset_id)
+    settings_id = digest(client.settings)
+    sampled = None
+    if pilot:
+        sampled = pilot_inputs(matrix, recipe_inputs["slots"], pilot_spec["requests_per_view"])
+    elif limit is None:
+        _require_hidden_pilots(settings_id, pilot_spec, extraction)
     folder.mkdir(parents=True, exist_ok=True)
     head_state = {k: v.detach().float().cpu().numpy() for k, v in model.head.state_dict().items()}
     head_meta = {"temperature": float(model.config.temperature),
@@ -540,13 +655,18 @@ def _extract(dataset_id, extraction, limit):
         raise ValueError("Saved head differs from the loaded Strands head")
     recipe = {
         "schema": SCHEMA, "dataset_id": dataset_id, "input_set_id": identity,
-        "settings_sha256": digest(client.settings), "checkpoint": client.settings["request_configuration"]["checkpoint_sha256"],
+        "settings_sha256": settings_id, "checkpoint": client.settings["request_configuration"]["checkpoint_sha256"],
         "model": client.settings["model"], "decision_model": producer,
         "hidden_size": hidden, "num_hidden_layers": layers,
         "positions": list(POSITIONS), "layers": list(LAYERS), "block": [list(b) for b in BLOCK],
         "option_ends": "joint_inputs_layer_24", "dtype": "float16",
         "head_sha256": file_sha256(folder / HEAD), "code_sha256": file_sha256(Path(__file__)),
     }
+    if sampled is not None:
+        recipe["pilot_inputs"] = sampled
+        planned = set().union(*sampled.values())
+    else:
+        planned = None
     store = folder / STORE
     if store.exists():
         with closing(_connect(store, readonly=True)) as db:
@@ -554,15 +674,17 @@ def _extract(dataset_id, extraction, limit):
             if not saved or json.loads(saved[0]) != recipe:
                 raise ValueError("Existing hidden-state inputs belong to another recipe")
     done = done_inputs(store)
-    check_ids = set(np.unique(matrix[matrix >= 0])[:extraction["engine_check_requests"]].tolist())
+    check_ids = (planned if pilot else
+                 set(np.unique(matrix[matrix >= 0])[:extraction["engine_check_requests"]].tolist()))
     tolerance = extraction["probability_tolerance"]
     backend = engine.tok.backend_tokenizer
     backend.no_padding()
     backend.no_truncation()
     pending, checks, started, new = [], [], time.perf_counter(), 0
-    log = paths.logs_dir("C1") / "strands_hidden" / f"{dataset_id}_{os.environ['SLURM_JOB_ID']}.log"
+    log = paths.logs_dir("C0" if pilot else "C1") / "strands_hidden" / f"{dataset_id}_{os.environ['SLURM_JOB_ID']}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    for record in iter_prepared_inputs(paths.dataset_question_path(dataset_id), input_set_id=identity):
+    for record in iter_prepared_inputs(paths.dataset_question_path(dataset_id), input_set_id=identity,
+                                       input_numbers=planned):
         number = record["input_no"]
         if number in done:
             continue
@@ -624,13 +746,34 @@ def _extract(dataset_id, extraction, limit):
     if pending:
         write_records(store, recipe, pending, checks)
     report = {"dataset_id": dataset_id, "new_inputs": new, "stored": len(done) + new,
-              "planned": summary["unique_inputs"], "seconds": time.perf_counter() - started,
+              "planned": len(planned) if pilot else summary["unique_inputs"],
+              "seconds": time.perf_counter() - started,
               "peak_gpu_allocated_bytes": torch.cuda.max_memory_allocated(),
               "job_id": os.environ.get("SLURM_JOB_ID")}
     with log.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(report) + "\n")
-    if limit is None:
-        report["manifest"] = _finalize(dataset_id)["artifact_id"]
+    if pilot:
+        task = load_yaml("dataset_semantics")["datasets"][dataset_id]["task_type"]
+        kind = {"binary_classification": "noul", "multiclass_classification": "choice",
+                "regression": "score"}[task]
+        worst = _pilot_readback(folder, recipe, planned, joint, tolerance, option_count(dataset_id), kind)
+        report.update(status="passed", input_set_id=identity, settings_sha256=settings_id,
+                      code_sha256=recipe["code_sha256"], requests_per_view=pilot_spec["requests_per_view"],
+                      probability_tolerance=tolerance, checked_inputs=sampled, max_engine_difference=worst,
+                      files={name: file_sha256(folder / name) for name in (STORE, HEAD)})
+        receipt = _pilot_paths(dataset_id)[1]
+        if receipt.is_file():
+            previous = json.loads(receipt.read_text(encoding="utf-8"))
+            if all(previous.get(key) == report[key] for key in (
+                "status", "input_set_id", "settings_sha256", "code_sha256", "checked_inputs", "files",
+                "probability_tolerance", "requests_per_view",
+            )):
+                if new != 0:
+                    raise ValueError("A sealed hidden-state pilot unexpectedly required new inference")
+                return previous
+        write_json(receipt, report)
+    elif limit is None:
+        report["manifest"] = _finalize(dataset_id, qualified_settings=settings_id)["artifact_id"]
     return report
 
 
@@ -640,14 +783,15 @@ def main():
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--finalize", action="store_true")
     parser.add_argument("--estimate", action="store_true")
-    parser.add_argument("--limit", type=int, help="pilot: at most this many new inputs, no manifest")
+    parser.add_argument("--limit", type=int, help="development: at most this many new inputs, no manifest")
+    parser.add_argument("--pilot", action="store_true", help="run an isolated C0 hidden-state qualification")
     args = parser.parse_args()
     if args.estimate:
         print(storage_estimate().to_string(index=False))
     elif args.finalize:
         print(json.dumps(finalize(args.dataset), indent=2))
     elif args.execute:
-        print(json.dumps(extract(args.dataset, execute=True, limit=args.limit), indent=2))
+        print(json.dumps(extract(args.dataset, execute=True, limit=args.limit, pilot=args.pilot), indent=2))
     else:
         print("C1 extraction prepared; pass --estimate, or --dataset D --execute in a B200 job.")
 

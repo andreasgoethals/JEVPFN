@@ -65,6 +65,13 @@ def test_replay_is_fresh_and_resume_keeps_only_completed_trials(request, monkeyp
     assert n == 1 + sum(count for (v, s), count in counts.items() if s == "measured")
     assert robust.run(ds, "strands", pilot=True, acceptance=None, client=client) == report
     assert len(calls) == n
+    from src.evaluation.robustness_export import request_links
+
+    links = request_links(saved["path"], result["design"]["source"], result["sample"])
+    assert set(links.input_no) == set(map(int, result["sample"]))
+    result["sample"][next(iter(result["sample"]))]["key"] = "wrong request"
+    with pytest.raises(ValueError, match="frozen question bank"):
+        request_links(saved["path"], result["design"]["source"], result["sample"])
 
 
 def test_option_alignment_and_replay_ties(monkeypatch):

@@ -49,7 +49,7 @@ def extraction_figure(workload, rates, *, jev_charges=None):
         if row.kind == "hosted":
             note = "hosted API" + (f" · \\${jev_charges:.2f} charged" if jev_charges is not None else "")
         elif pd.isna(row.inference_gpu_hours):
-            note = "no local timing manifest"
+            note = "no measured inference"
         else:
             if pd.notna(row.distinct_requests) and row.distinct_requests > 0:
                 percent = 100 * row.timed_requests / row.distinct_requests
@@ -90,8 +90,24 @@ def extraction_figure(workload, rates, *, jev_charges=None):
         caption.append("Open circles divide successful Slurm job time, including overhead, by the "
                        "audited workload in thousands of inputs.")
     caption.append("The right panel shows total recorded inference GPU-hours. Percentages compare "
-                   "the number of input items in local timing records with the audited number of "
+                   "successful input executions with the audited number of "
                    "distinct inputs. Completion is tracked separately in the feature inventory.")
+    coverage = workload.attrs.get("timing_coverage")
+    if coverage:
+        if coverage["native_journals"]:
+            caption.append(f'{coverage["native_journals"]} verified native run journals supply these measurements, '
+                           f'including {coverage["native_journals_without_final_summary"]} without a final summary.')
+            if coverage["native_journals_revising_final_summary"]:
+                caption.append(f'For {coverage["native_journals_revising_final_summary"]} runs, the verified journal '
+                               'updates the available finalized summary.')
+            if coverage["additional_finalized_summaries"]:
+                caption.append(f'{coverage["additional_finalized_summaries"]} later or separate finalized runs are also included.')
+        else:
+            caption.append(f'The {coverage["additional_finalized_summaries"]} available finalized summaries cover only '
+                           'runs with a saved summary. Interrupted work may be absent.')
+        if coverage["mixed_summary_cells_without_success_time"]:
+            caption.append("Some finalized entries pooled failed and successful batches. Only their attempted totals are recoverable.")
+    caption.append("Repeated successful executions count each time they consumed compute.")
     if len(requests) == 1:
         caption.append(f"The decision-model workload is {int(requests[0]):,} distinct requests per model.")
     if len(texts) == 1:

@@ -1,0 +1,24 @@
+#!/bin/bash -l
+#SBATCH --job-name=jevpfn-A2-replay
+#SBATCH --account=lp_verbekelab
+#SBATCH --clusters=mindwell
+#SBATCH --partition=gpu_b200
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=14
+#SBATCH --gpus-per-node=1
+#SBATCH --time=12:00:00
+#SBATCH --output="output_JEVPFN/A/A2/logs/%x_%j.log"
+#SBATCH --error="output_JEVPFN/A/A2/logs/%x_%j.log"
+set -euo pipefail
+cd "${VSC_DATA:?}/JEVPFN"
+provider="${1:?Pass an open-weight provider}"
+dataset="${2:?Pass the dataset ID}"
+review="${3:?Pass the reviewed acceptance file}"
+[[ -r "$review" ]] || { echo 'The replay acceptance file is unreadable.' >&2; exit 2; }
+source scripts/storage_environment.sh
+export JEVPFN_PHASE=A2 JEVPFN_STORAGE_MODE=a2_replay JEVPFN_PROVIDER="$provider" JEVPFN_CONDA_ENV="$provider"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+source scripts/slurm/_provider_memory.sh
+source scripts/slurm/_activate_env.sh
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.cluster.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.evaluation.robustness --provider "$provider" --dataset "$dataset" --acceptance "$review"

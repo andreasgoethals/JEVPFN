@@ -983,7 +983,7 @@ def stage(runtime, *, datasets=None):
             # otherwise it would refit them and conflict when publishing back.
             # B4 text-column refits, B5 training-size curves, C1 and C2 write their own
             # fold stores and must be restored too (22-11-2026).
-            evaluation_phases = ("0", "B1", "B2", "B3",
+            evaluation_phases = ("0", "B0", "B1", "B2", "B3",
                                  "B6", "synthesis", "regression_readout", "B4",
                                  "B5", "C1", "C2")
             for folder in sorted(

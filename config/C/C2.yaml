@@ -71,7 +71,8 @@ recipe:
 pilot:
   dataset: smallest_selected_dataset_per_task_type
   fold: 0
-  # One epoch of each cross-fit part; pilot products have a separate publication directory.
+  # Two epochs exercise validation-based checkpoint selection in every cross-fit part.
+  epochs: 2
   train_rows: 256
   test_rows: 64
   seed: 20261120

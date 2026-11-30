@@ -98,6 +98,10 @@ def evaluation_identity():
             for name, cfg in load_yaml("feature_creation/embedding_models")["models"].items()
         },
     }
+    hidden_pilots = body["downstream_contracts"]["C0"]["hidden_pilots"]
+    body["downstream_contracts"]["C0"]["hidden_pilots"] = {
+        key: value for key, value in hidden_pilots.items() if key != "enabled"
+    }
     # C1 can start after the core B0 review. Keep its extraction recipe bound
     # when the owner turns on the separate producer.
     c1 = body["group_b_c"]["C1"]

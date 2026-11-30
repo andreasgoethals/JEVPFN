@@ -167,7 +167,7 @@ def write_plan(body):
             raise ValueError("The selected B0 reviews qualify different linear predictor images")
         if control_id and linear_ids == {control_id}:
             environment = "JEVPFN"
-    output_phase = "0" if body["profile_fold"] else body["phase"]
+    output_phase = "B0" if body["profile_fold"] else body["phase"]
     logs = paths.logs_dir(output_phase)
     logs.mkdir(parents=True, exist_ok=True)
     route = body["route"]

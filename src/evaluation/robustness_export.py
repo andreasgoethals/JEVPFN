@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+from collections import Counter
 from contextlib import closing
 from itertools import product
 from pathlib import Path, PureWindowsPath
@@ -128,8 +129,22 @@ def _selected_runs(root, *, roster, release_evidence):
             status = "inconsistent_settings"
         elif any(settings.get(k) != pin[k] for k in ("model", "version")):
             status = "other_release"
-        elif known_hash and known_hash != fingerprint:
+        elif design.get("a0_review_sha256") or (known_hash and known_hash != fingerprint):
             status = "different_settings"
+            bridge = body.get("extraction_comparison") or {}
+            if (design.get("extraction_settings") == known_hash and design.get("a0_review_sha256")
+                    and bridge.get("extraction_settings") == known_hash and bridge.get("passed") is True
+                    and bridge.get("checked", 0) > 0 and bridge["checked"] == len(body.get("sample", {}))
+                    and bridge["max_abs_difference"] <= design["parity_tolerance"]):
+                from src.evaluation import replay_evidence
+                from src.utils.structure import recorded_output_path
+
+                approval = recorded_output_path(body["a0_review"])
+                if file_sha256(approval) != design["a0_review_sha256"]:
+                    raise ValueError("Scientific A2 review differs from the recorded approval")
+                replay_evidence.approved_pilots(approval, provider, design, replay_evidence.qualifying_inputs(provider),
+                                               known_hash)
+                status = "reviewed_replay_parity"
         else:
             status = "recorded_settings"
         if release_evidence is not None:
@@ -140,7 +155,7 @@ def _selected_runs(root, *, roster, release_evidence):
                 "recorded_version": named.get("version"), "selected_model": pin["model"],
                 "selected_version": pin["version"],
             })
-        if status not in {"recorded_settings", "matched_legacy_settings"}:
+        if status not in {"recorded_settings", "matched_legacy_settings", "reviewed_replay_parity"}:
             continue
         identity = design["dataset"], provider
         if identity in seen:
@@ -154,23 +169,111 @@ def stored_results(store: Path) -> dict[int, dict[str, dict]]:
         rows = db.execute("SELECT input_no,variant,data FROM results").fetchall()
     found: dict[int, dict[str, dict]] = {}
     for number, variant, data in rows:
-        found.setdefault(int(number), {})[variant] = json.loads(data)
+        group = found.setdefault(number, {})
+        if type(number) is not int or variant in group:
+            raise ValueError("Invalid or duplicated stored replay identity")
+        group[variant] = json.loads(data)
     return found
 
 
-def request_links(question_path: Path, input_set_id: str, numbers) -> pd.DataFrame:
+def _verify_trials(body, trials, *, task, class_count=None):
+    """Reconcile the scientific receipt with the per-presentation SQLite evidence."""
+    from src.evaluation import replay_batches
+    from src.evaluation.robustness import effect
+
+    sample = {int(n): entry for n, entry in body["sample"].items()}
+    if (not sample or len(sample) != len(body["sample"]) or set(sample) != set(trials)
+            or digest(sample) != body["design"]["sample"]):
+        raise ValueError("Stored results differ from the frozen request sample")
+    counts = Counter()
+    changes = {}
+    paired = {}
+    contexts = replay_batches.verify_receipt(body)
+    expected_width = {"binary_classification": 2, "regression": REGRESSION_LEVELS}.get(task, class_count)
+    for number, variants in trials.items():
+        planned = sample[number]["variants"]
+        if set(planned) != set(variants) or len(planned) != len(variants) or "original" not in variants:
+            raise ValueError("Stored presentations differ from the frozen variants for a request")
+        original = variants["original"]
+        ref = np.asarray(original["probabilities"], dtype=float)
+        if ref.ndim != 1 or ref.size < 2 or (expected_width is not None and ref.size != expected_width):
+            raise ValueError("Invalid original replay probability width")
+        paired[number] = {}
+        for name, item in variants.items():
+            if item.get("batch_context_sha256") != contexts.get(number):
+                raise ValueError("Stored presentation differs from its historical batch context")
+            status = item["status"]
+            counts[name, status] += 1
+            same_input = item["native"] == original["native"]
+            if status == "canonicalized_by_runtime" and name == "field_order" and same_input:
+                continue
+            if status != "measured" or same_input != (name == "original" or name in REPEATS):
+                raise ValueError("Stored replay status disagrees with the observed native input")
+            probs = np.asarray(item["probabilities"], dtype=float)
+            if (probs.shape != ref.shape or not np.isfinite(probs).all()
+                    or (probs < 0).any() or (probs > 1).any() or abs(probs.sum() - 1) > 1.01e-5):
+                raise ValueError("Invalid stored replay probabilities")
+            if name == "original":
+                continue
+            measured = effect(ref, probs, task == "regression")
+            recorded = item["effect"]
+            if (measured["flip"] is not recorded["flip"]
+                    or not _same_summary({k: v for k, v in measured.items() if k != "flip"}, recorded)):
+                raise ValueError("Stored replay effect differs from its paired probabilities")
+            changes.setdefault(name, []).append(measured)
+            paired[number][name] = measured["tv"]
+    declared = {(c["variant"], c["status"]): c["count"] for c in body["counts"]}
+    if declared != counts or len(declared) != len(body["counts"]) or set(changes) != set(body["effects"]):
+        raise ValueError("Replay coverage differs from the observed trials")
+    for name, items in changes.items():
+        summary = body["effects"][name]
+        tv = [v["tv"] for v in items]
+        flips = [v["flip"] for v in items if v["flip"] is not None]
+        signed = np.array([v["signed"] for v in items])
+        expected = dict(measured=len(items), mean_tv=np.mean(tv), median_tv=np.median(tv),
+                        mean_signed=signed.mean(axis=0), mean_absolute_shift=np.abs(signed).mean(axis=0),
+                        unique_argmax_pairs=len(flips), flip_rate=np.mean(flips) if flips else None)
+        if task == "regression":
+            expected.update({key: np.mean([v[key] for v in items]) for key in ("mean_change", "variance_change")})
+        if not _same_summary(expected, summary):
+            raise ValueError("Replay summary differs from the paired probabilities")
+    contrasts = body.get("replay_contrasts", {})
+    if set(contrasts) != changes.keys() - set(REPEATS):
+        raise ValueError("Incomplete replay-noise contrasts")
+    for name, row in contrasts.items():
+        excess = [values[name] - (values["repeat_1"] + values["repeat_2"]) / 2
+                  for values in paired.values() if {name, *REPEATS} <= values.keys()]
+        if not _same_summary(dict(matched_requests=len(excess), excess_tv=np.mean(excess) if excess else None), row):
+            raise ValueError("Replay-noise contrast differs from its paired controls")
+
+
+def _same_summary(expected, actual):
+    return all(key in actual and (actual[key] is None if value is None else
+               actual[key] is not None and np.shape(actual[key]) == np.shape(value)
+               and np.allclose(actual[key], value, rtol=1e-12, atol=1e-14))
+               for key, value in expected.items())
+
+
+def request_links(question_path: Path, input_set_id: str, sample) -> pd.DataFrame:
     """Source rows and request modes (per_column/joint) of sampled distinct requests."""
     from src.jev.inputs import _read_set
 
-    numbers = sorted({int(n) for n in numbers})
+    keys = {int(n): entry["key"] for n, entry in sample.items()}
+    numbers = sorted(keys)
     with closing(sqlite3.connect(Path(question_path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         _, recipe, _, _ = _read_set(db, input_set_id)
         rows = []
         for start in range(0, len(numbers), 500):
             batch = numbers[start:start + 500]
+            placeholders = ",".join("?" for _ in batch)
+            frozen = dict(db.execute(
+                "SELECT input_no,payload_sha256 FROM unique_inputs WHERE input_set_id=? AND input_no IN ("
+                + placeholders + ")", [input_set_id, *batch]))
+            if any(frozen.get(n) != keys[n] for n in batch):
+                raise ValueError("Replay request key differs from the selected frozen question bank")
             rows += db.execute(
                 "SELECT input_no,row_position,slot FROM row_map WHERE input_set_id=? AND input_no IN ("
-                + ",".join("?" for _ in batch) + ")", [input_set_id, *batch]).fetchall()
+                + placeholders + ")", [input_set_id, *batch]).fetchall()
     slots = recipe["slots"]
     return pd.DataFrame([{"input_no": n, "row_position": pos, "mode": slots[slot]["representation"]}
                          for n, pos, slot in rows], columns=["input_no", "row_position", "mode"])
@@ -304,13 +407,15 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
     bins = cfg["averaging"]["calibration_bins"]
     tables = {name: [] for name in COLLECTED}
     targets_cache = {}
+    shared_designs = {}
     for file, body, pin, release_status in _selected_runs(root, roster=roster, release_evidence=tables["release_evidence"]):
         design = body["design"]
         dataset, provider = design["dataset"], design["provider"]
+        paired_design = (design["source"], design["sample"], design["wording"], design["config"])
+        if design["config"] != digest(cfg) or shared_designs.setdefault(dataset, paired_design) != paired_design:
+            raise ValueError("Selected A2 campaigns use different questions, samples or study configurations")
         base = {"dataset": dataset, "provider": provider}
         trials = stored_results(file.with_suffix(".sqlite3"))
-        if set(map(int, body["sample"])) != set(trials):
-            raise ValueError(f"{dataset}/{provider}: stored results differ from the frozen sample")
         reported = set()
         for variants in trials.values():
             for trial in variants.values():
@@ -318,7 +423,7 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
                     continue
                 model, version = trial.get("reported_model"), trial.get("reported_version")
                 if ((model is not None and model != pin["model"]) or (version is not None and version != pin["version"])
-                        or (release_status == "recorded_settings" and
+                        or (release_status in {"recorded_settings", "reviewed_replay_parity"} and
                             (not model or (pin.get("delivery") == "self_hosted" and not version)))):
                     raise ValueError(f"{dataset}/{provider}: stored reply differs from its requested decision release")
                 if model:
@@ -326,7 +431,13 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
         if dataset not in targets_cache:
             targets_cache[dataset] = load_targets(dataset, target_values)
         task, targets = targets_cache[dataset]
-        links = request_links(question_path(dataset), design["source"], trials)
+        _verify_trials(body, trials, task=task,
+                       class_count=len(np.unique(targets)) if task == "multiclass_classification" else None)
+        links = request_links(question_path(dataset), design["source"], body["sample"])
+        if (set(links.input_no) != set(trials) or not links.row_position.between(0, len(targets) - 1).all()
+                or not links["mode"].isin(["per_column", "joint"]).all()
+                or links.loc[links["mode"] == "joint", "row_position"].duplicated().any()):
+            raise ValueError("Incomplete or invalid source-row links for the frozen replay sample")
         tables["sources"].append({**base, "file": file.name, "json_sha256": file_sha256(file),
                                   "design_sha256": digest(design), "requests": len(trials),
                                   "model": pin["model"], "version": pin["version"],
@@ -404,6 +515,8 @@ def analysis_identity(cfg: dict, cohort=None) -> str:
     return digest({"behavior": settings, "schema": SCHEMA, "cohort": record,
                    "selectors": _release_selectors(record["decision_roster"]),
                    "analysis": code_identity(["src/evaluation/robustness_export.py", "src/evaluation/robustness.py",
+                                              "src/evaluation/replay_batches.py", "src/evaluation/field_presentation.py",
+                                              "src/evaluation/replay_evidence.py",
                                               "src/evaluation/decision_comparison.py", "src/evaluation/zero_shot.py",
                                               "src/evaluation/notebook_evidence.py", "src/evaluation/study_export.py"])})
 

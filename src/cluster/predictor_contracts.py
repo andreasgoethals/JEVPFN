@@ -213,7 +213,7 @@ def run(model, *, execute=False):
         settings["threads"], int(os.environ.get("SLURM_CPUS_PER_TASK", settings["threads"]))
     )
     if model == "tabstar":
-        settings["output_phase"] = "0"
+        settings["output_phase"] = "B0"
     run_id = f"predictor_{model}_{uuid4().hex}"
     manifest = paths.phase_path("B0", "manifests") / f"{run_id}.json"
     report = {
@@ -224,6 +224,7 @@ def run(model, *, execute=False):
         "full_dataset_profile": False,
         "embedding_vectors": "synthetic_interface_fixtures_not_real_E5_encoding",
         "contract_version": CONTRACT_VERSION,
+        "storage_phase": "B0",
         "job_id": os.environ.get("SLURM_JOB_ID"),
         "cluster": os.environ.get("SLURM_CLUSTER_NAME"),
     }
@@ -265,7 +266,7 @@ def run(model, *, execute=False):
                     "synthetic_vectors": components is not None,
                 },
                 allow_model_runs=True,
-                phase="0",
+                phase="B0",
                 estimator_settings=settings,
                 feature_artifact_ids=[],
                 device=settings["device"],
@@ -318,6 +319,7 @@ def run(model, *, execute=False):
 def verify_published_fixtures(report):
     """Verify immutable fold markers, predictions and held-out identities on durable PROJECT."""
     from src.evaluation.metrics import classification_metrics, regression_metrics
+    from src.evaluation.qualification import profile_storage_phase
     from src.evaluation.store import RecordRef, completed, database, read_predictions, readonly
 
     if paths.on_vsc() and paths.staging_override() != paths.durable_project_override():
@@ -328,7 +330,8 @@ def verify_published_fixtures(report):
         data = datasets[task, case["classes"]]
         split = shared_splits(data)
         dataset_id = data.metadata.dataset_id
-        db = database(dataset_id, "0")
+        phase = profile_storage_phase(report)
+        db = database(dataset_id, phase)
         expected = {(i, role) for i in range(len(split["folds"])) for role in
                     (("outer_test", "inner_oof_binary_threshold") if task == "binary_classification"
                      else ("outer_test",))}
@@ -350,7 +353,10 @@ def verify_published_fixtures(report):
                     marker = conn.execute("SELECT recipe FROM folds WHERE id=?", (recipe_id,)).fetchone()
                 if not marker or digest(recipe := json.loads(marker[0])) != recipe_id:
                     raise ValueError("B0 fixture lacks a current completed fold")
-                marker_records[recipe_id] = set(completed(recipe, "0"))
+                saved_marker = completed(recipe, phase)
+                if saved_marker is None:
+                    raise ValueError("B0 fixture is missing its completed fold marker")
+                marker_records[recipe_id] = set(saved_marker)
             if ref not in marker_records[recipe_id]:
                 raise ValueError("B0 fixture record differs from its completed fold")
             table = read_predictions(ref)

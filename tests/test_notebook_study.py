@@ -68,6 +68,18 @@ def test_headline_summary_never_selects_best_recipe():
         study.headline_summary(pd.concat([fixture_folds(), fixture_folds().iloc[:1]]))
 
 
+def test_nonfinite_or_misnumbered_fold_cannot_complete_a_report():
+    frame = fixture_folds()
+    frame.loc[frame.outer_fold.eq(0), "value"] = np.inf
+    assert study.headline_summary(frame).empty
+    assert study.planned_coverage(frame, "B1").completed.sum() == 0
+    frame.loc[frame.outer_fold.eq(0), "outer_fold"] = 5
+    with pytest.raises(ValueError, match="outer folds"):
+        study.headline_summary(frame)
+    with pytest.raises(ValueError, match="outer folds"):
+        study.planned_coverage(frame, "B1")
+
+
 def test_cross_system_pairing_is_explicit_and_split_bound():
     frame = fixture_folds()
     paired = study.cross_system_contrasts(frame)

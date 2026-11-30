@@ -102,6 +102,13 @@ def test_geometry_summaries_leave_undefined_fields_out():
     assert per.loc["D", "spearman"] == 0.4 and per.loc["D", "undefined_fields"] == 1
     summary = group_a.geometry_summary(comparisons).iloc[0]
     assert summary["mean"] == pytest.approx(0.3) and summary.reference == pytest.approx(0.01)
+    missing = comparisons.iloc[[1]].assign(dataset="F")
+    combined = pd.concat([comparisons, missing], ignore_index=True)
+    per = group_a.geometry_by_dataset(combined).set_index("dataset")
+    assert per.loc["F", ["fields", "undefined_fields"]].tolist() == [0, 1]
+    assert pd.isna(per.loc["F", "spearman"]) and group_a.geometry_summary(combined).iloc[0].datasets == 2
+    with pytest.raises(ValueError, match="Duplicate geometry"):
+        group_a.geometry_by_dataset(pd.concat([combined, missing]))
 
 
 def test_a1_figures_render_from_fixture_exports(a1_values, properties):
@@ -152,7 +159,7 @@ def test_a3_and_synthesis_figures_render(a1_values, properties):
     style.apply()
     a3 = a3_tables()
     _check(list(geometry.geometry_figures(a3["comparisons"], a3["encoder_references"])),
-           ["geometry_distance_correlation", "geometry_neighbour_overlap"])
+           ["global_and_local_geometry"])
     excess = group_a.excess_summary(a2_tables()["mode_effects"])
     table = group_a.model_map_table(a1_values, excess, properties)
     assert set(table.provider) == set(properties.provider) and table.classification_auc.notna().all()

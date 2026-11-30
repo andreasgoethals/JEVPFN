@@ -43,11 +43,31 @@ ARM_KEYS = ["phase", "dataset_id", "model_id", "feature_set", "provider", "view"
 STATUSES = ("complete", "missing", "roster_gap", "excluded", "waiting")
 
 
+def strands_hidden_qualification():
+    from src.utils.config import load_yaml
+
+    spec = load_yaml("C0")["hidden_pilots"]
+    folder = paths.manifests_dir("C0") / "hidden_pilot"
+    rows = []
+    for dataset in spec["datasets"]:
+        item = {"dataset": dataset, "local receipt": "pending", "checked requests": None,
+                "max probability gap": None}
+        path = folder / f"{dataset}.json"
+        if path.is_file():
+            report = json.loads(path.read_text(encoding="utf-8"))
+            if report.get("dataset_id") != dataset:
+                raise ValueError(f"C0 receipt identifies a different hidden-state pilot: {path}")
+            item.update({"local receipt": report["status"], "checked requests": report["stored"],
+                         "max probability gap": report["max_engine_difference"]})
+        rows.append(item)
+    return pd.DataFrame(rows)
+
+
 def strands_qualification():
     """C0 plan and locally recorded measurements. Production checks the signed review on VSC."""
     from src.evaluation import strands_adaptation as adaptation
 
-    folder = paths.manifests_dir("C2") / "adaptation_pilot"
+    folder = paths.manifests_dir("C0") / "adaptation_pilot"
     rows = []
     for task in adaptation.TASK_TYPES:
         dataset = adaptation.smallest_dataset(task)
@@ -137,30 +157,88 @@ def feature_store_status(local: pd.DataFrame | None = None, manifests: pd.DataFr
 
 # ---------------------------------------------------------------- extraction compute
 
-def inference_timings(folder=None) -> pd.DataFrame:
-    """Measured inference wall time per model and dataset from the timing manifests.
+def inference_timings(folder=None, *, journal_report=None) -> pd.DataFrame:
+    """Read successful native inference and attempted work, once per timing run.
 
-    Decision models: ``decision_inference`` items (requests within each batch, excluding
-    cache hits); frozen encoders: ``embedding_batch`` items (distinct texts). One allocated GPU
-    per job, so wall seconds are GPU seconds. Loading, staging and publication are excluded.
+    The compact VSC audit selects one verified journal revision per run. A finalized
+    summary contributes only if its run is outside that snapshot. Cache reuse, model
+    loading and publication are separate activities. No raw timing database is scanned.
     """
+    from collections import Counter
+    from math import isfinite
+    import re
+
     folder = Path(folder or paths.manifests_dir("feature_creation") / "timings")
-    rows = []
-    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+    report_path = Path(journal_report or folder.parent / "compute" / "timing_journal_coverage.json")
+    journals, rows, observed = {}, [], set()
+    manifest_runs = {}
+    statuses = {}
+    if report_path.is_file():
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        journals = report["journals"]
+        statuses = Counter(j["summary_status"] for j in journals.values())
+        if (report["schema"] != "jevpfn.measured_journal_coverage.v1"
+                or not re.fullmatch("[0-9a-f]{64}", report["logical_comparison_sha256"])
+                or statuses != Counter(report["by_run"])):
+            raise ValueError("Inconsistent compact timing journal inventory")
+        for run, journal in journals.items():
+            if not re.fullmatch("[0-9a-f]{64}", journal["source_sha256"]):
+                raise ValueError(f"Missing timing journal digest for {run}")
+        for item in report["measurements"]:
+            run, stage, dataset = item["run_id"], item["stage"], item["dataset_id"]
+            witness = journals[run]
+            if (any(item[k] != witness[k] for k in ("model", "context", "source_journal", "source_sha256", "summary_status"))
+                    or (run, dataset, stage) in observed):
+                raise ValueError("Conflicting compact timing measurements for one journal revision")
+            observed.add((run, dataset, stage))
+            if stage not in ("decision_inference", "embedding_batch") or not dataset:
+                continue
+            total, ok, failures = item["total_items"], item["successful_items"], item["failures"]
+            seconds, all_seconds = item["successful_wall_seconds"], item["wall_seconds"]
+            if (not 0 <= ok <= total or not 0 <= failures <= item["attempts"]
+                    or any(s is not None and (not isfinite(s) or s < 0) for s in (seconds, all_seconds))
+                    or (all_seconds is not None and seconds is not None and seconds > all_seconds + 1e-7)):
+                raise ValueError("Invalid attempted or successful timing totals")
+            rows.append(_timing_row(item["model"], item["context"], dataset, run, item["source_journal"],
+                                    ok, seconds, total, all_seconds, failures))
+    unresolved = 0
+    for path in sorted(folder.glob("*.json")):
         body = json.loads(path.read_text(encoding="utf-8"))
-        context = body.get("context") or {}
-        name = body.get("name")
-        model = name if name != "embeddings" else _encoder_id(context.get("model"))
-        for stage in body.get("stages", []):
+        run = body.get("run_id", path.stem)
+        if run in journals:
+            continue
+        signature = (body["name"], body.get("context", {}), body["stages"])
+        if run in manifest_runs:
+            if signature != manifest_runs[run]:
+                raise ValueError(f"Conflicting finalized timing summaries for {run}")
+            continue
+        manifest_runs[run] = signature
+        for stage in body["stages"]:
             if stage["stage"] not in ("decision_inference", "embedding_batch") or not stage.get("dataset_id"):
                 continue
-            rows.append({"model_id": model, "kind": "decision" if name != "embeddings" else "encoder",
-                         "dataset_id": stage["dataset_id"],
-                         "requests": stage["items"],
-                         "gpu_seconds": stage.get("wall_seconds"), "job_id": context.get("job_id"),
-                         "source": path.name})
-    return pd.DataFrame(rows, columns=["model_id", "kind", "dataset_id", "requests", "gpu_seconds",
-                                       "job_id", "source"])
+            failures = stage.get("failures", 0)
+            unresolved += bool(failures)
+            # Historical mixed summaries pool successes and failures. Only attempts are recoverable there.
+            rows.append(_timing_row(body["name"], body.get("context", {}), stage["dataset_id"], run, path.name,
+                                    None if failures else stage["items"], None if failures else stage["wall_seconds"],
+                                    stage["items"], stage["wall_seconds"], failures))
+    frame = pd.DataFrame(rows, columns=["model_id", "kind", "dataset_id", "run_id", "requests", "gpu_seconds",
+                                       "attempted_items", "attempted_seconds", "failed_batches", "job_id", "source"])
+    frame.attrs["timing_coverage"] = {"native_journals": len(journals),
+                                      "native_journals_without_final_summary": statuses.get("missing", 0),
+                                      "native_journals_revising_final_summary": statuses.get("different", 0),
+                                      "additional_finalized_summaries": len(manifest_runs),
+                                      "mixed_summary_cells_without_success_time": unresolved,
+                                      "logical_comparison_sha256": report.get("logical_comparison_sha256") if journals else None}
+    return frame
+
+
+def _timing_row(name, context, dataset, run, source, items, seconds, attempted, elapsed, failures):
+    model = _encoder_id(context.get("model")) if name == "embeddings" else name
+    return {"model_id": model, "kind": "encoder" if name == "embeddings" else "decision",
+            "dataset_id": dataset, "run_id": run, "requests": items, "gpu_seconds": seconds,
+            "attempted_items": attempted, "attempted_seconds": elapsed, "failed_batches": failures,
+            "job_id": context.get("job_id"), "source": source}
 
 
 def _encoder_id(model):
@@ -200,6 +278,11 @@ def extraction_workload(timings: pd.DataFrame, *, token_audit=None, ledger=None,
                "inference_gpu_hours": seconds / 3600 if timed else None,
                "inference_gpu_hours_per_1000": seconds / timed * 1000 / 3600 if timed else None,
                "ledger_gpu_hours_per_1000": None, "ledger_status": "not a decision-feature job"}
+        if "attempted_items" in timings:
+            attempts = timings[timings.model_id.eq(model)]
+            row["attempted_items"] = attempts.attempted_items.sum(min_count=1)
+            row["attempted_inference_gpu_hours"] = attempts.attempted_seconds.sum(min_count=1) / 3600
+            row["failed_batches"] = attempts.failed_batches.sum(min_count=1)
         if model in ledger_rates.index:
             rate = ledger_rates.loc[model]
             row.update(ledger_gpu_hours_per_1000=rate.gpu_hours_per_1000_requests,
@@ -209,6 +292,7 @@ def extraction_workload(timings: pd.DataFrame, *, token_audit=None, ledger=None,
     for column in ("distinct_requests", "timed_requests", "inference_gpu_hours",
                    "inference_gpu_hours_per_1000", "ledger_gpu_hours_per_1000"):
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame.attrs.update(timings.attrs)
     return frame
 
 

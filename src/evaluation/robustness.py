@@ -4,13 +4,14 @@ import argparse
 import csv
 import json
 import sqlite3
-from contextlib import closing
+from contextlib import ExitStack, closing
 from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
 
 from src.cluster.freeze import source_hash
+from src.evaluation import field_presentation, replay_batches, replay_evidence
 from src.evaluation.research_questions import random_probe_requests
 from src.jev.inputs import _read_set, iter_prepared_inputs
 from src.jev.provider import response_features
@@ -18,7 +19,7 @@ from src.jev.requests import IntendedRequest
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
-from src.utils.serialization import canonical_json, digest, write_json
+from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
 
 def catalogue():
@@ -210,7 +211,13 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
     limit = min(3, cfg["requests_per_dataset"]) if pilot else cfg["requests_per_dataset"]
     path = paths.dataset_question_path(dataset)
     identity, wording, trials = sample(path, dataset, limit)
-    if not pilot:
+    a0_review = False
+    if not pilot and acceptance:
+        from src.utils.structure import recorded_output_path
+
+        acceptance = recorded_output_path(acceptance)
+        a0_review = not hosted and json.loads(acceptance.read_text(encoding="utf-8")).get("stage") == "A0"
+    if not pilot and not a0_review:
         from src.evaluation.qualification import benchmark_evidence
 
         benchmark_evidence(acceptance, {"phase": "B1", "dataset_id": dataset,
@@ -226,13 +233,23 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
         provider=provider,
         settings=digest(client.settings),
         source=identity,
-        experiment_code=source_hash(Path(__file__)),
+        experiment_code=digest([source_hash(Path(f)) for f in
+                                (__file__, field_presentation.__file__, replay_evidence.__file__,
+                                 replay_batches.__file__)]),
+        parity_tolerance=load_yaml("0/gpu_contracts")["batch_probability_tolerance"],
         wording=digest(wording),
         sample=digest(trials),
         pilot=pilot,
         config=digest(cfg),
     )
-    if not pilot:
+    if a0_review:
+        from src.evaluation.qualification import decision_selector
+
+        extraction_id = decision_selector(load_yaml("B1"), provider, dataset)["settings_sha256"]
+        replay_evidence.approved_pilots(acceptance, provider, design, replay_evidence.qualifying_inputs(provider),
+                                       extraction_id)
+        design.update(extraction_settings=extraction_id, a0_review_sha256=file_sha256(acceptance))
+    elif not pilot:
         from src.evaluation.qualification import decision_selector
 
         selector = decision_selector(load_yaml("B1"), provider, dataset)
@@ -240,6 +257,8 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
             raise ValueError("Robustness settings differ from the frozen RQ2 extractor")
         passed = set()
         for dataset_id in cfg["qualifying_datasets"]:
+            historical = (None if hosted else
+                          decision_selector(load_yaml("B1"), provider, dataset_id)["settings_sha256"])
             with closing(
                 sqlite3.connect(
                     paths.dataset_question_path(dataset_id).resolve().as_uri() + "?mode=ro",
@@ -262,6 +281,8 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                         tested.get(k) == design[k]
                         for k in ("settings", "experiment_code", "config", "provider")
                     )
+                    and (hosted or replay_evidence.native_pilot_matches(
+                        receipt, historical, design["parity_tolerance"]))
                 ):
                     passed.add(dataset_id)
         if passed != set(cfg["qualifying_datasets"]):
@@ -273,7 +294,14 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
     folder = paths.results_dir("robustness", dataset, provider, phase="A0" if pilot else "A2")
     folder.mkdir(parents=True, exist_ok=True)
     store = folder / (digest(design) + ".sqlite3")
-    with file_lock(store.with_suffix(".lock"), timeout=1), closing(sqlite3.connect(store)) as db:
+    with file_lock(store.with_suffix(".lock"), timeout=1), closing(sqlite3.connect(store)) as db, ExitStack() as stack:
+        archive = None
+        deviations = []
+        if not hosted and (not pilot or provider in replay_batches.PROVIDERS
+                           or (pilot and isinstance(client, SelfHostedClient) and paths.on_vsc())):
+            archive = replay_evidence.Archive(stack, dataset, identity, client.settings)
+        batches = (replay_batches.recover(archive, path, identity, dataset, trials, client.settings)
+                   if provider in replay_batches.PROVIDERS else {})
         db.execute(
             "CREATE TABLE IF NOT EXISTS attempts (input_no INTEGER, variant TEXT, status TEXT, detail TEXT)"
         )
@@ -294,15 +322,27 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                 original = json.loads(canonical_json(record["payload"]))
                 reference_input = native_signature(original)
                 reference = None
+                batch = batches.get(n)
+                if batch:
+                    batch.bind(client)
+                context_id = digest(batch.evidence) if batch else None
                 for variant in trials[n]["variants"]:
                     found = db.execute(
                         "SELECT data FROM results WHERE input_no=? AND variant=?", (n, variant)
                     ).fetchone()
                     if found:
                         result = json.loads(found[0])
+                        if result.get("batch_context_sha256") != context_id:
+                            raise ValueError("Saved replay uses a different historical batch context")
                     else:
                         payload = intervene(original, variant, wording)
-                        native = native_signature(payload)
+                        presentation = None
+                        if (variant == "field_order" and not hosted
+                                and getattr(client.counter, "provider", None) in field_presentation.PROVIDERS):
+                            if field_presentation.prepare(client, original).signature != reference_input:
+                                raise ValueError("Ordered-state renderer changes the original native input")
+                            presentation = field_presentation.prepare(client, payload)
+                        native = presentation.signature if presentation else native_signature(payload)
                         if variant == "field_order" and native == reference_input:
                             result = dict(status="canonicalized_by_runtime", native=native)
                         else:
@@ -321,11 +361,14 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                                 "{}",
                             )
                             try:
-                                response = (
-                                    client.evaluate_trial(request, variant)
-                                    if hosted
-                                    else client.evaluate(request)
-                                )
+                                if batch:
+                                    response = batch.evaluate(client, request, presentation)
+                                elif presentation:
+                                    response = presentation.evaluate(client)
+                                elif hosted:
+                                    response = client.evaluate_trial(request, variant)
+                                else:
+                                    response = client.evaluate(request)
                                 probs = readout(request, response, variant)
                             except Exception as exc:
                                 with db:
@@ -341,6 +384,7 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                                 response_sha256=digest(response),
                                 reported_model=response.get("model"),
                                 reported_version=response.get("version"),
+                                input_tokens=response.get("usage", {}).get("input_tokens"),
                             )
                             if variant != "original":
                                 result["effect"] = effect(
@@ -348,6 +392,8 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                                     probs,
                                     payload["question"]["kind"] == "ordered_choice",
                                 )
+                        if batch:
+                            result["batch_context_sha256"] = context_id
                         with db:
                             db.execute(
                                 "INSERT INTO results VALUES(?,?,?)",
@@ -359,6 +405,11 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                             )
                     if variant == "original":
                         reference = result["probabilities"]
+                        if archive is not None:
+                            deviation = archive.compare(record, result)
+                            deviations.append(deviation)
+                            if not pilot and deviation > design["parity_tolerance"]:
+                                raise ValueError("Original replay exceeds the registered extraction parity tolerance")
                     label = (variant, result["status"])
                     counts[label] = counts.get(label, 0) + 1
         if sum(counts.values()) != sum(len(v["variants"]) for v in trials.values()):
@@ -395,11 +446,20 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
         receipt = store.with_suffix(".json")
         if pilot:
             receipt = paths.manifests_dir("A0") / "robustness" / dataset / provider / receipt.name
+        comparison = None
+        if archive:
+            comparison = dict(extraction_settings=archive.fingerprint, changed_settings=archive.changes,
+                              checked=len(deviations), exact=sum(d == 0 for d in deviations),
+                              max_abs_difference=max(deviations),
+                              passed=len(deviations) == len(trials) and max(deviations) <= design["parity_tolerance"])
         return write_json(
             receipt,
             dict(
                 design=design,
                 decision_settings=client.settings,
+                extraction_comparison=comparison,
+                batch_contexts={str(n): b.evidence for n, b in batches.items()},
+                a0_review=str(acceptance) if a0_review else None,
                 completed=True,
                 sample=trials,
                 counts=[dict(variant=v, status=s, count=n) for (v, s), n in counts.items()],

@@ -7,15 +7,16 @@ if [[ "${JEVPFN_STORAGE_MODE:-}" == tar_preparation ]]; then
     export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
     export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
     # Fold-specific immutable bundles publish atomically; Trainer checkpoints use native scratch.
-elif [[ "${JEVPFN_STORAGE_MODE:-}" == a0_pilot ]]; then
+elif [[ "${JEVPFN_STORAGE_MODE:-}" == a0_pilot || "${JEVPFN_STORAGE_MODE:-}" == a2_replay ]]; then
     [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu_b200 &&
-       "${JEVPFN_PHASE:-}" == A0 && "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* ]] || {
-        echo 'A0 replay requires a Mindwell B200 allocation and native GPFS PROJECT.' >&2
+       "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* &&
+       ( "${JEVPFN_STORAGE_MODE}:${JEVPFN_PHASE:-}" == a0_pilot:A0 || "${JEVPFN_STORAGE_MODE}:${JEVPFN_PHASE:-}" == a2_replay:A2 ) ]] || {
+        echo 'Replay requires the matching A0 or A2 phase, Mindwell B200 and native GPFS PROJECT.' >&2
         return 2
     }
     export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
     export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
-    # Replay reads immutable inputs and only writes a locked, dedicated A0 result store.
+    # Each model/dataset replay writes its own locked A0 or A2 database.
 elif [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && ( "${SLURM_JOB_PARTITION:-}" == gpu* || "${JEVPFN_STORAGE_MODE:-}" == scratch_mirror ) ]]; then
     export JEVPFN_STORAGE_MODE=scratch_mirror JEVPFN_RUNTIME_PROFILE=blackwell-cu130
     export JEVPFN_DURABLE_ROOT="${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}"

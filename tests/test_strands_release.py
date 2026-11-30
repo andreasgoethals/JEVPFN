@@ -23,10 +23,11 @@ def hidden_store(tmp_path, monkeypatch):
     joint = set(matrix[:, -1].tolist())
     planned = sorted(matrix.ravel().tolist())
     monkeypatch.setattr(sh, "store_dir", lambda dataset_id: tmp_path)
+    monkeypatch.setattr(sh, "_require_hidden_pilots", lambda *args: None)
     monkeypatch.setattr(sh, "input_plan", lambda dataset_id: (
         "inputs", {}, {"unique_inputs": len(planned)}, matrix, joint))
     (tmp_path / sh.HEAD).write_bytes(b"serialized head")
-    recipe = {"schema": sh.SCHEMA, "dataset_id": "D", "input_set_id": "inputs",
+    recipe = {"schema": sh.SCHEMA, "dataset_id": "D", "input_set_id": "inputs", "settings_sha256": "native",
               "head_sha256": file_sha256(tmp_path / sh.HEAD)}
     positions = {"tokens": 10, "state_end": 1, "question_end": 4, "answer": 9, "options": [5, 6]}
     records = [sh.encode_record(i, "noul", positions, np.ones((6, 4)),
@@ -68,6 +69,80 @@ def test_c1_matching_counts_alone_do_not_qualify_a_store(hidden_store, changed, 
     with pytest.raises(ValueError, match="inputs|reproduction|released head"):
         sh.finalize("D")
     assert not (tmp_path / "manifest.json").exists()
+
+
+def test_c0_hidden_pilot_selects_both_views_and_checks_native_readback(tmp_path):
+    matrix = np.array([[0, -1, 2], [0, 1, 3], [4, 5, 7], [6, 8, 9]])
+    slots = [{"representation": view} for view in ("per_column", "per_column", "joint")]
+    sampled = sh.pilot_inputs(matrix, slots, 2)
+    assert sampled == {"per_column": [0, 8], "joint": [2, 9]}
+    planned = set(sampled["per_column"] + sampled["joint"])
+    joint = set(sampled["joint"])
+    recipe = {"hidden_size": 4, "pilot_inputs": sampled}
+    positions = {"tokens": 40, "state_end": 1, "question_end": 4, "answer": 39, "options": list(range(5, 35))}
+    records = [sh.encode_record(i, "choice", positions, np.ones((6, 4)),
+                                np.ones((30, 4)) if i in joint else None, [1 / 30] * 30, 0.0002)
+               for i in sorted(planned)]
+    store = tmp_path / sh.STORE
+    sh.write_records(store, recipe, records[:2], [(n[0], 0.0001) for n in records[:2]])
+    assert sh.done_inputs(store) == {records[0][0], records[1][0]}
+    with pytest.raises(ValueError, match="every planned request"):
+        sh._pilot_readback(tmp_path, recipe, planned, joint, 0.005, 30, "choice")
+    sh.write_records(store, recipe, records[2:], [(n[0], 0.0001) for n in records[2:]])
+    assert sh._pilot_readback(tmp_path, recipe, planned, joint, 0.005, 30, "choice") == 0.0001
+    with closing(sqlite3.connect(store)) as db, db:
+        db.execute("UPDATE vectors SET positions=? WHERE input_no=2",
+                   (json.dumps(dict(positions, options=[5] * 30)),))
+    with pytest.raises(ValueError, match="pilot vector"):
+        sh._pilot_readback(tmp_path, recipe, planned, joint, 0.005, 30, "choice")
+    with closing(sqlite3.connect(store)) as db, db:
+        db.execute("UPDATE vectors SET positions=? WHERE input_no=2", (json.dumps(positions),))
+    np.testing.assert_array_equal(sh.read_vectors(store, planned, "answer", 24, 4)[0], np.ones(4))
+    assert sh.read_training_vectors(store, joint, 4)[2][1].shape == (30, 4)
+    with closing(sqlite3.connect(store)) as db, db:
+        db.execute("UPDATE vectors SET options=substr(options,1,4) WHERE input_no=2")
+    with pytest.raises(ValueError, match="option keys"):
+        sh._pilot_readback(tmp_path, recipe, planned, joint, 0.005, 30, "choice")
+
+
+def test_c1_hidden_pilot_receipts_are_bound_to_runtime_and_stored_bytes(tmp_path, monkeypatch):
+    ds = "BIN_TEXT_FAKE_JOB_POSTING"
+    folder, receipt = tmp_path, tmp_path / "hidden_pilot.json"
+    monkeypatch.setattr(sh, "_pilot_paths", lambda _: (folder, receipt))
+    slots = [{"representation": v} for v in ("per_column", "joint")]
+    monkeypatch.setattr(sh, "input_plan", lambda _: ("active", {"slots": slots}, {},
+                                                       np.array([[0, 2], [1, 3]]), {2, 3}))
+    spec = {"datasets": [ds], "requests_per_view": 2}
+    extraction = {"probability_tolerance": 0.005}
+    (folder / sh.HEAD).write_bytes(b"checked")
+    views = {"per_column": [0, 1], "joint": [2, 3]}
+    recipe = dict(hidden_size=4, pilot_inputs=views, settings_sha256="native", input_set_id="active",
+                  dataset_id=ds, head_sha256=file_sha256(folder / sh.HEAD), code_sha256=file_sha256(sh.Path(sh.__file__)))
+    positions = dict(tokens=10, state_end=1, question_end=3, options=[4, 6], answer=9)
+    records = [sh.encode_record(i, "noul", positions, np.ones((6, 4)), np.ones((2, 4)) if i >= 2 else None,
+                                [0.4, 0.6], 0.0001) for i in range(4)]
+    sh.write_records(folder / sh.STORE, recipe, records, [(i, 0.0001) for i in range(4)])
+    report = {"status": "passed", "dataset_id": ds, "input_set_id": "active", "max_engine_difference": 0.0001,
+              "settings_sha256": "native", "job_id": "11894573", "requests_per_view": 2,
+              "checked_inputs": {"per_column": [0, 1], "joint": [2, 3]}, "stored": 4, "planned": 4,
+              "probability_tolerance": 0.005, "code_sha256": file_sha256(sh.Path(sh.__file__)),
+              "files": {name: file_sha256(folder / name) for name in (sh.STORE, sh.HEAD)}}
+    with pytest.raises(ValueError, match="requires a passing"):
+        sh._require_hidden_pilots("native", spec, extraction)
+    write_json(receipt, report)
+    sh._require_hidden_pilots("native", spec, extraction)
+    write_json(receipt, dict(report, checked_inputs={"per_column": [0, 3], "joint": [1, 2]}))
+    with pytest.raises(ValueError, match="substituted"):
+        sh._require_hidden_pilots("native", spec, extraction)
+    write_json(receipt, dict(report, stored=3))
+    with pytest.raises(ValueError, match="Incomplete"):
+        sh._require_hidden_pilots("native", spec, extraction)
+    write_json(receipt, report)
+    with pytest.raises(ValueError, match="current C1 inputs or runtime"):
+        sh._require_hidden_pilots("another", spec, extraction)
+    (folder / sh.STORE).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="current C1 inputs or runtime"):
+        sh._require_hidden_pilots("native", spec, extraction)
 
 
 def test_c1_legacy_aggregate_flag_cannot_supply_missing_input_evidence(hidden_store, tmp_path):
@@ -137,8 +212,8 @@ def _dataset(n_train, n_test, *, kind="regression", dataset_id="D"):
     classes = [] if kind == "regression" else list(range(3 if kind == "multiclass_classification" else 2))
     y = np.arange(n_train + n_test, dtype=float) if not classes else np.arange(n_train + n_test) % len(classes)
     dataset = SimpleNamespace(metadata=SimpleNamespace(dataset_id=dataset_id, target="y", fingerprint="schema",
-                                                      task_type=kind, classes=classes),
-                              source={"data_identity": "raw"}, frame=pd.DataFrame({"y": y}))
+                                                      task_type=kind, classes=classes, text_columns=["description"]),
+                              source={"data_identity": "raw"}, frame=pd.DataFrame({"y": y, "description": "text"}))
     return dataset, {"split_id": "outer", "folds": [{"train": list(range(n_train)),
                                                      "test": list(range(n_train, n_train + n_test))}]}
 
@@ -299,6 +374,7 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
     monkeypatch.setattr(sa, "_dataset_split", lambda _: (dataset, outer))
     joint = np.arange(len(dataset.frame))
     joint[[199, 299]] = -1  # missing in both outer partitions
+    dataset.frame.loc[[199, 299], "description"] = [None, "  "]
     lengths = np.arange(1, len(joint) + 1)
     input_id = digest("questions")
     _token_evidence(dataset_id, lengths, input_id)
@@ -335,7 +411,8 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
                 "optimizer_rows": opt.tolist(), "validation_rows": val.tolist(), "held_out_rows": held.tolist(),
                 "best_validation_loss": 0.5, "seconds": 2.0, "peak_gpu_bytes": 100,
                 "history": [{"examples": len(opt), "optimizer_steps": math.ceil(len(opt) / 32),
-                             "validation_loss": 0.5, "train_seconds": 1.0}]}
+                             "validation_loss": 0.5 + i / 2, "train_seconds": 1.0}
+                            for i in range(max_epochs or 1)]}
 
     monkeypatch.setattr(sa, "train_fit", train)
     cfg = {**sa.config(), "pilot_enabled": True}
@@ -347,6 +424,7 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
         sa.pilot(execute=True, task_type=kind, cell=cell)
     report = sa.pilot(execute=True, task_type=kind, cell=cell)
     assert calls == [0, 1, 1, 2] and report["parts"] == 3
+    assert report["epochs_per_part"] == [2, 2, 2] and report["training_seconds"] == 6
     assert report["max_joint_tokens"] == {"train": 280, "test": 360}
     assert (report["train_rows"], report["test_rows"]) == (256, 64)
     dataset, split, recipe, folder, receipt = sa._pilot_inputs(dataset_id, cell)
@@ -387,6 +465,16 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
     with pytest.raises(ValueError, match="changed"):
         sa._qualified_pilot(kind, cell)
     production = sa.bundle_dir(dataset_id, 0, cell)
+    values_file = production / "probabilities.npy"
+    values = np.load(values_file)
+    values[0] = np.roll(np.arange(1, values.shape[1] + 1), 1) / sum(range(1, values.shape[1] + 1))
+    np.save(values_file, values)
+    manifest = json.loads((production / "manifest.json").read_text())
+    manifest["files"]["probabilities.npy"] = file_sha256(values_file)
+    manifest["artifact_id"] = digest({k: v for k, v in manifest.items() if k != "artifact_id"})
+    write_json(production / "manifest.json", manifest)
+    with pytest.raises(ValueError, match="Published probabilities differ"):
+        sa.read_bundle(dataset, outer, 0, cell)
     (production / "fit_1.npy").unlink()
     with pytest.raises(ValueError, match="file missing or changed"):
         sa.read_bundle(dataset, outer, 0, cell)

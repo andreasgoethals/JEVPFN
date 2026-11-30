@@ -97,7 +97,8 @@ def import_bundle(bundle, expected_sha256, *, add_providers=False):
             report["schema"] != "jevpfn.decision-features.v1"
             or not providers
             or set(report["jobs"]) != providers
-            or any(len(set(ids)) != len(expected) for ids in report["jobs"].values())
+            or len(providers) != len(report["providers"])
+            or any(len(ids) != len(expected) or len(set(ids)) != len(ids) for ids in report["jobs"].values())
             or len(datasets) != len(expected)
             or {r["dataset_id"] for r in datasets} != expected
             or len(members) != len(datasets) + 1
@@ -129,11 +130,13 @@ def import_bundle(bundle, expected_sha256, *, add_providers=False):
                     identities = pd.concat([previous, inventory], ignore_index=True).drop_duplicates("artifact_id")
                     if identities.duplicated(["provider", "representation"]).any():
                         raise ValueError("Incoming snapshot would mix versions of an installed provider")
-                    _include_previous_blocks(candidate, destination)
-                    if set(feature_inventory(candidate).artifact_id) != set(identities.artifact_id):
-                        raise ValueError("Portable feature union is incomplete")
                 elif not set(previous.artifact_id) <= set(inventory.artifact_id):
                     raise ValueError("Incoming snapshot would drop previously downloaded artifacts")
+                # Even a full refresh must agree with installed values and preserve
+                # previously verified request digests. Identical IDs only bind the recipe.
+                _include_previous_blocks(candidate, destination)
+                if set(feature_inventory(candidate).artifact_id) != set(previous.artifact_id) | set(inventory.artifact_id):
+                    raise ValueError("Portable feature union is incomplete")
             checked.append((candidate, destination))
         for candidate, destination in checked:
             candidate.replace(destination)

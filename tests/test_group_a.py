@@ -51,6 +51,57 @@ CONTEXT = {"dataset_id": "fixture", "dataset": "Fixture", "representation": "joi
            "text_column": "All text"}
 
 
+def test_a0_separates_generations_and_withholds_ambiguous_dataset_counts(tmp_path):
+    from src.evaluation.group_a import replay_pilot_coverage, replay_pilot_table
+    from src.utils.serialization import digest
+
+    settings = {"provider": "fixture"}
+    sample = {1: {"key": "a", "variants": ["original"]}}
+    paths = []
+    for code, source in [("first", "bank"), ("second", "bank"), ("second", "revised bank")]:
+        design = dict(pilot=True, provider="fixture", dataset="test", experiment_code=code,
+                      config="cfg", settings=digest(settings), source=source, sample=digest(sample), parity_tolerance=0.001)
+        receipt = dict(design=design, decision_settings=settings, completed=True, sample=sample,
+                       counts=[dict(status="measured", count=1)], extraction_comparison=dict(passed=True, checked=1, exact=1, max_abs_difference=0.0))
+        path = tmp_path / (digest(design) + ".json")
+        path.write_text(json.dumps(receipt))
+        paths.append(path)
+    coverage = replay_pilot_coverage(replay_pilot_table(paths)).set_index("experiment code")
+    assert coverage["datasets with receipts"].tolist() == [1, 1]
+    assert coverage["archive matched"].tolist() == [1, 0]
+    assert coverage["multiple revisions"].tolist() == [0, 1]
+    with pytest.raises(ValueError, match="Duplicate native pilot"):
+        replay_pilot_table([paths[0], paths[0]])
+
+
+def test_a0_batch_diagnostic_counts_only_linked_requests(tmp_path, monkeypatch):
+    from src.evaluation import group_a
+    from src.utils.serialization import digest
+
+    plan = {"provider": "tester", "datasets": {"test": {"settings": "old", "targets": {
+        "k1": {"number": 1, "batch_candidates": [["k1", "k2"]]},
+        "k2": {"number": 2, "batch_candidates": [["k1", "k2"]]},
+    }}}}
+    (tmp_path / "tester_batches.json").write_text(json.dumps(plan))
+    def row(i, delta):
+        return dict(dataset="test", input_no=i, archived_batch_size=2, batch_candidates=1,
+                    old_vs_single=0.1, single_vs_repeat=0., old_vs_batch=delta)
+    report = dict(provider="tester", job="17", plan=digest(plan), settings="current",
+                  items=[row(1, 0.5), row(2, 0.)])
+    result = tmp_path / "tester_batch_result.json"
+    result.write_text(json.dumps(report))
+    monkeypatch.setattr(group_a, "_batch_sample", lambda *_: {2})
+    observed, = group_a.batch_parity_table([result], []).to_dict("records")
+    assert observed["diagnostic requests"] == 2 and observed["linked requests"] == 1
+    assert observed["exact in archived batch"] == 1 and observed["max batch gap (pp)"] == 0.
+    result.write_text(json.dumps(report | {"items": [row(2, 0.), row(2, 0.)]}))
+    with pytest.raises(ValueError, match="repeated historical-batch target"):
+        group_a.batch_parity_table([result], [])
+    result.write_text(json.dumps(report | {"plan": "other"}))
+    with pytest.raises(ValueError, match="saved plan"):
+        group_a.batch_parity_table([result], [])
+
+
 # ---------------------------------------------------------------- A1: distances and ties
 
 def test_earth_movers_distance_matches_wasserstein_on_ordered_levels():
@@ -409,9 +460,11 @@ def test_averaged_presentation_quality_uses_joint_rows_and_labels_only_for_scori
 
 def test_robustness_export_collect_reads_completed_stores_only(tmp_path, monkeypatch):
     from src.evaluation.design import decision_versions
+    from src.evaluation.robustness import effect
     from src.utils.serialization import digest
 
     pin, = decision_versions(["kev"])
+    cfg = {"averaging": {"calibration_bins": 10}}
     settings = {k: pin[k] for k in ("provider", "model", "version")}
     monkeypatch.setattr(robustness_export, "_release_selectors", lambda _: {
         "kev": {**pin, "settings_sha256": digest(settings)},
@@ -420,23 +473,31 @@ def test_robustness_export_collect_reads_completed_stores_only(tmp_path, monkeyp
     def store(dataset, provider, pilot):
         folder = tmp_path / dataset / provider
         folder.mkdir(parents=True)
-        trials = {n: {v: _measured([0.3 + 0.01 * n, 0.7 - 0.01 * n]) for v in
+        trials = {n: {v: _measured([0.30, 0.70] if v == "original" else
+                                    [0.32, 0.68] if v.startswith("para") else [0.31, 0.69]) for v in
                       ("original", "repeat_1", "repeat_2", *robustness_export.WORDINGS[1:])} for n in range(6)}
         for n in trials:
             for v in trials[n]:
-                trials[n][v].update(reported_model=pin["model"], reported_version=pin["version"])
+                trials[n][v].update(reported_model=pin["model"], reported_version=pin["version"],
+                                    native=digest([n, v if v.startswith("para") else "original"]))
                 if v != "original":
-                    trials[n][v]["effect"] = {"tv": 0.01 * (v.startswith("para") + 1), "flip": False}
+                    trials[n][v]["effect"] = effect(trials[n]["original"]["probabilities"],
+                                                    trials[n][v]["probabilities"], False)
         with sqlite3.connect(folder / "run.sqlite3") as db:
             db.execute("CREATE TABLE results (input_no INTEGER, variant TEXT, data TEXT)")
             db.executemany("INSERT INTO results VALUES (?,?,?)",
                            [(n, v, json.dumps(d)) for n, item in trials.items() for v, d in item.items()])
+        sample = {n: {"variants": list(vs), "key": digest(n)} for n, vs in trials.items()}
+        vs = list(trials[0])
         body = {"design": {"dataset": dataset, "provider": provider, "pilot": pilot, "source": "set",
+                           "sample": digest(sample), "wording": "reviewed", "config": digest(cfg),
                            "settings": digest(settings)}, "decision_settings": settings,
-                "completed": True, "sample": {str(n): {} for n in trials},
-                "counts": [{"variant": "original", "status": "measured", "count": 6}],
-                "effects": {"paraphrase_1": {"measured": 6, "mean_tv": 0.02}},
-                "replay_contrasts": {"paraphrase_1": {"matched_requests": 6, "excess_tv": 0.01}}}
+                "completed": True, "sample": sample,
+                "counts": [{"variant": v, "status": "measured", "count": 6} for v in vs],
+                "effects": {v: dict(measured=6, mean_tv=d, median_tv=d, unique_argmax_pairs=6, flip_rate=0,
+                                    mean_signed=[d, -d], mean_absolute_shift=[d, d])
+                            for v in vs[1:] for d in [trials[0][v]["effect"]["tv"]]},
+                "replay_contrasts": {v: {"matched_requests": 6, "excess_tv": 0.01} for v in vs if v.startswith("para")}}
         (folder / "run.json").write_text(json.dumps(body))
 
     store("D1", "kev", pilot=False)
@@ -462,10 +523,28 @@ def test_robustness_export_collect_reads_completed_stores_only(tmp_path, monkeyp
                                                tables=robustness_export.TABLES)
     assert receipt["status"] == "verified_export" and len(frames) == len(robustness_export.TABLES)
 
-    with sqlite3.connect(tmp_path / "D1/kev/run.sqlite3") as db:
+    run = tmp_path / "D1/kev/run.json"
+    body = json.loads(run.read_text())
+    trials = robustness_export.stored_results(run.with_suffix(".sqlite3"))
+    body["effects"]["repeat_1"]["mean_tv"] += 0.01
+    with pytest.raises(ValueError, match="summary differs"):
+        robustness_export._verify_trials(body, trials, task="binary_classification")
+    trials[0]["repeat_1"]["probabilities"] = [0.6, 0.4]
+    with pytest.raises(ValueError, match="effect differs"):
+        robustness_export._verify_trials(body, trials, task="binary_classification")
+    with pytest.raises(ValueError, match="probability width"):
+        robustness_export._verify_trials(body, trials, task="multiclass_classification", class_count=3)
+    with sqlite3.connect(run.with_suffix(".sqlite3")) as db:
         db.execute("UPDATE results SET data=json_set(data, '$.reported_version', 'another-revision') WHERE input_no=0")
     with pytest.raises(ValueError, match="stored reply differs"):
         robustness_export.collect(tmp_path, {"averaging": {"calibration_bins": 10}}, roster=["kev"])
+
+    with sqlite3.connect(tmp_path / "D1/kev/run.sqlite3") as db:
+        db.execute("UPDATE results SET data=json_set(data, '$.reported_version', ?)", (pin["version"],))
+        db.execute("DELETE FROM results WHERE input_no=0 AND variant='repeat_1'")
+    with pytest.raises(ValueError, match="frozen variants"):
+        robustness_export.collect(tmp_path, cfg, roster=["kev"],
+                                  load_targets=lambda *_: ("binary_classification", np.arange(6) % 2))
 
 
 def test_robustness_release_selection_preserves_older_and_unidentified_campaigns(tmp_path, monkeypatch):
@@ -574,6 +653,8 @@ def test_averaging_contrasts_label_the_jensen_gap_guaranteed_and_the_original_co
     assert set(table.presentation) == {"original", "average", "mean_single"}
     assert table.query("presentation == 'mean_single'").versions.eq(4).all()
     summary = study_reports.averaging_quality_summary(table).set_index(["contrast", "metric"])
+    with pytest.raises(ValueError, match="one score per dataset"):
+        study_reports.averaging_quality_summary(pd.concat([table, table.iloc[:1]], ignore_index=True))
     jensen = summary.loc[("average_vs_mean_single", "log_loss")]
     assert bool(jensen.guaranteed) and jensen.improvement >= 0 and jensen.datasets_improved == 2
     assert summary.loc[("average_vs_mean_single", "brier")].improvement >= 0

@@ -74,7 +74,7 @@ def test_tabstar_campaign_pairs_across_output_phases(isolated_output, monkeypatc
     campaign.run_arm(base, allow_model_runs=True, profile=True)
     assert [c["estimator_settings"]["output_phase"] for c in captured] == [
         "B6",
-        "0",
+        "B0",
     ]
     assert captured[0]["checkpoint_id"] == captured[1]["checkpoint_id"]
 

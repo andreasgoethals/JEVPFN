@@ -103,8 +103,10 @@ def averaging_quality_summary(table):
                "reference", "average", "difference", "improvement", "datasets_improved"]
     if table.empty:
         return pd.DataFrame(columns=columns)
-    wide = table.pivot_table(index=["dataset", "provider", "factor", "metric"], columns="presentation",
-                             values="value").reset_index()
+    keys = ["dataset", "provider", "factor", "metric"]
+    if table.duplicated([*keys, "presentation"]).any():
+        raise ValueError("A2 requires one score per dataset, model, factor, metric and presentation")
+    wide = table.pivot(index=keys, columns="presentation", values="value").reset_index()
     out = []
     for contrast, presentation, reference in CONTRASTS:
         if not {presentation, reference} <= set(wide.columns):

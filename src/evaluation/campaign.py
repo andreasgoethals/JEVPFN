@@ -271,7 +271,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
     )
     settings["seed"] = cfg["random_seed"]
     if arm["model"] == "tabstar":
-        settings["output_phase"] = "0" if profile else arm["phase"]
+        settings["output_phase"] = "B0" if profile else arm["phase"]
     settings["code_sha256"] = code_identity(
         [
             "src/evaluation/models.py",
@@ -386,7 +386,10 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
 
     features.attrs["decision_artifact_checksums"] = checksums
     settings["execution_runtime"] = _cached(("runtime",), execution_runtime)
-    specification = parent_specification = shared_splits(dataset, seed=cfg["random_seed"], folds=5)
+    split_key = ("outer_split", dataset.metadata.dataset_id, dataset.source["data_identity"],
+                 dataset.metadata.fingerprint, cfg["random_seed"])
+    specification = parent_specification = _cached(
+        split_key, lambda: shared_splits(dataset, seed=cfg["random_seed"], folds=5), copy_result=False)
     if subsampled:
         from src.evaluation.data_efficiency import subsample_specification
 
@@ -523,7 +526,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
         import torch
 
         synchronize = torch.cuda.synchronize
-    phase = "0" if profile else arm["phase"]
+    phase = "B0" if profile else arm["phase"]
     # Group B (20 November 2026) replaced permutation attribution by B4 text-column refits:
     # no shuffled re-predictions are made (protocol field_attribution.enabled is false).
     fixed_threshold = tar_arm or probe_arm or subsampled or adapted_arm

@@ -1,5 +1,5 @@
-# A0: Group A qualification (formerly the Group A part of B0). Before A1-A3 run on real
-# models, each provider passes the native replay, presentation and geometry pilots below.
+# A0 qualifies Group A. A1 reads archived features. A2 requires native replay and
+# presentation evidence. A3 qualifies its independent CPU geometry path.
 # Hashed into the B0 evaluation identity with the A2 and A3 configs.
 phase: A0
 status: local_contracts_plus_pending_real_gates
@@ -11,6 +11,9 @@ checks:
 - option_permutation_inverse_alignment
 - paired_missingness
 - native_field_order_reaches_model
+- unchanged_ordered_renderer_matches_production_tokens
+- reconstruct_successful_extraction_batch_and_hold_its_other_requests_fixed
+- archived_original_probabilities_and_audited_tokens_if_counter_changed
 - three_fresh_originals_bypass_cache
 - geometry_raw_vectors_same_ordered_text_ids
 - geometry_constant_outputs_undefined_not_zero
@@ -18,7 +21,7 @@ checks:
 native_robustness_qualification:
   script: scripts/slurm/A0_robustness.slurm
   scope: each_qualified_open_weight_provider
-  evidence: frozen_input_ids_and_settings_match_before_scientific_dispatch
+  evidence: reviewed_native_pilots_bound_to_frozen_requests_selected_extractor_and_probability_tolerance
 native_geometry_qualification:
   script: scripts/slurm/A0_geometry.slurm
   entry_point: src.evaluation.geometry_study

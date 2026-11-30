@@ -68,6 +68,7 @@ def test_tar_contrasts_retain_split_pairing_and_exclude_incomplete_folds():
     source = fixture_folds()
     adapted = source[source.phase.eq("B2")].copy()
     adapted["phase"] = "B3"
+    adapted["feature_set"] = "non_text_plus_tar"
     adapted["encoder"] = "e5_small_v2_tar"
     adapted["arm_id"] += "/tar"
     adapted["comparison_id"] += "/tar"
@@ -83,3 +84,23 @@ def test_tar_contrasts_retain_split_pairing_and_exclude_incomplete_folds():
     assert tar_vs_frozen(pd.concat([source, partial])).empty
     with pytest.raises(ValueError, match="Multiple"):
         tar_vs_frozen(pd.concat([source, adapted, adapted]))
+
+    # B2 also contains decision+embedding arms and B3 includes supervised probes.
+    hybrid = source[source.phase.eq("B2")].copy()
+    hybrid["feature_set"] = "non_text_plus_both_plus_frozen_e5"
+    hybrid["arm_id"] += "/hybrid"
+    probe = adapted.copy()
+    probe["feature_set"] = "non_text_plus_supervised_probe"
+    probe["arm_id"] += "/probe"
+    all_arms = pd.concat([source, hybrid, adapted, probe])
+    assert len(tar_vs_frozen(all_arms)) == len(paired)
+    assert len(decision_vs_embedding(all_arms)) == len(decision_vs_embedding(source))
+
+
+def test_contrasts_require_the_five_registered_finite_folds():
+    folds = fixture_folds()
+    folds.loc[folds.encoder.notna() & folds.outer_fold.eq(4), "value"] = float("inf")
+    assert decision_vs_embedding(folds).empty
+    folds.loc[folds.outer_fold.eq(4), "outer_fold"] = 5
+    with pytest.raises(ValueError, match="outer folds"):
+        decision_vs_embedding(folds)

@@ -1,6 +1,6 @@
 research_question: How sensitive are decision probabilities to equivalent presentations?
 status: implemented_requires_provider_pilots
-scientific_dispatch: explicit_reviewed_0b_and_passing_native_pilots
+scientific_dispatch: reviewed_A0_three_native_pilots_or_exact_settings_with_reviewed_B0
 seed: 42
 sampling: uniform_without_replacement
 sampling_unit: distinct_frozen_semantic_request
@@ -8,6 +8,7 @@ requests_per_dataset: 500
 representations: [per_column, joint]
 provider_sample: shared
 baseline: fresh_replay_of_exact_frozen_request
+native_batch_control: original_extraction_companions_order_and_target_position_for_every_presentation
 one_factor_at_a_time: true
 resample_failed_requests: false
 retry_policy: repair_and_retry_same_request_preserve_attempts
@@ -27,6 +28,7 @@ studies:
     requests_per_dataset: 500
     sampling_stream: independent_applicable_sample
     transformation: reverse_fields_only
+    witness: original_native_token_identity_then_ordered_publisher_input
   B4_option_order:
     eligible: multiclass_requests_in_wording_sample
     transformation: reverse_options_only
@@ -61,3 +63,43 @@ averaging:
   calibration_bins: 10
 export: results/robustness/robustness.zip
 lexical_rewordings: false
+
+# These three sampled requests predate, or outlast, a flushed inference timing record.
+# Keep their individual historical evidence and require an exact fresh replay of every
+# original batch member before using that context in scientific interventions.
+native_batch_recovery:
+  glide:
+    BIN_TEXT_FAKE_JOB_POSTING:
+      source: single_request_gpu_contract
+      job: '11815144'
+      producer: 6a47362afb19ec35e26ca57c9160ee49132437872a7162b5c4299ac0d3b348a5
+      settings: 381f93d7bf9e5ae747ccb6789ddf3fb5d571f48ddc52769d25f6b59b59465548
+      bank: 7b5b4b36dcb7e9fae1737d6d092384fafb313909347626bfe34ea5844ebf4266
+      receipts: &glide_contract_receipts
+        - ['0', before_extraction/gpu_contracts/glide_5830b5fc2eae4404b073b48dd474867e.json, c23ea15ac5d5dbf8a0429d006a6a136310a13c8edd9c0e17218552d036709e3c]
+        - ['0', before_extraction/tokens_glide_cf6cd17d6ef0.json, df51f25b614b3ffbef82cd79e0407c370492f86f8524d4ae24d6bdfb1b3e93ef]
+      # Ordered input number, request key, raw response hash, probability vector hash and input tokens.
+      members:
+        - [32001, 21f7101b310fb033aea98300c85f6188d4551e1e5ee2d0fca028501b5173171a, 785e89b179956d6eccc997a076ce0dffca6585d328b7907a23ecccf49e243927, f95977c9689ccc60a7cb0c2ed2eb1f431cffe84781c6e049866f2b7202cbaa5a, 3085]
+    REG_TEXT_BABIES_PRICES:
+      source: single_request_gpu_contract
+      job: '11815144'
+      producer: 6a47362afb19ec35e26ca57c9160ee49132437872a7162b5c4299ac0d3b348a5
+      settings: 381f93d7bf9e5ae747ccb6789ddf3fb5d571f48ddc52769d25f6b59b59465548
+      bank: e2916a682f8f80b17c09b131469afea1655ed61337c2e0e570fec8d49d4af4ad
+      receipts: *glide_contract_receipts
+      members:
+        - [8907, a3e6b8c507f154e6920e8e0abd48929d3732fcd960b614b1fea0b4162749b4a9, 1d757f906e68c10ab47416e7d68731c021888025e19d9e8ab51fee811520c2de, 98767abce2e166703eddc8db335b016add96bf2c9d43601ad60d4d2956d12bfa, 524]
+    REG_TEXT_MONTGOMERY_SALARIES:
+      source: interrupted_ordered_extraction
+      job: '11872125'
+      producer: 757995b921e34159352bd1a2fae2fa34fdfe4d30579261e4802a671fdc4b9d34
+      settings: 7048c781a7f0b8ff977ac40b7f1026c524bc2df5804fe8d20f231d8e670d3801
+      bank: d433dc39f53439d4303f235ffcd78b2e11e7c0583f2ac009d2024a16b0f6e8c1
+      receipts:
+        - [feature_creation, full_extraction/glide_704eabbb2a08446f9229cb2d7c2b65c2.json, 8440f82f207acce1c615f256346810bb31526d5d8e56c9e080c914e968322c2b]
+        - [feature_creation, open_weight_campaign_glide-mammoth-drex_max-knowline-sieve.superseded_20261124T1445.json, 6c09c4e9a5c4649d1e4e75142a276a4d846ea27b399caf04f8626b2d5b5ed6f4]
+        - ['0', completed_revisions/ae49dee2599b5e215c6d7f5759965837bf4661b01ce2f29f899afba51ab88cb7.json, 353809333683dd02766ff5b1f2917de419fa30d6dca4973b8c5341adb3533302]
+      members:
+        - [17012, b44773cd3a84560877067878403d7eefcb96deb77271749339b6b76b673c6668, 1374d51f19fe60086baab156875afd232376df1b7414f4c780943470e6268ad1, 9aa4bd233d914fb55e12de2851fece110e9b91a69d85930abfd8639f753265b5, 443]
+        - [17013, 892a1c863c87c2a82c3e5d86533229608deb348c523e22cc6301066e7bd19156, 5416f6037a9fc793a1a281b79a5c93cf5e57f8ab6ab769671342a5e56301e1d6, 6774dbc43f257672ed6a68a27d394b9d330280e35ac26f92b5ebe95fe31677d5, 483]

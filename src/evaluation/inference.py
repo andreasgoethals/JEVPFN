@@ -7,6 +7,8 @@ Raw metrics are summarized separately by task, predictor, recipe and reference.
 import numpy as np
 import pandas as pd
 
+from src.evaluation.group_b import validate_outer_folds
+
 GROUP = [
     "task_type",
     "model_id",
@@ -60,13 +62,16 @@ def exact_resolution(values):
 def dataset_differences(paired):
     if paired.empty:
         return pd.DataFrame(columns=GROUP + ["dataset_id", "mean_difference", "defined_folds"])
+    validate_outer_folds(paired.outer_fold)
+    if np.isinf(paired.difference.to_numpy(dtype=float, na_value=np.nan)).any():
+        raise ValueError("Infinite fold difference")
     keys = GROUP + ["dataset_id", "split_id"]
     if "inference_status" in paired:
         keys += ["inference_status"]
     if paired.duplicated(keys + ["outer_fold"]).any():
         raise ValueError("Duplicate fold comparison; choose one campaign")
     result = (
-        paired.groupby(keys, dropna=False)
+        paired.groupby(keys, dropna=False, observed=True)
         .difference.agg(
             mean_difference="mean",
             descriptive_fold_sd="std",

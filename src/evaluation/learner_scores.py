@@ -1,6 +1,6 @@
 """Per-dataset learner scores for the statistical framework (`config/general/4_synthesis/analysis.yaml`).
 
-Turns the compact study exports (A1 `comparison.zip`, A2 `robustness.zip`, B1-B5 Group B and
+Turns the compact study exports (A1 `comparison.zip`, A2 `robustness.zip`, B1–B6 Group B and
 C1-C2 Group C ZIPs) into the ``(dataset_id, learner, score)`` frames that
 `inference.compare_learners` expects, one frame per comparison group of each
 ``framework.application`` entry. `run_application` runs the comparison only when
@@ -26,12 +26,12 @@ Units and scores (fixed before results):
   the results. A missing, incomplete (fewer than five finite folds) or undefined cell stops
   that group's inference with the cells named; nothing is dropped. Arms the plan marks
   ``unsupported_width`` are excluded by design before results, and listed.
-* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B4, B5, C1,
+* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B3, B5, B6, C1,
   C2) each group also carries its (dataset, outer fold, learner) headline metric. Within one
   (dataset, fold) cell all arms of a predictor share the baseline, so ordering the raw headline
-  metric equals ordering the fold-level normalised gain. Roster medians are taken per fold; B4
+  metric equals ordering the fold-level normalised gain. Roster medians are taken per fold; B5
   averages a fold over its planned draws. Win rates (vs the group's control, or all pairs) and
-  PAMA use dataset-cluster bootstrap intervals; A1, A2 and B3 have no fold-level scores.
+  PAMA use dataset-cluster bootstrap intervals; A1, A2 and B4 have no fold-level scores.
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def planned_design(cohort=None) -> Design:
     semantics = load_yaml("dataset_semantics")["datasets"]
     entries = selected_entries(load_catalog(), main)
     datasets = {e["id"]: semantics[e["id"]]["task_type"] for e in entries}
-    # A2 field order (behavior.yaml B3_field_order) needs joint requests with at least two
+    # A2 field order (A2 field-order factor) needs joint requests with at least two
     # named text fields; the catalog's text-column count fixes the eligible datasets before
     # results (16 of 18: Jigsaw Toxicity and Product Sentiment have one text column).
     multi_field = [e["id"] for e in entries if e["paper_summary"]["text_columns"] >= 2]
@@ -342,7 +342,7 @@ def b5_groups(frames, design: Design) -> list[Group]:
 
 def b6_groups(frames, design: Design) -> list[Group]:
     """Native systems: five-fold mean headline metric (descriptive; ranks per dataset)."""
-    # The B5 export also carries structured baselines for its separate reference plots.
+    # The B6 export also carries structured baselines for its separate reference plots.
     folds = frames["folds"]
     native = folds if folds.empty else folds[folds.phase.eq("B6")]
     means = arm_means(native)
@@ -380,7 +380,7 @@ def b4_groups(frames, design: Design) -> list[Group]:
     if table.empty:
         table = pd.DataFrame(columns=["model_id", "dataset_id", "input_set", "actual", "predicted"])
     elif "outcome" not in table or not table.outcome.eq("headroom_share").fillna(False).all():
-        raise ValueError("The all-dataset B3 regret comparison requires headroom-share outcomes")
+        raise ValueError("The all-dataset B4 regret comparison requires headroom-share outcomes")
     learners = [*(f"rule/{s}" for s in design.lodo_input_sets), "always", "never"]
     out = []
     for model in _main_models(design):

@@ -205,6 +205,13 @@ def test_crossfit_parts_are_balanced_label_free_and_fixed():
     parts = sa.crossfit_parts(rows, **args)
     assert sorted(Counter(parts.tolist()).values()) == [333, 333, 334]
     assert np.array_equal(parts, sa.crossfit_parts(rows, **args))  # deterministic
+    with pytest.raises(ValueError, match="integer row positions"):
+        sa.crossfit_parts(np.asarray(rows, dtype=float) + 0.5, **args)
+    for invalid_assignment in (parts[:-1], np.full_like(parts, -1), np.zeros_like(parts)):
+        with pytest.raises(ValueError, match="part assignment"):
+            sa.fit_partition(rows, invalid_assignment, 0)
+    a, b = sa.fit_partition(rows, parts.tolist(), 0)
+    assert set(a).isdisjoint(b) and len(a) + len(b) == len(rows)
     shuffled = rows[::-1]
     again = dict(zip(shuffled, sa.crossfit_parts(shuffled, **args)))
     assert all(again[r] == p for r, p in zip(rows, parts))  # depends on row identity only
@@ -239,6 +246,11 @@ def test_no_row_is_scored_by_a_model_that_saw_it_and_test_rows_average_three_fit
     leaked = [np.concatenate([s, train[parts == 0][:1]]) for s in seen]
     with pytest.raises(ValueError, match="saw a row"):
         sa.assemble_fold(n, train, test, parts, probabilities, leaked, nonempty=nonempty)
+    for invalid in (parts - 1, parts[:2], np.zeros_like(parts)):
+        with pytest.raises(ValueError, match="assignment"):
+            sa.assemble_fold(n, train, test, invalid, probabilities, seen, nonempty=nonempty)
+    with pytest.raises(ValueError, match="outer row partition"):
+        sa.assemble_fold(n, train, np.append(test, train[0]), parts, probabilities, seen, nonempty=nonempty)
     with pytest.raises(ValueError, match="saw a row"):
         sa.assemble_fold(n, train, test, parts, probabilities, [np.append(s, test[0]) for s in seen],
                          nonempty=nonempty)

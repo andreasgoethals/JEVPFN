@@ -319,6 +319,20 @@ def test_a100_override_stops_before_environment_activation(tmp_path):
     assert "No such file" not in result.stderr
 
 
+@pytest.mark.parametrize(("mode", "phase", "partition", "passes"), [
+    ("a2_replay", "A2", "gpu_b200", True), ("a0_pilot", "A0", "gpu_b200", True),
+    ("a2_replay", "A0", "gpu_b200", False), ("a0_pilot", "A2", "gpu_b200", False),
+    ("a2_replay", "A2", "gpu_a100", False),
+])
+def test_replay_uses_the_matching_native_phase(mode, phase, partition, passes):
+    env = dict(os.environ, JEVPFN_DURABLE_ROOT="/gpfs1/project/example", JEVPFN_STORAGE_MODE=mode,
+               JEVPFN_PHASE=phase, SLURM_CLUSTER_NAME="mindwell", SLURM_JOB_PARTITION=partition)
+    command = ('source scripts/activate_b200_storage.sh && '
+               '[[ "$JEVPFN_STAGING_ROOT" == "$JEVPFN_DURABLE_ROOT" && "$JEVPFN_RUNTIME_PROFILE" == blackwell-cu130 ]]')
+    job = subprocess.run([bash_executable(), "-c", command], cwd=ROOT, env=env, capture_output=True, timeout=10)
+    assert (job.returncode == 0) == passes, job.stderr
+
+
 def test_all_monitored_jobs_separate_host_monitor_from_workload_interpreter():
     monitored = []
     for script in (ROOT / "scripts/slurm").glob("*.slurm"):
@@ -329,7 +343,7 @@ def test_all_monitored_jobs_separate_host_monitor_from_workload_interpreter():
             prefix = 'jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.cluster.monitor '
             assert call.lstrip().startswith(prefix)
             expected_flags = ("--host-step -- " if script.name in {
-                "B0_predictor_cpu.slurm", "prepare_tar.slurm", "A0_robustness.slurm"} else "-- ")
+                "B0_predictor_cpu.slurm", "prepare_tar.slurm", "A0_robustness.slurm", "A2_robustness.slurm"} else "-- ")
             assert call.lstrip()[len(prefix):].startswith(expected_flags)
             assert '-- "${JEVPFN_PYTHON:?}" -m ' in call
             monitored.append(script.name)

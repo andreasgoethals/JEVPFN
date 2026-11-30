@@ -1,64 +1,30 @@
 # JEVPFN
 
-JEVPFN studies **how decision models represent real text, when their representations help
-prediction, and whether supervised adaptation improves them**.
-Eighteen text-rich tabular datasets provide linked outcomes and a shared test bed.
-A decision model reads one named text column or several columns together and answers a fixed question about the task. We follow its answer probabilities from the original text to a held-out prediction. This lets us test whether two models that describe the same text differently also give a tabular learner different predictive information.
+A decision model reads a text field and answers a fixed question about the prediction task. Its answer probabilities can become columns in a table. JEVPFN studies what these numbers capture, how reliably they can be reproduced, and whether they help predict held-out outcomes.
 
-Prior studies compare direct decisions on whole table rows, and existing software already feeds Jev probabilities into a tabular predictor. We give the decision models the same questions and text. We then compare their probabilities with frozen and supervised text embeddings using the same tabular predictors and held-out rows. [Typed Decision Models on Tabular Data](https://arxiv.org/abs/2610.19536) · [tab-jev](https://github.com/edamame-labs/tab-jev) · [MulTaBench](https://arxiv.org/abs/2605.10616)
-
-## Study at a glance
-
-| Group | Experiments | Compute |
-|---|---|---|
-| General | 0 qualifies models and runtimes before feature creation; data and questions; feature creation; study audit; synthesis | Qualification and extraction on VSC; notebooks locally |
-| A: behaviour | A0 pilots; A1 outputs/context; A2 controlled robustness; A3 decision–encoder geometry | Local reports; controlled GPU calls and geometry CPU analysis on VSC |
-| B: predictive usefulness | B0 predictor qualification; B1 decision features; B2 frozen embeddings; B3 TAR and label-trained classifiers; B4 when decision features help; B5 amount of labelled data; B6 native-text systems | Predictor fits on VSC; paired analysis locally |
-| C: Strands v1 | C0 qualifies training; C1 hidden representations; C2 zero-shot, head-only, LoRA-only and LoRA + head | C1 extraction and C0/C2 training on VSC, held-out analysis locally |
-
-The first release contains 16 open-weight decision models. Its 77,397 Group B configurations and 2,142 Strands configurations in Group C require 397,695 outer fits. Jev 1.14.0 is optional. Adding it would require 3,843 new Group B configurations (19,215 outer fits), bringing the total to 416,910 fits. Shared controls and existing predictions carry forward. Each complete release compares decision features against three references (structured inputs alone, frozen E5-small, label-trained E5-small TAR) for each of seven predictors. These 21 paired comparisons use the saved predictions on the same 18 datasets. Adding a model can change the median over decision models and its uncertainty.
-
-Later releases can add open-weight models, hosted models or both. Each release names its parent. The job planner schedules only the added models' fits and reuses earlier predictions and shared controls. Each release records the hosted model versions and open-weight checkpoint revisions it uses. Any release can extend the original sixteen directly, whether or not Jev has run. [Decision-model releases](config/B/B1.yaml)
-
-Seven tabular predictors use the same structured baseline and five outer folds. For regression, each decision question produces nine ordered probabilities describing the text. The tabular predictor estimates the numeric target.
-The comparisons use three frozen encoders
-(E5-small-v2, E5-large-v2, Qwen3-Embedding-0.6B) and supervised E5-small TAR. Both embedding
-tracks retain joint PCA64 and separate PCA32 per text column. TabSTAR v1.1, ConTextTab and
-AutoGluon-Multimodal are descriptive native-text system references.
-
-## Campaign evidence
-
-**26 November 2026.** Slurm and the canonical GPFS PROJECT inventory confirm
-feature publication for all 288 open-weight dataset–model pairs (576 joint and
-per-column blocks). All three frozen encoders have vectors for the 18 datasets.
-The selections retain the exact settings recorded for each dataset, including
-the GLiDE and Mammoth batches that used different settings. Full Jev extraction
-remains incomplete. A0 qualifies the open-weight replay and geometry paths, B0
-qualifies the predictors, and C0 qualifies Strands v1 training. These gates
-keep separate evidence from feature creation.
+The first release covers 18 text-rich MulTaBench datasets, 16 open-weight decision models and three frozen text encoders. Each decision model receives the same task description and available text, once per text column and once with all named text columns together. The questions contain no row labels or structured predictor values. Binary tasks produce one positive-class probability, multiclass tasks one probability per class, and regression tasks nine probabilities for ordered evidence levels. An empty input leaves its feature block missing.
 
 ## Repository navigation
 
-One registry, [`config/structure.yaml`](config/structure.yaml) (layout v4, 26 November 2026),
-names every folder. Each experiment has exactly one name, used for its phase, config file,
-output folder and notebook (`B3`: `config/B/B3.yaml`, `output_JEVPFN/B/B3/`,
-`notebooks/B/B3.ipynb`). The four top-level groups follow the study order:
+Use the [study registry](config/structure.yaml) to find each experiment's configuration, notebook and output folder. The general notebooks cover [data and questions](notebooks/general/1_data_and_questions.ipynb), [feature creation](notebooks/general/2_feature_creation.ipynb), [study coverage](notebooks/general/3_study_audit.ipynb) and [synthesis](notebooks/general/4_synthesis.ipynb).
 
-| Group | Folders and notebooks | Gate |
-|---|---|---|
-| `general` | `0` → `1_data_and_questions` → `2_feature_creation` → `3_study_audit` → `4_synthesis` | `0` before feature creation |
-| `A` | `A0` → `A1` outputs → `A2` robustness → `A3` geometry → `A_synthesis` | `A0` |
-| `B` | `B0` → `B1` decision features → `B2` frozen embeddings → `B3` TAR and label-trained classifiers → `B4` when decision features help → `B5` amount of labelled data → `B6` native-text systems → `B_synthesis` | `B0` |
-| `C` | `C0` → `C1` Strands hidden states → `C2` learning from labels → `C_synthesis` | `C0` |
+| Research question | Experiments |
+|---|---|
+| **A. What do the probabilities capture?** | [A1](notebooks/A/A1.ipynb) compares model outputs on identical text. [A2](notebooks/A/A2.ipynb) changes wording, field order or answer order one at a time, with unchanged replays as controls. [A3](notebooks/A/A3.ipynb) tests whether nearby texts in a frozen embedding also receive similar decisions. |
+| **B. When do decision features improve prediction?** | Seven fixed predictors compare [decision features](notebooks/B/B1.ipynb), [frozen embeddings and combined inputs](notebooks/B/B2.ipynb) and [supervised text representations](notebooks/B/B3.ipynb). [B4](notebooks/B/B4.ipynb) examines where gains occur. [B5](notebooks/B/B5.ipynb) varies the amount of labelled training data. [B6](notebooks/B/B6.ipynb) compares three native-text systems. |
+| **C. What changes inside one decision model?** | [C1](notebooks/C/C1.ipynb) compares hidden states and answer probabilities from Strands 2B. [C2](notebooks/C/C2.ipynb) compares the released model with training its answer head, low-rank backbone adapters, or both. Conclusions from C apply to this model. |
 
-General stages keep a config folder (`config/general/<folder>/`); each experiment has one
-config file whose `sections:` hold further named configurations (`B1/models`). The study
-audit lists the nine C0 pilots and their local receipts. Earlier names (layouts v1–v3, such as
-`experiment_1`, `rq1` or `B/exp04_decision_features`) appear only in the checksummed
-[alias map](config/layout_aliases.yaml), which locates paths recorded in earlier receipts.
-Paper placement is recorded under `paper:` in the registry and never in a folder name.
-Existing output trees move only through the checksum-verified
-[layout migration](src/utils/layout_migration.py).
+## Evaluation design
+
+All representations share five outer folds. Within each predictor, the structured baseline includes the same text-availability flags as the augmented arms. PCA fits only on training rows, either retaining 32 components per text column or 64 jointly. The frozen encoders are E5-small-v2, E5-large-v2 and Qwen3-Embedding-0.6B. TAR adapts E5-small-v2 on the training part of each outer fold. TabSTAR v1.1, ConTextTab and AutoGluon Multimodal provide whole-system references.
+
+The headline scores are ROC-AUC for binary tasks, macro one-vs-rest ROC-AUC for multiclass tasks and R² for regression. The unit of comparison is a dataset. For each of seven predictors, the [analysis plan](config/general/4_synthesis/analysis.yaml) compares decision features with structured inputs alone, frozen E5-small and supervised E5-small. One Holm correction covers these 21 primary contrasts. The [release configuration](config/B/B1.yaml) fixes the participating decision models before scores are examined.
+
+The open-weight design specifies 77,397 predictor configurations in B and 2,142 in C, or 397,695 outer fits before inner fits, adapter training or qualification. A separately funded Jev 1.14 release would add 3,843 configurations and reuse shared controls. These counts describe the design. Completed scientific results require the corresponding saved exports.
+
+## Available evidence
+
+As of 30 November 2026, feature creation had published both the joint and per-column blocks for all 288 open-weight model–dataset combinations. All three encoders had vectors on all 18 datasets, and the A3 geometry export had completed. Full hosted Jev extraction remains incomplete. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay and geometry, [B0](notebooks/B/B0.ipynb) qualifies predictor fitting, and [C0](notebooks/C/C0.ipynb) qualifies Strands hidden-state extraction and adaptation. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
 
 ## Local setup
 
@@ -94,60 +60,25 @@ paid API calls or VSC inference. Preparation reuses verified downloads.
 `src.jev.preparation --rebuild` regenerates the question stores transactionally while
 preserving paid responses and features. The [CPU runtime specification](config/general/0/control_runtime.yaml) records the shared dependencies.
 
-## Workflow and outputs
+## Results and storage
 
-Prepare inputs, qualify them and the runtimes in **0**, and create features. Each group then
-starts with its gate: **A0** (native presentation and geometry pilots) before A1–A3, **B0**
-(predictor contracts and full-fold profiles on the complete stores) before B1–B6, and **C0**
-(Strands training pilots) before C2.
+The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
 
-| Location | Contents |
+| Artifact | Location relative to the appropriate storage root |
 |---|---|
-| `data/raw/` | Pinned source datasets and provenance |
-| `data/decision_inputs/` | One versioned question SQLite store per selected dataset |
-| `data/jev_cache/` | Permanent response, accounting and feature stores, plus Jev diagnostic ledgers |
-| `data/decision_features/` | Verified portable snapshots of complete models for local analysis |
-| `data/text_embeddings/` | Frozen vectors per encoder and dataset |
-| `output_JEVPFN/<group>/<folder>/{logs,manifests}/` | Operational validation evidence and logs |
-| `output_JEVPFN/<group>/<folder>/results/` | PCA, TAR, study and resumable benchmark records |
-| `output_JEVPFN/figures/<group>/<name>/` | Paper figures of each notebook and their `_figures.json`, with all captions in `figures/CAPTIONS.md` |
-| `output_JEVPFN/<group>/<folder>/{logs,manifests,results}/notebook/` | Notebook logs, execution receipts and reports |
-| `archive/` | Git-ignored previous-layout records, beside `output_JEVPFN/` |
+| Pinned raw data and permanent question stores | `data/raw/`, `data/decision_inputs/` |
+| Response and feature stores, portable snapshots and frozen vectors | `data/jev_cache/`, `data/decision_features/`, `data/text_embeddings/` |
+| Operational logs and receipts | `output_JEVPFN/<group>/<folder>/{logs,manifests}/` |
+| Retained scientific records and compact exports | `output_JEVPFN/<group>/<folder>/results/` |
 
-On VSC, DATA holds Git and compact records. GPFS PROJECT holds permanent data, models,
-containers and results. Native scratch holds temporary working stores. Transfer results with the [verified export/import tool](src/cluster/transfer.py).
+VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](src/cluster/transfer.py)
 
-### Notebooks
+## Sources and citation
 
-Notebooks run locally and write paper-width PDFs and printed reports. The runner supports
-`--only NAME` and `--summaries-only`. Figures are under
-`output_JEVPFN/figures/<group>/<name>/`; the one report is `output_JEVPFN/All_Results.md` and the
-captions are `output_JEVPFN/figures/CAPTIONS.md`. Run them with the project venv
-(`.venv\Scripts\python.exe`).
-Result figures appear as complete saved evidence becomes available.
+Prior work evaluates typed decisions on full table rows, and tab-jev already feeds Jev outputs to tabular predictors. This study isolates the contribution of text-derived decisions within fixed downstream predictors and examines how those decisions behave on common inputs. MulTaBench selected datasets on which supervised text adaptation added signal. The results describe this selected population. [Typed Decision Models on Tabular Data](https://arxiv.org/abs/2610.19536) · [tab-jev](https://github.com/edamame-labs/tab-jev) · [MulTaBench](https://arxiv.org/abs/2605.10616v3)
 
-The A1 notebook examines row-level vote splits, matching-class
-correlations, full probability differences, confidence, text grouping and exact reuse.
-Mindwell CPU checks the published inputs and writes the joint-row Parquet and a compact report.
-The local notebook renders that report, including hash-verified examples, and identifies its model coverage.
-Primary results require both feature blocks for every prespecified model on all 18 datasets. Missing coverage is reported for that release.
+The pinned [decision-model](dm-library/SYNTHESIS.md) and [tabular-model](tfm-library/SYNTHESIS.md) libraries document the research sources. Cite the software using [CITATION.cff](CITATION.cff). The [MIT licence](LICENSE) covers project code. Datasets, weights and vendored code retain their own licences.
 
-| Group | Notebooks |
-|---|---|
-| General | [0 qualification](notebooks/general/0.ipynb), [Data and questions](notebooks/general/1_data_and_questions.ipynb), [Features](notebooks/general/2_feature_creation.ipynb), [Study audit](notebooks/general/3_study_audit.ipynb), [Synthesis](notebooks/general/4_synthesis.ipynb) |
-| A | [A0](notebooks/A/A0.ipynb), [A1 outputs](notebooks/A/A1.ipynb), [A2 robustness](notebooks/A/A2.ipynb), [A3 geometry](notebooks/A/A3.ipynb), [A synthesis](notebooks/A/A_synthesis.ipynb) |
-| B | [B0](notebooks/B/B0.ipynb), [B1 decision features](notebooks/B/B1.ipynb), [B2 frozen embeddings](notebooks/B/B2.ipynb), [B3 TAR and label-trained classifiers](notebooks/B/B3.ipynb), [B4 when decision features help](notebooks/B/B4.ipynb), [B5 amount of labelled data](notebooks/B/B5.ipynb), [B6 native text](notebooks/B/B6.ipynb), [B synthesis](notebooks/B/B_synthesis.ipynb) |
-| C | [C0](notebooks/C/C0.ipynb), [C1 inside the decision model](notebooks/C/C1.ipynb), [C2 learning from labels](notebooks/C/C2.ipynb), [C synthesis](notebooks/C/C_synthesis.ipynb) |
-
-Regression uses **nine probabilities per text input**, without a mean-readout ablation. A2 uses 500 random semantic requests per dataset and one-factor changes; A3 compares all pairs of up to 500 distinct texts within each dataset and text column.
-The C0 and C2 notebooks currently show plans and pending gates, not trained-model results.
-
-## Research sources
-
-The pinned [decision-model synthesis](dm-library/SYNTHESIS.md) and [tabular-model synthesis](tfm-library/SYNTHESIS.md) include paper summaries, source versions and implementation records. MulTaBench selected tasks on which supervised text adaptation added signal. The 18-task analysis therefore describes a selected benchmark population. Figure 3 of the source paper compares its curated text subset with the broader candidate pool. [MulTaBench, v3](https://arxiv.org/abs/2605.10616v3)
-
-## Citation and licensing
-
-Use [CITATION.cff](CITATION.cff) to cite this software. The [MIT licence](LICENSE) covers project code. Datasets, model weights and vendored code retain their own licences and attribution.
+## Template
 
 JEVPFN uses the [research project template](https://github.com/andreasgoethals/0.-Template).

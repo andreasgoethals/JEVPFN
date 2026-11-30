@@ -45,7 +45,7 @@ jev = ["typesafe-sdk==0.7.2"]  # Guarded local transport; live execution is disa
 models = ["tabpfn==9.0.0", "torch==2.12.1"]  # Install the reviewed CUDA 13.0 wheel first for B200.
 evaluation = ["scikit-learn==1.9.1", "scipy>=1.13"]  # Metrics and paired dataset inference.
 # Shared scientific/tooling versions from the sealed CPU control lock. The full transitive
-# lock is config/01_exp0a/control_runtime.yaml; tests/test_environment_parity.py keeps
+# lock is config/general/0/control_runtime.yaml; tests/test_environment_parity.py keeps
 # these pins and the local venv equal to it.
 control = [
     "numpy==2.5.4", "pandas==2.3.3", "PyYAML==6.0.3", "matplotlib==3.11.2",
@@ -56,7 +56,7 @@ staging = ["huggingface-hub>=1.5,<2", "httpx>=0.23,<1"]  # Explicit, separately 
 embeddings = ["transformers==5.17.0", "torch==2.12.1", "scikit-learn==1.9.1"]
 tar = ["transformers==5.17.0", "torch==2.12.1", "peft==0.21.0", "accelerate==1.15.0", "python-dotenv==1.2.1"]
 token-audit = ["transformers==5.17.0", "tokenizers==0.23.3", "jinja2==3.1.6"]  # CPU rendering, including publisher chat templates; no weights.
-# Selected benchmark engines; actual VSC compatibility is tested in Experiment 0B.
+# Selected benchmark engines; actual VSC compatibility is tested in B0.
 # Each native-text engine uses a separate pinned runtime.
 # LightGBM 4.7.0 has cp312 Windows and manylinux wheels and resolves against the control pins.
 baselines = ["scikit-learn==1.9.1", "catboost==1.2.10", "lightgbm==4.7.0"]
@@ -80,7 +80,7 @@ glide = ["torch==2.14.0", "transformers==5.17.0", "tokenizers==0.23.2", "safeten
 mammoth = ["torch==2.14.0", "transformers==5.19.0", "tokenizers==0.23.3", "accelerate==1.15.0", "safetensors==0.8.0", "pydantic>=2,<3", "einops>=0.8", "flash-linear-attention==0.5.2"]
 arena-decisions = ["torch==2.14.0", "transformers==5.17.0", "tokenizers==0.23.3", "accelerate==1.15.0", "safetensors==0.8.0", "requests>=2"]
 drex-max = ["torch==2.14.0", "transformers==5.17.0", "tokenizers==0.23.3", "accelerate==1.15.0", "safetensors==0.8.0", "pillow==12.3.0", "flash-linear-attention==0.5.2", "kernels==0.16.1"]
-# Perplexity supplies a checkpoint-specific requirements.txt; see docs/VSC.md.
+# Perplexity supplies a checkpoint-specific requirements.txt; use its separately pinned runtime.
 
 [project.urls]
 Repository = "https://github.com/andreasgoethals/JEVPFN"

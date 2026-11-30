@@ -164,7 +164,7 @@ entries:
 - id: C0
   group: C
   folder: C0
-  title: 'C0: Strands training qualification'
+  title: 'C0: Strands qualification'
   phases: [C0]
   notebook: {phase: C0}
   config: true

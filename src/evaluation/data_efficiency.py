@@ -32,7 +32,7 @@ CONFIG = "B5"
 def config():
     cfg = load_yaml(CONFIG)
     sizes = cfg["training_sizes"]
-    if sizes != sorted(set(sizes)) or sizes[0] < 1:
+    if not sizes or any(type(n) is not int or n < 1 for n in sizes) or sizes != sorted(set(sizes)):
         raise ValueError("Training sizes must be increasing and positive")
     return cfg
 
@@ -100,14 +100,24 @@ def nested_order(train, labels, *, seed):
 
 
 def subsample_specification(parent, labels, size, draw, *, seed, classes=None):
-    """A recorded B4 split: outer test rows unchanged, nested stratified training subsample.
+    """A recorded B5 split: outer test rows unchanged, nested stratified training subsample.
 
     `labels`: per-row target values of the whole dataset (classification) or None.
     """
     folds, missing = [], []
+    if type(size) is not int or size < 1 or type(draw) is not int or draw < 0:
+        raise ValueError("B5 needs a positive training size and a nonnegative integer draw")
+    if parent["split_id"] != digest({k: v for k, v in parent.items() if k != "split_id"}):
+        raise ValueError("B5 parent split checksum differs")
     labels = None if labels is None else np.asarray(labels, dtype=object)
+    if labels is not None and labels.shape != (parent["rows"],):
+        raise ValueError("B5 labels must match the parent dataset rows")
     for number, fold in enumerate(parent["folds"]):
         train = np.asarray(fold["train"])
+        positions = np.concatenate((train, fold["test"]))
+        if (positions.dtype.kind not in "iu" or positions.shape != (parent["rows"],)
+                or not np.array_equal(np.sort(positions), np.arange(parent["rows"]))):
+            raise ValueError("B5 parent training and test rows must partition the dataset")
         if len(train) < size:
             raise ValueError(f"Outer fold {number} has {len(train)} training rows, fewer than {size}")
         codes = None
@@ -134,7 +144,7 @@ def subsample_specification(parent, labels, size, draw, *, seed, classes=None):
 
 
 def data_efficiency_arms(entries, models, providers, cfg=None):
-    """Plan rows of the B4 grid (one row = dataset x predictor x arm x size x draw)."""
+    """Plan rows of the B5 grid (one row = dataset x predictor x arm x size x draw)."""
     cfg = cfg or config()
     membership = curve_membership(entries, cfg)
     arms_cfg = cfg["arms"]

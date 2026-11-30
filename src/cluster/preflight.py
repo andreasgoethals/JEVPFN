@@ -185,7 +185,7 @@ def _validate_artifacts(cfg: dict, report: dict) -> None:
         report["feature_artifacts"].append(item)
 
 
-def contract_tests(run_id: str) -> dict:
+def contract_tests(run_id: str, *, phase: str = "0") -> dict:
     """Exercise synthetic tests only, preserving the exact test process outcome in DATA logs."""
     command = [sys.executable, "-m", "pytest", "-q"]
     if paths.on_vsc():
@@ -197,7 +197,7 @@ def contract_tests(run_id: str) -> dict:
         text=True,
         check=False,
     )
-    log = paths.logs_dir("0") / f"contracts_{run_id}.log"
+    log = paths.logs_dir(phase) / f"contracts_{run_id}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("x", encoding="utf-8") as handle:
         handle.write(result.stdout + result.stderr)
@@ -581,7 +581,7 @@ def run_preflight(
             else "not_required_before_extraction"
         )
     if tests:
-        report["contract_tests"] = contract_tests(report["run_id"])
+        report["contract_tests"] = contract_tests(report["run_id"], phase="B0" if stage == "B0" else "0")
         if report["contract_tests"]["status"] != "passed":
             report["failures"].append("Offline contract tests failed; inspect the saved log.")
     report["performed_checks"] = {

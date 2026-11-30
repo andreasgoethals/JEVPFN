@@ -18,85 +18,69 @@ from src.visualize.decision_diagnostics import _models, short
 
 ENCODER_LABELS = {"e5_small_v2": "E5-small", "e5_large_v2": "E5-large", "qwen3_embedding_0_6b": "Qwen3-Emb-0.6B"}
 ENCODER_MARKERS = {"e5_small_v2": "o", "e5_large_v2": "s", "qwen3_embedding_0_6b": "^"}
-METRICS = {
-    "spearman": ("distance_correlation", "Spearman correlation of pair distances",
-                 "Permutation null (range of model means)"),
-    "neighbour_overlap": ("neighbour_overlap", "Neighbour overlap (k nearest texts)",
-                          "Chance overlap k/(n−1) (range)"),
-}
+METRICS = ("spearman", "neighbour_overlap")
 
 
-def _label(encoder):
-    return ENCODER_LABELS.get(encoder, encoder)
-
-
-def geometry_figure(comparisons, references, *, metric="spearman", order=None, n_boot=group_a.N_BOOT):
-    """One figure for one metric: models × encoders, plus the encoder-encoder reference panel."""
-    summary = group_a.geometry_summary(comparisons, metric, n_boot=n_boot)
-    if summary.empty:
+def geometry_figures(comparisons, references, *, order=None, n_boot=group_a.N_BOOT):
+    """Global and local similarity on aligned model rows and shared encoder references."""
+    if comparisons.empty:
         return
-    name, xlabel, null_label = METRICS[metric]
-    names = [n for n in (list(order) if order else _models(summary.provider)) if n in set(summary.provider)]
-    encoders = [e for e in ENCODER_LABELS if e in set(summary.encoder)] + sorted(
-        set(summary.encoder) - set(ENCODER_LABELS))
-    pairs = group_a.encoder_reference_summary(references, metric)
-    fig, (ax, ref) = plt.subplots(2, 1, sharex=True, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 2.0 + 0.17 * len(names))),
-                                  gridspec_kw={"height_ratios": [len(names), max(len(pairs), 1) + 0.6]})
-    offsets = dict(zip(encoders, np.linspace(-0.25, 0.25, len(encoders)) if len(encoders) > 1 else [0.0]))
-    nulls = summary.reference.to_numpy(float)
-    nulls = nulls[np.isfinite(nulls)]
-    if len(nulls):
+    summaries = [group_a.geometry_summary(comparisons, metric, n_boot=n_boot) for metric in METRICS]
+    names = [n for n in (list(order) if order else _models(comparisons.provider))
+             if n in set(comparisons.provider)]
+    encoders = [e for e in ENCODER_LABELS if e in set(comparisons.encoder)]
+    encoders += sorted(set(comparisons.encoder) - set(encoders))
+    refs = [group_a.encoder_reference_summary(references, metric) for metric in METRICS]
+    fig, axes = plt.subplots(2, 2, sharex="col", sharey="row",
+                             figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.9 + 0.19 * len(names))),
+                             gridspec_kw={"height_ratios": [len(names), max(len(refs[0]), 1) + 0.6]})
+    offsets = np.linspace(-0.24, 0.24, len(encoders)) if len(encoders) > 1 else [0.0]
+    for col, (table, pairs) in enumerate(zip(summaries, refs, strict=True)):
+        ax, ref = axes[:, col]
+        nulls = table.reference.dropna()
+        if not nulls.empty:
+            ax.axvspan(nulls.min(), nulls.max(), color=style.GRID_COLOR, zorder=0)
+            ax.axvline(nulls.median(), color=style.MISSING_COLOR, lw=0.9, zorder=1)
+        for encoder, offset in zip(encoders, offsets, strict=True):
+            rows = table.loc[table.encoder.eq(encoder)].set_index("provider").reindex(names)
+            y = np.arange(len(names)) + offset
+            color = style.EMBEDDING_COLORS.get(encoder, style.PREDICTOR_INK)
+            ax.hlines(y, rows.ci_low, rows.ci_high, color=color, lw=0.8, zorder=2)
+            ax.scatter(rows["mean"], y, s=12, marker=ENCODER_MARKERS.get(encoder, "D"),
+                       color=color, linewidths=0, zorder=3)
+        if not pairs.empty:
+            ref.scatter(pairs["mean"], range(len(pairs)), s=16, marker="D", color=style.PREDICTOR_INK)
         for axis in (ax, ref):
-            axis.axvspan(nulls.min(), max(nulls.max(), nulls.min() + 1e-3), color=style.GRID_COLOR, zorder=0)
-            axis.axvline(float(np.median(nulls)), color=style.MISSING_COLOR, lw=0.8, zorder=1)
-    for encoder in encoders:
-        rows = summary[summary.encoder.eq(encoder)].set_index("provider").reindex(names)
-        y = np.arange(len(names)) + offsets[encoder]
-        color = style.EMBEDDING_COLORS.get(encoder, style.PREDICTOR_INK)
-        ax.hlines(y, rows.ci_low, rows.ci_high, color=color, lw=0.9, alpha=0.8, zorder=2)
-        ax.scatter(rows["mean"], y, s=12, marker=ENCODER_MARKERS.get(encoder, "D"), color=color, linewidths=0,
-                   zorder=3)
-    ax.set_yticks(range(len(names)), [short(n) for n in names], fontsize=7.5)
-    for tick, provider in zip(ax.get_yticklabels(), names):
-        tick.set_color(style.DECISION_COLORS.get(provider, style.TEXT_COLOR))
-    ax.set_ylim(len(names) - 0.5, -0.5)
-    ax.tick_params(axis="y", length=0)
-    datasets = int(summary.datasets.max())
-    ax.set_title(f"a  Decision models vs frozen encoders, per-column requests, N = {datasets} datasets",
-                 loc="left", fontsize=8)
-    layout.light_grid(ax)
-    if not pairs.empty:
-        labels = [f"{_label(r.left_encoder)} vs {_label(r.right_encoder)}" for r in pairs.itertuples()]
-        ref.scatter(pairs["mean"], range(len(pairs)), s=14, marker="D", color=style.PREDICTOR_INK, zorder=3,
-                    linewidths=0)
-        ref.set_yticks(range(len(pairs)), labels, fontsize=7)
-        ref.set_ylim(len(pairs) - 0.4, -0.6)
-    ref.tick_params(axis="y", length=0)
-    ref.set_title("b  Encoder vs encoder on the same samples (reference)", loc="left", fontsize=8)
-    ref.set_xlabel(xlabel, fontsize=8)
-    layout.light_grid(ref)
+            axis.tick_params(axis="y", length=0)
+            layout.light_grid(axis)
+    axes[0, 0].set_yticks(range(len(names)), [short(n) for n in names], fontsize=7.5)
+    axes[0, 0].set_ylim(len(names) - 0.5, -0.5)
+    for tick, name in zip(axes[0, 0].get_yticklabels(), names, strict=True):
+        tick.set_color(style.DECISION_COLORS.get(name, style.TEXT_COLOR))
+    pairs = refs[0]
+    labels = [f"{ENCODER_LABELS.get(r.left_encoder, r.left_encoder)} × "
+              f"{ENCODER_LABELS.get(r.right_encoder, r.right_encoder)}" for r in pairs.itertuples()]
+    axes[1, 0].set_yticks(range(len(labels)), labels, fontsize=6.8)
+    if labels:
+        axes[1, 0].set_ylim(len(labels) - 0.45, -0.55)
+    axes[0, 0].set_title("a  Global distance ranking", loc="left", fontsize=8)
+    axes[0, 1].set_title("b  Local neighbourhood", loc="left", fontsize=8)
+    axes[1, 0].set_title("Encoder pairs", loc="left", fontsize=7.5)
+    axes[1, 0].set_xlabel("Spearman correlation", fontsize=8)
+    axes[1, 1].set_xlabel("Neighbour overlap (fraction)", fontsize=8)
     handles = [Line2D([], [], ls="none", marker=ENCODER_MARKERS.get(e, "D"), ms=4,
-                      color=style.EMBEDDING_COLORS.get(e, style.PREDICTOR_INK), label=_label(e)) for e in encoders]
-    handles.append(Patch(color=style.GRID_COLOR, label=null_label))
-    fig.legend(handles=handles, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=7.5)
-    if metric == "spearman":
-        what = ("Spearman correlation between the cosine distances of the raw encoder vectors (before PCA) and the "
-                "total variation distances of the decision probabilities (nine ordered levels for regression) over "
-                "all pairs of up to 500 distinct non-empty texts per text field")
-        null = ("the shaded band spans the model-level means of the permutation null (text identities permuted "
-                "within the field, 19 permutations), the grey line its median")
-    else:
-        what = ("tie-aware overlap between each text's k nearest neighbours in encoder space and in decision space "
-                "(k = min(10, (n − 1)/2)) over up to 500 distinct non-empty texts per text field")
-        null = "the shaded band spans the chance overlap k/(n − 1) of the samples, the grey line its median"
-    yield fig, f"geometry_{name}", (
-        f"(a) {what}, per decision model and frozen encoder (marker). Undefined correlations (constant outputs) "
-        "are left out, never set to zero; fields are averaged within a dataset, then datasets with equal weight. "
-        "Lines: 95% percentile intervals over 2,000 bootstrap resamples of datasets (pairs are not independent and "
-        f"are never resampled); {null}. (b) the same measure between two frozen encoders on the same samples."
+                      color=style.EMBEDDING_COLORS.get(e, style.PREDICTOR_INK),
+                      label=ENCODER_LABELS.get(e, e)) for e in encoders]
+    handles.append(Patch(color=style.GRID_COLOR, label="Null reference"))
+    fig.legend(handles=handles, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=7)
+    yield fig, "global_and_local_geometry", (
+        "Within each text field, up to 500 distinct nonempty texts give all pairs of raw encoder "
+        "cosine distances and decision-probability total variation distances. Panel a compares the "
+        "ranks of the two distances. Panel b gives the tie-aware fraction of shared nearest neighbours "
+        "(at most ten, or half the other texts rounded down). Markers average defined fields within "
+        f"each dataset and weight datasets equally. Horizontal lines give 95% percentile intervals "
+        f"over {n_boot:,} bootstrap resamples of datasets. The grey lines and bands give the median "
+        "and range of reference means across model–encoder combinations: permuted text identities "
+        "for ranks and chance overlap for neighbourhoods. Diamonds below show agreement between "
+        "the frozen encoders themselves."
     )
-
-
-def geometry_figures(comparisons, references, *, order=None):
-    yield from geometry_figure(comparisons, references, metric="spearman", order=order)
-    yield from geometry_figure(comparisons, references, metric="neighbour_overlap", order=order)

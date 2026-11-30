@@ -23,6 +23,7 @@ export JEVPFN_PROVIDER=strands
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select the allocated GPFS PROJECT root}"
 export JEVPFN_CONDA_ENV="${JEVPFN_STAGING_ROOT}/JEVPFN/environments/strands"
 MODE="${1:?Usage: sbatch C2_adaptation.slurm pilot | DATASET FOLD CELL}"
+if [[ "$MODE" == pilot ]]; then export JEVPFN_PHASE=C0; fi
 cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh

@@ -76,8 +76,11 @@ def recipe_sources(cfg=None) -> dict:
 def crossfit_parts(train_rows, *, dataset_id: str, split_id: str, fold: int, seed: int,
                    parts: int = 3) -> np.ndarray:
     """Part (0..parts-1) of every outer-training row: hash rank only, never labels or text."""
-    rows = [int(r) for r in train_rows]
-    if len(rows) != len(set(rows)) or len(rows) < parts:
+    indices = np.asarray(train_rows)
+    if indices.ndim != 1 or indices.dtype.kind not in "iu" or (indices < 0).any():
+        raise ValueError("Cross-fitting requires nonnegative integer row positions")
+    rows = indices.tolist()
+    if type(parts) is not int or parts < 2 or len(rows) != len(set(rows)) or len(rows) < parts:
         raise ValueError("Cross-fitting needs unique training rows, at least one per part")
     keys = [hashlib.sha256(canonical_json([seed, dataset_id, split_id, fold, r]).encode()).hexdigest()
             for r in rows]
@@ -100,6 +103,12 @@ def validation_rows(rows, *, seed: int, key: str, fraction=0.10, cap=1000) -> np
 def fit_partition(train_rows, assignment, part: int):
     """(rows the fit trains on, rows it scores) for fit ``part``; disjoint by construction."""
     train_rows = np.asarray(train_rows)
+    assignment = np.asarray(assignment)
+    if (train_rows.ndim != 1 or train_rows.dtype.kind not in "iu" or (train_rows < 0).any()
+            or len(np.unique(train_rows)) != len(train_rows) or assignment.shape != train_rows.shape
+            or assignment.dtype.kind not in "iu" or (assignment < 0).any()
+            or not np.any(assignment == part) or not np.any(assignment != part)):
+        raise ValueError("Invalid cross-fit row positions or part assignment")
     fit_rows, held_out = train_rows[assignment != part], train_rows[assignment == part]
     if set(fit_rows.tolist()) & set(held_out.tolist()):
         raise ValueError("A cross-fit model would score a row it trained on")
@@ -188,9 +197,20 @@ def assemble_fold(n_rows: int, train_rows, test_rows, assignment, fit_probabilit
     those rows of the fold need finite probabilities summing to one; every other row stays NaN.
     """
     parts = len(fit_probabilities)
+    if parts < 2 or len(fit_training_rows) != parts:
+        raise ValueError("Cross-fitting requires corresponding training rows for each fit")
     width = fit_probabilities[0].shape[1]
     out = np.full((n_rows, width), np.nan)
     train_rows, test_rows = np.asarray(train_rows), np.asarray(test_rows)
+    partition = np.concatenate((train_rows, test_rows))
+    assignment = np.asarray(assignment)
+    if (partition.dtype.kind not in "iu" or partition.ndim != 1
+            or not len(train_rows) or not len(test_rows)
+            or len(np.unique(partition)) != len(partition)
+            or np.any(partition < 0) or np.any(partition >= n_rows)
+            or assignment.shape != train_rows.shape or assignment.dtype.kind not in "iu"
+            or set(assignment.tolist()) != set(range(parts))):
+        raise ValueError("Invalid outer row partition or incomplete cross-fit assignment")
     nonempty = np.asarray(nonempty, dtype=bool)
     if nonempty.shape != (n_rows,):
         raise ValueError("The non-empty text mask must cover every dataset row")
@@ -199,6 +219,8 @@ def assemble_fold(n_rows: int, train_rows, test_rows, assignment, fit_probabilit
         held = train_rows[assignment == k]
         if seen & set(held.tolist()) or seen & set(test_rows.tolist()):
             raise ValueError("A cross-fit model saw a row it scores")
+        if not seen <= set(train_rows[assignment != k].tolist()):
+            raise ValueError("A cross-fit model used rows outside its training partition")
         _verify_fit_scores(fit_probabilities[k], width, held, test_rows, nonempty)
         out[held] = fit_probabilities[k][held]
     scored_test = test_rows[nonempty[test_rows]]
@@ -376,6 +398,17 @@ def _read_bundle(folder, recipe, dataset, *, published_sources=False):
     if set(body["files"]) != expected or [r["part"] for r in body["fits"]] != list(range(parts)):
         raise ValueError("Adapted bundle lacks its three fits or predictions")
     _verify_bundle_files(folder, body)
+    train, test = np.asarray(recipe["train"]), np.asarray(recipe["test"])
+    assignment = crossfit_parts(train, dataset_id=recipe["dataset_id"], split_id=recipe["split_id"],
+                                fold=recipe["fold"], seed=recipe["crossfit"]["seed"], parts=parts)
+    from src.utils.serialization import text_value
+
+    observed = np.zeros(len(dataset.frame), dtype=bool)
+    for column in dataset.metadata.text_columns:
+        observed |= dataset.frame[column].map(text_value).notna().to_numpy()
+    # _fit_rows only needs the sign of each joint request number.
+    joint = np.where(observed, 0, -1)
+    fit_arrays, seen = [], []
     for part in range(parts):
         fit = json.loads((folder / f"fit_{part}.json").read_text(encoding="utf-8"))
         if (fit.get("recipe") != recipe or fit.get("cell") != recipe["cell"]
@@ -383,11 +416,22 @@ def _read_bundle(folder, recipe, dataset, *, published_sources=False):
                 or fit.get("sha256") != body["files"][f"fit_{part}.npy"]
                 or any(fit.get(key) != value for key, value in body["fits"][part].items())):
             raise ValueError("Adapted bundle contains a fit from another recipe or prediction file")
+        optimizer, validation = fit["optimizer_rows"], fit["validation_rows"]
+        expected_rows = _fit_rows(train, assignment, joint, part, dataset_id=recipe["dataset_id"],
+                                  fold=recipe["fold"], cfg=recipe)
+        if any(rows != expected.tolist() for rows, expected in
+               zip((optimizer, validation, fit["held_out_rows"]), expected_rows, strict=True)):
+            raise ValueError("Adapted bundle has invalid held-out or optimizer/validation row assignments")
+        fit_arrays.append(np.load(folder / f"fit_{part}.npy", mmap_mode="r", allow_pickle=False))
+        seen.append(optimizer + validation)
     values = np.load(folder / "probabilities.npy", allow_pickle=False)
     width = (recipe["regression_bins"] if dataset.metadata.task_type == "regression"
              else len(dataset.metadata.classes))
     if values.shape != (len(dataset.frame), width):
         raise ValueError("Adapted probabilities have another row count or option width")
+    assembled = assemble_fold(len(dataset.frame), train, test, assignment, fit_arrays, seen, nonempty=observed)
+    if not np.array_equal(assembled, values, equal_nan=True):
+        raise ValueError("Published probabilities differ from the held-out fit or the mean of the test fits")
     return {**body, "probabilities": values}
 
 
@@ -924,7 +968,7 @@ def _pilot_inputs(dataset_id, cell):
     recipe = dict(fold_recipe(dataset, split, spec["fold"], cell), pilot=spec,
                   parent_split_id=parent["split_id"], pilot_max_joint_tokens=longest)
     folder = paths.group_c_dir("C0", "adaptation_pilots", dataset_id, cell)
-    receipt = paths.manifests_dir("C2") / "adaptation_pilot" / f"{dataset_id}_{cell}.json"
+    receipt = paths.manifests_dir("C0") / "adaptation_pilot" / f"{dataset_id}_{cell}.json"
     return dataset, split, recipe, folder, receipt
 
 
@@ -956,16 +1000,22 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
         raise ValueError("Use the smallest selected dataset for the pilot task type and a trained C2 cell")
     if execute is not True:
         return {"dataset_id": dataset_id, "fold": spec["fold"], "parts": cfg["crossfit"]["parts"], "cell": cell,
-                "task_type": family, "train_rows": spec["train_rows"], "test_rows": spec["test_rows"],
+                "task_type": family, "epochs": spec["epochs"],
+                "train_rows": spec["train_rows"], "test_rows": spec["test_rows"],
                 "execution": False}
     if cfg.get("pilot_enabled") is not True:
         raise RuntimeError("C0 pilot is disabled. After approval to use B200 time, set pilot_enabled and pass --execute.")
     runtime = _require_native_runtime()
     dataset, split, recipe, folder, receipt = _pilot_inputs(dataset_id, cell)
-    _train_bundle(dataset, split, spec["fold"], cell, folder, recipe, runtime, max_epochs=1)
+    epochs = spec["epochs"]
+    if type(epochs) is not int or not 2 <= epochs <= cfg["early_stopping"]["max_epochs"]:
+        raise ValueError("C0 must compare at least two validation epochs within the C2 training budget")
+    _train_bundle(dataset, split, spec["fold"], cell, folder, recipe, runtime, max_epochs=epochs)
     published = _read_bundle(folder, recipe, dataset)
     fits = published["fits"]
-    histories = [fit["history"][0] for fit in fits]
+    if any(len(fit["history"]) < 2 for fit in fits):
+        raise ValueError("C0 requires multiple measured validation epochs in every cross-fit part")
+    histories = [epoch for fit in fits for epoch in fit["history"]]
     seconds = sum(h["train_seconds"] for h in histories)
     examples = sum(h["examples"] for h in histories)
     if not math.isfinite(seconds) or seconds <= 0 or examples < 1:
@@ -974,7 +1024,8 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
               "recipe_id": digest(recipe), "artifact_id": published["artifact_id"],
               "train_rows": len(recipe["train"]), "test_rows": len(recipe["test"]),
               "max_joint_tokens": recipe["pilot_max_joint_tokens"],
-              "parts": len(fits), "optimizer_examples": examples, "training_seconds": seconds,
+              "parts": len(fits), "epochs_per_part": [len(fit["history"]) for fit in fits],
+              "optimizer_examples": examples, "training_seconds": seconds,
               "fit_seconds": sum(f["seconds"] for f in fits), "examples_per_second": examples / seconds,
               "peak_gpu_bytes": max(f["peak_gpu_bytes"] for f in fits)}
     with file_lock(folder / ".fit.lock"):

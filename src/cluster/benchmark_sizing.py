@@ -25,7 +25,7 @@ VRAM_HEADROOM = 0.85  # CUDA contexts, fragmentation and allocator caching.
 def profile_records(model, *, phase, cluster, acceptance):
     """Use only current, reviewed full-fold receipts for the requested workload."""
     from src.evaluation.acceptance import evaluation_identity
-    from src.evaluation.qualification import profile_fold_number
+    from src.evaluation.qualification import profile_fold_number, profile_storage_phase
     from src.evaluation.store import RecordRef, database
     from src.utils.acceptance import evidence_path, reviewed_acceptance
 
@@ -50,7 +50,7 @@ def profile_records(model, *, phase, cluster, acceptance):
             continue
         outer = next(item for item in report["roles"] if item["role"] == "outer_test")
         record = json.loads(RecordRef(
-            database(arm["dataset_id"], "0"), outer["record_id"]
+            database(arm["dataset_id"], profile_storage_phase(report)), outer["record_id"]
         ).read_text())
         meta = record["metadata"]
         measured = record.get("resources", {})

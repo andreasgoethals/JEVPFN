@@ -1,4 +1,4 @@
-# B0: Group B qualification (formerly the Group B part of B0), after feature creation and
+# B0: Group B qualification, after feature creation and
 # before any B1-B6 fit: predictor contracts, full-fold profiles, resume and publication,
 # B4/B5 profiles and the Kumo width check. Its preflight is `0/debug` stage `B0`.
 phase: B0
@@ -10,6 +10,7 @@ required_local_tests:
 - tests/test_downstream_studies.py
 - tests/test_feature_selection.py
 - tests/test_benchmark_qualification.py
+- tests/test_group_b.py
 checks:
 - training_only_pca_and_thresholds
 - tar_outer_fold_identity
@@ -19,6 +20,10 @@ checks:
 - kumo_max_columns_override_b200_profile
 - both_supervised_probe_views_every_encoder_and_outer_fold
 - real_dropped_field_and_size_draw_profiles
+- first_and_later_text_field_slots
+- second_size_draw_with_baseline_decision_sampled_pca_and_probe
+- isolated_profile_store_publication_and_legacy_receipt_readback
+- reject_invalid_sample_sizes_and_overlapping_parent_splits
 regression_feature_checks:
 - nine_probability_order
 - primary_probability_view_identity
