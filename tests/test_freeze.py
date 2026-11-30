@@ -117,3 +117,24 @@ def test_crlf_shell_scripts_are_rejected_instead_of_normalized(tmp_path):
     shell.write_bytes(b"#!/bin/bash\r\nexit 0\r\n")
     with pytest.raises(ValueError, match="LF line endings"):
         freeze.source_hash(shell)
+
+def test_concurrent_release_cannot_use_the_active_freeze(tmp_path, monkeypatch):
+    import subprocess
+
+    data = tmp_path / "DATA"
+    monkeypatch.setenv("VSC_DATA", str(data))
+    monkeypatch.setattr(paths, "REPO_ROOT", data / "JEVPFN")
+    shared = freeze.receipt_path()
+    sha = "a" * 40
+    release = paths.outputs_dir() / "manifests" / "execution_sources" / sha
+    release.mkdir(parents=True)
+    monkeypatch.setattr(paths, "REPO_ROOT", release)
+    assert freeze.receipt_path() != shared
+    with pytest.raises(ValueError, match="its own verified freeze"):
+        freeze.check_if_present()
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess([], 0, stdout="b" * 40))
+    with pytest.raises(ValueError, match="HEAD differs"):
+        freeze.source_snapshot()
+    monkeypatch.setattr(paths, "REPO_ROOT", release.with_name("main"))
+    with pytest.raises(ValueError, match="full Git commit"):
+        freeze.receipt_path()

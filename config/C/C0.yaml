@@ -2,7 +2,7 @@
 phase: C0
 status: local_contracts_plus_pending_real_gates
 hidden_pilots:
-  enabled: false
+  enabled: true  # Bounded hidden-state pilots only, still requires --execute.
   datasets: [BIN_TEXT_FAKE_JOB_POSTING, MUL_TEXT_WINE_REVIEW, REG_TEXT_BOOK_READABILITY]
   requests_per_view: 8
 checks:

@@ -7,6 +7,17 @@ if [[ "${JEVPFN_STORAGE_MODE:-}" == tar_preparation ]]; then
     export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
     export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
     # Fold-specific immutable bundles publish atomically; Trainer checkpoints use native scratch.
+elif [[ "${JEVPFN_STORAGE_MODE:-}" == native_fixture ]]; then
+    [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu_b200 &&
+       "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* &&
+       ( "${JEVPFN_PHASE:-}:${JEVPFN_PROVIDER:-}" == C0:strands ||
+         ( "${JEVPFN_PHASE:-}" == B0 && -n "${JEVPFN_MODEL:-}" ) ) ]] || {
+        echo 'Native fixtures require a bounded B0 predictor or C0 Strands job on Mindwell B200.' >&2
+        return 2
+    }
+    # Fixtures publish to their own run or dataset/cell namespace on GPFS.
+    export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
+    export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
 elif [[ "${JEVPFN_STORAGE_MODE:-}" == a0_pilot || "${JEVPFN_STORAGE_MODE:-}" == a2_replay ]]; then
     [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu_b200 &&
        "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* &&

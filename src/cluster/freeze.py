@@ -18,7 +18,22 @@ from src.utils.provenance import source_hash
 from src.utils.serialization import digest, file_sha256, write_json
 
 
+def _release_checkout():
+    """An immutable, commit-named DATA worktree may run alongside the main checkout."""
+    if paths.on_vsc():
+        parent = (paths.outputs_dir() / "manifests" / "execution_sources").resolve()
+        root = paths.REPO_ROOT.resolve()
+        if root.parent == parent:
+            if len(root.name) != 40 or any(c not in "0123456789abcdef" for c in root.name):
+                raise ValueError("Execution checkout requires its full Git commit as its name")
+            return root
+    return None
+
+
 def receipt_path():
+    release = _release_checkout()
+    if release:
+        return paths.outputs_dir() / "manifests" / "execution_freezes" / (release.name + ".json")
     return paths.manifests_dir("0") / "frozen_revision.json"
 
 
@@ -76,6 +91,9 @@ def source_snapshot():
     git = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False
     )
+    release = _release_checkout()
+    if release and git.stdout.strip() != release.name:
+        raise ValueError("Execution checkout HEAD differs from its release name")
     return {
         "schema": "jevpfn.frozen-source.v2",
         "git_head": git.stdout.strip() or None,
@@ -87,6 +105,8 @@ def source_snapshot():
 def check_if_present():
     path = receipt_path()
     if not path.exists():
+        if _release_checkout():
+            raise ValueError("Execution checkout requires its own verified freeze receipt")
         return {"frozen": False, "stage": "setup_and_debugging"}
     stored = json.loads(path.read_text(encoding="utf-8"))
     current = source_snapshot()

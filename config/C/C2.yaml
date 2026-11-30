@@ -8,7 +8,7 @@ phase: C2
 name: strands_adaptation
 enabled: false
 gate_acceptance: null
-pilot_enabled: false  # C0: enable after approval to spend B200 time on the nine qualification runs
+pilot_enabled: true  # Bounded C0 qualification only, still requires --execute.
 training_enabled: false
 pilot_acceptance: null  # reviewed c2_adaptation_pilot evidence for the applicable task and cell
 provider: strands
