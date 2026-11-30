@@ -28,3 +28,10 @@ def _models(names):
 def _ink(image, value):
     rgba = image.cmap(image.norm(value))
     return "white" if np.dot(rgba[:3], [0.2126, 0.7152, 0.0722]) < 0.5 else style.TEXT_COLOR
+
+
+def probability_gap(left, right):
+    a, b = np.asarray(left, dtype=float), np.asarray(right, dtype=float)
+    if a.shape != b.shape or a.ndim != 1 or not a.size or not np.isfinite([a, b]).all():
+        raise ValueError("Invalid paired Strands probability vectors")
+    return float(np.max(np.abs(a - b)))
