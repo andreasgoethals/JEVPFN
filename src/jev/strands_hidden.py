@@ -172,14 +172,16 @@ def check_reproduction(answer16, options16, head, temperature, reference, *, tol
     return deviation
 
 
-def published_vector(answer: dict, kind: str, n_options: int) -> np.ndarray:
-    """Strands' own answer in canonical option order (noul: [P(false), P(true)])."""
+def published_vector(answer: dict, kind: str, slot_labels) -> np.ndarray:
+    """Align the publisher's labelled answer with the slots in the captured forward."""
     if kind == "noul":
-        return np.array([1 - answer["noul"], answer["noul"]], float)
-    values = list(answer["probabilities"].values())
-    if len(values) != n_options:
-        raise ValueError("Published answer has another option count")
-    return np.asarray(values, float)
+        p = answer["noul"]
+        by_label = {"false": 1 - p, "true": p}
+    else:
+        by_label = answer["probabilities"]
+    if len(slot_labels) != len(by_label) or set(slot_labels) != set(by_label):
+        raise ValueError("Published answer labels differ from the rendered slots")
+    return np.array([by_label[label] for label in slot_labels], dtype=float)
 
 
 # ------------------------------------------------------------------ per-dataset store
@@ -515,6 +517,12 @@ def _pilot_paths(dataset_id):
     return folder, receipt
 
 
+def _pilot_store(folder, bank, settings_id, sampled, tolerance):
+    """Changed evidence gets its own bounded store. Identical retries reopen the same one."""
+    return folder / digest({"code": file_sha256(Path(__file__)), "input_set": bank,
+                            "settings": settings_id, "sample": sampled, "tolerance": tolerance})
+
+
 def _pilot_readback(folder, recipe, planned, joint, tolerance, option_width, expected_kind):
     """Reopen the same SQLite schema production uses, including its stored probability bytes."""
     store = folder / STORE
@@ -566,6 +574,7 @@ def _require_hidden_pilots(settings_id, spec, extraction):
                 or report.get("planned") != report.get("stored")):
             raise ValueError(f"Incomplete C0 hidden-state pilot for {dataset_id}")
         bank, bank_recipe, _, matrix, joint = input_plan(dataset_id)
+        folder = _pilot_store(folder, bank, settings_id, views, extraction["probability_tolerance"])
         if views != pilot_inputs(matrix, bank_recipe["slots"], spec["requests_per_view"]):
             raise ValueError(f"Incomplete or substituted C0 request sample for {dataset_id}")
         if (
@@ -654,10 +663,10 @@ def capture_engine_vectors(client, request, middle_layer, token_ids, positions):
         hooks.callback(model.torso.register_forward_hook(last).remove)
         hooks.callback(model.head.register_forward_pre_hook(head_input).remove)
         hooks.callback(model.register_forward_hook(output_probs).remove)
-        client.evaluate(request)
+        response = client.evaluate(request)
     block = torch.stack((captured["middle"], captured["last"]), dim=1).flatten(0, 1)
     return (block.half().cpu().numpy(), captured["keys"].half().cpu().numpy(),
-            captured["probabilities"])
+            captured["probabilities"], response)
 
 
 def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
@@ -689,6 +698,7 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     sampled = None
     if pilot:
         sampled = pilot_inputs(matrix, recipe_inputs["slots"], pilot_spec["requests_per_view"])
+        folder = _pilot_store(folder, identity, settings_id, sampled, extraction["probability_tolerance"])
     elif limit is None:
         _require_hidden_pilots(settings_id, pilot_spec, extraction)
     folder.mkdir(parents=True, exist_ok=True)
@@ -754,16 +764,14 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
         frozen_request = prepared_request(record, settings=client.settings, provenance={"dataset_id": dataset_id})
         kind = rendered.kind
         temperature = temperature_for(kind, head_meta)
-        block, keys16, probabilities = capture_engine_vectors(
+        block, keys16, probabilities, response = capture_engine_vectors(
             client, frozen_request, middle_layer, state_enc.ids + question_enc.ids, positions
         )
         deviation = check_reproduction(block[block_index("answer", 24)], keys16, head, temperature,
                                        probabilities, tolerance=tolerance)
         if number in check_ids:
-            response = client.evaluate(prepared_request(record, settings=client.settings,
-                                                        provenance={"dataset_id": dataset_id}))
             published = published_vector(response["publisher_response"]["answers"][QUESTION_ID], kind,
-                                         len(probabilities))
+                                         rendered.slot_labels)
             engine_deviation = float(np.max(np.abs(published - probabilities)))
             if not np.isfinite(engine_deviation) or engine_deviation > tolerance:
                 raise ValueError(f"Strands engine answer differs from the extraction forward ({engine_deviation:.5f})")

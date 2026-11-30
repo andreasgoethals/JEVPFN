@@ -728,7 +728,7 @@ def test_both_prepared_probe_layouts_are_read_for_the_exact_five_folds(isolated_
             table = pd.DataFrame({f"probe__{name}__p_00": np.where(mask, .5, np.nan)
                                   for name,mask in blocks}, index=rows)
             key = probe.identity(rows[train], data.frame[data.metadata.target].iloc[train], groups,
-                                 view, data.metadata.task_type, seed, ["asset"])
+                                 view, data.metadata.task_type, seed, ["asset"], classes=data.metadata.classes)
             probe.write(path, key, table, [])
             keys.append(key)
     assert probe.verify_prepared(data, encoder, "asset") == keys

@@ -11,7 +11,7 @@
 All arms use the seven Group B predictors, datasets and folds. Comparisons are fold-paired
 differences of the fixed headline metric, per dataset (five-fold mean) and then equal-dataset
 means with dataset-bootstrap intervals and win/tie/loss counts (``group_b.summarize``). No frozen
-encoder enters C1; C2 adds TAR and the B2 label-trained classifier as context only.
+encoder enters C1; C2 adds TAR and the B3 label-trained classifier as context only.
 
 Results: ``python -m src.evaluation.group_c --study C1|C2`` (Mindwell CPU,
 ``scripts/slurm/group_c_export.slurm``) writes ONE checksummed ZIP per experiment; the owner

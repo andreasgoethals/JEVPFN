@@ -4,6 +4,8 @@ A decision model reads a text field and answers a fixed question about the predi
 
 The first release covers 18 text-rich MulTaBench datasets, 16 open-weight decision models and three frozen text encoders. Each decision model receives the same task description and available text, once per text column and once with all named text columns together. The questions contain no row labels or structured predictor values. Binary tasks produce one positive-class probability, multiclass tasks one probability per class, and regression tasks nine probabilities for ordered evidence levels. An empty input leaves its feature block missing.
 
+The [extractor registry](config/general/2_feature_creation/extractors.yaml) records the model repository, exact checkpoint revision and any separate base-model revision. Each published feature block also records the checksum of the staged checkpoint manifest and its inference settings. Hosted Jev is identified by its API model version.
+
 ## Repository navigation
 
 Use the [study registry](config/structure.yaml) to find each experiment's configuration, notebook and output folder. The general notebooks cover [data and questions](notebooks/general/1_data_and_questions.ipynb), [feature creation](notebooks/general/2_feature_creation.ipynb), [study coverage](notebooks/general/3_study_audit.ipynb) and [synthesis](notebooks/general/4_synthesis.ipynb).

@@ -134,8 +134,12 @@ def test_saved_answer_vector_reproduces_strands_probabilities_through_the_head()
                               reference, tolerance=0.005)
     meta = {"temperature": 1.0, "temperature_by_kind": {"choice": 1.3}}
     assert sh.temperature_for("choice", meta) == 1.3 and sh.temperature_for("noul", meta) == 1.0
-    assert np.allclose(sh.published_vector({"noul": 0.25}, "noul", 2), [0.75, 0.25])
-    assert np.allclose(sh.published_vector({"probabilities": {"0": 0.2, "1": 0.8}}, "score", 2), [0.2, 0.8])
+    assert np.allclose(sh.published_vector({"noul": 0.25}, "noul", ["false", "true"]), [0.75, 0.25])
+    for kind, labels in [("score", ["0", "1"]), ("choice", ["c000", "c001"])]:
+        answer = {"probabilities": {labels[1]: 0.8, labels[0]: 0.2}}
+        assert np.allclose(sh.published_vector(answer, kind, labels), [0.2, 0.8])
+        with pytest.raises(ValueError, match="labels"):
+            sh.published_vector(answer, kind, ["wrong", labels[1]])
 
 
 def test_numpy_head_equals_torch_pointer_head_when_torch_is_available():

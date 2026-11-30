@@ -107,15 +107,18 @@ def test_c0_hidden_pilot_selects_both_views_and_checks_native_readback(tmp_path)
 
 def test_c1_hidden_pilot_receipts_are_bound_to_runtime_and_stored_bytes(tmp_path, monkeypatch):
     ds = "BIN_TEXT_FAKE_JOB_POSTING"
-    folder, receipt = tmp_path, tmp_path / "hidden_pilot.json"
-    monkeypatch.setattr(sh, "_pilot_paths", lambda _: (folder, receipt))
+    receipt = tmp_path / "hidden_pilot.json"
+    monkeypatch.setattr(sh, "_pilot_paths", lambda _: (tmp_path, receipt))
     slots = [{"representation": v} for v in ("per_column", "joint")]
     monkeypatch.setattr(sh, "input_plan", lambda _: ("active", {"slots": slots}, {},
                                                        np.array([[0, 2], [1, 3]]), {2, 3}))
     spec = {"datasets": [ds], "requests_per_view": 2}
     extraction = {"probability_tolerance": 0.005}
-    (folder / sh.HEAD).write_bytes(b"checked")
     views = {"per_column": [0, 1], "joint": [2, 3]}
+    folder = sh._pilot_store(tmp_path, "active", "native", views, 0.005)
+    assert folder != sh._pilot_store(tmp_path, "active", "another", views, 0.005)
+    folder.mkdir()
+    (folder / sh.HEAD).write_bytes(b"checked")
     recipe = dict(hidden_size=4, pilot_inputs=views, settings_sha256="native", input_set_id="active",
                   dataset_id=ds, head_sha256=file_sha256(folder / sh.HEAD), code_sha256=file_sha256(sh.Path(sh.__file__)))
     positions = dict(tokens=10, state_end=1, question_end=3, options=[4, 6], answer=9)
@@ -428,6 +431,7 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
     assert report["max_joint_tokens"] == {"train": 280, "test": 360}
     assert (report["train_rows"], report["test_rows"]) == (256, 64)
     dataset, split, recipe, folder, receipt = sa._pilot_inputs(dataset_id, cell)
+    assert folder.name == digest(recipe)
     with pytest.raises(ValueError, match="reviewed"):
         sa._qualified_pilot(kind, cell)
     acceptance = receipt.parent / "approval.json"
@@ -572,9 +576,10 @@ def test_hidden_capture_observes_single_publisher_forward_and_removes_hooks():
                                         opt_idx=torch.tensor([[0, 1]]))
     pos = dict(state_end=0, question_end=1, answer=2, options=[0, 1])
     args = (client, object(), model.torso.middle)
-    block, keys, probs = sh.capture_engine_vectors(*args, [1, 2, 3], pos)
+    block, keys, probs, response = sh.capture_engine_vectors(*args, [1, 2, 3], pos)
     assert block[:, 0].tolist() == [1, 101, 2, 102, 3, 103]
     assert keys[:, 0].tolist() == [101, 102]
+    assert np.allclose(probs, response["log_probs"][0].exp().numpy())
     assert np.isclose(probs.sum(), 1)
     with pytest.raises(ValueError, match="audited request"):
         sh.capture_engine_vectors(*args, [1, 3, 2], pos)

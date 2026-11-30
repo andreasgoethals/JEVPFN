@@ -236,7 +236,7 @@ class SupervisedProbe:
         return pd.DataFrame(out, index=x.index)
 
 
-def identity(train_index, y, groups, view, task_type, seed, artifacts):
+def identity(train_index, y, groups, view, task_type, seed, artifacts, *, classes):
     import sklearn
 
     from src.utils.provenance import code_identity
@@ -250,6 +250,7 @@ def identity(train_index, y, groups, view, task_type, seed, artifacts):
         "training_rows": list(train_index),
         "targets_sha256": digest([canonical_json(scalar(v)) for v in y]),
         "columns": groups, "view": view, "task_type": task_type, "seed": seed,
+        "class_order": [scalar(label) for label in classes],
         "c_grid": list(C_GRID), "inner_folds": INNER_FOLDS, "crossfit_folds": CROSSFIT_FOLDS,
         "embedding_artifacts": artifacts,
     })
@@ -270,8 +271,15 @@ def write(path, key, table, diagnostics):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, timeout=60)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS features (key TEXT PRIMARY KEY, payload BLOB, sha256 TEXT)")
-        db.execute("INSERT OR IGNORE INTO features VALUES (?,?,?)",
-                   (key, data, hashlib.sha256(data).hexdigest()))
+        checksum = hashlib.sha256(data).hexdigest()
+        inserted = db.execute("INSERT INTO features VALUES (?,?,?) ON CONFLICT(key) DO NOTHING",
+                              (key, data, checksum))
+        if not inserted.rowcount:
+            existing, recorded = db.execute(
+                "SELECT payload, sha256 FROM features WHERE key=?", (key,)
+            ).fetchone()
+            if recorded != checksum or hashlib.sha256(existing).hexdigest() != recorded:
+                raise ValueError("Conflicting prepared probe features for the same partition")
 
 
 def read(path, key):
@@ -314,7 +322,7 @@ class ProbeControl:
         self.table_ = None
         if self.prepared_cache is not None:
             key = identity(x.index, y, self.groups, self.view, self.task_type, self.seed,
-                           self.embedding_artifacts)
+                           self.embedding_artifacts, classes=self.probe.classes)
             cached = read(self.prepared_cache, key)
             if cached is None:
                 if not self.prepare:
@@ -407,7 +415,8 @@ def verify_prepared(dataset, encoder, artifact_id):
     for fold in split["folds"]:
         train = fold["train"]
         for view in VIEWS:
-            key = identity(rows[train], targets.iloc[train], groups, view, task, seed, [artifact_id])
+            key = identity(rows[train], targets.iloc[train], groups, view, task, seed, [artifact_id],
+                           classes=dataset.metadata.classes)
             cached = read(path, key)
             if cached is None:
                 raise ValueError(f"Missing prepared {view} supervised probe partition")

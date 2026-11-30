@@ -972,7 +972,7 @@ def _pilot_inputs(dataset_id, cell):
     longest = {role: int(max(lengths[rows])) for role, rows in split["folds"][spec["fold"]].items()}
     recipe = dict(fold_recipe(dataset, split, spec["fold"], cell), pilot=spec,
                   parent_split_id=parent["split_id"], pilot_max_joint_tokens=longest)
-    folder = paths.group_c_dir("C0", "adaptation_pilots", dataset_id, cell)
+    folder = paths.group_c_dir("C0", "adaptation_pilots", dataset_id, cell, digest(recipe))
     receipt = paths.manifests_dir("C0") / "adaptation_pilot" / f"{dataset_id}_{cell}.json"
     return dataset, split, recipe, folder, receipt
 

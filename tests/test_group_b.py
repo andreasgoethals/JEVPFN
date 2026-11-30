@@ -270,6 +270,19 @@ def test_probe_control_uses_prepared_features_and_never_fits_test_rows(tmp_path)
         label_probe.ProbeControl(Estimator(), groups, **{**kwargs, "seed": 5}).fit(x.iloc[:100], y.iloc[:100])
 
 
+def test_probe_cache_binds_class_meaning_and_rejects_conflicting_writes(tmp_path):
+    args = (["csv:0"], ["positive"], [["e0"]], "joint", "binary_classification", 4, ["asset"])
+    key = label_probe.identity(*args, classes=["negative", "positive"])
+    assert key != label_probe.identity(*args, classes=["positive", "negative"])
+    path = tmp_path / "probe.sqlite3"
+    table = pd.DataFrame({"p": [0.8]}, index=["csv:0"])
+    label_probe.write(path, key, table, [])
+    label_probe.write(path, key, table, [])
+    with pytest.raises(ValueError, match="Conflicting prepared probe"):
+        label_probe.write(path, key, 1 - table, [])
+    pd.testing.assert_frame_equal(label_probe.read(path, key)[0], table)
+
+
 # ---------------------------------------------------------------------------- B4
 
 
