@@ -143,7 +143,7 @@ def head_reproduction_contract(extraction: pd.DataFrame, *, tolerance: float | N
     data["tolerance"] = tolerance
     deviation = pd.to_numeric(data.max_probability_deviation, errors="coerce")
     engine = pd.to_numeric(data.engine_check_max_difference, errors="coerce")
-    data["passed"] = data.status.eq("complete") & deviation.le(tolerance) & engine.le(tolerance)
+    data["passed"] = data.status.eq("complete") & deviation.between(0, tolerance) & engine.between(0, tolerance)
     return data[columns].reset_index(drop=True)
 
 

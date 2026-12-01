@@ -62,3 +62,16 @@ def test_c0_compute_is_separate_from_c2_training():
     ]))
     _, costs = ledger_tables({"jobs": jobs})
     assert costs.set_index("study").gpu_hours.to_dict() == {"C0 Strands qualification": 2, "C2 adaptation": 1}
+
+
+def test_actual_c0_names_and_cpu_finalizer_are_counted():
+    assert stage_of("jevpfn-C0-adapt") == stage_of("jevpfn-C0-hidden") == "strands_qualification"
+    assert stage_of("jevpfn-c2-finalize") == "strands_adaptation"
+    line = ("7|jevpfn-c2-finalize|COMPLETED|30|cpu=4|batch_graniterapids|a|b|mindwell|"
+            "sbatch scripts/slurm/C2_finalize.slurm pilot regression head_only")
+    job, = parse_sacct(line)
+    assert job["stage"] == "strands_qualification" and job["gpu_hours"] == 0
+    c1 = line.replace("jevpfn-c2-finalize", "jevpfn-c1-hidden").split("sbatch")[0]
+    script = "sbatch scripts/slurm/C1_strands_hidden.slurm"
+    assert parse_sacct(f"{c1}{script} DATASET '' '' pilot")[0]["stage"] == "strands_qualification"
+    assert parse_sacct(f"{c1}{script} DATASET")[0]["stage"] == "strands_hidden_states"

@@ -7,6 +7,16 @@ if [[ "${JEVPFN_STORAGE_MODE:-}" == tar_preparation ]]; then
     export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
     export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
     # Fold-specific immutable bundles publish atomically; Trainer checkpoints use native scratch.
+elif [[ "${JEVPFN_STORAGE_MODE:-}" == strands_study ]]; then
+    [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu_b200 &&
+       "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* && "${JEVPFN_PROVIDER:-}" == strands &&
+       ( "${JEVPFN_PHASE:-}" == C1 || "${JEVPFN_PHASE:-}" == C2 ) ]] || {
+        echo 'Strands study jobs require C1/C2, Mindwell B200 and native GPFS PROJECT.' >&2
+        return 2
+    }
+    # Each dataset/fit has its own locked output. No feature-creation workspace is a dependency.
+    export JEVPFN_SHARED_IMMUTABLES=1 JEVPFN_RUNTIME_PROFILE=blackwell-cu130
+    export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
 elif [[ "${JEVPFN_STORAGE_MODE:-}" == native_fixture ]]; then
     [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu_b200 &&
        "${JEVPFN_DURABLE_ROOT:-}" == /gpfs*/project/* &&

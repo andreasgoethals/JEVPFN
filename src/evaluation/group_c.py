@@ -22,7 +22,7 @@ notebook reads nothing else.
 from __future__ import annotations
 
 import argparse
-import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -255,7 +255,7 @@ def extraction_table() -> pd.DataFrame:
     rows = []
     for entry in selected_entries(load_catalog(), load_yaml("B1")):
         try:
-            body = strands_hidden.read_manifest(entry["id"], verify=False)
+            body = strands_hidden.read_manifest(entry["id"])
         except (FileNotFoundError, ValueError) as error:
             rows.append({"dataset_id": entry["id"], "status": type(error).__name__})
             continue
@@ -272,16 +272,19 @@ def fits_table() -> pd.DataFrame:
     """C2 fold bundles on PROJECT: epochs, validation loss, seconds and GPU memory per fit."""
     from src.data.loaders import load_catalog
     from src.data.selection import selected_entries
-    from src.evaluation.strands_adaptation import CELLS, bundle_dir
+    from src.evaluation import strands_adaptation as adaptation
 
     rows = []
     for entry in selected_entries(load_catalog(), load_yaml("B1")):
+        partition = None
         for fold in range(5):
-            for cell in CELLS:
-                target = bundle_dir(entry["id"], fold, cell) / "manifest.json"
-                if not target.exists():
+            for cell in adaptation.CELLS:
+                target = adaptation.bundle_dir(entry["id"], fold, cell) / "manifest.json"
+                if not target.is_file():
                     continue
-                body = json.loads(target.read_text(encoding="utf-8"))
+                if partition is None:
+                    partition = adaptation._dataset_split(entry["id"])
+                body = adaptation.read_bundle(*partition, fold, cell)
                 for fit in body["fits"]:
                     rows.append({"dataset_id": entry["id"], "fold": fold, "cell": cell,
                                  "part": fit["part"], "epochs": len(fit["history"]),
@@ -323,7 +326,9 @@ def build(study):
     from src.evaluation.endpoints import HEADLINES
 
     study_export.require_mindwell_cpu(f"Group C {study}")
-    folds = benchmark_export.collect_folds(STUDIES[study]["phases"], metrics=METRICS, providers=[PROVIDER])
+    workers = min(4, int(os.environ.get("SLURM_CPUS_PER_TASK", 1)))
+    folds = benchmark_export.collect_folds(STUDIES[study]["phases"], metrics=METRICS,
+                                          providers=[PROVIDER], workers=workers)
     if folds.empty or not folds.phase.eq(STUDIES[study]["phase"]).any():
         raise ValueError(f"No complete five-fold arm exists for {study}")
     tables = {name: benchmark_export._parquet_safe(frame) for name, frame in build_tables(study, folds).items()}
@@ -348,7 +353,8 @@ def design_counts() -> dict:
                            in frame.groupby(["phase", "feature_set"]).size().items()},
         "unsupported_width": int(frame.width_status.eq("unsupported_width").sum()),
         "c2_trained_fits": len(fits), "c2_lora_fits": int(fits.cell.ne("head_only").sum()),
-        "c2_gpu_jobs": len(fits[["dataset_id", "fold", "cell"]].drop_duplicates()),
+        "c2_fold_bundles": len(fits[["dataset_id", "fold", "cell"]].drop_duplicates()),
+        "c2_gpu_tasks_if_three_parts_run_in_parallel": len(fits),
     }
 
 

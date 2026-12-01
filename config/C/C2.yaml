@@ -8,7 +8,7 @@ phase: C2
 name: strands_adaptation
 enabled: false
 gate_acceptance: null
-pilot_enabled: true  # Bounded C0 qualification only, still requires --execute.
+pilot_enabled: true  # C0 head training uses at most train_rows + test_rows joint inputs.
 training_enabled: false
 pilot_acceptance: null  # reviewed c2_adaptation_pilot evidence for the applicable task and cell
 provider: strands
@@ -24,6 +24,7 @@ trained_cells: [head_only, lora_only, lora_head]
 # Targets: the true class; regression -> nine equal-frequency bins of the optimizer rows,
 # mapped lowest-first to Strands' nine ordered levels (-4 ... +4 evidence).
 regression_bins: 9
+# Each part can run independently on a B200. A native GPFS CPU job can assemble all three.
 # Cross-fitting inside every outer training fold: unstratified, label-independent parts.
 crossfit:
   parts: 3

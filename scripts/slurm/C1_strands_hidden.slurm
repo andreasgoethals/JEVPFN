@@ -15,12 +15,15 @@
 #SBATCH --error="output_JEVPFN/C/C1/logs/%x_%j.log"
 set -euo pipefail
 source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
-export JEVPFN_PHASE=C1
+export JEVPFN_PHASE=C1 JEVPFN_STORAGE_MODE=strands_study
 export JEVPFN_PROVIDER=strands
 # Arguments survive KU Leuven's clean batch environment; submitting-shell exports do not.
 DATASET="${1:?Usage: sbatch C1_strands_hidden.slurm DATASET [ENV_PREFIX] [PROJECT_ROOT] [pilot|LIMIT]}"
-if [[ "${4:-}" == pilot ]]; then export JEVPFN_PHASE=C0; fi
-export JEVPFN_STAGING_ROOT="${3:-${JEVPFN_DURABLE_ROOT:?Select the allocated GPFS PROJECT root}}"
+if [[ "${4:-}" == pilot ]]; then export JEVPFN_PHASE=C0 JEVPFN_STORAGE_MODE=native_fixture; fi
+export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select the allocated GPFS PROJECT root}"
+if [[ -n "${3:-}" && "$3" != "$JEVPFN_DURABLE_ROOT" ]]; then
+    echo 'C1 reads and publishes directly on the selected GPFS PROJECT allocation.' >&2; exit 2
+fi
 export JEVPFN_CONDA_ENV="${2:-$JEVPFN_STAGING_ROOT/JEVPFN/environments/strands}"
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh

@@ -24,10 +24,11 @@ def hidden_store(tmp_path, monkeypatch):
     planned = sorted(matrix.ravel().tolist())
     monkeypatch.setattr(sh, "store_dir", lambda dataset_id: tmp_path)
     monkeypatch.setattr(sh, "_require_hidden_pilots", lambda *args: None)
+    monkeypatch.setattr(sh, "_output_schema", lambda dataset_id: ("noul", 2))
     monkeypatch.setattr(sh, "input_plan", lambda dataset_id: (
         "inputs", {}, {"unique_inputs": len(planned)}, matrix, joint))
     (tmp_path / sh.HEAD).write_bytes(b"serialized head")
-    recipe = {"schema": sh.SCHEMA, "dataset_id": "D", "input_set_id": "inputs", "settings_sha256": "native",
+    recipe = {"schema": sh.SCHEMA, "dataset_id": "D", "hidden_size": 4, "input_set_id": "inputs", "settings_sha256": "native",
               "head_sha256": file_sha256(tmp_path / sh.HEAD), "code_sha256": file_sha256(sh.Path(sh.__file__))}
     positions = {"tokens": 10, "state_end": 1, "question_end": 4, "answer": 9, "options": [5, 6]}
     records = [sh.encode_record(i, "noul", positions, np.ones((6, 4)),
@@ -97,6 +98,264 @@ def test_c1_matching_counts_alone_do_not_qualify_a_store(hidden_store, changed, 
     assert not (tmp_path / "manifest.json").exists()
 
 
+@pytest.mark.parametrize("assignment", [
+    "block=zeroblob(length(block))", "sha256='changed'", "n_options=9", "kind='score'",
+    "positions=replace(positions, '9', '8')", "deviation=-1",
+])
+def test_c1_damage_before_sealing_is_detected_outside_engine_sample(hidden_store, tmp_path, assignment):
+    store, recipe, records, checks = hidden_store
+    sh.write_records(store, recipe, records, checks)
+    with closing(sqlite3.connect(store)) as db, db:
+        db.execute(f"UPDATE vectors SET {assignment} WHERE input_no=?", (records[-1][0],))
+    with pytest.raises(ValueError, match="vector"):
+        sh.finalize("D")
+    assert not (tmp_path / "manifest.json").exists()
+
+
+def test_c1_sliced_reads_keep_row_ids_duplicate_inputs_and_missing_fields(tmp_path, monkeypatch):
+    rows = 1013  # exercise more than one SQLite batch
+    numbers = np.tile([[8, -1, 13], [5, 8, 24], [-1, -1, -1]], (338, 1))[:rows]
+    slots = [{"representation": view} for view in ("per_column", "per_column", "joint")]
+    monkeypatch.setattr(sh, "store_dir", lambda _: tmp_path)
+    monkeypatch.setattr(sh, "read_manifest", lambda _: {"recipe": {"hidden_size": 2, "input_set_id": "id"},
+                                                         "artifact_id": "sealed"})
+    monkeypatch.setattr(sh, "input_plan", lambda _: ("id", {"slots": slots, "data_identity": "raw",
+                                      "task_schema_sha256": "schema"}, {}, numbers, {13, 24}))
+    ds, _ = _dataset(rows - 1, 1)
+    positions = dict(tokens=8, state_end=1, question_end=3, answer=7, options=[4, 5])
+    records = [sh.encode_record(n, "noul", positions, np.arange(12).reshape(6, 2) + n,
+                               None, [0.2, 0.8], 0.0) for n in (5, 8, 13, 24)]
+    sh.write_records(tmp_path / sh.STORE, {}, records)
+    for view, expected in (("per_column", numbers[:, :2]), ("joint", numbers[:, 2:])):
+        for pos, layer in sh.BLOCK:
+            frame = sh.vector_frame(ds, view=view, position=pos, layer=layer)
+            arr = expected[:, :, None] + np.arange(2) + sh.block_index(pos, layer) * 2
+            want = np.where(expected[:, :, None] >= 0, arr, np.nan).reshape(rows, -1)
+            np.testing.assert_array_equal(frame.to_numpy(), want)
+            assert frame.index[-1] == f"csv:{rows - 1}"
+            assert len(frame.attrs["embedding_groups"]) == expected.shape[1]
+    with pytest.raises(ValueError, match="view"):
+        sh.vector_frame(ds, view="unregistered", position="answer", layer=24)
+
+
+def test_c0_head_cache_is_bounded_and_distinct_from_c1(tmp_path, monkeypatch):
+    ds = "BIN_TEXT_FAKE_JOB_POSTING"
+    monkeypatch.setattr(sh.paths, "group_c_dir", lambda phase, *p: tmp_path.joinpath(phase, *p))
+    monkeypatch.setattr(sh.paths, "on_vsc", lambda: True)
+    for name, value in (("SLURM_JOB_ID", "3"), ("SLURM_CLUSTER_NAME", "mindwell"),
+                        ("SLURM_JOB_PARTITION", "gpu_b200")):
+        monkeypatch.setenv(name, value)
+    sample = dict(dataset_id=ds, checkpoint="seal", container_id="image", input_set_id="bank",
+                  extractor=file_sha256(sh.Path(sh.__file__)), input_numbers=[2, 5])
+    calls = []
+
+    def extract(dataset, extraction, limit, folder, spec, *, pilot, training_sample):
+        assert not pilot and limit is None and dataset == ds and training_sample == sample
+        calls.append(folder)
+        for name in (sh.STORE, sh.HEAD):
+            (folder / name).write_bytes(name.encode())
+        recipe = {key: sample[key] for key in ("dataset_id", "input_set_id", "checkpoint", "container_id")}
+        manifest = {"status": "complete", "sample": sample,
+                    "recipe": dict(recipe, training_sample=sample, code_sha256=sample["extractor"]),
+                    "files": {name: file_sha256(folder / name) for name in (sh.STORE, sh.HEAD)}}
+        write_json(folder / "manifest.json", {**manifest, "artifact_id": digest(manifest)})
+
+    monkeypatch.setattr(sh, "_extract", extract)
+    folder, sealed = sh.training_pilot_store(ds, sample, prepare=True)
+    assert sh.training_pilot_store(ds, sample, prepare=True)[1] == sealed and calls == [folder]
+    with pytest.raises(FileNotFoundError):
+        sh.training_pilot_store(ds, {**sample, "input_numbers": [2, 7]})
+    with pytest.raises(ValueError, match="bounded"):
+        sh.training_pilot_store(ds, {**sample, "input_numbers": list(range(321))}, prepare=True)
+    altered = {**sealed, "recipe": {**sealed["recipe"], "checkpoint": "different"}}
+    write_json(folder / "manifest.json", {**altered, "artifact_id": sh._artifact_identity(altered)})
+    with pytest.raises(ValueError, match="changed"):
+        sh.training_pilot_store(ds, sample)
+    write_json(folder / "manifest.json", sealed)
+    (folder / sh.STORE).write_bytes(b"damaged")
+    with pytest.raises(ValueError, match="changed"):
+        sh.training_pilot_store(ds, sample, prepare=False)
+    assert not (tmp_path / "C1").exists()
+
+
+def test_c0_dashboard_counts_passes_and_requires_the_wine_stress_receipt(tmp_path, monkeypatch):
+    from src.evaluation import study_audit
+
+    monkeypatch.setattr(sh.paths, "manifests_dir", lambda phase: tmp_path)
+    monkeypatch.setattr(study_audit, "strands_qualification",
+                        lambda: pd.DataFrame({"local receipt": ["passed"] * 9, "current code": [True] * 9}))
+    datasets = sh.load_yaml("C0")["hidden_pilots"]["datasets"]
+    for dataset in datasets:
+        write_json(tmp_path / "hidden_pilot" / f"{dataset}.json", {"dataset_id": dataset, "status": "failed"})
+    assert study_audit.strands_pilot_summary() == ("partial", "Training 9/9, hidden 0/3, Wine pending")
+    for dataset in datasets:
+        write_json(tmp_path / "hidden_pilot" / f"{dataset}.json", {"dataset_id": dataset, "status": "passed",
+                                                                   "code_sha256": file_sha256(sh.Path(sh.__file__))})
+    assert study_audit.strands_pilot_summary()[0] == "partial"
+    stress_path = tmp_path / "adaptation_pilot" / "wine_stress.json"
+    write_json(stress_path, {**sa.wine_stress(), "status": "passed", "code_sha256": "older"})
+    assert study_audit.strands_pilot_summary()[0] == "partial"
+    write_json(stress_path, {**sa.wine_stress(), "status": "passed", "code_sha256": sa.training_code_id()})
+    assert study_audit.strands_pilot_summary()[0] == "verified"
+
+
+def test_overview_retains_passed_contracts_of_the_frozen_b0_revision():
+    from src.visualize.overview import _b0_status
+
+    contracts = pd.DataFrame({"contract_passed": [False], "current_evaluation_identity": [False],
+                              "contract_status": ["predictor_contracts_passed_requires_full_fold_profile"]})
+    profiles = pd.DataFrame({"passed": [0], "required": [4]})
+    assert _b0_status(contracts, profiles) == ("partial", "Current 0/1 contracts, 0/4 profiles · 1 prior contract")
+    contracts["current_evaluation_identity"] = None
+    contracts["contract_status"] = "not found locally"
+    assert _b0_status(contracts, profiles)[0] == "waiting"
+
+
+def test_hidden_reproduction_refuses_broadcastable_reference(monkeypatch):
+    monkeypatch.setattr(sh, "head_probabilities", lambda *args: np.array([0.5, 0.5]))
+    with pytest.raises(ValueError, match="each rendered option"):
+        sh.check_reproduction([1], [[1], [1]], {}, 1, [0.5], tolerance=0.005)
+
+
+def test_ordinal_loss_masks_only_zero_target_mass():
+    torch = pytest.importorskip("torch")
+    fit = sa._Fit.__new__(sa._Fit)
+    fit.torch, fit.cfg, fit.recipe = torch, {"regression_bins": 9}, {"ordinal_smoothing": 0.1}
+    scores = torch.zeros(1, 10)
+    scores[0, 9] = -torch.inf  # padding
+    assert fit._loss(scores.log_softmax(-1), [4], "score", 10, [None]).item() == pytest.approx(math.log(9))
+    scores[0, 3] = -torch.inf  # a neighbouring level has positive mass
+    assert torch.isposinf(fit._loss(scores.log_softmax(-1), [4], "score", 10, [None]))
+
+
+def test_c2_export_reads_verified_fits_and_skips_unprepared_datasets(tmp_path, monkeypatch):
+    from src.data import selection
+    from src.evaluation import group_c
+
+    monkeypatch.setattr(selection, "selected_entries", lambda *args: [{"id": "missing"}, {"id": "ready"}])
+    monkeypatch.setattr(sa, "bundle_dir", lambda dataset, fold, cell: tmp_path / dataset / str(fold) / cell)
+    opened = []
+
+    def dataset_split(dataset):
+        opened.append(dataset)
+        return "dataset", "split"
+
+    def reject(dataset, split, fold, cell):
+        assert (dataset, split, fold, cell) == ("dataset", "split", 0, "head_only")
+        raise ValueError("changed fold file")
+
+    monkeypatch.setattr(sa, "_dataset_split", dataset_split)
+    monkeypatch.setattr(sa, "read_bundle", reject)
+    write_json(sa.bundle_dir("ready", 0, "head_only") / "manifest.json", {"fits": []})
+    with pytest.raises(ValueError, match="changed fold file"):
+        group_c.fits_table()
+    assert opened == ["ready"]
+
+
+def test_hidden_file_hash_cache_tracks_replacement_and_refuses_a_moving_source(tmp_path, monkeypatch):
+    from src.jev.checkpoint_hashes import signature
+
+    path = tmp_path / "vectors"
+    path.write_bytes(b"first")
+    original = signature(path)
+    calls = []
+
+    def counting_hash(member):
+        calls.append(member)
+        return file_sha256(member)
+
+    monkeypatch.setattr(sh, "file_sha256", counting_hash)
+    assert sh._sealed_sha256(path, original) == sh._sealed_sha256(path, original) == file_sha256(path)
+    assert calls == [path]
+    replaced = tmp_path / "replacement"
+    replaced.write_bytes(b"other")
+    replaced.replace(path)
+    assert sh._sealed_sha256(path, signature(path)) == file_sha256(path)
+    assert calls == [path, path]
+    path.write_bytes(b"intermediate version")
+    before = signature(path)
+
+    def moving_hash(member):
+        result = file_sha256(member)
+        member.write_bytes(b"changed while reading")
+        return result
+
+    monkeypatch.setattr(sh, "file_sha256", moving_hash)
+    with pytest.raises(ValueError, match="during hidden-state verification"):
+        sh._sealed_sha256(path, before)
+
+
+def test_c0_pilot_has_no_path_from_test_outcomes_to_training_partitions():
+    dataset, outer = _dataset(320, 130, kind="multiclass_classification")
+    lengths = np.arange(1, len(dataset.frame) + 1)
+    spec = sa.config()["pilot"]
+    before = sa._pilot_partition(dataset, outer, spec, lengths)
+    dataset.frame.loc[outer["folds"][0]["test"], "y"] = -100  # withheld labels unavailable
+    assert sa._pilot_partition(dataset, outer, spec, lengths) == before
+
+
+def test_regression_target_evidence_is_optimizer_only_even_after_resealing():
+    dataset, _ = _dataset(20, 10)
+    fit = np.arange(15)
+    _, kind, width, edges = sa._targets(dataset, fit, fit, sa.config())
+    report = {"kind": kind, "options": width, "bin_edges": edges}
+    sa._verify_target_recipe(report, dataset, fit, sa.config())
+    _, _, _, contaminated = sa._targets(dataset, fit, np.arange(30), sa.config())
+    with pytest.raises(ValueError, match="optimizer"):
+        sa._verify_target_recipe({**report, "bin_edges": contaminated}, dataset, fit, sa.config())
+
+
+def test_c2_cpu_finalizer_cannot_train_or_leave_native_gpfs(monkeypatch, tmp_path):
+    monkeypatch.setattr(sa.paths, "on_vsc", lambda: True)
+    monkeypatch.setattr(sa.paths, "native_gpfs_project", lambda root: root == tmp_path)
+    monkeypatch.setattr(sa.paths, "durable_project_override", lambda: tmp_path)
+    monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
+    monkeypatch.setenv("SLURM_JOB_PARTITION", "batch_graniterapids")
+    monkeypatch.setenv("SLURM_JOB_ID", "1")
+    assert sa._execution_runtime(True) is None
+    with pytest.raises(RuntimeError, match="B200"):
+        sa._execution_runtime(False)
+    with pytest.raises(ValueError, match="B200"):
+        sa._train_bundle(None, {}, 0, "lora_only", tmp_path, {}, None, part=0)
+    monkeypatch.setenv("SLURM_CLUSTER_NAME", "wice")
+    with pytest.raises(RuntimeError, match="native"):
+        sa._execution_runtime(True)
+
+
+def test_training_receipts_change_when_the_shared_prompt_implementation_changes(tmp_path, monkeypatch):
+    monkeypatch.setattr(sa.paths, "REPO_ROOT", tmp_path)
+    for member in ("evaluation/strands_adaptation", "jev/strands_hidden", "jev/inputs", "jev/provider"):
+        source = tmp_path / "src" / f"{member}.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("version = 1\n", encoding="utf-8")
+    old = sa.training_code_id()
+    (tmp_path / "src/jev/strands_hidden.py").write_text("version = 2\n", encoding="utf-8")
+    assert sa.training_code_id() != old
+
+
+def test_wine_gate_recomputes_native_stress_inputs(monkeypatch, tmp_path):
+    from src.utils import acceptance
+
+    receipt = tmp_path / "adaptation_pilot" / "wine_stress.json"
+    monkeypatch.setattr(sa.paths, "manifests_dir", lambda phase: tmp_path)
+    monkeypatch.setattr(acceptance, "reviewed_acceptance", lambda *a, **k: {"evidence": [{}]})
+    monkeypatch.setattr(acceptance, "evidence_path", lambda *args: receipt)
+    lengths = np.arange(20) * 3
+    monkeypatch.setattr(sa, "_pilot_token_lengths", lambda ds: lengths)
+    sources = {"checkpoint": "weights", "container_id": "image", "input_set_id": "questions"}
+    split = {"split_id": "fivefold", "folds": [{"train": list(range(10)), "test": list(range(10, 20))}]}
+    rows = list(range(9, 1, -1))
+    report = {**sa.wine_stress(), **sources, "status": "passed", "split_id": split["split_id"],
+              "rows": rows, "joint_tokens": lengths[rows].tolist(), "peak_gpu_bytes": 1000,
+              "code_sha256": sa.training_code_id()}
+    write_json(receipt, report)
+    sa._require_wine_stress(sources, split)
+    for wrong in ({"input_set_id": "stale"}, {"rows": list(range(8))}, {"joint_tokens": [1] * 8}):
+        write_json(receipt, {**report, **wrong})
+        with pytest.raises(ValueError, match="stress evidence"):
+            sa._require_wine_stress(sources, split)
+
+
 def test_c0_hidden_pilot_selects_both_views_and_checks_native_readback(tmp_path):
     matrix = np.array([[0, -1, 2], [0, 1, 3], [4, 5, 7], [6, 8, 9]])
     slots = [{"representation": view} for view in ("per_column", "per_column", "joint")]
@@ -119,7 +378,7 @@ def test_c0_hidden_pilot_selects_both_views_and_checks_native_readback(tmp_path)
     with closing(sqlite3.connect(store)) as db, db:
         db.execute("UPDATE vectors SET positions=? WHERE input_no=2",
                    (json.dumps(dict(positions, options=[5] * 30)),))
-    with pytest.raises(ValueError, match="pilot vector"):
+    with pytest.raises(ValueError, match="token positions"):
         sh._pilot_readback(tmp_path, recipe, planned, joint, 0.005, 30, "choice")
     with closing(sqlite3.connect(store)) as db, db:
         db.execute("UPDATE vectors SET positions=? WHERE input_no=2", (json.dumps(positions),))
@@ -248,8 +507,12 @@ def _dataset(n_train, n_test, *, kind="regression", dataset_id="D"):
 
 
 class _FakeLoss:
-    def __init__(self, weights):
+    def __init__(self, weights, value):
         self.weights = weights
+        self.value = value
+
+    def detach(self):
+        return self.value
 
     def __mul__(self, value):
         self.weights.append(value)
@@ -274,7 +537,7 @@ class _Scored:
 
 @pytest.fixture
 def native_double(monkeypatch):
-    calls = SimpleNamespace(train=[], weights=[], validation=1.0, peak_resets=[], optimizer=[], schedule=[],
+    calls = SimpleNamespace(train=[], weights=[], training_loss=2.0, validation=1.0, peak_resets=[], optimizer=[], schedule=[],
                             score=[], casts=[])
 
     def autocast(device, *, dtype, enabled):
@@ -308,7 +571,7 @@ def native_double(monkeypatch):
             elif targets is None:
                 calls.score.extend(payloads)
             values = _Scored(np.full((len(payloads), 9), 1 / 9))
-            return values, [None] * len(payloads), _FakeLoss(calls.weights) if train else calls.validation
+            return values, [None] * len(payloads), _FakeLoss(calls.weights, calls.training_loss) if train else calls.validation
 
     monkeypatch.setattr(sa, "_Fit", Fit)
     return calls
@@ -333,6 +596,7 @@ def test_c2_epoch_uses_every_optimizer_row_and_isolates_regression_bins(monkeypa
     assert set(calls.score) == set(result["held_out_rows"] + split["folds"][0]["test"])
     steps = math.ceil(len(optimizer) / 32)
     assert result["history"][0]["examples"] == len(optimizer)
+    assert result["history"][0]["training_loss"] == pytest.approx(2.0)
     assert result["history"][0]["optimizer_steps"] == len(calls.optimizer) == steps
     assert calls.schedule == [steps] and sum(calls.weights) == pytest.approx(steps)
     assert calls.peak_resets == [1] and result["peak_gpu_bytes"] == 50
@@ -344,6 +608,9 @@ def test_c2_epoch_uses_every_optimizer_row_and_isolates_regression_bins(monkeypa
     assert repeated["bin_edges"] == result["bin_edges"] and calls.train == original_train
     calls.validation = float("nan")
     with pytest.raises(ValueError, match="non-finite validation"):
+        run()
+    calls.validation, calls.training_loss = 1.0, float("inf")
+    with pytest.raises(ValueError, match="non-finite training loss"):
         run()
 
 
@@ -420,11 +687,17 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
     if cell == "head_only":
         sources["hidden_artifact"] = digest("vector-store")
         monkeypatch.setattr(sh, "read_manifest", lambda _: {"artifact_id": digest("vector-store")})
+        def pilot_store(ds, sample, *, prepare=False):
+            assert ds == dataset_id and not {-1, 199, 299}.intersection(sample["input_numbers"])
+            assert 0 < len(sample["input_numbers"]) <= 320
+            return sa.paths.group_c_dir("C0", "head_inputs", ds), {"artifact_id": digest(sample)}
+        monkeypatch.setattr(sh, "training_pilot_store", pilot_store)
     monkeypatch.setattr(sa, "_source_assets", lambda dataset_id, cell: dict(sources))
     calls, interrupted = [], [False]
 
-    def train(dataset, split, fold, part, cell, *, seed, max_epochs, input_set_id):
+    def train(dataset, split, fold, part, cell, *, seed, max_epochs, input_set_id, hidden_store=None):
         assert input_set_id == input_id
+        assert (hidden_store is not None) == (cell == "head_only")
         calls.append(part)
         if part == 1 and not interrupted[0]:
             interrupted[0] = True
@@ -438,7 +711,9 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
         probabilities = np.full((len(dataset.frame), width), np.nan)
         scored = np.concatenate([held, split["folds"][fold]["test"]])
         probabilities[scored[joint[scored] >= 0]] = 1 / width
+        _, target_kind, options, edges = sa._targets(dataset, opt, opt, cfg)
         return {"part": part, "cell": cell, "checkpoint": runtime["checkpoint"], "probabilities": probabilities,
+                "kind": target_kind, "options": options, "bin_edges": edges,
                 "optimizer_rows": opt.tolist(), "validation_rows": val.tolist(), "held_out_rows": held.tolist(),
                 "best_validation_loss": 0.5, "seconds": 2.0, "peak_gpu_bytes": 100,
                 "history": [{"examples": len(opt), "optimizer_steps": math.ceil(len(opt) / 32),
@@ -556,6 +831,7 @@ def test_c2_recipe_pins_checkpoint_image_prepared_inputs_and_head_only_vectors(t
     write_json(tmp_path / containers.MARKER, seal)
     hidden = {"recipe": {"input_set_id": "questions", "checkpoint": digest(weights), "decision_model": registered},
               "artifact_id": "vectors"}
+    hidden["recipe"]["container_id"] = seal["container_id"]
     monkeypatch.setattr(sh, "read_manifest", lambda *a, **kw: hidden)
     assert sa.fold_recipe(dataset, split, 0, "head_only")["sources"] == {
         "input_set_id": "questions", "checkpoint": digest(weights), "container_id": seal["container_id"],
@@ -617,8 +893,10 @@ def test_hidden_capture_observes_single_publisher_forward_and_removes_hooks():
     assert keys[:, 0].tolist() == [101, 102]
     assert np.allclose(probs, response["log_probs"][0].exp().numpy())
     assert np.isclose(probs.sum(), 1)
-    with pytest.raises(ValueError, match="audited request"):
+    with pytest.raises(ValueError, match="audited request at token 1"):
         sh.capture_engine_vectors(*args, [1, 3, 2], pos)
+    with pytest.raises(ValueError, match="Publisher option positions differ"):
+        sh.capture_engine_vectors(*args, [1, 2, 3], {**pos, "options": [1, 2]})
     assert all(not m._forward_hooks and not m._forward_pre_hooks for m in model.modules())
 
 

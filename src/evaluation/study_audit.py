@@ -44,23 +44,52 @@ STATUSES = ("complete", "missing", "roster_gap", "excluded", "waiting")
 
 
 def strands_hidden_qualification():
-    from src.utils.config import load_yaml
+    from src.jev import strands_hidden
+    from src.utils.serialization import file_sha256
 
     spec = load_yaml("C0")["hidden_pilots"]
+    source = file_sha256(Path(strands_hidden.__file__))
     folder = paths.manifests_dir("C0") / "hidden_pilot"
     rows = []
     for dataset in spec["datasets"]:
         item = {"dataset": dataset, "local receipt": "pending", "checked requests": None,
-                "max probability gap": None}
+                "max probability gap": None, "current code": None}
         path = folder / f"{dataset}.json"
         if path.is_file():
             report = json.loads(path.read_text(encoding="utf-8"))
             if report.get("dataset_id") != dataset:
                 raise ValueError(f"C0 receipt identifies a different hidden-state pilot: {path}")
-            item.update({"local receipt": report["status"], "checked requests": report["stored"],
-                         "max probability gap": report["max_engine_difference"]})
+            item.update({"local receipt": report["status"], "checked requests": report.get("stored"),
+                         "max probability gap": report.get("max_engine_difference"),
+                         "current code": report.get("code_sha256") == source})
         rows.append(item)
     return pd.DataFrame(rows)
+
+
+def strands_pilot_summary():
+    """Local receipt coverage. Signed native admission independently checks the actual stores."""
+    from src.evaluation import strands_adaptation as adaptation
+
+    training = strands_qualification()
+    hidden = strands_hidden_qualification()
+    stress_path = paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json"
+    stress, earlier = "pending", 0
+    if stress_path.is_file():
+        report = json.loads(stress_path.read_text(encoding="utf-8"))
+        spec = adaptation.wine_stress()
+        if any(report.get(k) != v for k, v in spec.items() if k != "execution"):
+            raise ValueError("C0 receipt identifies a different Wine stress test")
+        stress = report["status"]
+        earlier = int(stress == "passed" and report.get("code_sha256") != adaptation.training_code_id())
+    for frame in (training, hidden):
+        earlier += int((frame["local receipt"].eq("passed") & frame["current code"].ne(True)).sum())
+    train_status, hidden_status = training["local receipt"], hidden["local receipt"]
+    passed, captured = int(train_status.eq("passed").sum()), int(hidden_status.eq("passed").sum())
+    status = ("verified" if passed == len(training) and captured == len(hidden) and stress == "passed" and not earlier
+              else "partial" if train_status.ne("pending").any() or hidden_status.ne("pending").any() or stress != "pending"
+              else "waiting")
+    evidence = f"Training {passed}/{len(training)}, hidden {captured}/{len(hidden)}, Wine {stress}"
+    return status, evidence + (f" · {earlier} prior passes" if earlier else "")
 
 
 def strands_qualification():
@@ -68,18 +97,20 @@ def strands_qualification():
     from src.evaluation import strands_adaptation as adaptation
 
     folder = paths.manifests_dir("C0") / "adaptation_pilot"
+    source = adaptation.training_code_id()
     rows = []
     for task in adaptation.TASK_TYPES:
         dataset = adaptation.smallest_dataset(task)
         for cell in adaptation.CELLS:
             row = {"task": task, "dataset": dataset, "training configuration": cell,
-                   "local receipt": "pending", "training examples/s": None, "peak GPU GiB": None}
+                   "local receipt": "pending", "current code": None, "training examples/s": None, "peak GPU GiB": None}
             path = folder / f"{dataset}_{cell}.json"
             if path.is_file():
                 report = json.loads(path.read_text(encoding="utf-8"))
                 if (report["task_type"], report["dataset_id"], report["cell"]) != (task, dataset, cell):
                     raise ValueError(f"C0 receipt identifies a different pilot: {path}")
                 row["local receipt"] = report["status"]
+                row["current code"] = report.get("code_sha256") == source
                 row["training examples/s"] = report.get("examples_per_second")
                 if report.get("peak_gpu_bytes") is not None:
                     row["peak GPU GiB"] = report["peak_gpu_bytes"] / 2**30

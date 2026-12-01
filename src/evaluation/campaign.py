@@ -360,6 +360,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
                 hidden_key,
                 lambda: vector_frame(dataset, view=arm["hidden_view"], position=arm["hidden_position"],
                                      layer=arm["hidden_layer"]),
+                copy_result=False,  # add_hidden builds a new frame; the cached vectors are read-only.
             )
             if vectors.attrs["feature_artifact_ids"] != [hidden_key[-1]]:
                 raise ValueError("Hidden-state artifact changed while its view was being read")
@@ -413,8 +414,9 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
         from src.evaluation.strands_adaptation import read_bundle as read_adapted
 
         with _representation_storage():
-            adapted = [_cached(("adapted", entry["id"], arm["adaptation_cell"], i),
-                               lambda i=i: read_adapted(dataset, specification, i, arm["adaptation_cell"]))
+            adapted = [_cached(("adapted", entry["id"], specification["split_id"], arm["adaptation_cell"], i),
+                               lambda i=i: read_adapted(dataset, specification, i, arm["adaptation_cell"]),
+                               copy_result=False)
                        for i in range(5)]
         features.attrs["feature_artifact_ids"] = [
             *features.attrs.get("feature_artifact_ids", []), *(b["artifact_id"] for b in adapted)]

@@ -46,6 +46,8 @@ STAGES = (
     ("jevpfn-c0-pilot", "strands_qualification"),
     ("jevpfn-c0-hidden", "strands_qualification"),
     ("jevpfn-c2-adaptation", "strands_adaptation"),
+    ("jevpfn-c2-finalize", "strands_adaptation"),
+    ("jevpfn-c0-adapt", "strands_qualification"),
     ("jevpfn-group-b-export", "result_export"),
     ("jevpfn-group-c-export", "result_export"),
 )
@@ -65,7 +67,7 @@ TERMINAL = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_
 def stage_of(name: str) -> str | None:
     if not name.startswith("jevpfn"):
         return None
-    return next((stage for prefix, stage in STAGES if name.startswith(prefix)), "other")
+    return next((stage for prefix, stage in STAGES if name.lower().startswith(prefix.lower())), "other")
 
 
 def _tres(value: str, key: str) -> int:
@@ -95,14 +97,18 @@ def parse_sacct(text: str) -> list[dict]:
         record = dict(zip(FIELDS[:-1], parts[: len(FIELDS) - 1], strict=True))
         record["SubmitLine"] = "|".join(parts[len(FIELDS) - 1:])
         stage = stage_of(record["JobName"])
-        if stage == "strands_adaptation":
+        if stage in {"strands_adaptation", "strands_hidden_states"}:
             try:
                 tokens = shlex.split(record["SubmitLine"])
             except ValueError:
                 tokens = []
-            if any(Path(script).name == "C2_adaptation.slurm" and mode == "pilot"
-                   for script, mode in zip(tokens, tokens[1:])):
-                stage = "strands_qualification"
+            for index, token in enumerate(tokens):
+                script, args = Path(token).name, tokens[index + 1:]
+                if ((script in {"C2_adaptation.slurm", "C2_finalize.slurm"} and args
+                     and args[0] in {"pilot", "wine-stress"})
+                        or (script == "C1_strands_hidden.slurm" and len(args) >= 4 and args[3] == "pilot")):
+                    stage = "strands_qualification"
+                    break
         state = record["State"].split(" ")[0]
         if stage is None or state not in TERMINAL or not record["ElapsedRaw"].isdigit():
             continue

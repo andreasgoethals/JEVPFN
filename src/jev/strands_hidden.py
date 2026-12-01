@@ -34,6 +34,7 @@ import sqlite3
 import time
 from contextlib import closing
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -44,7 +45,7 @@ from src.utils.config import load_yaml
 from src.utils.locking import file_lock
 from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
-SCHEMA = "jevpfn.strands_hidden.v2"
+SCHEMA = "jevpfn.strands_hidden.v3"
 CONFIG = "C1"
 POSITIONS = ("state_end", "question_end", "answer")
 LAYERS = (12, 24)
@@ -176,7 +177,10 @@ def check_reproduction(answer16, options16, head, temperature, reference, *, tol
     """Max absolute difference between the head on stored float16 vectors and the reference."""
     observed = head_probabilities(np.asarray(answer16, np.float32), np.asarray(options16, np.float32),
                                   head, temperature)
-    deviation = float(np.max(np.abs(observed - np.asarray(reference, float))))
+    reference = np.asarray(reference, dtype=float)
+    if observed.shape != reference.shape or observed.ndim != 1 or observed.size < 2:
+        raise ValueError("The reference must contain one probability for each rendered option")
+    deviation = float(np.max(np.abs(observed - reference)))
     if not np.isfinite(deviation) or deviation > tolerance:
         raise ValueError(f"Stored vectors do not reproduce Strands' probabilities ({deviation:.5f})")
     return deviation
@@ -221,9 +225,16 @@ def _connect(path: Path, *, readonly=False):
     return db
 
 
+def _record_checksum(number, kind, width, positions, deviation, block, options, probabilities):
+    checksum = hashlib.sha256(canonical_json([number, kind, width, positions, deviation]).encode("utf-8"))
+    for data in (block, options or b"", probabilities):
+        checksum.update(data)
+    return checksum.hexdigest()
+
+
 def encode_record(input_no, kind, positions, block, options, probabilities, deviation) -> tuple:
     block = np.ascontiguousarray(block, dtype="<f2")
-    if block.shape[0] != len(BLOCK):
+    if block.ndim != 2 or block.shape[0] != len(BLOCK) or block.shape[1] < 1:
         raise ValueError("A block holds exactly six vectors")
     # A residual-stream value beyond the float16 range would be stored as inf; refuse it here
     # instead of failing later as a "partially missing" vector in the predictor PCA.
@@ -232,15 +243,18 @@ def encode_record(input_no, kind, positions, block, options, probabilities, devi
         raise ValueError("Hidden state is not finite in float16; never stored")
     options_blob = None if options is None else np.ascontiguousarray(options, dtype="<f2").tobytes()
     probabilities = np.ascontiguousarray(probabilities, dtype="<f4")
-    if (probabilities.ndim != 1 or not np.isfinite(probabilities).all()
+    if (probabilities.ndim != 1 or probabilities.size < 2
+            or options is not None and np.shape(options) != (probabilities.size, block.shape[1])
+            or not np.isfinite(probabilities).all()
             or (probabilities < 0).any() or (probabilities > 1).any()
             or not np.isclose(probabilities.sum(), 1.0, atol=1e-5, rtol=0)
             or not np.isfinite(deviation) or deviation < 0):
         raise ValueError("Hidden-state record has invalid probabilities or reproduction error")
-    payload = block.tobytes() + (options_blob or b"") + probabilities.tobytes()
-    return (int(input_no), kind, int(len(probabilities)), int(positions["tokens"]),
-            json.dumps(positions, sort_keys=True), block.tobytes(), options_blob,
-            probabilities.tobytes(), float(deviation), hashlib.sha256(payload).hexdigest())
+    number, width, deviation = int(input_no), len(probabilities), float(deviation)
+    block_blob, scores = block.tobytes(), probabilities.tobytes()
+    checksum = _record_checksum(number, kind, width, positions, deviation, block_blob, options_blob, scores)
+    return (number, kind, width, int(positions["tokens"]), json.dumps(positions, sort_keys=True),
+            block_blob, options_blob, scores, deviation, checksum)
 
 
 def write_records(path: Path, recipe: dict, records, engine_checks=()) -> None:
@@ -261,21 +275,25 @@ def done_inputs(path: Path) -> set[int]:
         return {n for (n,) in db.execute("SELECT input_no FROM vectors")}
 
 
+def _vector_chunk(db, chunk, index, hidden):
+    marks = ",".join("?" for _ in chunk)
+    rows = db.execute(f"SELECT input_no, substr(block, ?, ?) FROM vectors WHERE input_no IN ({marks})",
+                      (1 + index * hidden * 2, hidden * 2, *chunk))
+    out = {number: np.frombuffer(blob, dtype="<f2").reshape(hidden) for number, blob in rows}
+    if len(out) != len(chunk):
+        raise ValueError("Hidden-state store lacks requested inputs")
+    return out
+
+
 def read_vectors(path: Path, input_numbers, position: str, layer: int, hidden: int) -> dict:
-    """{input_no: float32 vector} for one position/layer (only the requested slice is decoded)."""
+    """{input_no: float32 vector} for one position/layer."""
     index = block_index(position, layer)
     wanted = sorted({int(n) for n in input_numbers})
     out = {}
     with closing(_connect(path, readonly=True)) as db:
         for start in range(0, len(wanted), 900):
-            chunk = wanted[start:start + 900]
-            marks = ",".join("?" for _ in chunk)
-            for number, blob in db.execute(
-                    f"SELECT input_no, block FROM vectors WHERE input_no IN ({marks})", chunk):
-                block = np.frombuffer(blob, dtype="<f2").reshape(len(BLOCK), hidden)
-                out[number] = block[index].astype(np.float32)
-    if len(out) != len(wanted):
-        raise ValueError("Hidden-state store lacks requested inputs")
+            chunk = _vector_chunk(db, wanted[start:start + 900], index, hidden)
+            out.update((number, vector.astype(np.float32)) for number, vector in chunk.items())
     return out
 
 
@@ -289,13 +307,15 @@ def read_training_vectors(path: Path, input_numbers, hidden: int) -> dict:
             chunk = wanted[start:start + 900]
             marks = ",".join("?" for _ in chunk)
             for number, n_options, blob, options in db.execute(
-                    f"SELECT input_no, n_options, block, options FROM vectors WHERE input_no IN ({marks})",
-                    chunk):
+                    f"SELECT input_no, n_options, substr(block, ?, ?), options FROM vectors WHERE input_no IN ({marks})",
+                    (1 + index * hidden * 2, hidden * 2, *chunk)):
                 if options is None:
                     raise ValueError("A joint input lacks its option-end vectors")
-                block = np.frombuffer(blob, dtype="<f2").reshape(len(BLOCK), hidden)
+                answer = np.frombuffer(blob, dtype="<f2").reshape(hidden)
                 keys = np.frombuffer(options, dtype="<f2").reshape(n_options, hidden)
-                out[number] = (block[index].astype(np.float32), keys.astype(np.float32))
+                # The head converts each microbatch to float32. Keeping the store precision here
+                # halves the resident cache for high-cardinality tasks such as Wine Review.
+                out[number] = (answer, keys)
     if len(out) != len(wanted):
         raise ValueError("Hidden-state store lacks requested joint inputs")
     return out
@@ -346,6 +366,12 @@ def option_count(dataset_id: str) -> int:
     return {"binary_classification": 2, "regression": 9}.get(task["task_type"], len(task.get("classes", [])))
 
 
+def _output_schema(dataset_id):
+    task = load_yaml("dataset_semantics")["datasets"][dataset_id]["task_type"]
+    kinds = {"binary_classification": "noul", "multiclass_classification": "choice", "regression": "score"}
+    return kinds[task], option_count(dataset_id)
+
+
 def storage_estimate(hidden: int = 2048) -> pd.DataFrame:
     """Bytes per dataset from the local prepared input sets (read-only, no model)."""
     from src.data.loaders import load_catalog
@@ -374,6 +400,16 @@ def manifest_path(dataset_id: str) -> Path:
     return store_dir(dataset_id) / "manifest.json"
 
 
+@lru_cache(maxsize=64)
+def _sealed_sha256(path, before):
+    from src.jev.checkpoint_hashes import signature
+
+    checksum = file_sha256(path)
+    if signature(path) != before:
+        raise ValueError(f"{path.name} changed during hidden-state verification")
+    return checksum
+
+
 def read_manifest(dataset_id: str, *, verify=True) -> dict:
     """Complete-store manifest; checksums are verified before any vector is read."""
     target = manifest_path(dataset_id)
@@ -385,8 +421,14 @@ def read_manifest(dataset_id: str, *, verify=True) -> dict:
     if body.get("dataset_id") != dataset_id or set(body["files"]) != {STORE, HEAD}:
         raise ValueError(f"{dataset_id}: hidden-state manifest has unexpected members")
     if verify:
+        from src.jev.checkpoint_hashes import signature
+
         for name, checksum in body["files"].items():
-            if file_sha256(target.parent / name) != checksum:
+            path = (target.parent / name).resolve()
+            # On GPFS the inode and its change time identify an immutable file across views
+            # within this worker. Windows ctime can be creation time, so always read it there.
+            actual = file_sha256(path) if os.name == "nt" else _sealed_sha256(path, signature(path))
+            if actual != checksum:
                 raise ValueError(f"{dataset_id}: {name} changed after publication")
     return body
 
@@ -424,26 +466,31 @@ def _finalize(dataset_id, *, qualified_settings=None):
     store = folder / STORE
     with closing(_connect(store, readonly=True)) as db:
         recipe = json.loads(db.execute("SELECT value FROM meta WHERE key='recipe'").fetchone()[0])
-        stored = [n for (n,) in db.execute("SELECT input_no FROM vectors ORDER BY input_no")]
-        keyed = {n for (n,) in db.execute("SELECT input_no FROM vectors WHERE options IS NOT NULL")}
-        least, worst = db.execute("SELECT MIN(deviation), MAX(deviation) FROM vectors").fetchone()
+        if recipe.get("code_sha256") != file_sha256(Path(__file__)):
+            raise ValueError(f"{dataset_id}: C0 qualifies a different hidden-state extractor than this store")
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='engine_checks' AND type='table'").fetchone():
             raise ValueError(f"{dataset_id}: hidden-state store lacks per-input engine checks")
         checks = dict(db.execute("SELECT input_no, max_abs_difference FROM engine_checks ORDER BY input_no"))
-    if (recipe.get("schema") != SCHEMA or recipe.get("dataset_id") != dataset_id
-            or recipe["input_set_id"] != identity or stored != planned
-            or len(planned) != summary["unique_inputs"] or keyed != joint):
-        raise ValueError(f"{dataset_id}: stored inputs or joint option keys differ from the prepared input plan")
+        stored = [n for (n,) in db.execute("SELECT input_no FROM vectors ORDER BY input_no")]
+        keyed = {n for (n,) in db.execute("SELECT input_no FROM vectors WHERE options IS NOT NULL")}
+        if (recipe.get("schema") != SCHEMA or recipe.get("dataset_id") != dataset_id
+                or recipe["input_set_id"] != identity or stored != planned
+                or len(planned) != summary["unique_inputs"] or keyed != joint):
+            raise ValueError(f"{dataset_id}: stored inputs or joint option keys differ from the prepared input plan")
+        kind, width = _output_schema(dataset_id)
+        worst = 0.0
+        # A file checksum alone could seal damage that occurred before publication. Stream the
+        # records once and check the same data/position contract exercised in C0.
+        for row in db.execute("SELECT * FROM vectors ORDER BY input_no"):
+            _validate_record(row, recipe["hidden_size"], joint, tolerance, width, kind)
+            worst = max(worst, row[8])
     expected = planned[:extraction["engine_check_requests"]]
-    if (not expected or list(checks) != expected or least is None or least < 0
-            or not np.isfinite(worst) or worst > tolerance
+    if (not expected or list(checks) != expected
             or any(not np.isfinite(value) or not 0 <= value <= tolerance for value in checks.values())):
         raise ValueError(f"{dataset_id}: reproduction contract did not pass")
     head_hash = file_sha256(folder / HEAD)
     if recipe["head_sha256"] != head_hash:
         raise ValueError(f"{dataset_id}: released head changed after extraction")
-    if recipe.get("code_sha256") != file_sha256(Path(__file__)):
-        raise ValueError(f"{dataset_id}: C0 qualifies a different hidden-state extractor than this store")
     if qualified_settings is None:
         _require_hidden_pilots(recipe["settings_sha256"], load_yaml("C0")["hidden_pilots"], extraction)
     elif qualified_settings != recipe["settings_sha256"]:
@@ -485,20 +532,24 @@ def vector_frame(dataset, *, view: str, position: str, layer: int) -> pd.DataFra
             or recipe["task_schema_sha256"] != dataset.metadata.fingerprint):
         raise ValueError("Hidden-state store differs from the active prepared inputs")
     hidden = manifest["recipe"]["hidden_size"]
-    slots = [i for i, s in enumerate(recipe["slots"])
-             if s["representation"] == ("per_column" if view == "per_column" else "joint")]
-    numbers = {int(n) for i in slots for n in matrix[:, i] if n >= 0}
-    vectors = read_vectors(store_dir(dataset_id) / STORE, numbers, position, layer, hidden)
-    frames, groups = [], []
-    for group, slot in enumerate(slots):
-        values = np.full((len(matrix), hidden), np.nan, dtype=np.float32)
-        present = matrix[:, slot] >= 0
-        if present.any():
-            values[present] = np.stack([vectors[int(n)] for n in matrix[present, slot]])
-        names = column_names(view, position, layer, group, hidden)
-        frames.append(pd.DataFrame(values, columns=names, index=[f"csv:{i}" for i in range(len(matrix))]))
-        groups.append(names)
-    result = pd.concat(frames, axis=1)
+    slots = [i for i, s in enumerate(recipe["slots"]) if s["representation"] == view]
+    if view not in {"per_column", "joint"} or not slots:
+        raise ValueError(f"No hidden-state slots for view {view}")
+    index = block_index(position, layer)
+    groups = [column_names(view, position, layer, group, hidden) for group in range(len(slots))]
+    values = np.full((len(matrix), len(slots) * hidden), np.nan, dtype=np.float32)
+    with closing(_connect(store_dir(dataset_id) / STORE, readonly=True)) as db:
+        for group, slot in enumerate(slots):
+            numbers = matrix[:, slot]
+            rows = np.flatnonzero(numbers >= 0)
+            rows = rows[np.argsort(numbers[rows], kind="stable")]
+            for start in range(0, len(rows), 900):
+                batch = rows[start:start + 900]
+                ids = numbers[batch].tolist()
+                vectors = _vector_chunk(db, sorted(set(ids)), index, hidden)
+                values[batch, group * hidden:(group + 1) * hidden] = [vectors[n] for n in ids]
+    result = pd.DataFrame(values, columns=[name for group in groups for name in group],
+                          index=[f"csv:{i}" for i in range(len(matrix))], copy=False)
     result.attrs.update(feature_artifact_ids=[manifest["artifact_id"]], embedding_groups=groups,
                         decision_model=manifest["recipe"].get("decision_model"))
     return result
@@ -535,6 +586,30 @@ def _pilot_store(folder, bank, settings_id, sampled, tolerance):
                             "settings": settings_id, "sample": sampled, "tolerance": tolerance})
 
 
+def _validate_record(row, hidden, joint, tolerance, option_width, expected_kind):
+    number, kind, width, tokens, raw_positions, block, options, scores, deviation, checksum = row
+    positions = json.loads(raw_positions)
+    offsets = [positions["state_end"], positions["question_end"], *positions["options"], positions["answer"]]
+    if (
+        kind != expected_kind or width != option_width or len(scores) != width * 4
+        or positions["tokens"] != tokens or len(positions["options"]) != width
+        or any(type(offset) is not int for offset in offsets)
+        or offsets != sorted(set(offsets)) or offsets[0] < 0 or offsets[-1] != tokens - 1
+        or hidden < 1 or len(block) != len(BLOCK) * hidden * 2
+        or (options is not None) != (number in joint)
+        or options is not None and len(options) != width * hidden * 2
+        or not 0 <= deviation <= tolerance
+        or _record_checksum(number, kind, width, positions, deviation, block, options, scores) != checksum
+    ):
+        raise ValueError(f"Saved hidden-state vector, option keys or token positions differ at input {number}")
+    p = np.frombuffer(scores, dtype="<f4")
+    if (not np.isfinite(np.frombuffer(block, dtype="<f2")).all()
+            or options is not None and not np.isfinite(np.frombuffer(options, dtype="<f2")).all()
+            or not np.isfinite(p).all() or (p < 0).any() or (p > 1).any()
+            or not np.isclose(p.sum(), 1, rtol=0, atol=1e-5)):
+        raise ValueError(f"Invalid hidden states or probability distribution at input {number}")
+
+
 def _pilot_readback(folder, recipe, planned, joint, tolerance, option_width, expected_kind):
     """Reopen the same SQLite schema production uses, including its stored probability bytes."""
     store = folder / STORE
@@ -547,26 +622,10 @@ def _pilot_readback(folder, recipe, planned, joint, tolerance, option_width, exp
         checks = dict(db.execute("SELECT input_no,max_abs_difference FROM engine_checks"))
     if {row[0] for row in data} != planned or set(checks) != planned:
         raise ValueError("Hidden-state pilot did not save and compare every planned request")
-    hidden = recipe["hidden_size"]
-    for number, kind, width, tokens, raw_positions, block, options, scores, deviation, checksum in data:
-        p = np.frombuffer(scores, dtype="<f4")
-        keys = None if options is None else np.frombuffer(options, dtype="<f2")
-        positions = json.loads(raw_positions)
-        offsets = [positions["state_end"], positions["question_end"], *positions["options"], positions["answer"]]
-        if (
-            kind != expected_kind
-            or width != option_width or p.shape != (option_width,)
-            or not np.isfinite(p).all() or np.any(p < 0) or not np.isclose(p.sum(), 1, rtol=0, atol=1e-5)
-            or positions["tokens"] != tokens or len(positions["options"]) != option_width
-            or any(type(offset) is not int for offset in offsets)
-            or offsets != sorted(set(offsets)) or offsets[0] < 0 or offsets[-1] != tokens - 1
-            or len(block) != len(BLOCK) * hidden * 2 or not np.isfinite(np.frombuffer(block, dtype="<f2")).all()
-            or (keys is None) != (number not in joint)
-            or keys is not None and (len(keys) != option_width * hidden or not np.isfinite(keys).all())
-            or not 0 <= deviation <= tolerance or not 0 <= checks[number] <= tolerance
-            or hashlib.sha256(block + (options or b"") + scores).hexdigest() != checksum
-        ):
-            raise ValueError("Saved hidden-state pilot vector, option keys or runtime comparison differs")
+    for row in data:
+        _validate_record(row, recipe["hidden_size"], joint, tolerance, option_width, expected_kind)
+    if any(not 0 <= diff <= tolerance for diff in checks.values()):
+        raise ValueError("Hidden-state pilot runtime comparison exceeds tolerance")
     return max(checks.values())
 
 
@@ -647,10 +706,18 @@ def capture_engine_vectors(client, request, middle_layer, token_ids, positions):
 
     def verify_input(module, args, kwargs):
         ids, mask = kwargs["input_ids"], kwargs["attention_mask"]
-        if ids.shape[0] != 1 or mask[0].nonzero().flatten().tolist() != list(range(len(token_ids))):
+        if (ids.shape != mask.shape or ids.shape[0] != 1
+                or mask[0].nonzero().flatten().tolist() != list(range(len(token_ids)))):
             raise ValueError("Unexpected Strands padding or number of requests")
-        if ids[0, :len(token_ids)].tolist() != token_ids or kwargs["opt_idx"][0].tolist() != positions["options"]:
-            raise ValueError("Publisher token or option positions differ from the audited request")
+        observed = ids[0, :len(token_ids)].tolist()
+        if observed != token_ids:
+            first = next(i for i, (actual, expected) in enumerate(zip(observed, token_ids, strict=True))
+                         if actual != expected)
+            raise ValueError(f"Publisher token IDs differ from the audited request at token {first}")
+        option_positions = kwargs["opt_idx"][0].tolist()
+        if option_positions != positions["options"]:
+            raise ValueError(f"Publisher option positions differ from the audited request: "
+                             f"observed {option_positions}, expected {positions['options']}")
 
     def middle(module, args, kwargs):
         hidden = args[0] if args else kwargs["hidden_states"]
@@ -681,7 +748,7 @@ def capture_engine_vectors(client, request, middle_layer, token_ids, positions):
             captured["probabilities"], response)
 
 
-def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
+def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot, training_sample=None):
     from src.evaluation.design import decision_versions
     from src.jev.self_hosted import SelfHostedClient, inference_environment
 
@@ -726,12 +793,21 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
         "schema": SCHEMA, "dataset_id": dataset_id, "input_set_id": identity,
         "settings_sha256": settings_id, "checkpoint": client.settings["request_configuration"]["checkpoint_sha256"],
         "model": client.settings["model"], "decision_model": producer,
+        "container_id": (client.settings["request_configuration"].get("execution_container") or {}).get("container_id"),
         "hidden_size": hidden, "num_hidden_layers": layers,
         "positions": list(POSITIONS), "layers": list(LAYERS), "block": [list(b) for b in BLOCK],
         "option_ends": "joint_inputs_layer_24", "dtype": "float16",
         "head_sha256": file_sha256(folder / HEAD), "code_sha256": file_sha256(Path(__file__)),
     }
-    if sampled is not None:
+    if training_sample is not None:
+        if (pilot or limit is not None or identity != training_sample["input_set_id"]
+                or any(recipe[k] != training_sample[k] for k in ("checkpoint", "container_id"))):
+            raise ValueError("Bounded C0 head inputs differ from the producing runtime or question bank")
+        planned = set(training_sample["input_numbers"])
+        if not planned or not planned <= joint:
+            raise ValueError("C0 head training requires joint requests")
+        recipe["training_sample"] = training_sample
+    elif sampled is not None:
         recipe["pilot_inputs"] = sampled
         planned = set().union(*sampled.values())
     else:
@@ -743,17 +819,23 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
             if not saved or json.loads(saved[0]) != recipe:
                 raise ValueError("Existing hidden-state inputs belong to another recipe")
     done = done_inputs(store)
-    check_ids = (planned if pilot else
-                 set(np.unique(matrix[matrix >= 0])[:extraction["engine_check_requests"]].tolist()))
+    all_numbers = np.unique(matrix[matrix >= 0]) if planned is None else np.array(sorted(planned))
+    check_ids = set(all_numbers[:extraction["engine_check_requests"]].tolist()) if planned is None else planned
+    remaining = [int(n) for n in all_numbers if n not in done]
+    if limit is not None:
+        remaining = remaining[:limit]
+    # Seek directly past the verified prefix after a timeout. Small remainders can also
+    # use a bounded IN query, including when a partial store contains gaps.
+    selected = remaining if len(remaining) <= 900 else None
     tolerance = extraction["probability_tolerance"]
     backend = engine.tok.backend_tokenizer
     backend.no_padding()
     backend.no_truncation()
     pending, checks, started, new = [], [], time.perf_counter(), 0
-    log = paths.logs_dir("C0" if pilot else "C1") / "strands_hidden" / f"{dataset_id}_{os.environ['SLURM_JOB_ID']}.log"
+    log = paths.logs_dir("C0" if planned is not None else "C1") / "strands_hidden" / f"{dataset_id}_{os.environ['SLURM_JOB_ID']}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     for record in iter_prepared_inputs(paths.dataset_question_path(dataset_id), input_set_id=identity,
-                                       input_numbers=planned):
+                                       after_input_no=remaining[0] - 1 if remaining else -1, input_numbers=selected):
         number = record["input_no"]
         if number in done:
             continue
@@ -776,9 +858,13 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
         frozen_request = prepared_request(record, settings=client.settings, provenance={"dataset_id": dataset_id})
         kind = rendered.kind
         temperature = temperature_for(kind, head_meta)
-        block, keys16, probabilities, response = capture_engine_vectors(
-            client, frozen_request, middle_layer, state_enc.ids + question_enc.ids, positions
-        )
+        try:
+            block, keys16, probabilities, response = capture_engine_vectors(
+                client, frozen_request, middle_layer, state_enc.ids + question_enc.ids, positions
+            )
+        except ValueError as error:
+            error.add_note(f"{dataset_id}, prepared input {number}, {kind}, {len(rendered.slot_labels)} options")
+            raise
         deviation = check_reproduction(block[block_index("answer", 24)], keys16, head, temperature,
                                        probabilities, tolerance=tolerance)
         if number in check_ids:
@@ -794,21 +880,25 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
         if len(pending) >= extraction["commit_every"]:
             write_records(store, recipe, pending, checks)
             pending, checks = [], []
-            print(f"{dataset_id}: {len(done) + new:,}/{summary['unique_inputs']:,} inputs", flush=True)
+            print(f"{dataset_id}: {len(done) + new:,}/{len(all_numbers):,} inputs", flush=True)
     if pending:
         write_records(store, recipe, pending, checks)
     report = {"dataset_id": dataset_id, "new_inputs": new, "stored": len(done) + new,
-              "planned": len(planned) if pilot else summary["unique_inputs"],
+              "planned": len(planned) if planned is not None else summary["unique_inputs"],
               "seconds": time.perf_counter() - started,
               "peak_gpu_allocated_bytes": client.torch.cuda.max_memory_allocated(),
               "job_id": os.environ.get("SLURM_JOB_ID")}
     with log.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(report) + "\n")
-    if pilot:
-        task = load_yaml("dataset_semantics")["datasets"][dataset_id]["task_type"]
-        kind = {"binary_classification": "noul", "multiclass_classification": "choice",
-                "regression": "score"}[task]
-        worst = _pilot_readback(folder, recipe, planned, joint, tolerance, option_count(dataset_id), kind)
+    if planned is not None:
+        kind, width = _output_schema(dataset_id)
+        worst = _pilot_readback(folder, recipe, planned, joint, tolerance, width, kind)
+        if training_sample is not None:
+            body = {"status": "complete", "recipe": recipe, "sample": training_sample,
+                    "files": {name: file_sha256(folder / name) for name in (STORE, HEAD)}}
+            body["artifact_id"] = digest(body)
+            write_json(folder / "manifest.json", body)
+            return body
         report.update(status="passed", input_set_id=identity, settings_sha256=settings_id,
                       code_sha256=recipe["code_sha256"], requests_per_view=pilot_spec["requests_per_view"],
                       probability_tolerance=tolerance, checked_inputs=sampled, max_engine_difference=worst,
@@ -827,6 +917,35 @@ def _extract(dataset_id, extraction, limit, folder, pilot_spec, *, pilot):
     elif limit is None:
         report["manifest"] = _finalize(dataset_id, qualified_settings=settings_id)["artifact_id"]
     return report
+
+
+def training_pilot_store(dataset_id, sample, *, prepare=False):
+    """Verified, bounded C0 joint inputs for head training. Never supplies a C1 production store."""
+    spec = load_yaml("C2")["pilot"]
+    numbers = sample["input_numbers"]
+    if (numbers != sorted(set(numbers)) or not 1 <= len(numbers) <= spec["train_rows"] + spec["test_rows"]
+            or sample["extractor"] != file_sha256(Path(__file__)) or sample["dataset_id"] != dataset_id):
+        raise ValueError("Invalid bounded C0 head training sample")
+    folder = paths.group_c_dir("C0", "head_inputs", dataset_id, digest(sample))
+    receipt = folder / "manifest.json"
+    if prepare:
+        if (not paths.on_vsc() or not os.environ.get("SLURM_JOB_ID")
+                or (os.environ.get("SLURM_CLUSTER_NAME"), os.environ.get("SLURM_JOB_PARTITION"))
+                != ("mindwell", "gpu_b200") or load_yaml("C2").get("pilot_enabled") is not True):
+            raise RuntimeError("C0 head input preparation requires an enabled Mindwell B200 pilot")
+        with file_lock(folder / ".extraction.lock"):
+            if not receipt.is_file():
+                _extract(dataset_id, config()["extraction"], None, folder, load_yaml("C0")["hidden_pilots"],
+                         pilot=False, training_sample=sample)
+    body = json.loads(receipt.read_text(encoding="utf-8"))
+    recipe = body.get("recipe", {})
+    if (body.get("status") != "complete" or body.get("sample") != sample
+            or recipe.get("training_sample") != sample or recipe.get("code_sha256") != sample["extractor"]
+            or any(recipe.get(key) != sample[key] for key in ("dataset_id", "input_set_id", "checkpoint", "container_id"))
+            or body.get("artifact_id") != _artifact_identity(body) or set(body["files"]) != {STORE, HEAD}
+            or any(file_sha256(folder / name) != checksum for name, checksum in body["files"].items())):
+        raise ValueError("Bounded C0 head input store or sample changed")
+    return folder, body
 
 
 def main():

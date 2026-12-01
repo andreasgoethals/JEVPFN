@@ -45,6 +45,7 @@ import numpy as np
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
+from src.utils.provenance import code_identity
 from src.utils.serialization import canonical_json, digest, file_sha256, scalar, write_json
 
 SCHEMA = "jevpfn.strands_adaptation.v2"
@@ -131,10 +132,11 @@ def regression_levels(training_targets, values, bins: int = 9):
     Tied cut-offs are kept (some levels may stay empty); bins are never renumbered.
     """
     training = np.asarray(training_targets, dtype=float)
-    if not np.isfinite(training).all() or len(training) < bins:
+    values = np.asarray(values, dtype=float)
+    if not np.isfinite(training).all() or not np.isfinite(values).all() or len(training) < bins:
         raise ValueError("Regression bins need finite training targets")
     edges = np.quantile(training, np.arange(1, bins) / bins)
-    levels = np.searchsorted(edges, np.asarray(values, dtype=float), side="right")
+    levels = np.searchsorted(edges, values, side="right")
     return levels.astype(np.int64), edges
 
 
@@ -302,8 +304,9 @@ def _source_assets(dataset, cell):
         hidden = strands_hidden.read_manifest(dataset_id, verify=False)
         if (hidden["recipe"]["input_set_id"] != input_id
                 or hidden["recipe"]["checkpoint"] != sources["checkpoint"]
+                or hidden["recipe"].get("container_id") != sources["container_id"]
                 or hidden["recipe"].get("decision_model") != registered):
-            raise ValueError("C2 head-only vectors differ from the current inputs or Strands checkpoint")
+            raise ValueError("C2 head-only vectors differ from the current inputs, checkpoint or container")
         sources["hidden_artifact"] = hidden["artifact_id"]
     return sources
 
@@ -322,8 +325,15 @@ def _fold_definition(dataset, split, fold, cell):
     }
 
 
+def training_code_id():
+    # Prompt rendering, field ordering and pointer positions affect fitted weights as well
+    # as predictions. A pilot made with a different implementation cannot qualify a fit.
+    return code_identity(("src/evaluation/strands_adaptation.py", "src/jev/strands_hidden.py",
+                          "src/jev/inputs.py", "src/jev/provider.py"))
+
+
 def fold_recipe(dataset, split, fold: int, cell: str) -> dict:
-    return {**_fold_definition(dataset, split, fold, cell), "code_sha256": file_sha256(Path(__file__)),
+    return {**_fold_definition(dataset, split, fold, cell), "code_sha256": training_code_id(),
             "sources": _source_assets(dataset, cell)}
 
 
@@ -380,16 +390,13 @@ def _read_bundle(folder, recipe, dataset, *, published_sources=False):
         if recipe["cell"] == "head_only":
             required.add("hidden_artifact")
         trainer = pinned.get("code_sha256")
-        if (not isinstance(sources, dict) or set(sources) - {"decision_model"} != required
+        if (not isinstance(sources, dict) or set(sources) != required | {"decision_model"}
                 or not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
                            for value in [trainer, *(sources[key] for key in required)])):
             raise ValueError("Adapted bundle lacks its sealed producer identities")
-        if "decision_model" in sources:
-            model = sources["decision_model"]
-            if (not isinstance(model, dict) or model.get("provider") != "strands"
-                    or not isinstance(model.get("model"), str) or not model["model"].strip()
-                    or not re.fullmatch(r"[0-9a-f]{40}", str(model.get("version", "")))):
-                raise ValueError("Adapted bundle has an invalid Strands model identity")
+        from src.evaluation.group_c import decision_model_for_fit
+
+        decision_model_for_fit([sources["decision_model"]])
         recipe = {**recipe, "code_sha256": trainer, "sources": sources}
     if body.get("schema") != SCHEMA or body["recipe"] != recipe or body["status"] != "complete":
         raise ValueError("Adapted bundle does not match this outer partition and recipe")
@@ -422,6 +429,7 @@ def _read_bundle(folder, recipe, dataset, *, published_sources=False):
         if any(rows != expected.tolist() for rows, expected in
                zip((optimizer, validation, fit["held_out_rows"]), expected_rows, strict=True)):
             raise ValueError("Adapted bundle has invalid held-out or optimizer/validation row assignments")
+        _verify_target_recipe(fit, dataset, expected_rows[0], recipe)
         fit_arrays.append(np.load(folder / f"fit_{part}.npy", mmap_mode="r", allow_pickle=False))
         seen.append(optimizer + validation)
     values = np.load(folder / "probabilities.npy", allow_pickle=False)
@@ -432,6 +440,7 @@ def _read_bundle(folder, recipe, dataset, *, published_sources=False):
     assembled = assemble_fold(len(dataset.frame), train, test, assignment, fit_arrays, seen, nonempty=observed)
     if not np.array_equal(assembled, values, equal_nan=True):
         raise ValueError("Published probabilities differ from the held-out fit or the mean of the test fits")
+    values.flags.writeable = False
     return {**body, "probabilities": values}
 
 
@@ -498,6 +507,13 @@ def _targets(dataset, rows, fit_rows, cfg):
     return slots, "choice", len(meta.classes), None
 
 
+def _verify_target_recipe(fit, dataset, optimizer, cfg):
+    """Reconstruct the readout from its permitted labels, including tied regression cutoffs."""
+    _, kind, width, edges = _targets(dataset, optimizer, optimizer, cfg)
+    if (fit.get("kind"), fit.get("options"), fit.get("bin_edges")) != (kind, width, edges):
+        raise ValueError("C2 target encoding differs from its optimizer rows or task class order")
+
+
 def _state_encoder(backend):
     """Reuse only unpadded state IDs within one fit. Option order is rendered on every call."""
     from functools import lru_cache
@@ -530,13 +546,13 @@ class _Fit:
 
         self.modeling = modeling
         if cell == "head_only":
-            config_ = modeling.StrandsDeciderConfig.from_json(modeling.config_path(str(self.folder)))
-            self.model = None
-            from src.jev.strands_hidden import read_manifest
+            from safetensors.torch import load_file
 
-            hidden = read_manifest(dataset.metadata.dataset_id, verify=False)["recipe"]["hidden_size"]
-            self.head = modeling.build_head(config_, hidden)
-            self.head.load_state_dict(modeling.load_head_state(str(self.folder)))
+            self.model = None
+            state = load_file(str(self.folder / "head.safetensors"))
+            dim, hidden = state["q.weight"].shape
+            self.head = modeling.PointerHead(hidden, dim)
+            self.head.load_state_dict(state, strict=True)
         else:
             # The pinned publisher loads the released PEFT adapter in inference mode.
             # Select that same adapter for training, preserving its learned weights.
@@ -608,7 +624,7 @@ class _Fit:
     def head_batch(self, items, targets, kind):
         torch = self.torch
         width = max(len(keys) for _, keys in items)
-        decide = torch.tensor(np.stack([a for a, _ in items]), device="cuda")
+        decide = torch.tensor(np.stack([a for a, _ in items]), dtype=torch.float32, device="cuda")
         options = np.zeros((len(items), width, decide.shape[1]), dtype=np.float32)
         for i, (_, keys) in enumerate(items):
             options[i, :len(keys)] = keys
@@ -666,7 +682,9 @@ class _Fit:
                                     (0, width - self.cfg["regression_bins"]))
                              for t, order in zip(targets, orders)])
             dist = torch.tensor(dist, device=log_probs.device, dtype=torch.float32)
-            safe = torch.where(torch.isinf(log_probs), torch.zeros_like(log_probs), log_probs)
+            # Zero mass contributes zero even at a masked log probability of -inf.
+            # A zero probability for a level with target mass must retain its infinite loss.
+            safe = log_probs.masked_fill(dist == 0, 0.0)
             return -(dist * safe).sum(dim=-1).mean()
         labels = torch.tensor([order.index(int(t)) if order is not None else int(t)
                                for t, order in zip(targets, orders)], device=log_probs.device)
@@ -676,14 +694,19 @@ class _Fit:
 def canonical_probabilities(values, orders, n_options: int) -> list[np.ndarray]:
     """Rendered-slot probabilities back to canonical option order (slot k shows order[k])."""
     out = []
-    for row, order in zip(np.asarray(values, dtype=float), orders):
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 2 or values.shape[1] < n_options:
+        raise ValueError("Strands returned too few option scores")
+    for row, order in zip(values, orders, strict=True):
+        if order is not None and sorted(order) != list(range(n_options)):
+            raise ValueError("Strands returned an invalid option permutation")
         row = row[:n_options]
         out.append(row if order is None else row[np.argsort(order)])
     return out
 
 
 def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max_epochs=None,
-              input_set_id=None) -> dict:
+              input_set_id=None, hidden_store=None) -> dict:
     """Train fit ``part`` of one cell; returns per-row probabilities for held-out and test rows."""
     started = time.perf_counter()
     cfg = config()
@@ -710,9 +733,12 @@ def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max
     if cell == "head_only":
         from src.jev.strands_hidden import read_manifest, read_training_vectors, store_dir
 
-        hidden = read_manifest(meta.dataset_id, verify=False)["recipe"]["hidden_size"]
+        if hidden_store is None:
+            hidden_store = (store_dir(meta.dataset_id), read_manifest(meta.dataset_id, verify=False))
+        hidden_folder, manifest = hidden_store
+        hidden = manifest["recipe"]["hidden_size"]
         needed = {int(joint[r]) for r in np.concatenate([fit_rows, scored])}
-        cache = read_training_vectors(store_dir(meta.dataset_id) / "hidden.sqlite3", needed, hidden)
+        cache = read_training_vectors(hidden_folder / "hidden.sqlite3", needed, hidden)
 
         def batch_forward(rows, train):
             items = [cache[int(joint[r])] for r in rows]
@@ -752,11 +778,13 @@ def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max
         fit.head.train()
         permutation = order_rng.permutation(optimizer_rows)
         epoch_started = time.perf_counter()
+        training_loss = 0.0
         for start in range(0, len(permutation), micro * accum):
             group = permutation[start:start + micro * accum]
             for offset in range(0, len(group), micro):
                 batch = group[offset:offset + micro]
                 _, _, loss = forward(batch, True)
+                training_loss += loss.detach() * (len(batch) / len(permutation))
                 (loss * (len(batch) / len(group))).backward()
             torch.nn.utils.clip_grad_norm_(fit.parameters(), recipe["max_grad_norm"], error_if_nonfinite=True)
             optim.step()
@@ -764,6 +792,9 @@ def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max
             optim.zero_grad(set_to_none=True)
         torch.cuda.synchronize()
         train_seconds = time.perf_counter() - epoch_started
+        training_loss = float(training_loss)
+        if not math.isfinite(training_loss):
+            raise ValueError("C2 produced a non-finite training loss; no checkpoint published")
         if fit.model is not None:
             fit.model.eval()
         fit.head.eval()
@@ -773,7 +804,7 @@ def train_fit(dataset, split, fold: int, part: int, cell: str, *, seed: int, max
         loss = sum(losses) / len(validation)
         if not math.isfinite(loss):
             raise ValueError("C2 produced a non-finite validation loss; no checkpoint published")
-        history.append({"epoch": epoch + 1, "validation_loss": loss, "train_seconds": train_seconds,
+        history.append({"epoch": epoch + 1, "training_loss": training_loss, "validation_loss": loss, "train_seconds": train_seconds,
                         "examples": len(permutation), "optimizer_steps": steps_per_epoch})
         if loss < best_loss:
             best_loss = loss
@@ -837,9 +868,22 @@ def _require_native_runtime():
     return {"checkpoint": verify_checkpoint("strands")[1], "container_id": image["container_id"]}
 
 
+def _execution_runtime(finalize_only):
+    if finalize_only and os.environ.get("SLURM_JOB_PARTITION") == "batch_graniterapids":
+        if (not paths.on_vsc() or os.environ.get("SLURM_CLUSTER_NAME") != "mindwell"
+                or not os.environ.get("SLURM_JOB_ID") or not paths.native_gpfs_project(paths.durable_project_override())):
+            raise RuntimeError("CPU finalization requires a native Mindwell allocation and GPFS PROJECT")
+        # The three B200 fits already recorded the pinned image and checkpoint. The CPU job
+        # reconstructs their current recipe and verifies the files; it may never train.
+        return None
+    return _require_native_runtime()
+
+
 def _train_bundle(dataset, split, fold, cell, folder, recipe, runtime, *, max_epochs=None, part=None, finalize_only=False):
     """Both production and pilot use the same writer, resume checks, fold assembly and sealer."""
-    if any(recipe["sources"].get(k) != v for k, v in runtime.items()):
+    if runtime is None and not finalize_only:
+        raise ValueError("A training worker needs its verified B200 runtime")
+    if runtime is not None and any(recipe["sources"].get(k) != v for k, v in runtime.items()):
         raise ValueError("C2 training assets differ from the running model or image")
     if part is not None and (type(part) is not int or part not in range(config()["crossfit"]["parts"]) or finalize_only):
         raise ValueError("Choose a single valid cross-fit part or finalization")
@@ -855,11 +899,7 @@ def _train_bundle(dataset, split, fold, cell, folder, recipe, runtime, *, max_ep
 def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs, only_part=None, finalize_only=False):
     cfg = config()
     dataset_id = dataset.metadata.dataset_id
-    if cell == "head_only":
-        from src.jev.strands_hidden import read_manifest
-
-        if read_manifest(dataset_id)["artifact_id"] != recipe["sources"]["hidden_artifact"]:
-            raise ValueError("C1 vectors changed before C2 training")
+    fit_args = {}
     if (folder / "manifest.json").exists():
         manifest = _read_bundle(folder, recipe, dataset)
         if only_part is not None:
@@ -889,14 +929,24 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs, onl
         elif finalize_only:
             raise ValueError(f"C2 finalization is missing cross-fit part {part}")
         else:
+            if cell == "head_only" and not fit_args:
+                from src.jev import strands_hidden
+
+                sample = recipe.get("head_pilot_sample")
+                hidden_store = (strands_hidden.training_pilot_store(dataset_id, sample) if sample is not None
+                                else (strands_hidden.store_dir(dataset_id), strands_hidden.read_manifest(dataset_id)))
+                if hidden_store[1]["artifact_id"] != recipe["sources"]["hidden_artifact"]:
+                    raise ValueError("C1 vectors changed before C2 training")
+                fit_args["hidden_store"] = hidden_store
             stored = train_fit(dataset, split, fold, part, cell, seed=settings["seed"],
-                               max_epochs=max_epochs, input_set_id=input_set_id)
+                               max_epochs=max_epochs, input_set_id=input_set_id, **fit_args)
             if stored["checkpoint"] != recipe["sources"]["checkpoint"]:
                 raise ValueError("The C2 fit loaded another checkpoint")
         expected_rows = _fit_rows(train_rows, assignment, joint, part, dataset_id=dataset_id, fold=fold, cfg=cfg)
         for key, expected in zip(("optimizer_rows", "validation_rows", "held_out_rows"), expected_rows):
             if stored[key] != expected.tolist():
                 raise ValueError(f"C2 part {part} {key} differ from the planned cross-fit partition")
+        _verify_target_recipe(stored, dataset, expected_rows[0], cfg)
         n = len(expected_rows[0])
         steps = math.ceil(n / (settings["micro_batch_size"] * settings["grad_accum"]))
         history = stored["history"]
@@ -933,12 +983,12 @@ def run_fold(dataset_id: str, fold: int, cell: str, *, execute=False, part=None,
         raise RuntimeError("C2 training is disabled; enable C2 training and pass --execute")
     if cell not in CELLS or fold not in range(5):
         raise ValueError("Choose a trained C2 cell and an outer fold from 0 to 4")
-    runtime = _require_native_runtime()
+    runtime = _execution_runtime(finalize_only)
     dataset, split = _dataset_split(dataset_id)
     _qualified_pilot(dataset.metadata.task_type, cell)
-    if dataset_id == WINE_STRESS_DATASET and cell != "head_only":
-        _require_wine_stress(runtime, split["split_id"])
     recipe = fold_recipe(dataset, split, fold, cell)
+    if dataset_id == WINE_STRESS_DATASET and cell != "head_only":
+        _require_wine_stress(recipe["sources"], split)
     return _train_bundle(dataset, split, fold, cell, bundle_dir(dataset_id, fold, cell), recipe, runtime,
                          part=part, finalize_only=finalize_only)
 
@@ -972,7 +1022,7 @@ def _longest_training_rows(train, lengths, count):
     return sorted(eligible, key=lambda r: (-int(lengths[r]), int(r)))[:count]
 
 
-def _require_wine_stress(runtime, split_id):
+def _require_wine_stress(sources, split):
     from src.utils.acceptance import evidence_path, reviewed_acceptance
 
     path = paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json"
@@ -981,8 +1031,13 @@ def _require_wine_stress(runtime, split_id):
     if not any(evidence_path(review, item).resolve() == path.resolve() for item in approval["evidence"]):
         raise ValueError("Wine LoRA requires reviewed C0 longest-microbatch evidence")
     record = json.loads(path.read_text(encoding="utf-8"))
-    expected = {**wine_stress(), **runtime, "split_id": split_id, "status": "passed",
-                "code_sha256": file_sha256(Path(__file__))}
+    lengths = _pilot_token_lengths(WINE_STRESS_DATASET)
+    spec = wine_stress()
+    rows = _longest_training_rows(split["folds"][spec["fold"]]["train"], lengths, spec["micro_batch_size"])
+    expected = {**spec, **{k: sources[k] for k in ("checkpoint", "container_id", "input_set_id")},
+                "rows": [int(r) for r in rows], "joint_tokens": lengths[rows].tolist(),
+                "split_id": split["split_id"], "status": "passed",
+                "code_sha256": training_code_id()}
     del expected["execution"]
     if any(record.get(k) != v for k, v in expected.items()) or not record.get("peak_gpu_bytes"):
         raise ValueError("Wine stress evidence differs from the current training configuration")
@@ -1028,7 +1083,7 @@ def wine_stress(*, execute=False):
     optim.step()
     torch.cuda.synchronize()
     report = {**spec, **runtime, "status": "passed", "job_id": os.environ["SLURM_JOB_ID"],
-              "code_sha256": file_sha256(Path(__file__)), "input_set_id": identity,
+              "code_sha256": training_code_id(), "input_set_id": identity,
               "split_id": split["split_id"], "rows": [int(r) for r in rows],
               "joint_tokens": lengths[rows].tolist(), "peak_gpu_bytes": torch.cuda.max_memory_reserved()}
     write_json(paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json", report)
@@ -1048,7 +1103,7 @@ def _pilot_partition(dataset, split, spec, lengths):
         if not nonempty:
             raise ValueError(f"C2 pilot {role} partition has no joint requests")
         required = [max(nonempty, key=lambda r: lengths[r])]
-        if dataset.metadata.task_type != "regression":
+        if role == "train" and dataset.metadata.task_type != "regression":
             first_by_class = {}
             for row in required + nonempty:
                 first_by_class.setdefault(canonical_json(scalar(labels[row])), row)
@@ -1067,14 +1122,30 @@ def _pilot_partition(dataset, split, spec, lengths):
                                                          "pilot_rows": sampled})}
 
 
-def _pilot_inputs(dataset_id, cell):
+def _pilot_inputs(dataset_id, cell, *, prepare_head=False):
     spec = config()["pilot"]
     dataset, parent = _dataset_split(dataset_id)
     lengths = _pilot_token_lengths(dataset_id)
     split = _pilot_partition(dataset, parent, spec, lengths)
     longest = {role: int(max(lengths[rows])) for role, rows in split["folds"][spec["fold"]].items()}
-    recipe = dict(fold_recipe(dataset, split, spec["fold"], cell), pilot=spec,
-                  parent_split_id=parent["split_id"], pilot_max_joint_tokens=longest)
+    if cell == "head_only":
+        from src.jev import strands_hidden
+
+        sources = _source_assets(dataset, None)
+        input_id, joint = _joint_inputs(dataset_id)
+        if input_id != sources["input_set_id"]:
+            raise ValueError("C0 head pilot inputs changed during preparation")
+        selected = split["folds"][spec["fold"]]
+        numbers = joint[selected["train"] + selected["test"]]
+        sample = {"dataset_id": dataset_id, "input_set_id": input_id, "checkpoint": sources["checkpoint"],
+                  "container_id": sources["container_id"], "extractor": file_sha256(Path(strands_hidden.__file__)),
+                  "input_numbers": np.unique(numbers[numbers >= 0]).tolist()}
+        _, store = strands_hidden.training_pilot_store(dataset_id, sample, prepare=prepare_head)
+        recipe = {**_fold_definition(dataset, split, spec["fold"], cell), "code_sha256": training_code_id(),
+                  "sources": {**sources, "hidden_artifact": store["artifact_id"]}, "head_pilot_sample": sample}
+    else:
+        recipe = fold_recipe(dataset, split, spec["fold"], cell)
+    recipe.update(pilot=spec, parent_split_id=parent["split_id"], pilot_max_joint_tokens=longest)
     folder = paths.group_c_dir("C0", "adaptation_pilots", dataset_id, cell, digest(recipe))
     receipt = paths.manifests_dir("C0") / "adaptation_pilot" / f"{dataset_id}_{cell}.json"
     return dataset, split, recipe, folder, receipt
@@ -1113,8 +1184,8 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None, part=Non
                 "execution": False}
     if cfg.get("pilot_enabled") is not True:
         raise RuntimeError("C0 pilot is disabled. After approval to use B200 time, set pilot_enabled and pass --execute.")
-    runtime = _require_native_runtime()
-    dataset, split, recipe, folder, receipt = _pilot_inputs(dataset_id, cell)
+    runtime = _execution_runtime(finalize_only)
+    dataset, split, recipe, folder, receipt = _pilot_inputs(dataset_id, cell, prepare_head=not finalize_only)
     epochs = spec["epochs"]
     if type(epochs) is not int or not 2 <= epochs <= cfg["early_stopping"]["max_epochs"]:
         raise ValueError("C0 must compare at least two validation epochs within the C2 training budget")
@@ -1139,6 +1210,7 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None, part=Non
         _expected_padded_tokens(lengths[f["optimizer_rows"]], micro) for f in measured_fits
     ) / examples
     report = {"status": "passed", "dataset_id": dataset_id, "cell": cell, "task_type": family,
+              "code_sha256": recipe["code_sha256"], "training_job_ids": [f["job_id"] for f in measured_fits],
               "estimated_padded_train_tokens_per_example": padded_tokens,
               "recipe_id": digest(recipe), "artifact_id": published["artifact_id"],
               "train_rows": len(recipe["train"]), "test_rows": len(recipe["test"]),

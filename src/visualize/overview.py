@@ -221,6 +221,19 @@ def _export(exports, study):
     return "partial", str(row.status).replace("_", " ")
 
 
+def _b0_status(predictors, profiles):
+    passed, required = int(profiles.passed.sum()), int(profiles.required.sum())
+    contracts = int(predictors.contract_passed.sum())
+    earlier = int((predictors.current_evaluation_identity.eq(False) &
+                   predictors.contract_status.eq("predictor_contracts_passed_requires_full_fold_profile")).sum())
+    evidence = f"Current {contracts}/{len(predictors)} contracts, {passed}/{required} profiles"
+    if required and passed == required and contracts == len(predictors) and contracts:
+        return "verified", evidence
+    if earlier:
+        return "partial", evidence + f" · {earlier} prior contract" + ("s" if earlier != 1 else "")
+    return ("partial" if passed or contracts else "waiting"), evidence
+
+
 def study_status(exports=None):
     """One row per stage of the study with a status and the receipt behind it (no outcomes).
 
@@ -277,20 +290,7 @@ def study_status(exports=None):
         cohort = cohort_name()
         predictors = predictor_evidence(cohort=cohort)
         profiles = profile_evidence(predictors, cohort=cohort)
-        passed, required = int(profiles.passed.sum()), int(profiles.required.sum())
-        contracts = int(predictors.contract_passed.sum())
-        status = ("verified" if passed >= required and contracts == len(predictors)
-                  else "partial" if passed or contracts else "waiting")
-        return status, f"{contracts}/{len(predictors)} predictor contracts; {passed}/{required} profiles"
-
-    def c0():
-        training = study_audit.strands_qualification()
-        hidden = study_audit.strands_hidden_qualification()
-        passed = int(training["local receipt"].eq("passed").sum())
-        held = int(hidden["local receipt"].ne("pending").sum())
-        status = ("verified" if passed == len(training) and held == len(hidden)
-                  else "partial" if passed or held else "waiting")
-        return status, f"{passed}/{len(training)} training pilots; {held}/{len(hidden)} hidden-state pilots"
+        return _b0_status(predictors, profiles)
 
     def confirmatory():
         from src.evaluation import learner_scores
@@ -301,7 +301,8 @@ def study_status(exports=None):
         missing = [m.split("_")[0] for m in result.get("missing") or []]
         return "waiting", "waiting for " + ", ".join(missing) if missing else str(result["status"])
 
-    readers = {"0": runtime, "FC": features, "A0": a0, "B0": b0, "C0": c0, "21": confirmatory}
+    readers = {"0": runtime, "FC": features, "A0": a0, "B0": b0,
+               "C0": study_audit.strands_pilot_summary, "21": confirmatory}
     rows = []
     for group, stage, role, notebook in STAGES:
         status, evidence = _read(readers[stage]) if stage in readers else _export(exports, stage)
