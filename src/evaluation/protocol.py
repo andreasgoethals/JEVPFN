@@ -189,6 +189,7 @@ def evaluate_cv(
     estimator_settings: dict | None = None,
     feature_artifact_ids: list[str] | None = None,
     fold_numbers: list[int] | None = None,
+    load_text_ids=None,
     representation_recipe: dict | None = None,
     field_attribution: dict | None = None,
 ):
@@ -264,7 +265,7 @@ def evaluate_cv(
     tune_threshold = binary and binary_threshold_policy == "inner_oof_f1"
     classes = metadata.classes
     positive = classes[-1] if binary else None
-    text_ids = text_identities(dataset)
+    text_ids = None
     split_path = paths.results_dir("splits", specification["split_id"] + ".json", phase=phase)
     if not split_path.exists():
         write_json(split_path, specification)
@@ -462,6 +463,8 @@ def evaluate_cv(
                                 if tune_threshold:
                                     table["decision_selected"] = predictions[:, -1] >= threshold
                         if role == "outer_test":
+                            if text_ids is None:
+                                text_ids = text_identities(dataset) if load_text_ids is None else load_text_ids()
                             overlap = fold_overlap(text_ids, train, test)
                             for column in overlap:
                                 table[column] = overlap[column].to_numpy()

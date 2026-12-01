@@ -533,6 +533,13 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
     # no shuffled re-predictions are made (protocol field_attribution.enabled is false).
     fixed_threshold = tar_arm or probe_arm or subsampled or adapted_arm
     log = paths.logs_dir(phase) / "benchmark.log"
+
+    def load_text_ids():
+        from src.evaluation.text_overlap import text_identities
+
+        key = ("text_identities", entry["id"], dataset.source["data_identity"], tuple(dataset.metadata.text_columns))
+        return _cached(key, lambda: text_identities(dataset), copy_result=False)
+
     scope = {} if outer_fold is None else {"outer_fold": outer_fold}
     append_event(log, "arm_started" if not scope else "fold_started", **scope, **arm)
     try:
@@ -552,6 +559,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
             device=settings["device"],
             estimator_settings=settings,
             representation_recipe=representation,
+            load_text_ids=load_text_ids,
             fold_numbers=([profile_fold_number(arm)] if profile else
                           [outer_fold] if outer_fold is not None else None),
         )

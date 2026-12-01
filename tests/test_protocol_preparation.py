@@ -152,6 +152,24 @@ def test_shared_cv_and_binary_oof_refit_save_all_predictions(dataset):
         assert record["metadata"]["selected_threshold"] >= 0
     assert sorted(outer_ids) == sorted(features.index)
 
+    def unexpected_work():
+        pytest.fail("A completed arm tried to refit or recompute text identities")
+
+    resumed = evaluate_cv(
+        dataset,
+        features,
+        unexpected_work,
+        specification=specification,
+        model_id="fake",
+        checkpoint_id="fake",
+        feature_set="n",
+        allow_model_runs=True,
+        estimator_settings={"fixture": "fake"},
+        feature_artifact_ids=[],
+        load_text_ids=unexpected_work,
+    )
+    assert resumed == records
+
 
 @pytest.mark.parametrize("task", ["regression", "multiclass_classification"])
 def test_other_tasks_use_no_binary_inner_fitting(dataset, task):
