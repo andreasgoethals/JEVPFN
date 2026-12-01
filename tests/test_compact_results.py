@@ -104,3 +104,38 @@ def test_completion_accepts_equivalent_path_alias_but_not_another_store(
     )
     with pytest.raises(ValueError, match="own dataset"):
         store.complete(recipe, [store.RecordRef(tmp_path / original.name, ref.key)], "B1")
+
+
+def test_merge_refuses_a_conflict_committed_after_its_initial_scan(isolated_output, tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    _, ref, _ = save(0)
+    destination = tmp_path / "fixture.sqlite3"
+    original_connect = store.connect
+    with store.readonly(ref.database) as source:
+        key, body, payload = source.execute("SELECT id,body,predictions FROM records").fetchone()
+    concurrent = json.loads(body)
+    concurrent["metadata"]["n_train"] = 937
+    concurrent = json.dumps(concurrent)
+
+    class InterleavedWriter:
+        def __init__(self, connection):
+            self.connection = connection
+
+        def execute(self, query, parameters=()):
+            if query == "BEGIN IMMEDIATE":
+                with original_connect(destination) as other:
+                    other.execute("INSERT INTO records VALUES (?,?,?)", (key, concurrent, payload))
+            return self.connection.execute(query, parameters)
+
+    @contextmanager
+    def connect(path):
+        with original_connect(path) as db:
+            yield InterleavedWriter(db)
+
+    monkeypatch.setattr(store, "connect", connect)
+    with pytest.raises(ValueError, match="Conflicting immutable"):
+        store.merge(ref.database, destination)
+    with store.readonly(destination) as db:
+        assert db.execute("SELECT body FROM records").fetchone() == (concurrent,)
+        assert db.execute("SELECT COUNT(*) FROM folds").fetchone() == (0,)
