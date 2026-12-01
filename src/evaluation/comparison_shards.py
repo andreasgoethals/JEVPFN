@@ -1,15 +1,16 @@
 """One independently resumable Mindwell CPU job per A1 dataset."""
 import argparse
-from contextlib import closing, contextmanager
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import tempfile
+from contextlib import closing, contextmanager
+from pathlib import Path
 
 from src.data.loaders import load_catalog
 from src.data.selection import selected_entries
-from src.evaluation import comparison_report as report, study_export
+from src.evaluation import comparison_report as report
+from src.evaluation import study_export
 from src.evaluation.decision_comparison import Comparison, _compare_dataset
 from src.evaluation.decision_diagnostics import inspect_cases, peer_majority_agreement
 from src.evaluation.portable_features import notebook_inventory
