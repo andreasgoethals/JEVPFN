@@ -303,6 +303,27 @@ def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatc
     result = compare_saved_features(cfg, progress=None)
     assert result.table("pairs").agreement.eq(1).all()
     assert result.table("coverage").missing_text_rows.eq(1).all()
+    from src.evaluation import comparison_shards as shards
+
+    entry = {"id": "fixture", "name": "Fixture"}
+    with monkeypatch.context() as scope:
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        scope.setattr(shards, "local_reads", lambda inv, _: nullcontext(inv))
+        scope.setattr(shards, "inspect_cases", lambda _: None)
+        scope.setattr(shards, "direct_scores", lambda **_: (pd.DataFrame(), pd.DataFrame()))
+        scope.setenv("SLURM_JOB_ID", "fixture")
+        scope.setattr(shards, "tempfile", SimpleNamespace(
+            TemporaryDirectory=lambda **_: nullcontext(path.parent)))
+        folder = path.parent / "shards"
+        cfg["comparison"].setdefault("artifacts", {})
+        shards.shard(cfg, entry, folder)
+        _, identity = shards.selection(cfg, "fixture")
+        tables = shards.read_part(folder / "fixture" / (identity + ".zip"), identity)
+        for name in ("pairs", "inventory", "coverage", "row_diagnostics"):
+            pd.testing.assert_frame_equal(tables[name].convert_dtypes(), result.table(name).convert_dtypes())
+        with pytest.raises(ValueError, match="configuration differs"):
+            shards.read_part(folder / "fixture" / (identity + ".zip"), "wrong identity")
     # Workers must retain global eligibility and deterministic table order.
     with monkeypatch.context() as scope:
         scope.setattr(comparison, "load_catalog", lambda _: {"datasets": [
