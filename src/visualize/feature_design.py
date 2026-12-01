@@ -29,7 +29,7 @@ def predictor_width_figure(plan, summary):
     fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, 4.0))
     y = np.arange(len(order))
     ids = order.dataset_id
-    family = style.FAMILY_COLORS["B2"]
+    family = style.EMBEDDING_COLORS["e5_small_v2"]
     ax.scatter(joint.reindex(ids), y - 0.22, marker="|", s=36, color=family, zorder=4)
     ax.scatter(separate.reindex(ids), y, marker="s", s=16, color=family, zorder=3)
     ax.scatter(combined.reindex(ids), y + 0.22, marker="s", s=16, facecolors="none",
@@ -135,7 +135,7 @@ def input_design_figure():
         y -= 0.075 if "\n" not in body else 0.11
     ax.text(0, 0.465, "b  Predictor input for a row with T = 2 text columns (f features per request)",
             weight="bold", fontsize=8, va="top", transform=ax.transAxes)
-    frozen, probe, tar = style.FAMILY_COLORS["B2"], style.PROBE_COLOR, style.TAR_COLOR
+    frozen, probe, tar = style.EMBEDDING_COLORS["e5_small_v2"], style.PROBE_COLOR, style.TAR_COLOR
     base = [("non-text", 0.30, style.MISSING_COLOR), ("T flags", 0.06, faint)]
     arms = [
         ("No text (reference)", [("non-text columns", 0.30, style.MISSING_COLOR), ("T flags", 0.06, faint)], "B1"),

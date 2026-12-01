@@ -127,6 +127,10 @@ def completeness_figure(table, studies=None):
     )
 
 
+def _hours(value):
+    return f"{value:,.0f}" if value >= 10 else f"{value:.1f}" if value >= 0.05 else "0"
+
+
 def compute_figure(by_study=None, spend=None, budget=None):
     """GPU-hours and CPU core-hours per study (successful vs all attempts) and Jev spending."""
     panels = []
@@ -137,37 +141,47 @@ def compute_figure(by_study=None, spend=None, budget=None):
     if not panels:
         return None
     ratios = [1.0 if key != "jev" else 1.15 for key, _ in panels]
-    fig, axes = plt.subplots(1, len(panels), figsize=(style.WIDTH_FULL, 3.6),
+    fig, axes = plt.subplots(1, len(panels), figsize=(style.WIDTH_FULL, 3.7),
                              gridspec_kw={"width_ratios": ratios}, squeeze=False)
     axes = axes[0]
+    letters = iter("abc")
     for ax, (key, label) in zip(axes, panels):
         if key in ("gpu", "cpu"):
             unit = "gpu_hours" if key == "gpu" else "cpu_core_hours"
             data = by_study.sort_values(["gpu_hours", "cpu_core_hours", "study"])
             y = np.arange(len(data))
             ax.barh(y, data[unit], height=0.62, color=style.FAINT_COLOR, edgecolor=style.MEDIAN_COLOR,
-                    linewidth=0.6, label="all attempts")
+                    linewidth=0.6, label="all finished attempts")
             ax.barh(y, data["successful_" + unit], height=0.62, color=style.MEDIAN_COLOR,
                     label="successful jobs")
-            ax.set_yticks(y, data.study, fontsize=7)
-            ax.set_xlabel(f"{label} (elapsed × allocated)", fontsize=7)
+            top = max(float(data[unit].max()), 1e-9)
+            for i, (total, good) in enumerate(zip(data[unit], data["successful_" + unit])):
+                share = f" · {100 * good / total:.0f}%" if total > 0 else ""
+                ax.text(total + top * 0.02, i, _hours(total) + share, va="center", fontsize=6.5,
+                        color=style.MEDIAN_COLOR)
+            ax.set_yticks(y, data.study if key == "gpu" else [""] * len(data), fontsize=7)
+            ax.set_xlabel(label, fontsize=7)
             layout.light_grid(ax)
-            ax.set_xlim(0, max(float(data[unit].max()) * 1.1, 1e-9))
+            ax.set_xlim(0, top * 1.7)
+            ax.tick_params(axis="y", length=0)
+            ax.set_title(f"{next(letters)}  {label}", fontsize=8)
         else:
             datasets, tasks, names = _ordered_datasets(spend.dataset_id)
             data = spend.set_index("dataset_id").reindex(datasets)
             y = np.arange(len(datasets))
-            ax.barh(y, data.spent_usd, height=0.62, color=style.DECISION_COLORS["jev"], label="recorded charges")
+            ax.barh(y, data.spent_usd, height=0.62, color=style.DECISION_COLORS["jev"], label="Jev charges")
             ax.barh(y, data.reserved_usd, left=data.spent_usd, height=0.62, color=style.EVIDENCE_MARKS["review"],
                     label="open reservations")
             if data.allocation_usd.notna().any():
                 ax.vlines(data.allocation_usd, y - 0.4, y + 0.4, color=style.WINDOW_COLOR, linewidth=1)
-            layout.dataset_axis(ax, [names.get(d, d) for d in datasets], tasks, fontsize=7)
+            layout.dataset_axis(ax, [names.get(d, d) for d in datasets], tasks, fontsize=6.5)
             layout.light_grid(ax)
-            ax.set_xlabel("Jev charges per dataset (USD)", fontsize=7)
+            ax.set_xlim(0, float(np.nanmax([data.allocation_usd.max(), (data.spent_usd + data.reserved_usd).max()])) * 1.08)
+            ax.set_xlabel("USD per dataset", fontsize=7)
+            title = f"{next(letters)}  Jev"
             if budget:
-                ax.set_title(f"Total ${budget['committed_usd']:.2f} of the ${budget['ceiling_usd']:.2f} ceiling"
-                             .replace("$", r"\$"), fontsize=7.5)
+                title += (f" (\\${budget['committed_usd']:.2f} of \\${budget['ceiling_usd']:.2f})")
+            ax.set_title(title, fontsize=8)
     handles, seen = [], set()
     for ax in axes:
         for handle, label in zip(*ax.get_legend_handles_labels()):
@@ -180,18 +194,21 @@ def compute_figure(by_study=None, spend=None, budget=None):
                frameon=False)
     parts = []
     if panels[0][0] == "gpu":
-        parts.append("GPU-hours (elapsed time × allocated GPUs) and CPU core-hours per study from the "
-                     "Slurm compute ledger. Both panels use the same study order. Filled bars show hours used by successful jobs. Outlines include all finished "
-                     "attempts including failed, cancelled and timed-out jobs")
+        parts.append("(a) GPU-hours (elapsed time × allocated GPUs) and (b) CPU core-hours per study from the "
+                     "Slurm compute ledger, in the same study order. Filled bars are hours of successful jobs; "
+                     "outlines include every finished attempt, also failed, cancelled and timed-out jobs. "
+                     "Labels give the total hours and the share used by successful jobs")
     if panels[-1][0] == "jev":
-        parts.append("recorded Jev charges and open reservations per dataset from the stored job ledgers "
-                     "(one record per request), with the fixed per-dataset allocation as a vertical tick")
+        parts.append(f"({'c' if panels[0][0] == 'gpu' else 'a'}) recorded Jev charges and open reservations "
+                     "per dataset from the stored job ledgers (one record per request), with the fixed "
+                     "per-dataset allocation as a vertical tick; the title gives committed spending against "
+                     "the cumulative ceiling")
     caption = ". ".join(parts)
     return fig, "compute_and_spending", caption[0].upper() + caption[1:] + "."
 
 
 def failure_register_figure(register):
-    """Terminal job attempts per stage, stacked by final state."""
+    """Finished job attempts per stage (a) and the share ending in each final state (b)."""
     if register is None or register.empty:
         return None
     states = ["COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL"]
@@ -201,29 +218,46 @@ def failure_register_figure(register):
               "OUT_OF_MEMORY": "#7B2D26", "NODE_FAIL": style.P95_COLOR}
     wide = register.pivot_table(index="stage", columns="state", values="jobs", aggfunc="sum", fill_value=0)
     wide = wide.reindex(columns=[s for s in states if s in wide.columns])
-    wide = wide.loc[wide.sum(axis=1).sort_values().index]
-    fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.2 + 0.24 * len(wide))))
-    left = np.zeros(len(wide))
+    wide = wide.loc[wide.sum(axis=1).sort_values(ascending=False).index]
+    totals = wide.sum(axis=1).to_numpy(float)
     y = np.arange(len(wide))
+    fig, (count_ax, share_ax) = plt.subplots(
+        1, 2, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.3 + 0.26 * len(wide))), sharey=True,
+        gridspec_kw={"width_ratios": [1, 1.7]})
+    count_ax.hlines(y, 1, totals, color=style.GRID_COLOR, linewidth=1.6)
+    count_ax.scatter(totals, y, s=18, color=style.MEDIAN_COLOR, zorder=3)
+    for i, total in enumerate(totals):
+        count_ax.text(total * 1.3, i, f"{int(total):,}", va="center", fontsize=6.5, color=style.MEDIAN_COLOR)
+    count_ax.set_xscale("log")
+    count_ax.set_xlim(1, totals.max() * 8)
+    count_ax.set_xlabel("Finished attempts (log)", fontsize=7)
+    count_ax.set_title("a  Attempts", fontsize=8)
+    left = np.zeros(len(wide))
     for state in wide.columns:
-        ax.barh(y, wide[state], left=left, height=0.62, color=colors.get(state, style.P95_COLOR),
-                label=state.lower().replace("_", " "))
-        left += wide[state].to_numpy()
-    failed = wide.drop(columns=["COMPLETED"], errors="ignore").sum(axis=1)
-    for i, (total, bad) in enumerate(zip(left, failed)):
-        ax.annotate(f"{int(bad):,}/{int(total):,}", (total, i), xytext=(3, 0),
-                    textcoords="offset points", va="center", fontsize=6.5, color=style.MEDIAN_COLOR)
-    ax.set_yticks(y, [s.replace("_", " ") for s in wide.index], fontsize=7)
-    ax.set_xscale("symlog", linthresh=10)
-    ax.set_xlim(0, left.max() * 4)
-    ax.set_xlabel("Finished job attempts (linear to 10, then log)", fontsize=7)
-    layout.light_grid(ax)
-    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncols=len(wide.columns),
+        share = 100 * wide[state].to_numpy(float) / totals
+        share_ax.barh(y, share, left=left, height=0.62, color=colors.get(state, style.P95_COLOR),
+                      label=state.lower().replace("_", " "), linewidth=0)
+        left += share
+    unsuccessful = 100 * (1 - wide.get("COMPLETED", 0) / totals)
+    for i, value in enumerate(np.asarray(unsuccessful, dtype=float)):
+        share_ax.text(101.5, i, f"{value:.0f}% not completed", va="center", fontsize=6.5,
+                      color=style.MEDIAN_COLOR)
+    share_ax.set_xlim(0, 135)
+    share_ax.set_xticks([0, 25, 50, 75, 100])
+    share_ax.set_xlabel("Share of attempts by final state (%)", fontsize=7)
+    share_ax.set_title("b  Final state", fontsize=8)
+    count_ax.set_yticks(y, [s.replace("_", " ") for s in wide.index], fontsize=7)
+    count_ax.set_ylim(len(wide) - 0.5, -0.5)
+    for ax in (count_ax, share_ax):
+        layout.light_grid(ax)
+        ax.tick_params(axis="y", length=0)
+    fig.legend(*share_ax.get_legend_handles_labels(), loc="outside lower center", ncols=len(wide.columns),
                fontsize=7, frameon=False)
     return fig, "failure_register", (
-        "Terminal Slurm jobs per stage, stacked by final state, from the compute ledger. Each label gives the number of "
-        "unsuccessful attempts divided by all finished attempts. The category "
-        "“cancelled” includes deliberate stops at handovers. Linear up to 10 jobs, logarithmic above."
+        "Terminal Slurm job attempts per pipeline stage from the compute ledger, ordered by the number "
+        "of attempts. (a) Finished attempts, log scale. (b) Share of a stage's attempts by final state; "
+        "the label gives the share not completed. “Cancelled” includes deliberate stops at handovers; "
+        "failed attempts remain part of the record."
     )
 
 

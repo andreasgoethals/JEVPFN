@@ -20,7 +20,7 @@ def _box(row, prefix, label):
     }
 
 
-def _draw(ax, rows, prefix, labels):
+def _draw(ax, rows, prefix, labels, fills=None):
     keep = rows[f"{prefix}_median"].notna().to_numpy()
     rows = rows.loc[keep]
     labels = np.asarray(labels)[keep]
@@ -30,7 +30,7 @@ def _draw(ax, rows, prefix, labels):
         return
     records = rows.to_dict("records")
     boxes = [_box(r, prefix, label) for r, label in zip(records, labels)]
-    ax.bxp(
+    artists = ax.bxp(
         boxes,
         orientation="horizontal",
         showfliers=False,
@@ -39,6 +39,10 @@ def _draw(ax, rows, prefix, labels):
         medianprops={"color": style.TEXT_COLOR},
         manage_ticks=True,
     )
+    if fills is not None:
+        for patch, color in zip(artists["boxes"], np.asarray(fills, dtype=object)[keep]):
+            patch.set_facecolor(color)
+            patch.set_alpha(0.85)
     ax.scatter(
         [r[f"{prefix}_max"] for r in records],
         np.arange(1, len(records) + 1),
@@ -69,7 +73,7 @@ def context_windows():
     ]
 
 
-def long_text_figures(datasets, columns, *, all_columns=False):
+def long_text_figures(datasets, columns, *, all_columns=False, field_types=None):
     """The 12 longest p99 columns; all_columns=True is the explicit appendix view.
 
     Dataset-level tails appear in the exploration volume figure. No view filters
@@ -85,7 +89,16 @@ def long_text_figures(datasets, columns, *, all_columns=False):
     for page, part in enumerate(pages, start=1):
         fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, 3.9))
         labels = [f"{row.dataset} · {fill(row.text_column, 28)}" for row in part.itertuples()]
-        _draw(ax, part, "tokens", labels)
+        kinds = None
+        if field_types is not None:
+            lookup = {(r.dataset_id, r.text_column): r.field_type for r in field_types.itertuples()}
+            kinds = [lookup.get((r.dataset_id, r.text_column)) for r in part.itertuples()]
+            from src.visualize.exploration import _removed
+
+            excluded = _removed()
+            fills = [style.MISSING_COLOR if d in excluded else style.FIELD_TYPE_COLORS.get(k, style.FAINT_COLOR)
+                     for k, d in zip(kinds, part.dataset_id)]
+        _draw(ax, part, "tokens", labels, fills if kinds else None)
         ax.tick_params(axis="y", labelsize=style.LONG_TEXT_PAGE_FONT, length=0)
         from src.visualize.exploration import _removed
 
@@ -106,7 +119,15 @@ def long_text_figures(datasets, columns, *, all_columns=False):
         ax.set_xlabel("Estimated tokens per nonempty cell (log scale)")
         if not all_columns:
             ax.set_title(f"Longest {len(part)} of {len(columns)} text columns by 99th percentile", fontsize=9)
-        ax.legend(loc="upper right", bbox_to_anchor=(1, 0.93), fontsize=7)
+        handles = ax.get_legend_handles_labels()[0]
+        if kinds:
+            from matplotlib.patches import Patch
+
+            handles += [Patch(color=style.FIELD_TYPE_COLORS[k], alpha=0.85, label=style.FIELD_TYPE_LABELS[k])
+                        for k, d in dict.fromkeys(zip(kinds, part.dataset_id))
+                        if k in style.FIELD_TYPE_COLORS and d not in excluded]
+            handles = list({h.get_label(): h for h in handles}.values())
+        ax.legend(handles=handles, loc="upper right", bbox_to_anchor=(1, 0.93), fontsize=7)
         yield (
             fig,
             f"long_text_columns_page_{page}" if all_columns else "longest_column_tails",
@@ -115,7 +136,9 @@ def long_text_figures(datasets, columns, *, all_columns=False):
              "the largest 99th percentiles are shown to make long inputs visible. ") +
             "One row represents a column. Boxes show the middle 50% of nonempty cells, with the median "
             "marked. Whiskers reach the 1st and 99th percentiles. Diamonds mark individual maxima. "
-            "Lengths use one token per four characters, rounded up. Blue dotted lines mark encoder "
+            "Lengths use one token per four characters, rounded up. "
+            + ("Box colour gives the column's label-free field type (dataset overview); grey boxes and italic labels belong to excluded datasets. " if field_types is not None else "")
+            + "Blue dotted lines mark encoder "
             "chunk sizes. Longer text is split and all chunks contribute to its embedding. "
             "Red dashed lines mark decision-model limits for complete requests, including the question "
             "and options. Experiment 0 checks the actual token counts. Grey italic labels mark "

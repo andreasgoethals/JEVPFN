@@ -1,107 +1,121 @@
 """A1 stand-alone quality and calibration figures (joint requests; reference only).
 
-One dot per decision model and dataset; a bar marks the median over models. Reliability
-diagrams show the median and interquartile band over models per classification dataset, with
-at most three named models drawn individually. Every figure states that decision models are
-not tabular predictors.
+December 2026 revision: per-dataset quality and calibration are model x dataset maps, so each
+decision model stays identifiable (rows, family-coloured names) and each dataset visible
+(columns); a median column summarises each row. Reliability diagrams keep the median and
+interquartile band over models per classification dataset, with at most three named models.
+Every figure states that decision models are not tabular predictors.
 """
 
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import Normalize, TwoSlopeNorm
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter
 
-from src.evaluation.zero_shot import (
-    CLASSIFICATION_METRICS,
-    METRIC_LABELS,
-    REFERENCE_LABEL,
-    REGRESSION_METRIC,
-)
+from src.evaluation.zero_shot import CLASSIFICATION_METRICS, REFERENCE_LABEL, REGRESSION_METRIC
 from src.visualize import layout, style
-from src.visualize.decision_diagnostics import short
+from src.visualize.decision_diagnostics import (
+    _models,
+    annotated_map,
+    compact,
+    dataset_columns,
+    model_ticks,
+    short,
+)
 from src.visualize.study import _ordered_datasets
 
 DOT_COLOR = "#7A8794"
-LOG_LOSS_TICKS = (0.1, 0.2, 0.5, 1, 2, 5)
 
 
-def _dataset_dots(ax, datasets, frame, metric):
-    for i, dataset in enumerate(datasets):
-        values = frame.loc[frame.dataset_id.eq(dataset) & frame.metric.eq(metric), "value"].dropna()
-        if values.empty:
-            continue
-        jitter = np.linspace(-0.18, 0.18, len(values)) if len(values) > 1 else np.zeros(1)
-        ax.scatter(values, i + jitter, s=10, color=DOT_COLOR, alpha=0.75, linewidths=0, zorder=2)
-        ax.plot([values.median()] * 2, [i - 0.32, i + 0.32], color=style.MEDIAN_COLOR, lw=1.6, zorder=3)
+def _map_with_median(ax, frame, datasets, tasks, labels, names, *, cmap, norm, fmt):
+    """Model x dataset cells plus a separated median-over-datasets column."""
+    matrix = frame.pivot_table(index="provider", columns="dataset_id", values="value", aggfunc="mean").reindex(
+        index=names, columns=datasets).to_numpy(float)
+    median = np.nanmedian(np.where(np.isfinite(matrix), matrix, np.nan), axis=1, keepdims=True) \
+        if np.isfinite(matrix).any() else np.full((len(names), 1), np.nan)
+    gap = np.full((len(names), 1), np.nan)
+    image = annotated_map(ax, np.hstack([matrix, gap, median]), cmap=cmap, norm=norm, fmt=fmt, fontsize=6.6)
+    dataset_columns(ax, [*labels, "", "Median"], [*tasks, "regression", "regression"], rules=False)
+    ax.get_xticklabels()[-1].set_color(style.TEXT_COLOR)
+    ax.get_xticklabels()[-1].set_fontweight("semibold")
+    for k in range(1, len(tasks)):
+        if tasks[k] != tasks[k - 1]:
+            ax.axvline(k - 0.5, color="white", lw=2.0)
+    return image
 
 
-def _legend_handles():
-    return [Line2D([], [], ls="none", marker="o", ms=3.5, color=DOT_COLOR, label="One decision model"),
-            Line2D([], [], color=style.MEDIAN_COLOR, lw=1.6, label="Median over models")]
-
-
-def classification_figure(scores):
-    """AUC, log loss and expected calibration error per classification dataset."""
-    frame = scores[scores.status.eq("descriptive") & scores.task_type.ne("regression")]
-    if frame.empty:
+def standalone_quality_map(scores, order=None):
+    """Stand-alone ROC-AUC (classification) and Spearman rho (regression) per model and dataset."""
+    scored = scores[scores.status.eq("descriptive")]
+    families = [("classification", scored[scored.metric.isin(CLASSIFICATION_METRICS.values())]),
+                ("regression", scored[scored.metric.eq(REGRESSION_METRIC)])]
+    families = [(f, frame) for f, frame in families if not frame.empty]
+    if not families:
         return
-    datasets, tasks, names = _ordered_datasets(frame.dataset_id.unique())
-    fig, axes = plt.subplots(1, 3, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.5 + 0.26 * len(datasets))),
-                             sharey=True)
-    auc = frame[frame.metric.isin(CLASSIFICATION_METRICS.values())].assign(metric="auc")
-    _dataset_dots(axes[0], datasets, auc, "auc")
-    _dataset_dots(axes[1], datasets, frame, "log_loss")
-    _dataset_dots(axes[2], datasets, frame, "ece")
-    axes[0].axvline(0.5, color=style.WINDOW_COLOR, lw=0.8, ls=":", zorder=1)
-    axes[0].set_title("a  ROC-AUC / macro OvR AUC", loc="left", fontsize=8.5)
-    axes[1].set_title("b  Log loss (log axis)", loc="left", fontsize=8.5)
-    axes[2].set_title("c  Calibration error (ECE)", loc="left", fontsize=8.5)
-    axes[1].set_xscale("log")
-    axes[1].xaxis.set_major_locator(FixedLocator(LOG_LOSS_TICKS))
-    axes[1].xaxis.set_major_formatter(FormatStrFormatter("%g"))
-    axes[1].xaxis.set_minor_formatter(NullFormatter())
-    axes[2].set_xlim(0, None)
-    layout.dataset_axis(axes[0], [names[d] for d in datasets], tasks, fontsize=7.5)
-    for ax in axes:
-        layout.light_grid(ax)
-        layout.task_rules(ax, tasks)
-    for ax in axes[1:]:
-        ax.tick_params(axis="y", length=0)
-    fig.suptitle(REFERENCE_LABEL, fontsize=9, style="italic")
-    fig.legend(handles=_legend_handles(), loc="outside lower center", ncol=2, frameon=False, fontsize=7.5)
-    yield fig, "standalone_quality_classification", (
-        "Classification datasets (rows, grouped by task). Each grey dot is one decision model's stored joint-request "
-        "class probabilities scored directly against the target, without fitting or recalibration, on every row that "
-        "has a joint request (rows without text are not scored); the dark bar is the median over models. (a) ROC-AUC "
-        "for binary and macro one-vs-rest ROC-AUC for multiclass tasks (dotted line: 0.5). (b) Log loss on a "
-        "logarithmic axis. (c) Expected calibration error of the top-label confidence over ten equal-width bins."
+    names = [p for p in (order or _models(scored.provider)) if p in set(scored.provider)]
+    widths = [frame.dataset_id.nunique() + 2 for _, frame in families]
+    fig, axes = plt.subplots(1, len(families), figsize=(style.WIDTH_FULL, style.MAX_HEIGHT), sharey=True,
+                             gridspec_kw={"width_ratios": widths}, squeeze=False)
+    axes = axes[0]
+    for k, (ax, (family, frame)) in enumerate(zip(axes, families)):
+        datasets, tasks, catalog = _ordered_datasets(frame.dataset_id.unique())
+        if family == "classification":
+            cmap, norm, label = style.A_AUC_CMAP, Normalize(0.5, 1.0), "ROC-AUC (binary) / macro OvR ROC-AUC"
+            title = f"{'ab'[k]}  Classification: ROC-AUC, N = {len(datasets)}"
+        else:
+            cmap, norm, label = style.A_RHO_CMAP, TwoSlopeNorm(0, -0.8, 0.8), "Spearman ρ, expected level vs target"
+            title = f"{'ab'[k]}  Regression: Spearman ρ, N = {len(datasets)}"
+        image = _map_with_median(ax, frame, datasets, tasks, [catalog[d] for d in datasets], names,
+                                 cmap=cmap, norm=norm, fmt=compact)
+        ax.set_title(title, fontsize=8)
+        bar = fig.colorbar(image, ax=ax, orientation="horizontal", location="top", shrink=0.75, aspect=22, pad=0.01,
+                           extend="min" if family == "classification" else "both")
+        bar.set_label(label, fontsize=6.8)
+        bar.ax.tick_params(labelsize=6.5)
+    model_ticks(axes[0], names)
+    axes[0].set_ylim(len(names) - 0.5, -0.5)
+    fig.suptitle(REFERENCE_LABEL, fontsize=8, style="italic", x=0.01, ha="left")
+    yield fig, "standalone_quality_map", (
+        "Stand-alone quality of each decision model's stored joint-request probabilities, scored directly against "
+        "the target without fitting or recalibration on every row with a joint request. Rows: models (order as in "
+        "the model profile; name colour = architecture family); columns: datasets (name colour = task) and the "
+        "median over them. (a) ROC-AUC for the binary and macro one-vs-rest ROC-AUC for the multiclass datasets "
+        "(colour from 0.5 = chance; lower values share the lightest shade, the number is exact). (b) Spearman "
+        "correlation between the expected evidence level (nine ordered levels −4 to +4 weighted by their "
+        "probabilities) and the target, a rank measure not comparable with R². The two task families are never "
+        "pooled. Log loss, Brier and ECE per dataset are in the score table."
     )
 
 
-def regression_figure(scores):
-    """Spearman correlation of the expected evidence level with the target, per dataset."""
-    frame = scores[scores.status.eq("descriptive") & scores.metric.eq(REGRESSION_METRIC)]
-    if frame.empty:
+def calibration_map(overconfidence, scores=None, order=None):
+    """Mean top-label confidence minus accuracy per model and classification dataset."""
+    if overconfidence.empty:
         return
-    datasets, tasks, names = _ordered_datasets(frame.dataset_id.unique())
-    fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.55 + 0.26 * len(datasets))))
-    _dataset_dots(ax, datasets, frame, REGRESSION_METRIC)
-    ax.axvline(0, color=style.WINDOW_COLOR, lw=0.8, ls=":", zorder=1)
-    ax.set_xlim(-0.5, 1)
-    ax.set_xlabel(f"{METRIC_LABELS[REGRESSION_METRIC]}: expected evidence level vs target")
-    layout.dataset_axis(ax, [names[d] for d in datasets], tasks)
-    layout.light_grid(ax)
-    fig.suptitle(f"{REFERENCE_LABEL}; rank correlation only, not R²", fontsize=9, style="italic")
-    fig.legend(handles=_legend_handles(), loc="outside lower center", ncol=2, frameon=False, fontsize=7.5)
-    yield fig, "standalone_quality_regression", (
-        "Regression datasets (rows). Each grey dot is the Spearman rank correlation, over every row with a joint "
-        "request, between one decision model's expected evidence level (nine ordered levels −4 to +4 weighted by "
-        "their stored probabilities) and the target; the dark bar is the median over models (dotted line: no rank "
-        "association; axis from −0.5). Nothing is fitted; the level has no target scale, so this describes ranking "
-        "only and is not comparable with the benchmark's R²."
+    names = [p for p in (order or _models(overconfidence.provider)) if p in set(overconfidence.provider)]
+    datasets, tasks, catalog = _ordered_datasets(overconfidence.dataset_id.unique())
+    fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, style.MAX_HEIGHT))
+    bound = max(0.25, np.ceil(np.nanmax(np.abs(overconfidence.value)) * 4) / 4)
+    image = _map_with_median(ax, overconfidence, datasets, tasks, [catalog[d] for d in datasets], names,
+                             cmap=style.A_CALIBRATION_CMAP, norm=TwoSlopeNorm(0, -bound, bound),
+                             fmt=lambda v: ("+" if v >= 0.005 else "") + compact(v))
+    model_ticks(ax, names)
+    ax.set_ylim(len(names) - 0.5, -0.5)
+    bar = fig.colorbar(image, ax=ax, shrink=0.6, pad=0.02)
+    bar.set_label("Mean confidence − accuracy\n(red over-, blue under-confident)", fontsize=7)
+    bar.ax.tick_params(labelsize=7)
+    fig.suptitle(REFERENCE_LABEL, fontsize=8, style="italic", x=0.01, ha="left")
+    ax.set_title(f"Signed calibration gap on {len(datasets)} classification datasets (joint requests)", fontsize=8.5)
+    yield fig, "calibration_map", (
+        "Signed calibration gap of each decision model's stored joint-request probabilities: mean probability of "
+        "the most probable class minus the share of rows on which that class is the target (exact ties share "
+        "credit), over every scored row, computed from the exported reliability bins. Positive (red) = "
+        "over-confident, negative (blue) = under-confident, 0 = confidence matches accuracy on average; its "
+        "magnitude never exceeds the expected calibration error (ten equal-width bins, in the score table). Rows: "
+        "models (order as in the model profile; name colour = architecture family); columns: classification "
+        "datasets (name colour = task) and the median over them. No recalibration is applied."
     )
 
 
@@ -150,7 +164,7 @@ def reliability_figure(reliability, highlight=()):
         if ax.get_visible():
             ax.set_xlabel("Confidence (bin centre)", fontsize=7.5)
     fig.supylabel("Share correct", fontsize=8)
-    fig.suptitle(REFERENCE_LABEL, fontsize=9, style="italic")
+    fig.suptitle(REFERENCE_LABEL, fontsize=8, style="italic", x=0.01, ha="left")
     handles = [Line2D([], [], color=style.MEDIAN_COLOR, lw=1.2, marker="o", ms=2, label="Median over models"),
                Patch(color=DOT_COLOR, alpha=0.3, label="Interquartile range over models")]
     handles += [Line2D([], [], color=style.DECISION_COLORS.get(p, style.TEXT_COLOR), lw=0.9, label=short(p))
@@ -168,8 +182,11 @@ def reliability_figure(reliability, highlight=()):
     )
 
 
-def direct_score_figures(scores, reliability=None, highlight=()):
-    yield from classification_figure(scores)
-    yield from regression_figure(scores)
-    if reliability is not None:
+def direct_score_figures(scores, reliability=None, highlight=(), order=None):
+    """Quality map, calibration map (from the reliability bins) and reliability diagrams."""
+    from src.evaluation.group_a import overconfidence_by_dataset
+
+    yield from standalone_quality_map(scores, order)
+    if reliability is not None and not reliability.empty:
+        yield from calibration_map(overconfidence_by_dataset(reliability), scores, order)
         yield from reliability_figure(reliability, highlight)

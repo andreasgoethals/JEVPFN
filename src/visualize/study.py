@@ -114,8 +114,9 @@ def qualification_figure(table, profiles=None):
     """B0 evidence per predictor: contract, then passed/required full-fold profiles per arm family.
 
     ``table`` is `notebook_study.predictor_evidence`; ``profiles`` is
-    `notebook_study.profile_evidence`. Green: all passed; amber: some; white: none locally;
-    grey: not required. Returns ``(fig, name, caption)``.
+    `notebook_study.profile_evidence`. Each cell is a progress bar: the green fill is the passed
+    share of the required profiles (text: passed/required); grey cells are not required. A last
+    column and a last row total every predictor and arm family. Returns ``(fig, name, caption)``.
     """
     from matplotlib.patches import Patch
 
@@ -125,41 +126,74 @@ def qualification_figure(table, profiles=None):
     present = set(profiles.family) if len(profiles) else set()
     families = [f for f in order if f in present] + sorted(present.difference(order))
     models = list(table.model)
-    columns = ["Contract", *families]
-    cells = {}
+    columns = ["Contract", *families, "All profiles"]
+    counts = {}  # (model, column) -> (passed, required)
     for row in table.itertuples():
-        cells[row.model, "Contract"] = ("observed" if row.contract_passed else "unknown",
-                                        "passed" if row.contract_passed else "pending")
+        counts[row.model, "Contract"] = (int(bool(row.contract_passed)), 1)
     for row in profiles.itertuples():
-        state = ("observed" if row.passed == row.required else "review" if row.passed else "unknown")
-        cells[row.model, row.family] = (state, f"{int(row.passed)}/{int(row.required)}")
-    fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.3 + 0.24 * len(models))))
-    for i, model in enumerate(models):
+        counts[row.model, row.family] = (int(row.passed), int(row.required))
+    for model in models:
+        cells = [counts[model, f] for f in families if (model, f) in counts]
+        if cells:
+            counts[model, "All profiles"] = (sum(c[0] for c in cells), sum(c[1] for c in cells))
+    rows = [*models, "All predictors"]
+    for column in columns:
+        cells = [counts[m, column] for m in models if (m, column) in counts]
+        if cells:
+            counts["All predictors", column] = (sum(c[0] for c in cells), sum(c[1] for c in cells))
+    done = style.EVIDENCE_MARKS["observed"]
+    fig, ax = plt.subplots(figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.45 + 0.25 * len(rows))))
+    for i, model in enumerate(rows):
         for j, column in enumerate(columns):
-            state, text = cells.get((model, column), ("not_applicable", ""))
-            ax.add_patch(plt.Rectangle((j - 0.46, i - 0.42), 0.92, 0.84, facecolor=style.EVIDENCE_COLORS[state]
-                                       if state in ("observed", "review") else style.EVIDENCE_MARKS[state],
-                                       edgecolor=style.GRID_COLOR, linewidth=0.6))
-            ax.text(j, i, text, ha="center", va="center", fontsize=7)
+            total = model == "All predictors" or column == "All profiles"
+            x0, y0, w, h = j - 0.46, i - 0.40, 0.92, 0.80
+            if (model, column) not in counts:
+                ax.add_patch(plt.Rectangle((x0, y0), w, h, facecolor=style.EVIDENCE_MARKS["not_applicable"],
+                                           edgecolor="none"))
+                continue
+            passed, required = counts[model, column]
+            share = passed / required if required else 0.0
+            ax.add_patch(plt.Rectangle((x0, y0), w, h, facecolor="white", edgecolor=style.GRID_COLOR,
+                                       linewidth=0.8 if total else 0.6))
+            if share > 0:
+                ax.add_patch(plt.Rectangle((x0, y0), w * share, h, facecolor=done, alpha=0.85 if share == 1 else 0.45,
+                                           edgecolor="none"))
+            if column == "Contract" and not total:
+                text = "passed" if passed else "pending"
+            else:
+                text = f"{passed}/{required}"
+            ax.text(j, i, text, ha="center", va="center", fontsize=7,
+                    fontweight="semibold" if total else "normal",
+                    color="white" if share == 1 else style.TEXT_COLOR)
+    ax.axvline(len(columns) - 1.5, color=style.MEDIAN_COLOR, lw=0.6)
+    ax.axhline(len(rows) - 1.5, color=style.MEDIAN_COLOR, lw=0.6)
+    if "contract_passed" in table and len(models) > 1:
+        native = [i for i, m in enumerate(models) if m not in style.MAIN_PREDICTORS]
+        if native and native[0] > 0:
+            ax.axhline(native[0] - 0.5, color=style.GRID_COLOR, lw=1.2)
     ax.set_xlim(-0.5, len(columns) - 0.5)
-    ax.set_ylim(len(models) - 0.5, -0.5)
+    ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xticks(range(len(columns)), columns, fontsize=7, rotation=30, ha="left")
     ax.xaxis.tick_top()
-    ax.set_yticks(range(len(models)), [style.PREDICTOR_LABELS.get(m, m) for m in models], fontsize=7)
+    ax.set_yticks(range(len(rows)), [style.PREDICTOR_LABELS.get(m, m) for m in rows], fontsize=7)
+    for tick in (ax.get_yticklabels()[-1], ax.get_xticklabels()[-1]):
+        tick.set_fontweight("semibold")
     ax.tick_params(length=0)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    legend = [Patch(facecolor=style.EVIDENCE_COLORS["observed"], label="all passed"),
-              Patch(facecolor=style.EVIDENCE_COLORS["review"], label="some passed"),
-              Patch(facecolor=style.EVIDENCE_MARKS["unknown"], edgecolor=style.GRID_COLOR, label="none locally"),
+    legend = [Patch(facecolor=done, alpha=0.85, label="all required passed"),
+              Patch(facecolor=done, alpha=0.45, label="fill = passed share"),
+              Patch(facecolor="white", edgecolor=style.GRID_COLOR, label="none passed locally"),
               Patch(facecolor=style.EVIDENCE_MARKS["not_applicable"], label="not required")]
     fig.legend(handles=legend, loc="outside lower center", ncols=4, fontsize=7, frameon=False)
     return fig, "predictor_qualification", (
-        "B0 evidence per predictor, read from local records for the current evaluation "
-        "identity. First column: the synthetic task-contract fit on VSC. Other columns: passed over "
-        "required one-outer-fold profiles on real data per arm family, with the same runtime as the "
-        "contract; the Kumo override column is the widest Kumo arm, whose 500-column default recipe "
-        "is widened (owner-approved 23-11-2026). Profiles qualify runtimes; they are not results."
+        "B0 evidence per predictor (rows; native-text systems below the rule), read from local records "
+        "for the current evaluation identity. First column: the synthetic task-contract fit on VSC. "
+        "Other columns: passed over required one-outer-fold profiles on real data per arm family, with "
+        "the same runtime as the contract; the green fill is the passed share. The Kumo override column "
+        "is the widest Kumo arm, whose 500-column default recipe is widened (owner-approved 23-11-2026). "
+        "The last column and row total the profiles per predictor and per arm family (contracts counted "
+        "once per predictor). Profiles qualify runtimes; they are not results."
     )
 
 

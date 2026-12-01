@@ -456,3 +456,136 @@ def cohort_frames(frames, roster):
     """Select per-provider A2/A3 rows for the named cohort, retaining their measured coverage."""
     return {key: table[table.provider.isin(roster)].copy() if "provider" in table else table
             for key, table in frames.items()}
+
+
+# ------------------------------------------------------------------------------ Presentation helpers
+# Added for the December 2026 figure revision. Each reads exported tables only and derives one
+# descriptive quantity; the functions above keep their behaviour.
+
+
+def overconfidence_by_dataset(reliability: pd.DataFrame) -> pd.DataFrame:
+    """Signed calibration gap per classification dataset and model: mean top-label confidence - accuracy.
+
+    Exact from the exported reliability bins (count-weighted bin means equal the means over every
+    scored joint request). Positive = over-confident; its absolute value never exceeds the ECE.
+    """
+    columns = ["dataset_id", "task", "provider", "metric", "value"]
+    if reliability.empty:
+        return pd.DataFrame(columns=columns)
+    used = reliability[reliability["count"].gt(0)]
+    weighted = used.assign(gap=used["count"] * (used.mean_confidence - used.accuracy))
+    task = "task_type" if "task_type" in weighted else "task"
+    if task not in weighted:
+        weighted = weighted.assign(task=np.where(weighted.dataset_id.str.startswith("BIN"), "binary_classification",
+                                                 "multiclass_classification"))
+    out = weighted.groupby(["dataset_id", task, "provider"], sort=False).agg(gap=("gap", "sum"), n=("count", "sum"))
+    out = (out.gap / out.n).rename("value").reset_index().rename(columns={task: "task"})
+    return out.assign(metric="overconfidence")[columns]
+
+
+def a1_profile_values(shape: pd.DataFrame, loo: pd.DataFrame, quality: pd.DataFrame,
+                      reliability: pd.DataFrame, mode: str = "joint") -> pd.DataFrame:
+    """`a1_dataset_values` plus the classification over-confidence (joint requests only)."""
+    values = a1_dataset_values(shape, loo, quality, mode)
+    parts = [p for p in (values, overconfidence_by_dataset(reliability)) if not p.empty]
+    return pd.concat(parts, ignore_index=True) if parts else values
+
+
+def mode_shift_by_dataset(shape: pd.DataFrame, metric: str = "mean_normalized_entropy") -> pd.DataFrame:
+    """Per dataset and model: joint minus per-column value of `metric` (fields averaged first)."""
+    keys = ["dataset_id", "task", "provider"]
+    joint = _per_dataset(shape, "joint", metric).set_index(keys).value
+    column = _per_dataset(shape, "per_column", metric).set_index(keys).value
+    return (joint - column).dropna().rename("value").reset_index()
+
+
+def answer_preference(distributions: pd.DataFrame, shape: pd.DataFrame, mode: str = "joint") -> pd.DataFrame:
+    """Long table of where each model puts its answers (one request mode, distinct inputs).
+
+    ``binary_p_positive``: median over distinct inputs of the positive-class probability.
+    ``regression_level``: median expected level (-4 to +4). ``regression_spread``: mean
+    within-input SD over the nine levels. Text fields are averaged with equal weight.
+    """
+    columns = ["dataset_id", "dataset", "task", "provider", "metric", "value"]
+    keys = ["dataset_id", "dataset", "task", "provider"]
+    parts = []
+    if not distributions.empty:
+        frame = distributions[distributions.representation.eq(mode) & distributions.weighting.eq("unique_inputs")
+                              & distributions.variable.eq("main_scalar")
+                              & distributions.task.eq("binary_classification")]
+        parts.append(frame.groupby(keys, sort=False)["median"].mean().rename("value").reset_index()
+                     .assign(metric="binary_p_positive"))
+    if not shape.empty and "expected_level_median" in shape:
+        frame = shape[shape.representation.eq(mode) & shape.weighting.eq("unique_inputs") & shape.task.eq("regression")]
+        for column, metric in (("expected_level_median", "regression_level"), ("mean_level_std", "regression_spread")):
+            parts.append(frame.groupby(keys, sort=False)[column].mean().rename("value").reset_index()
+                         .assign(metric=metric))
+    parts = [p[columns] for p in parts if not p.empty]
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+
+
+def agreement_matrices(pairs: pd.DataFrame, mode: str = "joint") -> dict:
+    """Top-answer agreement per model pair, classification and regression kept apart.
+
+    Returns {family: (symmetric DataFrame of equal-dataset means, datasets)}; text groups are
+    averaged within a dataset first. Binary and multiclass share the quantity (identical most
+    probable class) and form the classification family; regression uses the modal level.
+    """
+    from src.evaluation.decision_comparison import dataset_balanced
+
+    out = {}
+    if pairs.empty or "top_agreement" not in pairs:
+        return out
+    frame = pairs[pairs.representation.eq(mode) & pairs.weighting.eq("unique_inputs")]
+    for family, tasks in (("classification", CLASSIFICATION), ("regression", ("regression",))):
+        rows = frame[frame.task.isin(tasks)]
+        if rows.empty:
+            continue
+        means = dataset_balanced(rows, ["model_a", "model_b"], ["top_agreement"])
+        names = sorted(set(means.model_a) | set(means.model_b))
+        matrix = pd.DataFrame(np.nan, index=names, columns=names)
+        for row in means.itertuples():
+            matrix.loc[row.model_a, row.model_b] = matrix.loc[row.model_b, row.model_a] = row.top_agreement
+        out[family] = (matrix, int(rows.dataset_id.nunique()))
+    return out
+
+
+def flip_rate_by_dataset(mode_effects: pd.DataFrame, mode: str = "joint") -> pd.DataFrame:
+    """Per dataset, model and factor in one request mode: top-answer flip rate and mean change."""
+    per = excess_by_dataset(mode_effects)
+    return per[per["mode"].eq(mode)][["dataset", "provider", "factor", "flip_rate", "mean_tv"]].reset_index(drop=True)
+
+
+def geometry_dataset_context(comparisons: pd.DataFrame, references: pd.DataFrame,
+                             metric: str = "spearman") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Per dataset: each model's value averaged over encoders, and the encoder-encoder mean.
+
+    Returns (models: dataset, provider, value, reference) and (encoders: dataset, value); fields
+    are averaged within a dataset first. The reference is the null (spearman) or chance overlap.
+    """
+    per = geometry_by_dataset(comparisons)
+    reference = "null_mean" if metric == "spearman" else "chance_overlap"
+    models = (per.groupby(["dataset", "provider"], sort=False)[[metric, reference]].mean()
+              .rename(columns={metric: "value", reference: "reference"}).reset_index())
+    if references.empty or metric not in references:
+        return models, pd.DataFrame(columns=["dataset", "value"])
+    frame = references.assign(**{metric: pd.to_numeric(references[metric], errors="coerce")}).dropna(subset=[metric])
+    encoders = (frame.groupby(["dataset", "left_encoder", "right_encoder"])[metric].mean()
+                .groupby("dataset").mean().rename("value").reset_index())
+    return models, encoders
+
+
+def a0_replay_gaps(parity: pd.DataFrame, batches: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per model: largest saved-versus-replayed gap of the original requests (pp) and,
+    where diagnosed, the gap after restoring the archived extraction batch and between two
+    identical singleton calls (`original_parity_table`, `batch_parity_table`)."""
+    out = parity[["provider", "datasets", "requests", "exact", "largest difference (pp)"]].rename(
+        columns={"largest difference (pp)": "singleton_gap_pp"}).copy()
+    for column in ("batch_gap_pp", "repeat_gap_pp", "batch_exact"):
+        out[column] = np.nan
+    if batches is not None and not batches.empty:
+        b = batches.set_index("provider")
+        for column, source in (("batch_gap_pp", "max batch gap (pp)"), ("repeat_gap_pp", "max repeat gap (pp)"),
+                               ("batch_exact", "exact in archived batch")):
+            out[column] = out.provider.map(b[source]).astype(float)
+    return out

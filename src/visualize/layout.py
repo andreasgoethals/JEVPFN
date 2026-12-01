@@ -63,3 +63,22 @@ def task_handles(*, marker=False):
 def light_grid(ax, axis="x"):
     ax.grid(axis=axis, color=style.GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
+
+
+def legend_rows(*rows, ncols=None):
+    """Handles for one figure legend whose rows are the given handle lists.
+
+    Matplotlib fills legends column by column; this pads every row to ``ncols`` with blank
+    entries and interleaves them, so each list appears on its own legend row (pass the result
+    with ``ncols``). Returns ``(handles, ncols)``.
+    """
+    from matplotlib.patches import Patch
+
+    ncols = ncols or max(len(row) for row in rows)
+    blank = Patch(color="none", label="")
+    padded = []
+    for row in rows:
+        for start in range(0, len(row), ncols):
+            chunk = list(row[start:start + ncols])
+            padded.append(chunk + [blank] * (ncols - len(chunk)))
+    return [padded[r][c] for c in range(ncols) for r in range(len(padded))], ncols

@@ -490,11 +490,13 @@ def size_draw_gains(head: pd.DataFrame, *, roster) -> pd.DataFrame:
     return pd.concat([per, median.drop(columns=["mode", "models"])], ignore_index=True)
 
 
-def size_curves(head: pd.DataFrame, *, roster, curves, representations, outcome="raw_gain"):
+def size_curves(head: pd.DataFrame, *, roster, curves, representations, outcome="raw_gain",
+                by_family=True):
     """B5 curves per task family: DerSimonian-Laird pooled gain over datasets per size, for each
     predictor and for the mean over predictors (``model_id = "all"``: per dataset and draw the
     mean over the seven predictors, so its draw variance is that of the average). Each curve
-    keeps one fixed dataset cohort (`data_efficiency.cohort_gains`)."""
+    keeps one fixed dataset cohort (`data_efficiency.cohort_gains`). ``by_family=False`` pools
+    every dataset of a curve (``task_family = "all"``); only the headroom share allows it."""
     from src.evaluation import data_efficiency
 
     per_draw = size_draw_gains(head, roster=roster)
@@ -513,6 +515,11 @@ def size_curves(head: pd.DataFrame, *, roster, curves, representations, outcome=
     averaged.loc[~averaged.complete_share.astype(bool), "headroom_share"] = np.nan
     sizes = data_efficiency.over_draws(pd.concat([per_draw, averaged], ignore_index=True))
     cohorts = data_efficiency.cohort_gains(sizes, curves)
+    if not by_family:
+        if outcome == "raw_gain":
+            raise ValueError("Raw AUC and R^2 gains are never pooled across task families")
+        pooled = data_efficiency.pooled_curve(cohorts, outcome=outcome)
+        return pooled.assign(task_family="all") if not pooled.empty else pooled
     parts = []
     for family, group in with_family(cohorts).groupby("task_family"):
         pooled = data_efficiency.pooled_curve(group.drop(columns="task_family"), outcome=outcome)
@@ -621,9 +628,10 @@ def representations(*exports: dict) -> dict:
     return combined
 
 
-def ladder(b1: dict, b2: dict, b6: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
-    """Every main arm's per-family raw gain and pooled headroom share (`family_summaries`),
-    from the B1, the combined B2/B3 (`representations`) and B6 exports that exist."""
+def ladder_gains(b1: dict, b2: dict, b6: dict) -> pd.DataFrame:
+    """Per dataset x predictor x arm gains behind the ladder: the B1 median-model rows, every
+    combined B2/B3 arm (`representations`) and each native system against the median no-text
+    baseline (`native_gains`, ``model_id = "native"``). Overlapping exports must agree."""
     parts = []
     if b1:
         parts.append(b1["median_gains"])
@@ -640,8 +648,105 @@ def ladder(b1: dict, b2: dict, b6: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
     gains = gains[[*keys, "raw_gain", "headroom_share", "baseline", "family"]].drop_duplicates()
     if gains.duplicated(keys).any():
         raise ValueError("Overlapping exports disagree on a representation gain")
+    return gains.reset_index(drop=True)
+
+
+def ladder(b1: dict, b2: dict, b6: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
+    """Every main arm's per-family raw gain and pooled headroom share (`family_summaries`),
+    from the B1, the combined B2/B3 (`representations`) and B6 exports that exist."""
+    gains = ladder_gains(b1, b2, b6)
+    if gains.empty:
+        return pd.DataFrame()
     arms = [*LADDER, *sorted(r for r in set(gains.representation) if r.startswith("native/"))]
     return family_summaries(gains, arms, n_boot=n_boot)
+
+
+#: The synthesis's headline rungs, in reading order: decision views, combined, frozen encoders
+#: (the matched per-column PCA32 recipe), label-trained (classifier on E5-small, TAR), then the
+#: native-text systems that exist. Joint-recipe variants stay in the full ladder.
+HEADLINE_ARMS = ("decision/per_column/median", "decision/joint/median", "decision/both/median",
+                 "decision+frozen/both/median", "frozen/e5_small_v2/per_column32",
+                 "frozen/e5_large_v2/per_column32", "frozen/qwen3_embedding_0_6b/per_column32",
+                 "probe/e5_small_v2/per_column", "tar/e5_small_v2_tar/per_column32")
+
+
+def headline_arms(present) -> list[str]:
+    present = set(present)
+    return [a for a in HEADLINE_ARMS if a in present] + sorted(a for a in present if str(a).startswith("native/"))
+
+
+def dataset_arm_matrix(gains: pd.DataFrame, arms, *, outcome="headroom_share") -> pd.DataFrame:
+    """Per dataset x arm: the median over predictors (natives: their single value) of the
+    five-fold mean outcome, with the predictor range and count. Descriptive, no pooling."""
+    data = gains[gains.representation.isin(arms)]
+    if data.empty:
+        return pd.DataFrame()
+    return _spread(data, ["dataset_id", "representation"], outcome)
+
+
+def wtl_over_predictors(gains: pd.DataFrame, arms, *, tie=group_b.TIE_TOLERANCE) -> pd.DataFrame:
+    """Dataset-level win/tie/loss counts against the same predictor's no-text baseline, per arm
+    and predictor, plus ``model_id = "median"``: the per-dataset median raw gain over the
+    predictors (natives keep their one comparison). Raw gains decide only the sign, with the
+    fixed 0.001 tie band, so AUC and R^2 datasets can be counted together."""
+    data = gains[gains.representation.isin(arms)]
+    if data.empty:
+        return pd.DataFrame()
+    per = data[["dataset_id", "model_id", "representation", "raw_gain"]]
+    median = (per[per.model_id.ne("native")].groupby(["dataset_id", "representation"], as_index=False)
+              .raw_gain.median().assign(model_id="median"))
+    native = per[per.model_id.eq("native")].assign(model_id="median")
+    rows = []
+    per = per[per.model_id.ne("native")]
+    for (model, arm), group in pd.concat([per, median, native], ignore_index=True).groupby(
+            ["model_id", "representation"]):
+        raw = group.raw_gain.to_numpy(float)
+        raw = raw[np.isfinite(raw)]
+        rows.append({"model_id": model, "representation": arm, "datasets": len(raw),
+                     "wins": int((raw > tie).sum()), "ties": int((np.abs(raw) <= tie).sum()),
+                     "losses": int((raw < -tie).sum())})
+    return pd.DataFrame(rows)
+
+
+def arm_rank_stability(summary: pd.DataFrame, arms, *, value="mean_headroom_share"):
+    """Rank of every arm within each predictor by its pooled equal-dataset value (1 = best) and
+    Kendall tau_b between every pair of predictors' arm orderings (`analysis.yaml`
+    ranking_stability). Native systems share no predictor and are left out. Returns
+    ``(ranks, tau)``."""
+    from scipy.stats import kendalltau
+
+    from src.evaluation.models import MAIN_MODELS
+
+    data = summary[summary.representation.isin(arms) & summary.model_id.isin(MAIN_MODELS)]
+    if "task_family" in data:
+        data = data[data.task_family.eq("all")]
+    table = data.pivot_table(index="representation", columns="model_id", values=value).dropna()
+    if table.empty or table.shape[1] < 2:
+        return pd.DataFrame(), pd.DataFrame()
+    ranks = table.rank(ascending=False, method="average")
+    long = ranks.stack().rename("rank").reset_index().merge(
+        table.stack().rename(value).reset_index(), on=["representation", "model_id"])
+    rows = []
+    models = list(table.columns)
+    for i, a in enumerate(models):
+        for b in models[i + 1:]:
+            rows.append({"predictor_a": a, "predictor_b": b, "arms": len(table),
+                         "tau_b": float(kendalltau(table[a], table[b]).statistic)})
+    return long, pd.DataFrame(rows)
+
+
+def dataset_shares(medians: pd.DataFrame, properties: pd.DataFrame | None = None, *,
+                   representation="decision/both/median") -> pd.DataFrame:
+    """Per dataset: the median model's headroom share (median over predictors, with range),
+    joined to the label-free B4 properties when given."""
+    data = medians[medians.representation.eq(representation)]
+    if data.empty:
+        return pd.DataFrame()
+    out = _spread(data, ["dataset_id"], "headroom_share")
+    if properties is not None and not properties.empty:
+        out = out.merge(properties.drop(columns=[c for c in ("task_type",) if c in properties]),
+                        on="dataset_id", how="left")
+    return out
 
 
 MAIN_ARMS = ("baseline", "decision/both/median", "decision+frozen/both/median",

@@ -1,123 +1,154 @@
-"""Group A synthesis: one map of the selected decision models from the A1 and A2 summaries.
+"""Group A synthesis map: how stand-alone quality relates to confidence, typicality, robustness,
+geometry and size across the decision models, plus confidence against calibration error.
 
-Marker = architecture family (`style.ARCHITECTURE_MARKERS`), area = verified parameter count
-(open small marker when not stated), label = `style.DECISION_SHORT`. Nothing is redrawn from the
-experiment notebooks: each point is one model's median or mean already shown there.
+One point per decision model, coloured by architecture family (`style.decision_color`; darker =
+larger). Strands 2B, the model Group C trains, is ringed in `style.STRANDS_HIGHLIGHT`. Each
+panel prints the Spearman rho over the models in it with a model-bootstrap 95% interval; the
+16 models are a selected cohort, so this is descriptive. ``table`` is
+`a_synthesis.model_measures` (or the older `group_a.model_map_table`, which lacks some panels).
 """
 
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.lines import Line2D
+import pandas as pd
 
 from src.visualize import layout, style
-from src.visualize.decision_diagnostics import short
-from src.visualize.outputs import family_handles, family_marker
 
+#: (x candidates, y candidates, title, x label, log x). The first present column is used.
 PANELS = (
-    ("consensus_agreement", "classification_auc", "a  Typicality vs quality",
-     "Same top answer as consensus (median)", "ROC-AUC, classification (median)"),
-    ("mean_top_probability", "wording_excess_joint", "b  Sensitivity vs confidence",
-     "Mean top probability (median)", "Wording: excess TV over replay (mean)"),
+    (("mean_top_probability",), ("quality_percentile", "classification_auc"),
+     "a  Confidence", "Mean top probability (median)", False),
+    (("consensus_agreement",), ("quality_percentile", "classification_auc"),
+     "b  Typicality", "Same top answer as consensus (median)", False),
+    (("wording_excess", "wording_excess_joint"), ("quality_percentile", "classification_auc"),
+     "c  Wording sensitivity (A2)", "Excess TV over replay, wording (mean)", False),
+    (("encoder_spearman",), ("quality_percentile", "classification_auc"),
+     "d  Geometry (A3)", "Encoder distance ρ (mean)", False),
+    (("parameters_billion",), ("quality_percentile", "classification_auc"),
+     "e  Size", "Verified parameters (B, log scale)", True),
+    (("mean_top_probability",), ("ece",),
+     "f  Confidence vs calibration", "Mean top probability (median)", False),
 )
-SIZE_REFERENCE = (3, 10, 30)
+Y_LABELS = {"quality_percentile": "Quality percentile (mean; higher = better)",
+            "classification_auc": "ROC-AUC, classification (median)",
+            "ece": "ECE, classification (median; lower = better)"}
+N_BOOT = 2000
 
 
-def _area(params):
-    return 10 + 2.2 * params if np.isfinite(params) else 10.0
+def _pick(table, candidates):
+    return next((c for c in candidates if c in table and table[c].notna().sum() >= 3), None)
 
 
-def _place_labels(ax, xs, ys, labels, colors, fontsize=6.5):
-    """Greedy placement in offset points around each marker; keep the first non-overlapping spot.
+def _rho(x, y, *, seed=0):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    rho = float(pd.Series(x).rank().corr(pd.Series(y).rank()))
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(N_BOOT):
+        take = rng.integers(0, len(x), len(x))
+        xs, ys = pd.Series(x[take]).rank(), pd.Series(y[take]).rank()
+        if xs.nunique() > 1 and ys.nunique() > 1:
+            draws.append(np.corrcoef(xs, ys)[0, 1])
+    if len(x) < 5 or len(draws) < N_BOOT // 2:
+        return rho, np.nan, np.nan
+    low, high = np.quantile(draws, [0.025, 0.975])
+    return rho, float(low), float(high)
 
-    Call after the layout is frozen, so pixel boxes are final.
-    """
-    renderer = ax.figure.canvas.get_renderer()
-    scale = ax.figure.dpi / 72
-    points = ax.transData.transform(np.column_stack([xs, ys]))
-    taken = [(x - 3 * scale, y - 3 * scale, x + 3 * scale, y + 3 * scale) for x, y in points]
-    frame = ax.get_window_extent(renderer)
-    directions = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)]
 
-    def clear(r):
-        return all(r[2] < o[0] or r[0] > o[2] or r[3] < o[1] or r[1] > o[3] for o in taken)
-
-    for xv, yv, label, color in zip(xs, ys, labels, colors):
-        best = None
-        for radius in (4, 7, 11, 16, 22):
-            for dx, dy in directions:
-                text = ax.annotate(label, (xv, yv), xytext=(dx * radius, dy * radius - 2), textcoords="offset points",
-                                   fontsize=fontsize, color=color,
-                                   ha="left" if dx > 0 else "right" if dx < 0 else "center")
-                box = text.get_window_extent(renderer)
-                rect = (box.x0, box.y0, box.x1, box.y1)
-                inside = frame.x0 <= box.x0 and box.x1 <= frame.x1 and frame.y0 <= box.y0 and box.y1 <= frame.y1
-                if inside and clear(rect):
-                    best = text
-                    taken.append(rect)
-                    break
-                text.remove()
-            if best:
-                break
-        if best is None:
-            ax.annotate(label, (xv, yv), xytext=(4, 2), textcoords="offset points", fontsize=fontsize, color=color)
+def _labels(ax, rows, x, y):
+    """Name Strands and the two models at the ends of the x axis; others are identified by colour."""
+    named = set(rows.nsmallest(1, x).provider) | set(rows.nlargest(1, x).provider)
+    named |= {"strands"} & set(rows.provider)
+    xs = rows[x].to_numpy(float)
+    middle = np.nanmedian(xs)
+    for row in rows[rows.provider.isin(named)].itertuples():
+        xv, yv = getattr(row, x), getattr(row, y)
+        right = xv <= middle
+        strands = row.provider == "strands"
+        ax.annotate(style.DECISION_SHORT.get(row.provider, row.provider), (xv, yv),
+                    xytext=(5 if right else -5, 4 if yv < np.nanmedian(rows[y]) else -8), textcoords="offset points",
+                    ha="left" if right else "right", fontsize=7,
+                    color=style.STRANDS_HIGHLIGHT if strands else style.ARCHITECTURE_COLORS.get(
+                        style.DECISION_FAMILY.get(row.provider, "not_stated"), style.TEXT_COLOR),
+                    fontweight="bold" if strands else "normal")
 
 
 def decision_model_map(table):
-    """Two panels; ``table`` is `group_a.model_map_table` (one row per decision model)."""
+    """Up to six panels; each yields only when its two columns have at least three models."""
     if table.empty:
         return
-    usable = [p for p in PANELS if table[[p[0], p[1]]].notna().all(axis=1).any()]
+    usable = []
+    for xs, ys, title, xlabel, log in PANELS:
+        x, y = _pick(table, xs), _pick(table, ys)
+        if x and y and table[[x, y]].notna().all(axis=1).sum() >= 3:
+            usable.append((x, y, title, xlabel, log))
     if not usable:
         return
-    fig, axes = plt.subplots(1, len(usable), figsize=(style.WIDTH_FULL, 3.6), squeeze=False)
-    axes = axes[0]
-    placements = []
-    for ax, (x, y, title, xlabel, ylabel) in zip(axes, usable):
+    cols = 3 if len(usable) > 2 else len(usable)
+    nrows = int(np.ceil(len(usable) / cols))
+    fig, axes = plt.subplots(nrows, cols, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 0.55 + 2.0 * nrows)),
+                             squeeze=False)
+    quality_axes = []
+    for ax, (x, y, title, xlabel, log) in zip(axes.flat, usable):
         rows = table.dropna(subset=[x, y])
         for row in rows.itertuples():
-            family = row.architecture_family if isinstance(row.architecture_family, str) else "not stated"
-            marker = family_marker(family)
-            size = float(row.parameters_billion) if np.isfinite(row.parameters_billion) else np.nan
-            filled = np.isfinite(size)
-            if marker == "x":
-                ax.scatter(getattr(row, x), getattr(row, y), s=_area(size), marker=marker,
-                           color=style.PREDICTOR_INK, linewidths=0.9, zorder=3)
-                continue
-            ax.scatter(getattr(row, x), getattr(row, y), s=_area(size), marker=marker,
-                       facecolors=style.DECISION_POOL_COLOR if filled else "none",
-                       edgecolors=style.PREDICTOR_INK, linewidths=0.8, zorder=3)
-        ax.set_title(f"{title}, {len(rows)} models", loc="left", fontsize=8)
+            strands = row.provider == "strands"
+            ax.scatter(getattr(row, x), getattr(row, y), s=26, color=style.decision_color(row.provider),
+                       edgecolor="white", linewidth=0.5, zorder=3)
+            if strands:
+                ax.scatter(getattr(row, x), getattr(row, y), s=70, facecolor="none",
+                           edgecolor=style.STRANDS_HIGHLIGHT, linewidth=1.3, zorder=4)
+        if log:
+            ax.set_xscale("log")
+            ax.set_xticks([3, 10, 30], ["3", "10", "30"])
+            ax.minorticks_off()
+        rho, low, high = _rho(rows[x], rows[y])
+        interval = f" [{low:.2f}, {high:.2f}]" if np.isfinite(low) else ""
+        ax.text(0.0, 1.015, f"ρ = {rho:.2f}{interval}, {len(rows)} models", transform=ax.transAxes,
+                ha="left", va="bottom", fontsize=7, color=style.MEDIAN_COLOR)
+        ax.set_title(title, fontsize=8, pad=12)
         ax.set_xlabel(xlabel, fontsize=7.5)
-        ax.set_ylabel(ylabel, fontsize=7.5)
         ax.tick_params(labelsize=7)
-        if y == "wording_excess_joint":
-            ax.axhline(0, color=style.MEDIAN_COLOR, lw=0.7, zorder=1)
-        if y == "classification_auc":
-            ax.axhline(0.5, color=style.WINDOW_COLOR, lw=0.7, ls=":", zorder=1)
+        if x.startswith("wording"):
+            ax.axvline(0, color=style.MEDIAN_COLOR, lw=0.6)
         layout.light_grid(ax, axis="both")
-        ax.margins(0.15)
-        placements.append((ax, rows))
-    families = [f if isinstance(f, str) else "not stated" for f in table.architecture_family]
-    handles = family_handles(families)
-    handles += [Line2D([], [], ls="none", marker="o", ms=np.sqrt(_area(s)), color=style.DECISION_POOL_COLOR,
-                       mec=style.PREDICTOR_INK, label=f"{s}B") for s in SIZE_REFERENCE]
-    fig.legend(handles=handles, loc="outside lower center", ncol=5, frameon=False, fontsize=7,
-               columnspacing=1.0, handletextpad=0.3)
-    fig.canvas.draw()
-    fig.set_layout_engine("none")  # Freeze positions so label boxes are final.
-    for ax, (x, y, *_), in zip(axes, usable):
-        rows = dict(placements)[ax]
-        _place_labels(ax, rows[x].to_numpy(float), rows[y].to_numpy(float), [short(p) for p in rows.provider],
-                      [style.DECISION_COLORS.get(p, style.TEXT_COLOR) for p in rows.provider])
+        ax.margins(x=0.12, y=0.14)
+        if y != "ece":
+            quality_axes.append(ax)
+        _labels(ax, rows, x, y)
+    for ax in axes.flat[len(usable):]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        if ax.get_visible():
+            ax.set_ylabel(Y_LABELS.get(usable[list(axes.flat).index(ax)][1], ""), fontsize=7.5)
+    if quality_axes:
+        low = min(a.get_ylim()[0] for a in quality_axes)
+        high = max(a.get_ylim()[1] for a in quality_axes)
+        for a in quality_axes:
+            a.set_ylim(low, high)
+            if a not in axes[:, 0]:
+                a.tick_params(labelleft=True)
+    families = style.family_handles(list(table.provider), marker="o", size=5)
+    families.append(plt.Line2D([], [], ls="none", marker="o", ms=7, mfc="none", mec=style.STRANDS_HIGHLIGHT,
+                               mew=1.3, label="Strands 2B (Group C)"))
+    fig.legend(handles=families, loc="outside lower center", ncol=3, fontsize=7, columnspacing=1.0,
+               handletextpad=0.3)
+    y_main = usable[0][1]
+    quality = ("the mean within-dataset quality percentile over the 18 datasets (1 = best model on a dataset; "
+               "ROC-AUC for classification, expected-level Spearman ρ for regression)" if y_main == "quality_percentile"
+               else "the median stand-alone ROC-AUC over the classification datasets")
     yield fig, "decision_model_map", (
-        f"Map of {len(table)} decision models from the A1 and A2 summaries; marker shape = architecture family, "
-        "marker area = verified parameter count (hollow small marker: not stated). (a) median over datasets of the "
-        "share of distinct joint-request inputs whose most probable answer equals the leave-one-out consensus "
-        "(x) against the median stand-alone ROC-AUC (binary) or macro one-vs-rest ROC-AUC (multiclass) over the "
-        "nine classification datasets (y; dotted line 0.5); regression quality is rank-only and reported in the "
-        "table. (b) median over datasets of the mean top probability on joint requests (x) against the "
-        "equal-dataset mean excess total variation of the three rewordings over unchanged replays on joint "
-        "requests (y; 0 = replay noise). Each point repeats a value shown in the A1 or A2 notebook."
+        f"One point per decision model ({len(table)} models), colour = architecture family (darker = larger "
+        f"model), ring = Strands 2B; panels a–e plot {quality} against: (a) the median over datasets of the mean "
+        "top probability on joint requests (A1); (b) the median share of distinct joint-request inputs whose top "
+        "answer equals the leave-one-out consensus (A1); (c) the equal-dataset mean excess total variation (TV) of "
+        "the three rewordings over unchanged replays on joint requests (A2; Strands not measured); (d) the "
+        "equal-dataset mean Spearman correlation between the model's and the frozen encoders' pairwise distances "
+        "(A3, averaged over three encoders); (e) the verified parameter count (models without a verified count "
+        "omitted). (f) Mean top probability against the median top-label expected calibration error (ECE, ten "
+        "bins) over the nine classification datasets. Each panel prints Spearman ρ over its models with a "
+        "model-bootstrap 95% interval (2,000 resamples); named points are Strands and the models at the ends of "
+        "the horizontal axis."
     )

@@ -175,7 +175,7 @@ def test_extraction_workload_pools_timed_requests_and_never_estimates_untimed_mo
     work.loc[work.model_id.eq(timed.model_id.iloc[0]), "distinct_requests"] = part.requests.sum() + 1
     fig, name, caption = extraction_figure(work, study_audit.dataset_rates(timings), jev_charges=4.2)
     assert name == "extraction_compute" and "audited number of distinct inputs" in caption
-    assert "<100%" in [label.get_text() for label in fig.axes[1].texts]
+    assert any(label.get_text().endswith(" <100%") for label in fig.axes[1].texts)
     assert len(fig.axes[1].patches) == len(timed)
     plt.close(fig)
 

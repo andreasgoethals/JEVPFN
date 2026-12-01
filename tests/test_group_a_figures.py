@@ -116,10 +116,15 @@ def test_a1_figures_render_from_fixture_exports(a1_values, properties):
 
     style.apply()
     a1 = a1_tables()
-    figures = [*outputs.model_profile_strip(a1_values, properties), *outputs.pairwise_figures(a1["pairs"], "joint"),
-               *zero_shot.reliability_figure(a1["reliability"], highlight=("strands",))]
-    _check(figures, ["model_profile_strip", "pairwise_agreement_binary_classification_joint",
-                     "pairwise_agreement_multiclass_classification_joint", "pairwise_agreement_regression_joint",
+    values = group_a.a1_profile_values(a1["output_shape"], a1["loo_consensus"], a1["quality"], a1["reliability"])
+    assert values.metric.eq("overconfidence").any()
+    assert set(values.loc[values.metric.eq("overconfidence"), "task"]) <= set(group_a.CLASSIFICATION)
+    order = outputs.profile_order(values)
+    assert sorted(order) == sorted(values.provider.unique())
+    figures = [*outputs.model_profile_strip(values, properties, order=order),
+               *outputs.agreement_figure(group_a.agreement_matrices(a1["pairs"]), order),
+               *zero_shot.direct_score_figures(a1["quality"], a1["reliability"], highlight=("strands",), order=order)]
+    _check(figures, ["model_profile_strip", "pairwise_agreement_joint", "standalone_quality_map", "calibration_map",
                      "standalone_reliability"])
     with pytest.raises(ValueError, match="At most"):
         list(zero_shot.reliability_figure(a1["reliability"], highlight=("jev", "kev", "sii", "h2o")))
@@ -149,8 +154,12 @@ def test_a2_figures_render_with_and_without_the_gated_margin(properties):
     gated = list(stability.averaging_skill_forest(skill, by_dataset, order=order, tests=tests))
     assert len(gated[0][0].axes) == 2 * len(plain[0][0].axes)
     assert "Holm" in gated[0][2] and "Holm" not in plain[0][2]
-    _check([*stability.excess_change_figure(group_a.excess_summary(a2["mode_effects"]), order=order), *plain, *gated],
-           ["excess_change", "averaging_skill", "averaging_skill"])
+    excess = group_a.excess_summary(a2["mode_effects"])
+    flips = group_a.flip_rate_by_dataset(a2["mode_effects"])
+    assert set(flips.factor) == {"wording", "field_order", "option_order"} and flips.flip_rate.between(0, 1).all()
+    _check([*stability.excess_change_figure(excess, order=stability.stability_order(excess), replay_max=0.0),
+            *stability.sensitivity_by_dataset(flips, replay_max=0.0), *plain, *gated],
+           ["excess_change", "sensitivity_by_dataset", "averaging_skill", "averaging_skill"])
 
 
 def test_a3_and_synthesis_figures_render(a1_values, properties):
@@ -158,8 +167,11 @@ def test_a3_and_synthesis_figures_render(a1_values, properties):
 
     style.apply()
     a3 = a3_tables()
-    _check(list(geometry.geometry_figures(a3["comparisons"], a3["encoder_references"])),
-           ["global_and_local_geometry"])
+    _check([*geometry.geometry_figures(a3["comparisons"], a3["encoder_references"], n_boot=100),
+            *geometry.geometry_by_dataset(a3["comparisons"], a3["encoder_references"])],
+           ["global_and_local_geometry", "geometry_by_dataset"])
+    models, encoders = group_a.geometry_dataset_context(a3["comparisons"], a3["encoder_references"])
+    assert not models.duplicated(["dataset", "provider"]).any() and encoders.dataset.is_unique
     excess = group_a.excess_summary(a2_tables()["mode_effects"])
     table = group_a.model_map_table(a1_values, excess, properties)
     assert set(table.provider) == set(properties.provider) and table.classification_auc.notna().all()
@@ -180,3 +192,16 @@ def test_group_a_notebooks_are_thin_and_state_the_a1_regression_decision():
     assert "log loss is undefined" in exp01 and "N = 9" in exp01
     exp02 = (NOTEBOOKS / "A2.ipynb").read_text(encoding="utf-8")
     assert "robustness_matrix_figure" not in exp02
+
+
+def test_a0_replay_parity_keeps_undiagnosed_models_missing():
+    from src.visualize import replay_parity
+
+    style.apply()
+    parity = pd.DataFrame({"provider": ["kev", "glide"], "datasets": [3, 3], "requests": [18, 18], "exact": [18, 6],
+                           "largest difference (pp)": [0.0, 1.15]})
+    batches = pd.DataFrame({"provider": ["glide"], "max batch gap (pp)": [0.0], "max repeat gap (pp)": [0.0],
+                            "exact in archived batch": [18]})
+    gaps = group_a.a0_replay_gaps(parity, batches).set_index("provider")
+    assert gaps.loc["glide", "batch_gap_pp"] == 0 and np.isnan(gaps.loc["kev", "batch_gap_pp"])
+    _check(list(replay_parity.replay_parity_figure(gaps.reset_index(), 0.1)), ["replay_parity"])

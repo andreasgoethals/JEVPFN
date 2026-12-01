@@ -96,7 +96,37 @@ _RC = {
 #   * Check the palette is readable when printed, and in greyscale — a paper gets photocopied.
 # ---------------------------------------------------------------------------
 
-_PROJECT_RC: dict = {}
+_PROJECT_RC: dict = {
+    # Open frame, light horizontal reference grid behind the data, frameless legends: the ink
+    # goes to the data rather than to boxes around it.
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.edgecolor": "#59636F",
+    "axes.linewidth": 0.6,
+    "axes.labelcolor": "#2B2F33",
+    "axes.titleweight": "semibold",
+    "axes.titlelocation": "left",
+    "axes.titlepad": 4.0,
+    "axes.axisbelow": True,
+    "axes.grid": False,
+    "grid.color": "#E3E8EC",
+    "grid.linewidth": 0.5,
+    "xtick.color": "#59636F",
+    "ytick.color": "#59636F",
+    "xtick.labelcolor": "#2B2F33",
+    "ytick.labelcolor": "#2B2F33",
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "legend.frameon": False,
+    "legend.handlelength": 1.4,
+    "legend.borderaxespad": 0.3,
+    "lines.linewidth": 1.2,
+    "lines.markersize": 4.5,
+    "patch.linewidth": 0.5,
+    "image.cmap": "viridis",
+}
 
 # Audit plots: the same quantity always has the same visual meaning.
 AUDIT_RATIO = 0.76
@@ -186,25 +216,71 @@ TASK_COLORS = {
     "regression": "#B8860B",
 }
 
-# Saved decision-feature comparisons: consistent provider colors across all diagnostics.
-DECISION_COLORS = {
-    "jev": "#276A87",
-    "liquid": "#C37929",
-    "liquid_lfm3": "#885200",
-    "perplexity": "#54765A",
-    "cloudflare": "#846C9C",
-    "intern": "#8C6D31",
-    "strands": "#AF4C59",
-    "h2o": "#2D8C7C",
-    "sii": "#855C75",
-    "kev": "#647B9C",
-    "decision3": "#B56845",
-    "nimble": "#797D44",
-    "glide": "#386F93",
-    "mammoth": "#654A91",
-    "drex_max": "#995A33",
-    "knowline": "#605D89", "sieve": "#386D51",
+# Decision models: colour MEANS architecture family (verified `model_properties.yaml`), one hue
+# per family, and lightness orders the members within a family (darker = more parameters where
+# stated, unstated sizes lightest). A reader can therefore see a family's members together
+# without a legend lookup per model; direct labels or sorted axes identify the individual model.
+DECISION_FAMILY = {
+    "cloudflare": "decoder_pointer_head", "strands": "decoder_pointer_head", "kev": "decoder_pointer_head",
+    "sii": "decoder_lm_head", "nimble": "decoder_lm_head", "intern": "decoder_lm_head",
+    "liquid": "decoder_lm_head",
+    "sieve": "bidirectional_encoder", "mammoth": "bidirectional_encoder",
+    "drex_max": "bidirectional_encoder", "decision3": "bidirectional_encoder",
+    "perplexity": "bidirectional_encoder", "h2o": "bidirectional_encoder",
+    "glide": "other", "knowline": "not_stated", "liquid_lfm3": "not_stated", "jev": "undisclosed",
 }
+FAMILY_LABELS = {
+    "decoder_pointer_head": "Decoder, pointer head", "decoder_lm_head": "Decoder, LM-head labels",
+    "bidirectional_encoder": "Bidirectional backbone", "other": "Other backbone",
+    "not_stated": "Architecture not stated", "undisclosed": "Hosted, undisclosed",
+}
+ARCHITECTURE_COLORS = {  # The family's anchor hue (legend swatch).
+    "decoder_pointer_head": "#B2364A", "decoder_lm_head": "#2F65A8",
+    "bidirectional_encoder": "#1E7B5C", "other": "#6A3D9A",
+    "not_stated": "#8C6A2F", "undisclosed": "#4D5A66",
+}
+DECISION_COLORS = {  # Key order is the historical registry order (fixtures rely on it).
+    "jev": "#4D5A66",
+    "liquid": "#8FB8E6",  # LM head (blue ramp): SII 27B > Nimble 9B > Intern 4B > Liquid 3.1B
+    "liquid_lfm3": "#C09A5E",  # not stated (brown ramp): KnowLine 31B > Liquid d1-2B
+    "perplexity": "#64AE8C",  # bidirectional (green ramp): Sieve 31B ... H2O 4.7B
+    "cloudflare": "#B2364A",  # pointer head (rose ramp): Kev 25.6B > Clef-flash 9.4B > Strands 2B
+    "intern": "#5C90CF",
+    "strands": "#D9677A",
+    "h2o": "#98CDB0",
+    "sii": "#173F73",
+    "kev": "#7A1F33",
+    "decision3": "#3C9472",
+    "nimble": "#2F65A8",
+    "glide": "#6A3D9A",
+    "mammoth": "#14634C",
+    "drex_max": "#1E7B5C",
+    "knowline": "#7A5A26",
+    "sieve": "#0B4A3A",
+}
+#: Order models are listed in whenever no data-driven order applies: by family, then size.
+DECISION_FAMILY_ORDER = ("kev", "cloudflare", "strands", "sii", "nimble", "intern", "liquid",
+                         "sieve", "mammoth", "drex_max", "decision3", "perplexity", "h2o",
+                         "glide", "knowline", "liquid_lfm3", "jev")
+#: Group C studies Strands 2B; elsewhere it is one cohort member. Use this colour when a figure
+#: must single Strands out against the rest of the cohort (others then take COHORT_GREY).
+STRANDS_HIGHLIGHT = "#C0263E"
+COHORT_GREY = "#B4BAC1"
+
+
+def decision_color(provider: str) -> str:
+    """The provider's family-coded colour (text colour for anything unregistered)."""
+    return DECISION_COLORS.get(provider, TEXT_COLOR)
+
+
+def family_handles(providers=None, *, marker: str = "s", size: float = 6.0) -> list:
+    """Legend handles, one per architecture family present among `providers` (all if None)."""
+    from matplotlib.lines import Line2D
+
+    present = [DECISION_FAMILY.get(p) for p in (providers or DECISION_FAMILY)]
+    return [Line2D([], [], ls="", marker=marker, ms=size, mfc=ARCHITECTURE_COLORS[f], mec="none",
+                   label=FAMILY_LABELS[f])
+            for f in ARCHITECTURE_COLORS if f in present]
 # One label per decision model in every figure: family plus size where the name has none.
 DECISION_SHORT = {
     "jev": "Jev 1.14", "liquid": "Liquid d1-3B", "liquid_lfm3": "Liquid d1-2B",
@@ -259,6 +335,72 @@ def comparison_size(rows: int, *, rotated_labels: bool = False) -> tuple[float, 
 def native_reference_size(rows: int) -> tuple[float, float]:
     """Reserve title/legend space without stretching sparse native-system rows."""
     return WIDTH_FULL, min(MAX_HEIGHT, 2.1 + 0.25 * rows)
+
+
+# ---------------------------------------------------------------------------
+# Per-group additions (December 2026 figure revision). Each block is owned by one group's
+# figures; add named constants only inside your own block.
+# ---------------------------------------------------------------------------
+# === general additions ===
+#: Labels of the label-free B4 text-field taxonomy (`src.evaluation.field_types`).
+FIELD_TYPE_LABELS = {"numeric_text": "Numeric as text", "categorical": "Categorical",
+                     "identifier_or_code": "Identifier / code", "short_text": "Short text",
+                     "long_text": "Long text", "empty": "Empty"}
+#: Non-text columns beside a dataset's text columns (light companion of the task colour).
+NON_TEXT_COLUMN_COLOR = "#CDD3D9"
+#: Frozen encoders where no decision family applies (the B2 encoder colours).
+ENCODER_INK = EMBEDDING_COLORS
+#: Status of a piece of study evidence (study-status map, general/4_synthesis).
+STUDY_STATUS_COLORS = {"verified": "#2E7D4F", "partial": "#D8A23A", "waiting": "#E6E9EC",
+                       "not_applicable": "#FFFFFF"}
+STUDY_STATUS_LABELS = {"verified": "receipt verified / complete", "partial": "partial or under review",
+                       "waiting": "waiting for evidence", "not_applicable": "not part of this stage"}
+# === end general additions ===
+# === A additions ===
+# Group A (RQ1) model x dataset maps: one colour scale per quantity, fixed across figures.
+A_ENTROPY_CMAP = "YlGnBu_r"  # Normalized entropy: dark = concentrated answers, light = near uniform.
+A_AUC_CMAP = "Greens"  # ROC-AUC from 0.5 (chance, white) upwards.
+A_RHO_CMAP = "PuOr"  # Spearman rho, diverging at 0 (purple = positive rank association).
+A_CALIBRATION_CMAP = "RdBu_r"  # Mean confidence - accuracy: red over-confident, blue under-confident.
+A_PREFERENCE_CMAP = "BrBG"  # Answer lean, diverging at the neutral answer (p = 0.5, level 0).
+A_SPREAD_CMAP = "Oranges"  # SD over the nine regression levels.
+A_SHIFT_COLOR = "#59636F"  # Joint - per-column shifts (one ink; the request modes are in the label).
+A_MAP_FONT = 7  # Cell annotations at final print size (the 7 pt floor).
+A_DOT_SIZE = 11  # One model (or dataset) dot in Group A strip plots.
+A_TOLERANCE_COLOR = "#9C4A3C"  # A registered numerical tolerance (A0); never a data series.
+A_ENCODER_BAND = "#E8E1F0"  # Range of encoder-encoder agreement (A3 reference band).
+A_ENCODER_INK = "#5B4A7A"
+A_NULL_BAND = "#E3E8EC"  # Permutation / chance reference (A3).
+# === end A additions ===
+# === A_synthesis additions ===
+#: Model fingerprint: cells with a better side are coloured by the model's standing among the
+#: measured models (BrBG: green = better than most, brown = worse); descriptive cells (no better
+#: side) by their value rank in one neutral purple ramp. Never the family hues: those stay on the
+#: family strip and labels.
+SYNTH_STANDING_CMAP = "BrBG"
+SYNTH_VALUE_CMAP = "Purples"
+SYNTH_CORRELATION_CMAP = "RdBu_r"  # Spearman rho between model-level measures; 0 is white.
+SYNTH_DEVIATION_CMAP = "BrBG"  # Dataset x model quality minus the dataset's cohort median.
+SYNTH_DEVIATION_LIMIT = 0.25
+SYNTH_CELL_FONT = 7
+SYNTH_FINGERPRINT_SIZE = (WIDTH_FULL, 4.3)
+SYNTH_CORRELATION_SIZE = (WIDTH_FULL, 4.2)
+SYNTH_MAP_SIZE = (WIDTH_FULL, 4.6)
+SYNTH_DATASET_SIZE = (WIDTH_FULL, MAX_HEIGHT)
+# === end A_synthesis additions ===
+# === B additions ===
+# === end B additions ===
+# === C additions ===
+# Group C (Strands 2B) figures, src/visualize/group_c.py. Arms keep STRANDS_COLORS; TAR and the
+# label-trained classifier keep TAR_COLOR / PROBE_COLOR; the B1 zero-shot cohort is context only.
+C_COHORT_BAND = "#E3E6EA"  # Range of the B1 decision-model cohort's mean gains (joint view).
+C_COHORT_MEDIAN = "#7C858E"  # The cohort's median model (dashed).
+C_LAYER_LINES = {12: "--", 24: "-"}  # Hidden-state layer: 12 dashed and open, 24 solid and filled.
+C_PART_LINES = {0: "-", 1: "--", 2: ":"}  # C0 cross-fit parts.
+C_MAP_CMAP = EFFECT_CMAP  # Headroom-share maps: diverging at zero, positive = better than no text.
+C_MAP_FONT = 7
+C_BEST_EDGE = "#1F2328"  # Outline of the best arm in a dataset row / CI excluding zero.
+# === end C additions ===
 
 
 def apply() -> None:

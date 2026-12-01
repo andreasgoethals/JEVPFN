@@ -13,6 +13,7 @@ from matplotlib.lines import Line2D
 
 from src.visualize import layout, style
 from src.visualize.group_b import (
+    LETTERS,
     MARKERS,
     PREDICTORS,
     TASK_UNITS,
@@ -71,8 +72,10 @@ def headroom_and_associations(headroom, associations, *, name, what,
         layout.light_grid(ax, axis="both")
         ax.tick_params(labelsize=6.5)
         ax.set_xlabel("Baseline headroom, 1 − no-text score", fontsize=7)
-        ax.set_ylabel(f"Gain ({TASK_UNITS[family]})", fontsize=7)
-        _family_title(ax, family, len(part))
+        ax.set_ylabel(f"Gain ({TASK_UNITS[family]}; ↑ better)", fontsize=7)
+        ax.text(0.97 * top, 0.97 * top, "closes all headroom", rotation=0, ha="right", va="top", fontsize=6.5,
+                color=style.MEDIAN_COLOR)
+        _family_title(ax, family, len(part), letter=LETTERS[j])
     if has_b:
         ax = fig.add_subplot(grid[1, :])
         table = assoc.pivot_table(index="property", columns="model_id", values="spearman_rho")
@@ -88,18 +91,22 @@ def headroom_and_associations(headroom, associations, *, name, what,
         ax.set_xticks(range(len(properties)), [PROPERTY_LABELS.get(p, p.replace("_", " ")) for p in properties],
                       rotation=35, ha="right", fontsize=6.5)
         ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.set_title("c  Which label-free dataset properties track the headroom share gained?", loc="left",
+                     fontsize=8)
         bar = fig.colorbar(image, ax=ax, shrink=0.8, pad=0.01)
         bar.set_label("Spearman ρ over datasets", fontsize=7)
         bar.ax.tick_params(labelsize=6.5)
-    fig.legend(handles=layout.task_handles(marker=True), loc="outside upper right", ncol=3,
-               frameon=False, fontsize=6.5)
+    fig.legend(handles=layout.task_handles(marker=True), loc="outside lower center", ncol=3,
+               frameon=False, fontsize=7)
     yield fig, name, (
-        f"{what}. Top: per dataset, the gain of the median decision model's both-view features over "
+        f"{what}. (a, b) Per dataset, the gain of the median decision model's both-view features over "
         "the no-text baseline against the baseline headroom (one minus the no-text score), each the "
         "median over the seven predictors (line: predictors' range of the gain); the dashed diagonal "
         "is the ceiling where the gain closes all headroom. Classification and regression on separate "
         "axes."
-        + (" The lower panel shows each property's Spearman correlation with the share of headroom gained "
+        + (" (c) Each property's Spearman correlation with the share of headroom gained "
            "across datasets for each predictor. Asterisks mark Benjamini–Hochberg q ≤ 0.10 across the "
            "dataset-property grid, including the raw-gain correlations within each task family "
            "(5,000 permutations)." if has_b else ""))
@@ -112,22 +119,28 @@ def diagnostics_vs_usefulness(table, relations, *, name, what):
     columns = [c for c in DIAGNOSTIC_LABELS if c in table and table[c].notna().any()]
     if not columns:
         return
-    fig, axes = plt.subplots(1, len(columns), figsize=(style.WIDTH_FULL, 2.3), layout="constrained",
+    fig, axes = plt.subplots(1, len(columns), figsize=(style.WIDTH_FULL, 2.75), layout="constrained",
                              sharey=True, squeeze=False)
     stats = relations.set_index("property") if relations is not None and not relations.empty else None
-    for ax, column in zip(axes[0], columns):
-        ax.vlines(table[column], table.low, table.high, color=style.DECISION_POOL_COLOR, lw=0.6)
-        ax.scatter(table[column], table.usefulness, s=12, color=style.MEDIAN_COLOR, zorder=3, linewidths=0)
+    colors = [style.decision_color(p) for p in table.provider] if "provider" in table else style.MEDIAN_COLOR
+    for k, (ax, column) in enumerate(zip(axes[0], columns)):
+        ax.vlines(table[column], table.low, table.high, colors=colors, lw=0.7, alpha=0.5)
+        ax.scatter(table[column], table.usefulness, s=16, c=colors, zorder=3, linewidths=0.3, edgecolors="white")
         _zero(ax, "y")
         layout.light_grid(ax, axis="both")
         ax.tick_params(labelsize=6.5)
         ax.set_xlabel(DIAGNOSTIC_LABELS[column], fontsize=7)
         if stats is not None and column in stats.index:
             row = stats.loc[column]
-            ax.set_title(f"ρ = {row.spearman_rho:.2f}, q = {row.q_value_bh:.2f}", loc="left", fontsize=7)
-    axes[0, 0].set_ylabel("Mean headroom share (all datasets)", fontsize=7)
+            ax.set_title(f"{LETTERS[k]}  ρ = {row.spearman_rho:.2f}, q = {row.q_value_bh:.2f}", loc="left",
+                         fontsize=7)
+    axes[0, 0].set_ylabel("Mean headroom share\n(all datasets; ↑ more useful)", fontsize=7)
+    if "provider" in table:
+        fig.legend(handles=style.family_handles(list(table.provider), marker="o", size=4),
+                   loc="outside lower center", ncol=3, frameon=False, fontsize=7)
     yield fig, name, (
-        f"{what}: each point is one decision model ({len(table)} models): its Group A diagnostic "
+        f"{what}: each point is one decision model ({len(table)} models; colour = architecture family): "
+        "its Group A diagnostic "
         "(joint requests, distinct inputs, equal dataset weight) against the equal-dataset mean share "
         "of the baseline headroom gained by its both-view features over all datasets, averaged over "
         "the seven predictors (line: predictors' range). Titles give Spearman ρ across models with a "
@@ -152,8 +165,9 @@ def column_refits(table, *, name, what):
         _zero(ax)
         _dataset_rows(ax, rows[family], names)
         layout.light_grid(ax)
-        _family_title(ax, family, len(order))
-        ax.set_xlabel(f"Loss when the column's block is removed ({TASK_UNITS[family]})", fontsize=7)
+        _family_title(ax, family, len(order), letter=LETTERS[families.index(family)])
+        ax.set_xlabel(f"Score lost when the column's block is removed\n({TASK_UNITS[family]}; → column helps)",
+                      fontsize=7)
         ax.tick_params(axis="x", labelsize=6.5)
     if types:
         fig.legend(handles=[Line2D([], [], ls="none", marker="o", ms=4, color=style.FIELD_TYPE_COLORS[t],
@@ -206,10 +220,10 @@ def cohort_benefits(table, *, name, what):
             ax.tick_params(axis="y", labelsize=6)
             layout.light_grid(ax, axis="y")
             if i == 0:
-                ax.set_title(COHORT_TITLES.get(axis, axis), fontsize=7)
+                ax.set_title(f"{LETTERS[j]}  {COHORT_TITLES.get(axis, axis)}", loc="left", fontsize=7)
             if j == 0:
-                ax.set_ylabel("Log-loss benefit" if family == "classification" else "Scaled SE benefit",
-                              fontsize=7)
+                ax.set_ylabel(("Classification\nlog-loss benefit" if family == "classification"
+                               else "Regression\nscaled-SE benefit") + " (↑)", fontsize=7)
     fig.legend(handles=[Line2D([], [], color=style.MODE_COLORS[m], lw=1, marker="o", ms=2.5,
                                label=f"Decision, {m.replace('_', ' ')}") for m in ("per_column", "joint", "both")],
                loc="outside lower center", ncol=3, frameon=False, fontsize=7)
@@ -245,7 +259,7 @@ def lodo(predictions, summary, *, name, what):
         _zero(ax, "x")
         _zero(ax, "y")
         ax.tick_params(labelsize=6.5)
-        ax.set_title(INPUT_SETS[input_set].split("\n")[0], loc="left", fontsize=7)
+        ax.set_title(f"{LETTERS[j]}  {INPUT_SETS[input_set].split(chr(10))[0]}", loc="left", fontsize=7.5)
         ax.set_xlabel("Predicted headroom share", fontsize=7)
         if j == 0:
             ax.set_ylabel("Observed headroom share", fontsize=7)
@@ -268,7 +282,9 @@ def lodo(predictions, summary, *, name, what):
         ax.set_yticks(range(len(labels)), labels, fontsize=6.5)
         ax.set_ylim(len(labels) - 0.5, -0.5)
         ax.tick_params(axis="x", labelsize=6.5)
-        ax.set_xlabel("Regret: oracle gain minus realised gain (mean over datasets; lower is better)", fontsize=7)
+        ax.set_xlabel("Regret: oracle gain minus realised gain (mean over datasets; ← better)", fontsize=7)
+        ax.set_title(f"{LETTERS[len(sets)]}  Regret of each rule against always and never using the features",
+                     loc="left", fontsize=7.5)
         layout.light_grid(ax)
     fig.legend(handles=predictor_handles([m for m in PREDICTORS if m in set(predictions.model_id)]),
                loc="outside lower center", ncol=7, frameon=False, fontsize=6.5)

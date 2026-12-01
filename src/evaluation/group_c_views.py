@@ -191,3 +191,142 @@ def normalized_ladder(c1: dict, c2: dict, *, n_boot=group_b.N_BOOT):
 
     head = group_b_views.merged_heads(*((c or {}).get("folds") for c in (c2, c1)))
     return group_b_views.normalized_view(head, ["baseline", *LADDER], roster=(), n_boot=n_boot)
+
+
+# ----------------------------------------------------------- pooled and per-dataset views
+
+
+def pooled(gains: pd.DataFrame, *, n_boot=group_b.N_BOOT) -> pd.DataFrame:
+    """Headroom share pooled over ALL datasets (the approved headline estimand, N = 18), per
+    predictor and for the predictor mean; raw gains stay per family (`overview`)."""
+    data = with_average(gains)
+    return group_b.summarize(data, n_boot=n_boot) if not data.empty else pd.DataFrame()
+
+
+TASK_ORDER = {"binary_classification": 0, "multiclass_classification": 1, "regression": 2}
+
+
+def dataset_matrix(gains: pd.DataFrame, representations, *, value="headroom_share") -> pd.DataFrame:
+    """Datasets x arms of the predictor-mean per-dataset value (rows in task order; NaN = absent)."""
+    if gains is None or gains.empty:
+        return pd.DataFrame()
+    mean = predictor_average(gains)
+    mean = mean[mean.representation.isin(list(representations))] if not mean.empty else mean
+    if mean.empty:
+        return pd.DataFrame()
+    mean = mean.astype({"dataset_id": str, "task_type": str, "representation": str})
+    table = mean.set_index(["dataset_id", "task_type", "representation"])[value].unstack("representation")
+    table = table.reindex(columns=[r for r in representations if r in table.columns])
+    rows = sorted(table.index, key=lambda k: (TASK_ORDER.get(k[1], 3), k[0]))
+    return table.reindex(rows)
+
+
+def paired_increments(gains: pd.DataFrame, pairs: dict) -> pd.DataFrame:
+    """Per dataset: predictor-mean headroom-share differences A - B for named ``(A, B)`` arm pairs.
+
+    Every arm shares the same no-text baseline, so a difference of headroom shares equals the
+    fold-averaged (A - B) divided by that dataset's and predictor's headroom.
+    """
+    arms = list(dict.fromkeys(r for pair in pairs.values() for r in pair))
+    matrix = dataset_matrix(gains, arms)
+    if matrix.empty:
+        return pd.DataFrame()
+    out = pd.DataFrame(index=matrix.index)
+    for name, (a, b) in pairs.items():
+        out[name] = matrix[a] - matrix[b] if a in matrix and b in matrix else np.nan
+    return out.reset_index()
+
+
+def cohort_reference(b1_gains: pd.DataFrame, *, datasets=None, view="joint") -> pd.DataFrame:
+    """Zero-shot decision-model cohort from the verified B1 export (context for the Strands ladder).
+
+    Per decision model and task family (and ``all`` for the headroom share): the equal-dataset
+    mean over ``datasets`` of the predictor-mean gain of its ``view`` probabilities, on B1's
+    folds and no-text baseline. One row per model and family; empty without the B1 export.
+    """
+    if b1_gains is None or b1_gains.empty:
+        return pd.DataFrame()
+    labels = b1_gains.representation.astype(str)
+    data = b1_gains[labels.str.fullmatch(rf"decision/{view}/[^/]+") & ~labels.str.endswith("/median")]
+    if datasets is not None:
+        data = data[data.dataset_id.isin(set(datasets))]
+    mean = predictor_average(data)
+    if mean.empty:
+        return pd.DataFrame()
+    mean["provider"] = mean.representation.str.split("/").str[2]
+    mean["task_family"] = mean.task_type.map(group_b.task_family)
+    rows = [dict(provider=p, task_family=f, datasets=len(part), mean_raw_gain=part.raw_gain.mean(),
+                 mean_headroom_share=part.headroom_share.mean())
+            for (p, f), part in mean.groupby(["provider", "task_family"])]
+    rows += [dict(provider=p, task_family="all", datasets=len(part), mean_raw_gain=np.nan,
+                  mean_headroom_share=part.headroom_share.mean()) for p, part in mean.groupby("provider")]
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------- C0 pilot evidence
+
+
+def pilot_evidence(manifests=None, results=None):
+    """C0 training pilots from their receipts and the sealed pilot bundles they name.
+
+    Returns ``(receipts, histories)``: one row per receipt (task, cell, throughput, peak GPU
+    memory, longest training prompt) and one row per pilot x cross-fit part x epoch with its
+    validation loss. A bundle is read only when its manifest carries the receipt's
+    ``artifact_id``. Both are empty while no receipt exists on this machine.
+    """
+    import json
+    from pathlib import Path
+
+    from src.utils import paths
+
+    manifests = Path(manifests or paths.manifests_dir("C0") / "adaptation_pilot")
+    results = Path(results or paths.results_dir("adaptation_pilots", phase="C0"))
+    receipts, histories = [], []
+    for path in sorted(manifests.glob("*.json")) if manifests.is_dir() else []:
+        body = json.loads(path.read_text(encoding="utf-8"))
+        if "cell" not in body or "task_type" not in body:
+            continue  # e.g. the Wine micro-batch stress receipt
+        tokens = body.get("max_joint_tokens") or {}
+        receipts.append({
+            "dataset_id": body["dataset_id"], "task_type": body["task_type"], "cell": body["cell"],
+            "status": body.get("status"), "parts": body.get("parts"), "epochs_per_part": body.get("epochs_per_part"),
+            "train_rows": body.get("train_rows"), "test_rows": body.get("test_rows"),
+            "max_train_tokens": tokens.get("train"), "max_test_tokens": tokens.get("test"),
+            "examples_per_second": body.get("examples_per_second"),
+            "training_seconds": body.get("training_seconds"), "fit_seconds": body.get("fit_seconds"),
+            "peak_gpu_gib": body["peak_gpu_bytes"] / 2**30 if body.get("peak_gpu_bytes") else np.nan,
+            "job_id": body.get("job_id"), "artifact_id": body.get("artifact_id"), "bundle_read": False})
+        folder = results / body["dataset_id"] / body["cell"]
+        for manifest in sorted(folder.rglob("manifest.json")) if folder.is_dir() else []:
+            bundle = json.loads(manifest.read_text(encoding="utf-8"))
+            if bundle.get("artifact_id") != body.get("artifact_id"):
+                continue
+            receipts[-1]["bundle_read"] = True
+            for fit in bundle.get("fits", []):
+                for epoch in fit.get("history", []):
+                    histories.append({"dataset_id": body["dataset_id"], "task_type": body["task_type"],
+                                      "cell": body["cell"], "part": fit["part"], "epoch": epoch["epoch"],
+                                      "validation_loss": epoch["validation_loss"],
+                                      "selected": epoch["validation_loss"] == fit["best_validation_loss"]})
+            break
+    return pd.DataFrame(receipts), pd.DataFrame(histories)
+
+
+def hidden_pilot_evidence(manifests=None) -> pd.DataFrame:
+    """C0 hidden-state pilot receipts: stored inputs and the largest engine difference per dataset."""
+    import json
+    from pathlib import Path
+
+    from src.utils import paths
+
+    folder = Path(manifests or paths.manifests_dir("C0") / "hidden_pilot")
+    rows = []
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        body = json.loads(path.read_text(encoding="utf-8"))
+        rows.append({"dataset_id": body.get("dataset_id"), "status": body.get("status"),
+                     "stored": body.get("stored"), "planned": body.get("planned"),
+                     "max_engine_difference": body.get("max_engine_difference"),
+                     "probability_tolerance": body.get("probability_tolerance"),
+                     "peak_gpu_gib": body["peak_gpu_allocated_bytes"] / 2**30
+                     if body.get("peak_gpu_allocated_bytes") else np.nan, "job_id": body.get("job_id")})
+    return pd.DataFrame(rows)

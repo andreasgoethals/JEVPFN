@@ -26,7 +26,7 @@ The open-weight design specifies 77,397 predictor configurations in B and 2,142 
 
 ## Available evidence
 
-As of 30 November 2026, feature creation had published both the joint and per-column blocks for all 288 open-weight model–dataset combinations. All three encoders had vectors on all 18 datasets, and the A3 geometry export had completed. Full hosted Jev extraction remains incomplete. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay and geometry, [B0](notebooks/B/B0.ipynb) qualifies predictor fitting, and [C0](notebooks/C/C0.ipynb) qualifies Strands hidden-state extraction and adaptation. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
+As of 1 December 2026, feature creation had published both the joint and per-column blocks for all 288 open-weight model–dataset combinations, and all three encoders had vectors on all 18 datasets. Verified A1 and A3 exports cover all 16 open-weight models; the A2 export covers 15, with Strands 2B pending. B0 qualification is running, and no B or C result export exists yet. Full hosted Jev extraction remains incomplete. The [study-status figure](notebooks/general/4_synthesis.ipynb) shows which receipt supports each stage. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay and geometry, [B0](notebooks/B/B0.ipynb) qualifies predictor fitting, and [C0](notebooks/C/C0.ipynb) qualifies Strands hidden-state extraction and adaptation. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
 
 ## Local setup
 
@@ -64,7 +64,7 @@ preserving paid responses and features. The [CPU runtime specification](config/g
 
 ## Results and storage
 
-The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
+Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/visualize/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
 
 | Artifact | Location relative to the appropriate storage root |
 |---|---|

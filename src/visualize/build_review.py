@@ -7,44 +7,67 @@ from matplotlib.lines import Line2D
 
 from src.visualize import style
 
+ENCODER_NAMES = {"e5_small_v2": "E5-small-v2", "e5_large_v2": "E5-large-v2",
+                 "qwen3_embedding_0_6b": "Qwen3-Emb-0.6B"}
 
-def extraction_figure(workload, rates, *, jev_charges=None):
-    """Measured extraction compute per decision model and frozen encoder.
 
-    Grey dots show the inference time per 1,000 timed inputs for one dataset. A diamond
-    pools timed inputs and an open circle uses the whole-job Slurm ledger when available.
-    Percentages on recorded hours compare timed input counts with the audited workload.
+def _ink(model_id):
+    return style.DECISION_COLORS.get(model_id, style.EMBEDDING_COLORS.get(model_id, style.TEXT_COLOR))
+
+
+def _label_ink(model_id):
+    family = style.DECISION_FAMILY.get(model_id)
+    return style.ARCHITECTURE_COLORS[family] if family else _ink(model_id)
+
+
+def extraction_figure(workload, rates, *, jev_charges=None, store=None):
+    """Measured extraction cost per decision model and frozen encoder, with feature completeness.
+
+    (a) Inference GPU-hours per 1,000 timed inputs: one light dot per dataset, a diamond for the
+    pooled rate and an open circle for the whole-job Slurm ledger when available. (b) Total
+    recorded inference GPU-hours, labelled with timed inputs as a share of the audited workload.
+    (c) With ``store`` (`study_audit.feature_store_status`): complete and partial feature views.
+    Decision models are ordered by pooled rate (cheapest first) and coloured by architecture family.
     """
+    from matplotlib.patches import Patch
+
     from src.visualize import layout
 
-    labels = {**style.DECISION_SHORT, "e5_small_v2": "E5-small-v2", "e5_large_v2": "E5-large-v2",
-              "qwen3_embedding_0_6b": "Qwen3-Emb-0.6B"}
-    data = workload.reset_index(drop=True)
+    labels = {**style.DECISION_SHORT, **ENCODER_NAMES}
+    data = workload.copy()
+    data["_group"] = data.kind.map({"decision": 0, "hosted": 1, "encoder": 2}).fillna(1)
+    data = data.sort_values(["_group", "inference_gpu_hours_per_1000"], kind="stable",
+                            na_position="last").reset_index(drop=True)
+    colors = [_ink(m) for m in data.model_id]
     y = np.arange(len(data))
-    fig, axes = plt.subplots(1, 2, figsize=(style.WIDTH_FULL, 4.3), sharey=True,
-                             gridspec_kw={"width_ratios": [1.35, 1]})
+    panels = 3 if store is not None else 2
+    fig, axes = plt.subplots(1, panels, figsize=(style.WIDTH_FULL, 4.4), sharey=True,
+                             gridspec_kw={"width_ratios": [1.35, 1, 0.75][:panels]})
     ax = axes[0]
     for i, row in data.iterrows():
         part = rates[rates.model_id.eq(row.model_id)]
         if not part.empty:
-            jitter = np.linspace(-0.18, 0.18, len(part))
-            ax.scatter(part.gpu_hours_per_1000, i + jitter, s=7, color=style.DECISION_POOL_COLOR,
+            jitter = np.linspace(-0.2, 0.2, len(part))
+            ax.scatter(part.gpu_hours_per_1000, i + jitter, s=6, color=colors[i], alpha=0.35,
                        linewidths=0, zorder=2)
     measured = data.inference_gpu_hours_per_1000.notna()
     ax.scatter(data.inference_gpu_hours_per_1000[measured], y[measured], marker="D", s=20,
-               color=style.MEDIAN_COLOR, zorder=3)
+               color=np.array(colors, dtype=object)[measured], edgecolors=style.MEDIAN_COLOR,
+               linewidths=0.5, zorder=3)
     ledger = data.ledger_gpu_hours_per_1000.notna()
     if ledger.any():
         ax.scatter(data.ledger_gpu_hours_per_1000[ledger], y[ledger], s=26, facecolors="none",
-                   edgecolors=style.MEDIAN_COLOR, linewidths=0.9, zorder=3)
+                   edgecolors=style.MEDIAN_COLOR, linewidths=0.8, zorder=3)
     ax.set_xscale("log")
     ax.set_xlabel("GPU-hours per 1,000 inputs (log)")
+    ax.set_title("a  Cost per input", fontsize=8)
     has_hours = data.inference_gpu_hours.notna()
-    axes[1].barh(y[has_hours], data.inference_gpu_hours[has_hours], height=0.6,
-                 color=style.QUANTITY_COLOR)
+    axes[1].barh(y[has_hours], data.inference_gpu_hours[has_hours], height=0.62,
+                 color=np.array(colors, dtype=object)[has_hours], linewidth=0)
     top = float(data.inference_gpu_hours[has_hours].max()) if has_hours.any() else 1.0
-    axes[1].set_xlim(0, max(top * 1.3, 1e-9))
+    axes[1].set_xlim(0, max(top * 1.35, 1e-9))
     axes[1].set_xlabel("Recorded inference GPU-hours")
+    axes[1].set_title("b  Total inference", fontsize=8)
     for i, row in data.iterrows():
         if row.kind == "hosted":
             note = "hosted API" + (f" · \\${jev_charges:.2f} charged" if jev_charges is not None else "")
@@ -56,42 +79,76 @@ def extraction_figure(workload, rates, *, jev_charges=None):
                 label = f"{percent:.2f}".rstrip("0").rstrip(".") + "%"
                 if label == "100%" and row.timed_requests != row.distinct_requests:
                     label = "<100%" if row.timed_requests < row.distinct_requests else ">100%"
-                axes[1].text(row.inference_gpu_hours + top * 0.02, i, label, va="center", fontsize=7,
+                axes[1].text(row.inference_gpu_hours + top * 0.02, i,
+                             f"{row.inference_gpu_hours:.1f} h · {label}", va="center", fontsize=6.5,
                              color=style.MEDIAN_COLOR)
             continue
-        axes[1].text(0.02, i, note, va="center", fontsize=7, color=style.REMOVED_COLOR,
+        axes[1].text(0.02, i, note, va="center", fontsize=6.5, color=style.REMOVED_COLOR,
                      transform=axes[1].get_yaxis_transform())
+    if store is not None:
+        ax = axes[2]
+        counts = store.groupby(["provider", "status"]).size().unstack(fill_value=0)
+        total = store.groupby("provider").size()
+        for status, color in (("observed", style.EVIDENCE_MARKS["observed"]),
+                              ("partial", style.EVIDENCE_MARKS["review"])):
+            left = np.zeros(len(data))
+            if status == "partial" and "observed" in counts:
+                left = np.array([counts["observed"].get(m, 0) for m in data.model_id], dtype=float)
+            values = np.array([counts[status].get(m, 0) if status in counts else 0
+                               for m in data.model_id], dtype=float)
+            ax.barh(y, values, left=left, height=0.62, color=color, linewidth=0)
+        for i, model in enumerate(data.model_id):
+            if model in total:
+                done = int(counts["observed"].get(model, 0)) if "observed" in counts else 0
+                ax.text(total[model] * 1.03, i, f"{done}/{int(total[model])}", va="center", fontsize=6.5,
+                        color=style.MEDIAN_COLOR)
+            else:
+                ax.text(0.02, i, "own store", va="center", fontsize=6.5, color=style.REMOVED_COLOR,
+                        transform=ax.get_yaxis_transform())
+        ax.set_xlim(0, float(total.max()) * 1.45 if len(total) else 1)
+        ax.set_xlabel("Feature views complete")
+        ax.set_title("c  Completeness", fontsize=8)
     axes[0].set_yticks(y, [labels.get(m, m) for m in data.model_id], fontsize=7)
     axes[0].set_ylim(len(data) - 0.5, -0.5)
     for tick, model in zip(axes[0].get_yticklabels(), data.model_id):
-        tick.set_color(style.DECISION_COLORS.get(model, style.EMBEDDING_COLORS.get(model, style.TEXT_COLOR)))
-    boundary = int(data.kind.ne("encoder").sum())
+        tick.set_color(_label_ink(model))
+    rules = [i for i in range(1, len(data)) if data._group[i] != data._group[i - 1]]
     for axis in axes:
         layout.light_grid(axis)
         axis.tick_params(axis="y", length=0)
-        if boundary < len(data):
-            axis.axhline(boundary - 0.5, color=style.GRID_COLOR, linewidth=0.9)
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=3, color=style.DECISION_POOL_COLOR,
-                      label="one dataset"),
-               Line2D([], [], linestyle="none", marker="D", markersize=4, color=style.MEDIAN_COLOR,
-                      label="pooled over datasets")]
+        for rule in rules:
+            axis.axhline(rule - 0.5, color=style.GRID_COLOR, linewidth=0.9)
+    marks = [Line2D([], [], linestyle="none", marker="o", markersize=3, color=style.DECISION_POOL_COLOR,
+                    label="one dataset"),
+             Line2D([], [], linestyle="none", marker="D", markersize=4, color=style.DECISION_POOL_COLOR,
+                    markeredgecolor=style.MEDIAN_COLOR, label="pooled")]
     if ledger.any():
-        handles.append(Line2D([], [], linestyle="none", marker="o", markersize=5, markerfacecolor="none",
-                              color=style.MEDIAN_COLOR, label="Slurm ledger (whole jobs)"))
-    fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), fontsize=7, frameon=False)
+        marks.append(Line2D([], [], linestyle="none", marker="o", markersize=5, markerfacecolor="none",
+                            color=style.MEDIAN_COLOR, label="Slurm ledger (whole jobs)"))
+    if store is not None:
+        marks += [Patch(color=style.EVIDENCE_MARKS["observed"], label="complete view"),
+                  Patch(color=style.EVIDENCE_MARKS["review"], label="partial view")]
+    providers = [m for m in data.model_id if m in style.DECISION_FAMILY]
+    handles, ncols = layout.legend_rows(style.family_handles(providers), marks, ncols=5)
+    fig.legend(handles=handles, loc="outside lower center", ncols=ncols, fontsize=7, frameon=False,
+               columnspacing=1.0)
     requests = data.loc[data.kind.eq("decision"), "distinct_requests"].dropna().unique()
     texts = data.loc[data.kind.eq("encoder"), "distinct_requests"].dropna().unique()
     caption = [
-        "Recorded extraction time for open-weight decision models and frozen encoders on one B200. "
-        "The left panel shows inference GPU-hours per 1,000 timed inputs. Grey dots represent datasets. "
-        "Each diamond divides total recorded inference time by the pooled input count.",
+        "Recorded extraction cost for the decision models (ordered by pooled cost, coloured by "
+        "architecture family, darker = larger) and the three frozen encoders, on one B200. "
+        "(a) Inference GPU-hours per 1,000 timed inputs: light dots are datasets; the diamond divides "
+        "total recorded inference time by the pooled input count.",
     ]
     if ledger.any():
-        caption.append("Open circles divide successful Slurm job time, including overhead, by the "
+        caption.append("Open circles divide successful Slurm job time, including setup and publication, by the "
                        "audited workload in thousands of inputs.")
-    caption.append("The right panel shows total recorded inference GPU-hours. Percentages compare "
-                   "successful input executions with the audited number of "
-                   "distinct inputs. Completion is tracked separately in the feature inventory.")
+    caption.append("(b) Total recorded inference GPU-hours, labelled with successful timed input executions "
+                   "as a percentage of the audited number of distinct inputs.")
+    if store is not None:
+        caption.append("(c) Feature views (per-column and joint, per dataset) with a complete published "
+                       "feature block (green) or with recorded requests but no complete block (amber, "
+                       "Jev under its fixed per-dataset allocation); encoders use a separate vector store.")
     coverage = workload.attrs.get("timing_coverage")
     if coverage:
         if coverage["native_journals"]:
@@ -112,7 +169,7 @@ def extraction_figure(workload, rates, *, jev_charges=None):
         caption.append(f"The decision-model workload is {int(requests[0]):,} distinct requests per model.")
     if len(texts) == 1:
         caption.append(f"The encoder workload is {int(texts[0]):,} distinct texts per encoder.")
-    caption.append("Jev uses a hosted API.")
+    caption.append("Jev uses a hosted API and is charged in USD.")
     return (
         fig, "extraction_compute", " ".join(caption),
     )

@@ -214,14 +214,20 @@ def test_output_figures_render_at_print_width():
         analyze_group(groups, {**CONTEXT, "dataset_id": dataset, "dataset": dataset},
                       options(("jev", "liquid", "strands")), result)
     shape, pairs, loo = result.table("output_shape"), result.table("pairs"), result.table("loo_consensus")
-    figures = [*plots.output_shape_figure(shape), *plots.regression_levels_figure(shape),
-               *plots.pairwise_figures(pairs)]
-    assert [name for _, name, _ in figures] == [
-        "output_shape_joint", "regression_levels_joint", "pairwise_agreement_binary_classification_joint",
-        "pairwise_agreement_multiclass_classification_joint", "pairwise_agreement_regression_joint"]
+    from src.evaluation import group_a
+
+    preference = group_a.answer_preference(result.table("distributions"), shape)
+    matrices = group_a.agreement_matrices(pairs)
+    # Binary and multiclass pool into one classification family; regression stays apart.
+    assert set(matrices) == {"classification", "regression"} and matrices["classification"][1] == 2
+    assert matrices["regression"][0].equals(matrices["regression"][0].T)
+    figures = [*plots.confidence_map(shape), *plots.answer_preference_figure(preference),
+               *plots.agreement_figure(matrices)]
+    assert [name for _, name, _ in figures] == ["confidence_map", "answer_preference", "pairwise_agreement_joint"]
     for fig, _, caption in figures:
         assert fig.get_size_inches()[0] <= 6.31 and caption
         plt.close(fig)
+    assert set(preference.metric) == {"binary_p_positive", "regression_level", "regression_spread"}
     assert not loo.empty and not hasattr(plots, "consensus_figure")  # Folded into the profile strip.
     table = comparison_report.pairwise_table(pairs)
     assert {"top_agreement", "total_variation", "earth_movers"} <= set(table)
@@ -300,7 +306,13 @@ def test_standalone_analysis_moved_from_b1_to_a1():
     reliability = pd.DataFrame([{"dataset_id": "BIN_TEXT_FAKE_JOB_POSTING", "provider": "kev", "bin": 9, "lower": .9, "upper": 1.0,
                                  "count": 3, "mean_confidence": .95, "accuracy": .8}])
     figures = list(plots.direct_score_figures(scores, reliability))
-    assert [n for _, n, _ in figures] == ["standalone_quality_classification", "standalone_reliability"]
+    assert [n for _, n, _ in figures] == ["standalone_quality_map", "calibration_map", "standalone_reliability"]
+    from src.evaluation.group_a import overconfidence_by_dataset
+
+    two_bins = pd.concat([reliability, reliability.assign(bin=5, lower=.5, upper=.6, count=1, mean_confidence=.55,
+                                                          accuracy=1.0)])
+    gap = overconfidence_by_dataset(two_bins).value.item()
+    assert gap == pytest.approx((3 * (.95 - .8) + 1 * (.55 - 1.0)) / 4)  # Count-weighted confidence - accuracy.
     for fig, _, caption in figures:
         assert z.REFERENCE_LABEL in fig._suptitle.get_text() and "Reference only" not in caption
         plt.close(fig)

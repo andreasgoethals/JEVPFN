@@ -153,6 +153,51 @@ def test_synthesis_ladder_win_matrix_and_compute(exports):
     assert list(synthesis.quality_vs_compute(views.pareto_points([ladder], no_cost), name="x", what="x")) == []
 
 
+def test_synthesis_combines_every_experiment_on_the_headline_estimand(exports):
+    b1, b6 = exports["B1"], exports["B6"]
+    b2 = views.representations(exports["B2"], exports["B3"])
+    gains = views.ladder_gains(b1, b2, b6)
+    ladder = views.ladder(b1, b2, b6, n_boot=50)
+    arms = views.headline_arms(ladder.representation)
+    assert arms[:3] == ["decision/per_column/median", "decision/joint/median", "decision/both/median"]
+    assert arms[-1].startswith("native/") and "frozen/e5_small_v2/joint64" not in arms
+    _check(synthesis.headline_ladder(ladder, arms, name="a", what="Test"))
+    matrix = views.dataset_arm_matrix(gains, arms)
+    assert matrix.dataset_id.nunique() == 18 and set(matrix.representation) == set(arms)
+    native = matrix[matrix.representation.str.startswith("native/")]
+    assert native.predictors.eq(1).all()  # natives keep their one comparison, never a median of medians
+    _check(synthesis.dataset_arm_heatmap(matrix, arms, name="b", what="Test"))
+    counts = views.wtl_over_predictors(gains, arms)
+    assert (counts.wins + counts.ties + counts.losses).eq(counts.datasets).all()
+    assert set(counts[counts.representation.str.startswith("native/")].model_id) == {"median"}
+    assert counts[counts.model_id.ne("median")].datasets.eq(18).all()
+    _check(synthesis.win_tie_loss(counts, arms, name="c", what="Test"))
+    ranks, tau = views.arm_rank_stability(ladder, arms)
+    assert len(tau) == 21 and tau.tau_b.between(-1, 1).all()
+    assert not ranks.representation.str.startswith("native/").any()
+    assert ranks.groupby("model_id")["rank"].min().eq(1).all()
+    _check(synthesis.rank_stability(ranks, tau, arms, name="d", what="Test"))
+    assert list(synthesis.headline_ladder(pd.DataFrame(), arms, name="x", what="x")) == []
+
+
+def test_synthesis_summarises_b4_and_b5():
+    tables = fx.b4_tables(fx.folds(("B1", "B4")), n_permutations=50, n_shuffles=10)
+    medians = group_b.median_over_decision_models(tables["dataset_gains"], roster=ROSTER)
+    shares = views.dataset_shares(medians, tables["properties"])
+    assert len(shares) == 18 and "decision_redundancy_r2" in shares
+    _check(synthesis.where_text_helps(shares, tables["associations"], name="a", what="Test"))
+    b5 = benchmark_export.build_tables("B5", fx.size_folds(), cohort="all")
+    head = views.fold_long(b5["folds"])
+    with pytest.raises(ValueError, match="never pooled"):
+        views.size_curves(head, roster=ROSTER, curves=data_efficiency.config()["curves"],
+                          representations=figures.SIZE_ARMS, by_family=False)
+    curves = views.size_curves(head, roster=ROSTER, curves=data_efficiency.config()["curves"],
+                               representations=figures.SIZE_ARMS, outcome="headroom_share", by_family=False)
+    main = curves[curves.curve.eq("main") & curves.model_id.eq("all")]
+    assert set(curves.task_family) == {"all"} and set(main.datasets) == {18}
+    _check(synthesis.labelled_data(curves, name="b", what="Test"))
+
+
 def test_extraction_and_fit_costs_preserve_their_units_and_roster():
     folds = fx.folds(("B1",))
     fit = folds[folds.metric.eq("seconds.fit") & folds.provider.eq(ROSTER[0])].copy()
