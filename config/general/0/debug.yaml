@@ -2,7 +2,7 @@ phase: '0'
 name: debugging
 enabled: false  # Full experiment acceptance remains disabled; bounded checks are separate commands.
 predictor_execution_enabled: true  # Bounded fixtures still require --execute and a staged runtime.
-full_fold_profile_enabled: false
+full_fold_profile_enabled: true  # B0 qualification only, one registered outer fold per selected arm.
 execution_site: vsc_compute_node
 local_preparation_command: python -m src.cluster.preflight --local --verify-data --tests
 feature_config: feature_creation
