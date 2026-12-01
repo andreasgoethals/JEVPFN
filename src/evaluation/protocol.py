@@ -7,6 +7,7 @@ Preprocessing must be inside the supplied estimator/pipeline, fitted by its fit 
 from __future__ import annotations
 
 import hashlib
+import json
 import warnings
 from uuid import uuid4
 
@@ -264,10 +265,11 @@ def evaluate_cv(
     classes = metadata.classes
     positive = classes[-1] if binary else None
     text_ids = text_identities(dataset)
-    paths.results_dir("splits", phase=phase).mkdir(parents=True, exist_ok=True)
-    write_json(
-        paths.results_dir("splits", specification["split_id"] + ".json", phase=phase), specification
-    )
+    split_path = paths.results_dir("splits", specification["split_id"] + ".json", phase=phase)
+    if not split_path.exists():
+        write_json(split_path, specification)
+    elif json.loads(split_path.read_text(encoding="utf-8")) != specification:
+        raise ValueError("Stored split differs from its declared specification")
     records = []
     if fold_numbers is not None and (
         not fold_numbers
@@ -307,9 +309,9 @@ def evaluate_cv(
             continue
         fold_recipe = {**recipe, "outer_fold": number}
         # Fixed lock stripes bound filesystem entries independently of campaign size.
-        lock_slot = int(digest(fold_recipe)[:8], 16) % 4096
+        lock_slot = int(digest(fold_recipe)[:8], 16) % 256
         with file_lock(
-            paths.results_dir("cv_locks", f"{lock_slot:04d}.lock", phase=phase), timeout=86400
+            paths.results_dir("cv_locks", paths.output_component(metadata.dataset_id), f"{lock_slot:04d}.lock", phase=phase), timeout=86400
         ):
             reused = completed_fold(fold_recipe, phase)
             if reused is not None:

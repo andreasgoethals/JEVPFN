@@ -17,17 +17,18 @@
 #SBATCH --output="output_JEVPFN/C/C2/logs/%x_%j.log"
 #SBATCH --error="output_JEVPFN/C/C2/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_PHASE=C2
 export JEVPFN_PROVIDER=strands
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select the allocated GPFS PROJECT root}"
 export JEVPFN_CONDA_ENV="${JEVPFN_STAGING_ROOT}/JEVPFN/environments/strands"
-MODE="${1:?Usage: sbatch C2_adaptation.slurm pilot | DATASET FOLD CELL}"
-if [[ "$MODE" == pilot ]]; then export JEVPFN_PHASE=C0; fi
-cd "${VSC_DATA:?}/JEVPFN"
+MODE="${1:?Usage: sbatch C2_adaptation.slurm wine-stress | pilot | DATASET FOLD CELL}"
+if [[ "$MODE" == pilot || "$MODE" == wine-stress ]]; then export JEVPFN_PHASE=C0; fi
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
-if [[ "$MODE" == pilot ]]; then
+if [[ "$MODE" == wine-stress ]]; then
+    ARGS=(--wine-stress --execute)
+elif [[ "$MODE" == pilot ]]; then
     ARGS=(--pilot --execute)
     if [[ -n "${2:-}" ]]; then ARGS+=(--task-type "$2"); fi
     if [[ -n "${3:-}" ]]; then ARGS+=(--cell "$3"); fi
@@ -36,5 +37,13 @@ else
     CELL="${3:?Cell head_only | lora_only | lora_head}"
     case "$CELL" in head_only|lora_only|lora_head) ;; *) echo "Unknown cell: $CELL" >&2; exit 2 ;; esac
     ARGS=(--dataset "$MODE" --fold "$FOLD" --cell "$CELL" --execute)
+fi
+if [[ "$MODE" != wine-stress ]]; then
+    case "${4:-}" in
+        "") ;;
+        0|1|2) ARGS+=(--part "$4") ;;
+        finalize) ARGS+=(--finalize-only) ;;
+        *) echo "Choose part 0, 1, 2 or finalize" >&2; exit 2 ;;
+    esac
 fi
 jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.cluster.monitor -- "${JEVPFN_PYTHON:?}" -m src.evaluation.strands_adaptation "${ARGS[@]}"

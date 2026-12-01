@@ -66,6 +66,7 @@ recipe:
   cudnn_sdp: {value: false, source: 52673}
   temperature: {value: 1.0, source: 52401, note: init_from resets fitted temperatures}
   seed: {value: 0, source: 6238}
+  # The seeded random row order keeps partial microbatches. Length grouping is excluded.
   # Not used (outside the approved design): the KL anchor to v19 (6204) and the teacher file.
 # C0 — Strands v1 training qualification for C2.
 pilot:

@@ -453,7 +453,15 @@ def test_c2_pilot_resumes_scores_seals_and_gates_only_matching_work(monkeypatch,
         sa._qualified_pilot(kind, cell)
     with pytest.raises(RuntimeError, match="fixture interruption"):
         sa.pilot(execute=True, task_type=kind, cell=cell)
-    report = sa.pilot(execute=True, task_type=kind, cell=cell)
+    def partial(i):
+        return sa.pilot(execute=True, task_type=kind, cell=cell, part=i)
+    assert partial(0)["status"] == "part_ready"
+    assert partial(1)["sha256"] == partial(1)["sha256"]
+    with pytest.raises(ValueError, match="missing cross-fit part 2"):
+        sa.pilot(execute=True, task_type=kind, cell=cell, finalize_only=True)
+    assert partial(2)["part"] == 2
+    report = sa.pilot(execute=True, task_type=kind, cell=cell, finalize_only=True)
+    assert partial(2)["status"] == "part_ready"
     assert calls == [0, 1, 1, 2] and report["parts"] == 3
     assert report["epochs_per_part"] == [2, 2, 2] and report["training_seconds"] == 6
     assert report["max_joint_tokens"] == {"train": 280, "test": 360}
@@ -612,3 +620,46 @@ def test_hidden_capture_observes_single_publisher_forward_and_removes_hooks():
     with pytest.raises(ValueError, match="audited request"):
         sh.capture_engine_vectors(*args, [1, 3, 2], pos)
     assert all(not m._forward_hooks and not m._forward_pre_hooks for m in model.modules())
+
+
+def test_c2_sizing_scales_lora_by_audited_prompt_work_but_head_only_by_rows(monkeypatch):
+    from src.data import loaders, selection
+
+    entries = [{"id": name} for name in ("pilot", "long")]
+    monkeypatch.setattr(loaders, "load_catalog", lambda: {})
+    monkeypatch.setattr(selection, "selected_entries", lambda *_: entries)
+    load = sa.load_yaml
+    monkeypatch.setattr(sa, "load_yaml", lambda name: {"datasets": {
+        e["id"]: {"task_type": "regression"} for e in entries
+    }} if name == "dataset_semantics" else load(name))
+    monkeypatch.setattr(sa, "_pilot_token_lengths", lambda name: np.full(100, 100 if name == "pilot" else 400))
+    pilot = dict(status="passed", parts=3, task_type="regression", cell="lora_only", examples_per_second=1)
+    with pytest.raises(ValueError, match="padded-token"):
+        sa.size_jobs(pilot)
+    a, b = sa.size_jobs({**pilot, "estimated_padded_train_tokens_per_example": 100})
+    assert b["hours_per_fold_cell"] == 4 * a["hours_per_fold_cell"]
+    a, b = sa.size_jobs({**pilot, "cell": "head_only"})
+    assert b["hours_per_fold_cell"] == a["hours_per_fold_cell"]
+    assert sa._expected_padded_tokens([1, 3], 2) == 2.5
+
+
+def test_wine_stress_selects_eight_longest_training_rows_only():
+    lengths = np.array([0, 3, 5, 6, 6, 7, 9, 12, 8, 1, 2000])
+    assert sa._longest_training_rows(list(range(10)), lengths, 8) == [7, 6, 8, 5, 3, 4, 2, 1]
+    assert sa.wine_stress() == dict(dataset_id="MUL_TEXT_WINE_REVIEW", fold=0,
+                                    cell="lora_head", micro_batch_size=8, execution=False)
+
+
+def test_c2_prompt_cache_is_bound_to_the_tokenizer_and_preserves_special_tokens():
+    from types import SimpleNamespace
+    calls = []
+
+    def encode(text, *, add_special_tokens):
+        calls.append((text, add_special_tokens))
+        return SimpleNamespace(ids=[1, len(text)])
+
+    reader = sa._state_encoder(SimpleNamespace(encode=encode))
+    assert reader("state") == reader("state") == [1, 5]
+    assert calls == [("state", True)]
+    assert sa._state_encoder(SimpleNamespace(encode=encode))("state") == [1, 5]
+    assert len(calls) == 2

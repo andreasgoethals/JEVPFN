@@ -14,7 +14,7 @@
 #SBATCH --output="output_JEVPFN/C/C1/logs/%x_%j.log"
 #SBATCH --error="output_JEVPFN/C/C1/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_PHASE=C1
 export JEVPFN_PROVIDER=strands
 # Arguments survive KU Leuven's clean batch environment; submitting-shell exports do not.
@@ -22,7 +22,6 @@ DATASET="${1:?Usage: sbatch C1_strands_hidden.slurm DATASET [ENV_PREFIX] [PROJEC
 if [[ "${4:-}" == pilot ]]; then export JEVPFN_PHASE=C0; fi
 export JEVPFN_STAGING_ROOT="${3:-${JEVPFN_DURABLE_ROOT:?Select the allocated GPFS PROJECT root}}"
 export JEVPFN_CONDA_ENV="${2:-$JEVPFN_STAGING_ROOT/JEVPFN/environments/strands}"
-cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
 ARGS=(--dataset "$DATASET" --execute)

@@ -238,7 +238,9 @@ def task_cache():
         _TASK_CACHE = None
 
 
-def run_arm(arm, *, allow_model_runs=False, profile=False):
+def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
+    if outer_fold is not None and (profile or type(outer_fold) is not int or outer_fold not in range(5)):
+        raise ValueError("A scientific fold must be 0 through 4 and cannot override a profile")
     cfg = load_yaml(ARM_CONFIGS.get(arm["phase"], arm["phase"]))
     enabled = (
         load_yaml("0/debug")["full_fold_profile_enabled"] if profile else cfg["enabled"]
@@ -531,7 +533,8 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
     # no shuffled re-predictions are made (protocol field_attribution.enabled is false).
     fixed_threshold = tar_arm or probe_arm or subsampled or adapted_arm
     log = paths.logs_dir(phase) / "benchmark.log"
-    append_event(log, "arm_started", **arm)
+    scope = {} if outer_fold is None else {"outer_fold": outer_fold}
+    append_event(log, "arm_started" if not scope else "fold_started", **scope, **arm)
     try:
         records = evaluate_cv(
             dataset,
@@ -549,11 +552,13 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
             device=settings["device"],
             estimator_settings=settings,
             representation_recipe=representation,
-            fold_numbers=[profile_fold_number(arm)] if profile else None,
+            fold_numbers=([profile_fold_number(arm)] if profile else
+                          [outer_fold] if outer_fold is not None else None),
         )
     except Exception as exc:
         # Do not record raw text/row values from third-party exception messages.
         failure = {
+            **scope,
             "arm": arm,
             "status": "failed",
             "error_type": type(exc).__name__,
@@ -561,14 +566,14 @@ def run_arm(arm, *, allow_model_runs=False, profile=False):
             "settings": settings,
         }
         write_json(paths.manifests_dir(phase) / "failures" / f"{digest(failure)}.json", failure)
-        append_event(log, "arm_failed", error_type=type(exc).__name__, **arm)
+        append_event(log, "arm_failed" if not scope else "fold_failed", error_type=type(exc).__name__, **scope, **arm)
         raise
     if profile:
         from src.evaluation.qualification import save_profile
 
         save_profile(arm, dataset, features, settings["execution_runtime"], records,
                      specification=specification)
-    append_event(log, "arm_completed", records=len(records), **arm)
+    append_event(log, "arm_completed" if not scope else "fold_completed", records=len(records), **scope, **arm)
     return records
 
 

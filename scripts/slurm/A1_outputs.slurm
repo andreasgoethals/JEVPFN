@@ -5,8 +5,7 @@
 #SBATCH --partition=batch_graniterapids
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=64000M
+#SBATCH --cpus-per-task=16
 #SBATCH --time=08:00:00
 #SBATCH --output="output_JEVPFN/A/A1/logs/%x_%j.log"
 #SBATCH --error="output_JEVPFN/A/A1/logs/%x_%j.log"

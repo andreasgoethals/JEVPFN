@@ -58,7 +58,7 @@ def connect(path):
 
 @contextmanager
 def readonly(path):
-    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True, timeout=120)) as db:
         yield db
 
 
@@ -87,11 +87,11 @@ class RecordRef:
 
 def read_predictions(record):
     if isinstance(record, RecordRef):
-        body = json.loads(record.read_text())
         with readonly(record.database) as db:
-            payload = db.execute(
-                "SELECT predictions FROM records WHERE id=?", (record.key,)
-            ).fetchone()[0]
+            row = db.execute("SELECT body, predictions FROM records WHERE id=?", (record.key,)).fetchone()
+        if row is None:
+            raise ValueError("Missing evaluation record")
+        body, payload = json.loads(row[0]), row[1]
         if hashlib.sha256(payload).hexdigest() != body["predictions"]["sha256"]:
             raise ValueError("Corrupt prediction payload")
         return pd.read_parquet(io.BytesIO(payload))
@@ -118,15 +118,15 @@ def save(record, payload, run_id, phase):
         except sqlite3.IntegrityError as exc:
             raise FileExistsError("Immutable evaluation record already exists") from exc
     # A stable small locator, not thousands of per-fold metadata files on DATA.
-    write_json(
-        paths.manifests_dir(phase) / "evaluations" / f"{path.stem}.json",
-        {
-            "schema": SCHEMA,
-            "dataset_id": path.stem,
-            "project_relative_path": f"results/evaluation/{path.name}",
-            "description": "Predictions, metrics, timings and completion records are in SQLite.",
-        },
-    )
+    locator = paths.manifests_dir(phase) / "evaluations" / f"{path.stem}.json"
+    expected = {
+        "schema": SCHEMA,
+        "dataset_id": path.stem,
+        "project_relative_path": f"results/evaluation/{path.name}",
+        "description": "Predictions, metrics, timings and completion records are in SQLite.",
+    }
+    if not locator.is_file() or json.loads(locator.read_text(encoding="utf-8")) != expected:
+        write_json(locator, expected)
     return RecordRef(path, run_id)
 
 
@@ -148,28 +148,25 @@ def completed(recipe, phase):
     if not path.exists():
         return None
     with readonly(path) as db:
-        row = db.execute(
-            "SELECT recipe, records FROM folds WHERE id=?", (digest(recipe),)
-        ).fetchone()
-    if row is None:
-        return None
-    if json.loads(row[0]) != recipe:
-        raise ValueError("Fold recipe identity differs")
-    result, roles = [], []
-    for item in json.loads(row[1]):
-        ref = RecordRef(path, item["id"])
-        body = json.loads(ref.read_text())
-        if digest(body) != item["sha256"] or body["metadata"]["fold_recipe_id"] != digest(recipe):
-            raise ValueError("Corrupt fold record")
-        # Verify compressed bytes without materializing a whole prediction table.
-        with readonly(path) as db:
-            payload = db.execute(
-                "SELECT predictions FROM records WHERE id=?", (ref.key,)
-            ).fetchone()[0]
-        if hashlib.sha256(payload).hexdigest() != body["predictions"]["sha256"]:
-            raise ValueError("Corrupt prediction payload")
-        roles.append(body["metadata"]["prediction_role"])
-        result.append(ref)
+        db.execute("BEGIN")
+        fold_id = digest(recipe)
+        row = db.execute("SELECT recipe, records FROM folds WHERE id=?", (fold_id,)).fetchone()
+        if row is None:
+            return None
+        if json.loads(row[0]) != recipe:
+            raise ValueError("Fold recipe identity differs")
+        result, roles = [], []
+        for item in json.loads(row[1]):
+            stored = db.execute("SELECT body, predictions FROM records WHERE id=?", (item["id"],)).fetchone()
+            if stored is None:
+                raise ValueError("Missing evaluation record")
+            body = json.loads(stored[0])
+            if digest(body) != item["sha256"] or body["metadata"]["fold_recipe_id"] != fold_id:
+                raise ValueError("Corrupt fold record")
+            if hashlib.sha256(stored[1]).hexdigest() != body["predictions"]["sha256"]:
+                raise ValueError("Corrupt prediction payload")
+            roles.append(body["metadata"]["prediction_role"])
+            result.append(RecordRef(path, item["id"]))
     expected = {"outer_test"}
     if recipe["task_type"] == "binary_classification" and recipe.get("binary_threshold_policy", "inner_oof_f1") == "inner_oof_f1":
         expected.add("inner_oof_binary_threshold")
@@ -239,13 +236,19 @@ def attribution_bodies(phase, *, dataset_id=None):
 
 def merge(source, destination):
     """Atomically union immutable records; refuse conflicts without changing destination."""
+    if Path(source).resolve() == Path(destination).resolve():
+        raise ValueError("Evaluation publication needs distinct source and destination stores")
     with readonly(source) as incoming:
+        incoming.execute("BEGIN")
         if incoming.execute("SELECT value FROM metadata WHERE key='schema'").fetchone() != (
             SCHEMA,
         ):
             raise ValueError("Unknown incoming evaluation store")
         with connect(destination) as local:
-            local.execute("BEGIN IMMEDIATE")
+            # Source stays on one SQLite snapshot. Validate the expensive payloads
+            # before taking the writer slot used by independent CPU fits.
+            initial_version = local.execute("PRAGMA data_version").fetchone()
+            missing = []
             for row in incoming.execute("SELECT id, body, predictions FROM records"):
                 body = json.loads(row[1])
                 if body["metadata"]["dataset_id"] != Path(destination).stem:
@@ -257,7 +260,22 @@ def merge(source, destination):
                 ).fetchone()
                 if prior is not None and prior != row:
                     raise ValueError("Conflicting immutable evaluation record")
-                local.execute("INSERT OR IGNORE INTO records VALUES (?, ?, ?)", row)
+                if prior is None:
+                    missing.append(row[0])
+            local.execute("BEGIN IMMEDIATE")
+            if local.execute("PRAGMA data_version").fetchone() == initial_version:
+                for key in missing:
+                    row = incoming.execute("SELECT id, body, predictions FROM records WHERE id=?", (key,)).fetchone()
+                    local.execute("INSERT INTO records VALUES (?, ?, ?)", row)
+            else:
+                # A writer committed during validation. Compare again under lock
+                # before accepting its rows, including same-key conflicts.
+                for row in incoming.execute("SELECT id, body, predictions FROM records"):
+                    prior = local.execute("SELECT id, body, predictions FROM records WHERE id=?", (row[0],)).fetchone()
+                    if prior is None:
+                        local.execute("INSERT INTO records VALUES (?, ?, ?)", row)
+                    elif prior != row:
+                        raise ValueError("Conflicting immutable evaluation record")
             for row in incoming.execute("SELECT id, recipe, records FROM folds"):
                 recipe = json.loads(row[1])
                 if digest(recipe) != row[0] or recipe["dataset_id"] != Path(destination).stem:

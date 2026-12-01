@@ -12,8 +12,7 @@
 #SBATCH --output="output_JEVPFN/B/B3/logs/%x_%A_%a.log"
 #SBATCH --error="output_JEVPFN/B/B3/logs/%x_%A_%a.log"
 set -euo pipefail
-cd "${VSC_DATA:?}/JEVPFN"
-source scripts/storage_environment.sh
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_PHASE=B3
 export JEVPFN_STORAGE_MODE=tar_preparation
 export JEVPFN_CONDA_ENV=e5_tar

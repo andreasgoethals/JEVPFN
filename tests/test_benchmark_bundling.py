@@ -173,13 +173,16 @@ def test_over_limit_tasks_split_without_repeating_arms_or_clipping_walltime(two_
     many = [arm("big", str(i)) for i in range(5)]
     monkeypatch.setattr(benchmark_jobs, "benchmark_plan", lambda **kwargs: many)
     body = benchmark_jobs.plan("B1", "catboost", workers=2, profile_summary=summary)
-    assert [t["arms"] for t in body["tasks"]] == [[0, 1], [2, 3], [4]]
-    assert [t["workers"] for t in body["tasks"]] == [2, 2, 1]
+    assert sorted((t["arms"][0], t["outer_fold"]) for t in body["tasks"]) == [
+        (arm_id, fold) for arm_id in range(5) for fold in range(5)
+    ]
+    assert all(t["workers"] == 1 and t["resources"]["time_hours"] == 12 for t in body["tasks"])
     with pytest.raises(ValueError, match="exceeds"):
         benchmark_sizing.resources(summary, gpu=False, threads=8, workers_per_task=2,
                                    arm_rows=[100_000] * 5)
-    with pytest.raises(ValueError, match="One five-fold arm"):
-        benchmark_jobs.plan("B1", "catboost", profile_summary=summary | {"seconds_per_training_row": 1})
+    with pytest.raises(ValueError, match="exceeds"):
+        benchmark_jobs.plan("B1", "catboost", profile_summary=summary | {"seconds_per_training_row": 10})
+
 
 
 def test_b4_estimates_account_for_full_held_out_fold_at_fixed_training_size():
@@ -382,3 +385,44 @@ def test_burden_table_excludes_timings_from_shared_devices():
     assert list(table.arm_id) == ["exclusive", "shared"]
     shared_row = table[table.arm_id.eq("shared")].iloc[0]
     assert pd.isna(shared_row.get("seconds.fit")) and shared_row["columns.representation"] == 5
+
+
+def test_profiled_cpu_workers_balance_unequal_arms_without_changing_the_grid():
+    summary = {"seconds_per_training_row": 1.0, "peak_rss_bytes": 3 * 1024**3}
+    assert benchmark_sizing.workers(summary, gpu=False, threads=8, arms=50) == 24
+    assert benchmark_sizing.workers(None, gpu=False, threads=8, arms=50) == 8
+    costs = dict(enumerate([1000, 100, 1000, 100]))
+    queues = benchmark_sizing.worker_queues(summary, list(costs), costs, 2)
+    assert sorted(i for q in queues for i in q) == list(costs)
+    assert [sum(costs[i] for i in q) for q in queues] == [1100, 1100]
+
+
+def test_multi_gpu_workers_receive_the_devices_slurm_granted(monkeypatch, two_datasets):
+    candidates = [dict(arm("big", str(i)), model="tabpfn_3_5") for i in range(5)]
+    monkeypatch.setattr(benchmark_jobs, "benchmark_plan", lambda **kw: candidates)
+    body = benchmark_jobs.plan("B1", "tabpfn_3_5", gpus_per_node=3)
+    assert [(t["gpus"], t["workers"]) for t in body["tasks"]] == [(3, 3), (2, 2)]
+    grants = {"CUDA_VISIBLE_DEVICES": "GPU-x,GPU-y,GPU-z"}
+    for i, device in enumerate(grants["CUDA_VISIBLE_DEVICES"].split(",")):
+        env = benchmark_jobs.worker_environment(grants, threads=8, workers=3, worker=i, gpu=True, devices=3)
+        assert env["CUDA_VISIBLE_DEVICES"] == device and env["JEVPFN_WORKERS_PER_DEVICE"] == "1"
+    with pytest.raises(RuntimeError, match="Slurm-visible"):
+        benchmark_jobs.worker_environment({}, threads=8, workers=3, worker=0, gpu=True, devices=3)
+
+
+def test_multi_gpu_submission_requires_its_frozen_image_and_enough_tested_devices(tmp_path, monkeypatch):
+    from src.utils.serialization import write_json
+
+    path = tmp_path / "receipt.json"
+    monkeypatch.setattr(benchmark_jobs, "_packing_path", lambda name: path)
+    frozen = {"frozen": True, "git_head": "commit"}
+    report = dict(status="passed", freeze=frozen, container_id="image", model="tabicl_v2",
+                  job_id="job", device_uuids=["gpu-a", "gpu-b"])
+    write_json(path, report)
+    benchmark_jobs._require_packing("tabicl_v2", 2, frozen, {"image"})
+    for n, release, images in [(3, frozen, {"image"}), (2, {}, {"image"}), (2, frozen, {"older"})]:
+        with pytest.raises(ValueError, match="native B0"):
+            benchmark_jobs._require_packing("tabicl_v2", n, release, images)
+    write_json(path, {**report, "device_uuids": ["gpu-a", "gpu-a"]})
+    with pytest.raises(ValueError, match="native B0"):
+        benchmark_jobs._require_packing("tabicl_v2", 2, frozen, {"image"})

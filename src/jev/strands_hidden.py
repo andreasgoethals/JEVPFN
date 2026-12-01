@@ -155,8 +155,8 @@ def head_logits(answer, options, head) -> np.ndarray:
         var = x.var(axis=-1, keepdims=True)
         return (x - mean) / np.sqrt(var + LAYER_NORM_EPS) * head["norm.weight"] + head["norm.bias"]
 
-    q = norm(answer) @ head["q.weight"].T.astype(np.float64) + head["q.bias"]
-    k = norm(options) @ head["k.weight"].T.astype(np.float64) + head["k.bias"]
+    q = norm(answer) @ head["q.weight"].T.astype(np.float64, copy=False) + head["q.bias"]
+    k = norm(options) @ head["k.weight"].T.astype(np.float64, copy=False) + head["k.bias"]
     scale = q.shape[-1] ** -0.5
     return np.einsum("...kd,...d->...k", k, q) * scale
 

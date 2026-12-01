@@ -21,6 +21,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
@@ -195,7 +198,36 @@ def cohort_recipes(recipes, scope, main):
         yield recipe
 
 
-def collect_folds(phases, *, metrics=None, cohort=None, providers=None) -> pd.DataFrame:
+def _fold_metrics(batch):
+    from src.evaluation.records import completed_fold
+
+    phase, recipes, metrics = batch
+    rows = []
+    for recipe in recipes:
+        records = completed_fold(recipe, phase)
+        if records is None:
+            continue
+        for path in records:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if record["metadata"]["prediction_role"] != "outer_test":
+                continue
+            base = {"phase": phase, **recipe_fields(recipe), "recipe_id": arm_recipe_id(recipe),
+                    "data_identity": recipe.get("data_identity"),
+                    "n_train": record["metadata"].get("n_train"),
+                    "pairing_identity": digest({k: recipe.get(k) for k in
+                        ("data_identity", "task_schema_sha256", "protocol_sha256", "estimator_settings")})}
+            values = dict(record["scores"]["metrics"])
+            values["columns.representation"] = record["metadata"].get("representation_feature_count")
+            values["seconds.fit"] = record["timing"]["stages"].get("fit", {}).get("wall_seconds")
+            for name, value in values.items():
+                if metrics is not None and name not in metrics:
+                    continue
+                if value is None or isinstance(value, (int, float)):
+                    rows.append({**base, "metric": name, "value": value})
+    return rows
+
+
+def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=1) -> pd.DataFrame:
     """Long table of complete outer-test fold metrics (scalar metrics; cohort scores excluded).
 
     An arm is complete only when ONE full recipe (``recipe_id``: every recipe field except the
@@ -204,7 +236,6 @@ def collect_folds(phases, *, metrics=None, cohort=None, providers=None) -> pd.Da
     cohort checks producer identities before reading scores. Historical unscoped callers
     can still inspect records written before producer selectors were captured.
     """
-    from src.evaluation.records import completed_fold
     from src.evaluation.store import all_recipes
 
     scope = None
@@ -218,32 +249,19 @@ def collect_folds(phases, *, metrics=None, cohort=None, providers=None) -> pd.Da
         scope = {"decision_model_versions": decision_versions(providers)}
     elif cohort is not None:
         scope = cohort_record(cohort, main=main)
-    rows = []
+    rows, batches = [], []
     for phase in phases:
         recipes = all_recipes(phase)
         if scope is not None:
             recipes = cohort_recipes(recipes, scope, main)
-        for recipe in recipes:
-            records = completed_fold(recipe, phase)
-            if records is None:
-                continue
-            for path in records:
-                record = json.loads(path.read_text(encoding="utf-8"))
-                if record["metadata"]["prediction_role"] != "outer_test":
-                    continue
-                base = {"phase": phase, **recipe_fields(recipe), "recipe_id": arm_recipe_id(recipe),
-                        "data_identity": recipe.get("data_identity"),
-                        "n_train": record["metadata"].get("n_train"),
-                        "pairing_identity": digest({k: recipe.get(k) for k in
-                            ("data_identity", "task_schema_sha256", "protocol_sha256", "estimator_settings")})}
-                values = dict(record["scores"]["metrics"])
-                values["columns.representation"] = record["metadata"].get("representation_feature_count")
-                values["seconds.fit"] = record["timing"]["stages"].get("fit", {}).get("wall_seconds")
-                for name, value in values.items():
-                    if metrics is not None and name not in metrics:
-                        continue
-                    if value is None or isinstance(value, (int, float)):
-                        rows.append({**base, "metric": name, "value": value})
+        batches.extend((phase, list(group), metrics) for _, group in groupby(recipes, key=lambda r: r["dataset_id"]))
+    if workers == 1:
+        for batch in batches:
+            rows.extend(_fold_metrics(batch))
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for batch_rows in pool.map(_fold_metrics, batches):
+                rows.extend(batch_rows)
     frame = pd.DataFrame(rows, columns=[*RECIPE_COLUMNS, "recipe_id", "data_identity", "pairing_identity",
                                         "n_train", "metric", "value"])
     if frame.empty:
@@ -484,7 +502,8 @@ def read(study, target=None, *, cohort=None):
 def build(study, *, cohort=None):
     study_export.require_mindwell_cpu(f"Group B {study}")
     metrics = B5_METRICS if study == "B5" else None
-    folds = collect_folds(STUDIES[study]["phases"], metrics=metrics, cohort=cohort_name(cohort))
+    folds = collect_folds(STUDIES[study]["phases"], metrics=metrics, cohort=cohort_name(cohort),
+                          workers=min(4, int(os.environ.get("SLURM_CPUS_PER_TASK", 1))))
     if folds.empty:
         raise ValueError(f"No complete five-fold arm exists for {study}")
     tables = {name: _parquet_safe(frame) for name, frame in build_tables(study, folds, cohort=cohort).items()}

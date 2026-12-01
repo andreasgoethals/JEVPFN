@@ -394,3 +394,33 @@ def test_exact_ties_are_undecided_not_votes_for_class_order():
     assert _choices(binary, "binary_classification", 0).tolist() == [TIED, 1, 0]
     multi = np.array([[0.4, 0.4, 0.2], [0.2, 0.3, 0.5], [1 / 3, 1 / 3, 1 / 3]])
     assert _choices(multi, "multiclass_classification", 0).tolist() == [TIED, 2, TIED]
+
+
+def test_a1_merge_requires_all_shards_and_preserves_catalog_row_order(tmp_path, monkeypatch):
+    from src.evaluation import comparison_shards as shards
+
+    entries = [{"id": name} for name in ("b", "a")]
+    target = tmp_path / "final.zip"
+    folder = tmp_path / "parts"
+    monkeypatch.setattr(shards, "selection", lambda cfg, name: (None, name))
+    monkeypatch.setattr(shards.report, "model_profile", lambda cfg: pd.DataFrame({"n": [2]}))
+    monkeypatch.setattr(shards.study_export, "job_origin", lambda: "fixture")
+    captured = {}
+    def publish(result, cfg, target, *, origin, joint_rows):
+        captured["rows"] = pd.read_parquet(target.parent / joint_rows["name"])
+        captured["pairs"] = result.table("pairs")
+        assert result.table("model_profile").n.tolist() == [2]
+    monkeypatch.setattr(shards.report, "write_report", publish)
+    for entry in entries:
+        name = entry["id"]
+        tables = {t: pd.DataFrame() for t in shards.TABLES}
+        for t in ("pairs", "row_diagnostics"):
+            tables[t] = pd.DataFrame({"dataset_id": [name], "score": [0.7]})
+        shards.study_export.write_export(folder / name / (name + ".zip"), tables, schema=shards.SCHEMA,
+                                         origin="fixture", identity=name)
+        if name == "b":
+            with pytest.raises(ValueError, match="Missing current"):
+                shards.merge({}, entries, folder, target)
+            assert not captured
+    shards.merge({}, entries, folder, target)
+    assert captured["pairs"].dataset_id.tolist() == captured["rows"].dataset_id.tolist() == ["b", "a"]

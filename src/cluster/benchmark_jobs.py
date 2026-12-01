@@ -43,7 +43,7 @@ def _dataset_rows():
 
 
 def plan(phase, model, *, profile=None, concurrency=8, profile_fold=False, workers=None,
-         profile_summary=None, cohort="all", profile_runtime=None):
+         profile_summary=None, cohort="all", profile_runtime=None, gpus_per_node=1):
     from src.cluster.scheduling import gpu_profile
     from src.evaluation.design import cohort_record
 
@@ -64,6 +64,10 @@ def plan(phase, model, *, profile=None, concurrency=8, profile_fold=False, worke
         # staging dependency and must not receive an uncreated GPU working set.
         route = {**route, "staging_root": route["durable_root"], "partition": "batch_graniterapids"}
         route.pop("storage_mode")
+    if type(gpus_per_node) is not int or not 1 <= gpus_per_node <= 8:
+        raise ValueError("Choose one to eight GPUs per Mindwell node")
+    if gpus_per_node > 1 and (not gpu or route["cluster"] != "mindwell" or profile_fold):
+        raise ValueError("Multi-GPU packing requires a scientific Mindwell GPU run")
     candidates = [a for a in benchmark_plan(cohort=cohort) if a["phase"] == phase and a["model"] == model]
     arms = [a for a in candidates if a["width_status"] != "unsupported_width"]
     if profile_fold:
@@ -91,14 +95,33 @@ def plan(phase, model, *, profile=None, concurrency=8, profile_fold=False, worke
             profile_summary, gpu=gpu, threads=threads, arms=len(indices),
             requested=1 if profile_fold or (gpu and route["cluster"] != "mindwell") else workers,
         )
+        if gpus_per_node > 1:
+            # One independent process per granted GPU. No model or optimizer is shared.
+            count = min(gpus_per_node, len(indices), workers or gpus_per_node)
         workloads = {i: (arms[i]["training_size"], (rows + 4) // 5) if arms[i].get("training_size")
                      else rows for i in indices}
-        for batch in sizing.task_batches(profile_summary, indices, workloads, count):
+        bundled = []
+        for i in indices:
+            cost = sizing.estimated_arm_seconds(profile_summary, workloads[i])
+            if not profile_fold and cost is not None and cost > 12 * 3600:
+                request = sizing.resources(profile_summary, gpu=gpu, threads=threads, workers_per_task=1,
+                                           arm_rows=[workloads[i]], fold_count=1)
+                for fold in range(5):
+                    tasks.append({"dataset_id": dataset_id, "arms": [i], "workers": 1,
+                                  "outer_fold": fold, "resources": request, "size": [rows, width]})
+            else:
+                bundled.append(i)
+        for batch in sizing.task_batches(profile_summary, bundled, workloads, count):
             nworkers = min(count, len(batch))
+            devices = nworkers if gpus_per_node > 1 else 1
+            queues = sizing.worker_queues(profile_summary, batch, workloads, nworkers)
             tasks.append({
-                "dataset_id": dataset_id, "arms": batch, "workers": nworkers,
+                "dataset_id": dataset_id, "gpus": devices if gpu else 0, "arms": batch,
+                "worker_arms": queues, "workers": nworkers,
                 "resources": sizing.resources(profile_summary, gpu=gpu, threads=threads,
-                                              workers_per_task=nworkers, arm_rows=[workloads[i] for i in batch]),
+                                              workers_per_task=nworkers, devices=devices,
+                                              worker_rows=[[workloads[i] for i in q] for q in queues],
+                                              arm_rows=[workloads[i] for i in batch]),
                 "size": [rows, width],
             })
     # Small and cheap first: failures surface before the expensive tasks start.
@@ -129,7 +152,7 @@ def _tiers(tasks):
     tiers = {}
     for task in tasks:
         r = task["resources"]
-        tiers.setdefault((r["time_hours"], r["cpus"], r["mem_mib"] or 0), []).append(task)
+        tiers.setdefault((r["time_hours"], r["cpus"], r["mem_mib"] or 0, task.get("gpus", 1)), []).append(task)
     return [tiers[key] for key in sorted(tiers)]
 
 
@@ -159,10 +182,16 @@ def write_plan(body):
         for arm in body["arms"]:
             reviews.setdefault(arm.get("provider"), arm)
         linear_ids = set()
+        qualified_images = set()
+        largest = max((t.get("gpus", 1) for t in body["tasks"]), default=1)
         for provider, arm in reviews.items():
             evidence = benchmark_evidence(acceptance_for(setting, provider), arm)
+            if largest > 1:
+                qualified_images.add(evidence[1]["container_id"])
             if body["model"] == "linear":
                 linear_ids.add(evidence[1]["container_id"])
+        if largest > 1:
+            _require_packing(body["model"], largest, frozen, qualified_images)
         if len(linear_ids) > 1:
             raise ValueError("The selected B0 reviews qualify different linear predictor images")
         if control_id and linear_ids == {control_id}:
@@ -189,10 +218,13 @@ def write_plan(body):
         if route["cluster"] == "mindwell" and request["mem_mib"]:
             mib_per_cpu = sizing.MINDWELL_GPU_MIB_PER_CORE if body["gpu"] else sizing.MINDWELL_CPU_MIB_PER_CORE
             cpus = max(cpus, (request["mem_mib"] + mib_per_cpu - 1) // mib_per_cpu)
+        export = project_export(route.get("durable_root", route["staging_root"]))
+        if paths.on_vsc() and paths.REPO_ROOT.name == frozen.get("git_head"):
+            export += f",JEVPFN_EXECUTION_ROOT={paths.REPO_ROOT}"
         command = [
             "sbatch",
             "--parsable",
-            project_export(route.get("durable_root", route["staging_root"])),
+            export,
             f"--clusters={route['cluster']}",
             f"--partition={partition}",
             f"--account={load_yaml('0/scheduling')['account']}",
@@ -205,7 +237,7 @@ def write_plan(body):
         if request["mem_mib"] and route["cluster"] != "mindwell":
             command.append(f"--mem={request['mem_mib']}M")
         if body["gpu"]:
-            command.append("--gpus-per-node=1")
+            command.append(f"--gpus-per-node={tier[0].get('gpus', 1)}")
         command += [
             "scripts/slurm/benchmark_array.slurm",
             str(target),
@@ -248,12 +280,67 @@ def array_item(path, expected, index):
     return body, task
 
 
-def worker_environment(base, *, threads, workers, worker, gpu):
+def worker_environment(base, *, threads, workers, worker, gpu, devices=1):
     """Each worker sees exactly the reviewed thread count, as a single-arm task did."""
     env = {**base, "SLURM_CPUS_PER_TASK": str(threads), "JEVPFN_WORKER_INDEX": str(worker),
            "JEVPFN_WORKERS_PER_DEVICE": str(workers if gpu else 1)}
+    if devices > 1:
+        visible = base.get("CUDA_VISIBLE_DEVICES", "").split(",")
+        if (not gpu or workers != devices or len(visible) != devices or any(not v for v in visible)
+                or len(set(visible)) != devices):
+            raise RuntimeError("Multi-GPU benchmark requires one unique Slurm-visible device per worker")
+        env.update(CUDA_VISIBLE_DEVICES=visible[worker], JEVPFN_WORKERS_PER_DEVICE="1")
     env.update({name: str(threads) for name in THREAD_VARIABLES})
     return env
+
+
+def _packing_path(model):
+    return paths.manifests_dir("B0") / "gpu_packing" / (paths.output_component(model) + ".json")
+
+
+def _require_packing(model, count, frozen, images):
+    report = json.loads(_packing_path(model).read_text(encoding="utf-8"))
+    ids = report.get("device_uuids", [])
+    if (report.get("status") != "passed" or report.get("model") != model or report.get("freeze") != frozen
+            or images != {report.get("container_id")} or not report.get("job_id")
+            or len(ids) < count or len(set(ids)) != len(ids) or not all(ids)):
+        raise ValueError("Multi-GPU planning needs a matching native B0 device-packing receipt")
+
+
+def check_device_packing(model):
+    """Run one CUDA operation per worker and verify distinct physical devices in the actual image."""
+    from src.cluster.containers import active_identity
+    from src.cluster.freeze import check_if_present
+
+    image, frozen = active_identity(), check_if_present()
+    if (os.environ.get("SLURM_CLUSTER_NAME") != "mindwell" or os.environ.get("SLURM_JOB_PARTITION") != "gpu_b200"
+            or not os.environ.get("SLURM_JOB_ID") or not frozen.get("frozen")
+            or not image or image["provider"] != model):
+        raise ValueError("GPU packing requires a frozen native Mindwell B0 predictor allocation")
+    n = len(os.environ.get("CUDA_VISIBLE_DEVICES", "").split(","))
+    if not 2 <= n <= 8:
+        raise ValueError("GPU packing qualification needs two to eight allocated GPUs")
+    command = [sys.executable, "-c", "import torch; assert torch.cuda.device_count()==1; "
+               "assert torch.ones(3,device='cuda').sum().item()==3; "
+               "print(torch.cuda.get_device_properties(0).uuid)"]
+    processes = []
+    try:
+        for i in range(n):
+            env = worker_environment(dict(os.environ), threads=8, workers=n, worker=i, gpu=True, devices=n)
+            processes.append(subprocess.Popen(command, env=env, text=True, stdout=subprocess.PIPE))
+        ids = [process.communicate()[0].strip() for process in processes]
+        if (any(p.returncode for p in processes) or len(set(ids)) != n or
+                any(not value or value == "None" or "\n" in value for value in ids)):
+            raise ValueError("Native GPU worker did not report its own unique CUDA device")
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    report = dict(status="passed", model=model, device_uuids=ids, freeze=frozen,
+                  container_id=image["container_id"], job_id=os.environ["SLURM_JOB_ID"])
+    write_json(_packing_path(model), report)
+    return report
 
 
 def _pin_cores(threads, worker):
@@ -270,12 +357,14 @@ def _pin_cores(threads, worker):
 def run_arms(body, task, worker=0):
     """Run this worker's share of the task's arms; continue past a failed arm."""
     workers = task["workers"]
-    mine = [body["arms"][i] for i in task["arms"][worker::workers]]
+    indices = task["worker_arms"][worker] if "worker_arms" in task else task["arms"][worker::workers]
+    mine = [body["arms"][i] for i in indices]
     failures = []
     with task_cache():
         for arm in mine:
             try:
-                run_arm(arm, allow_model_runs=True, profile=body["profile_fold"])
+                scope = {"outer_fold": task["outer_fold"]} if "outer_fold" in task else {}
+                run_arm(arm, allow_model_runs=True, profile=body["profile_fold"], **scope)
             except Exception as exc:  # run_arm already wrote the failure manifest.
                 failures.append({"arm": arm, "error_type": type(exc).__name__})
                 print(json.dumps({"event": "arm_failed", "error_type": type(exc).__name__,
@@ -307,7 +396,7 @@ def execute(path, expected, index, worker=None):
             [sys.executable, "-m", "src.cluster.benchmark_jobs", "--run-manifest", str(path),
              "--sha256", expected, "--index", str(index), "--worker", str(w)],
             env=worker_environment(dict(os.environ), threads=threads, workers=workers, worker=w,
-                                   gpu=body["gpu"]),
+                                   gpu=body["gpu"], devices=task.get("gpus", 1)),
         )
         for w in range(workers)
     ]
@@ -323,6 +412,8 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--profile", default=None)
     parser.add_argument("--concurrency", type=int, default=8)
+    parser.add_argument("--gpus-per-node", type=int, default=1, help="Pack independent exclusive GPU workers on Mindwell")
+    parser.add_argument("--check-gpu-packing", action="store_true")
     parser.add_argument("--workers", type=int, default=None,
                         help="Cap workers per task below the resource-based limit")
     parser.add_argument("--profile-fold", action="store_true")
@@ -335,6 +426,9 @@ def main():
     parser.add_argument("--worker", type=int, default=None)
     parser.add_argument("--dataset-for-index", action="store_true")
     args = parser.parse_args()
+    if args.check_gpu_packing:
+        print(json.dumps(check_device_packing(args.model)))
+        return
     if args.dataset_for_index:
         _, task = array_item(args.run_manifest, args.sha256, args.index)
         print(task["dataset_id"])
@@ -350,6 +444,7 @@ def main():
         profile_fold=args.profile_fold,
         profile_runtime=args.profile_runtime,
         workers=args.workers,
+        gpus_per_node=args.gpus_per_node,
         cohort=args.cohort,
     )
     print(

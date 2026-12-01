@@ -255,6 +255,8 @@ def test_job_arguments_survive_clean_submission_environment(tmp_path, script, ar
     prefix = source.split('cd "${VSC_DATA:?}/JEVPFN"')[0]
     # Deployment bootstrap is tested separately; here exercise only positional arguments.
     prefix = prefix.replace('source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"\n', "")
+    prefix = prefix.replace('source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"\n', "")
+    prefix = prefix.split("source scripts/slurm/")[0]
     driver = tmp_path / "job.sh"
     driver.write_text(
         prefix
@@ -733,3 +735,29 @@ source scripts/container_build_path.sh
     assert result.returncode == 0, result.stderr
     source = (ROOT / 'scripts/build_decision_container.sh').read_text()
     assert 'source scripts/container_build_path.sh' in source
+
+def test_benchmark_job_checkout_verifies_its_release_commit(tmp_path):
+    import shutil
+
+    main = tmp_path / "JEVPFN"
+    scripts = main / "scripts"
+    scripts.mkdir(parents=True)
+    shutil.copyfile(ROOT / "scripts/storage_environment.sh", scripts / "storage_environment.sh")
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(main), *args], text=True).strip()
+    git("init", "--quiet")
+    git("add", "scripts")
+    git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
+    rev = git("rev-parse", "HEAD")
+    release = main / "output_JEVPFN/manifests/execution_sources" / rev
+    release.parent.mkdir(parents=True)
+    git("worktree", "add", "--detach", str(release), rev)
+    helper = (ROOT / "scripts/slurm/_execution_checkout.sh").as_posix()
+    env = {**os.environ, "VSC_DATA": tmp_path.as_posix(), "JEVPFN_DURABLE_ROOT": "/gpfs1/project/fixture"}
+    for checkout, valid in [(main, True), (release, True), (tmp_path, False)]:
+        result = subprocess.run([bash_executable(), "-c", 'source "$1" && pwd -P', "check", helper],
+                                env={**env, "JEVPFN_EXECUTION_ROOT": checkout.as_posix()},
+                                capture_output=True, text=True, timeout=20)
+        assert (result.returncode == 0) == valid, result.stderr
+        if valid:
+            assert result.stdout.strip().endswith("/" + checkout.name)

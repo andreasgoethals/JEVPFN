@@ -1,22 +1,20 @@
 #!/bin/bash -l
-# Group B: build ONE compact export ZIP for one experiment (B1, B2, B3, B4 or B5).
+# Group B: build ONE compact export ZIP for one experiment (B1, B2, B3, B4, B5 or B6).
 #SBATCH --job-name=jevpfn-group-b-export
 #SBATCH --clusters=mindwell
 #SBATCH --account=lp_verbekelab
 #SBATCH --partition=batch_graniterapids
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=64000M
+#SBATCH --cpus-per-task=16
 #SBATCH --time=12:00:00
-#SBATCH --output="output_JEVPFN/B/B4/logs/%x_%j.log"
-#SBATCH --error="output_JEVPFN/B/B4/logs/%x_%j.log"
+#SBATCH --output="output_JEVPFN/%x_%j.log"
+#SBATCH --error="output_JEVPFN/%x_%j.log"
 set -euo pipefail
-STUDY="${1:?Pass B1, B2, B3, B4 or B5}"
+STUDY="${1:?Pass B1, B2, B3, B4, B5 or B6}"
 shift
-case "$STUDY" in B1|B2|B3|B4|B5) ;; *) echo "Unknown Group B study: $STUDY" >&2; exit 2 ;; esac
-cd "${VSC_DATA:?}/JEVPFN"
-source scripts/storage_environment.sh
+case "$STUDY" in B1|B2|B3|B4|B5|B6) ;; *) echo "Unknown Group B study: $STUDY" >&2; exit 2 ;; esac
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
 export JEVPFN_CONDA_ENV=JEVPFN PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

@@ -498,6 +498,17 @@ def _targets(dataset, rows, fit_rows, cfg):
     return slots, "choice", len(meta.classes), None
 
 
+def _state_encoder(backend):
+    """Reuse only unpadded state IDs within one fit. Option order is rendered on every call."""
+    from functools import lru_cache
+
+    @lru_cache(maxsize=512)
+    def encode(text):
+        return backend.encode(text, add_special_tokens=True).ids
+
+    return encode
+
+
 class _Fit:
     """One cross-fitted training run of one cell; holds the GPU objects for its lifetime."""
 
@@ -534,6 +545,7 @@ class _Fit:
                 raise ValueError("Expected the single released Strands LoRA adapter")
             self.model.torso.set_adapter("default")
             self.head = self.model.head
+            self.state_ids = _state_encoder(self.model.tokenizer.backend_tokenizer)
             self._check_adapter()
         # init_from (train.py 52401): fitted temperatures are reset; train and predict at T = 1.
         self.head.dropout = (torch.nn.Dropout(self.recipe["head_dropout"])
@@ -626,12 +638,12 @@ class _Fit:
             order = (option_order(kind, n_options, rng, self.recipe["reverse_score_prob"])
                      if train and self.recipe["shuffle_options"] else None)
             rendered = prompting.render_question(question, option_order=order)
-            state = backend.encode(prompting.render_state(request.state), add_special_tokens=True)
+            state = self.state_ids(prompting.render_state(request.state))
             asked = backend.encode(rendered.text, add_special_tokens=False)
-            if len(state.ids) + len(asked.ids) > self.model.config.max_length:
+            if len(state) + len(asked.ids) > self.model.config.max_length:
                 raise ValueError("C2 rendered prompt exceeds the released context window")
-            index = [len(state.ids) + i for i in option_token_index(asked.offsets, rendered.option_spans)]
-            rows.append((state.ids + asked.ids, index))
+            index = [len(state) + i for i in option_token_index(asked.offsets, rendered.option_spans)]
+            rows.append((state + asked.ids, index))
             orders.append(order)
         pad = self.model.tokenizer.pad_token_id or 0
         length = max(len(ids) for ids, _ in rows)
@@ -825,15 +837,22 @@ def _require_native_runtime():
     return {"checkpoint": verify_checkpoint("strands")[1], "container_id": image["container_id"]}
 
 
-def _train_bundle(dataset, split, fold, cell, folder, recipe, runtime, *, max_epochs=None):
+def _train_bundle(dataset, split, fold, cell, folder, recipe, runtime, *, max_epochs=None, part=None, finalize_only=False):
     """Both production and pilot use the same writer, resume checks, fold assembly and sealer."""
     if any(recipe["sources"].get(k) != v for k, v in runtime.items()):
         raise ValueError("C2 training assets differ from the running model or image")
-    with file_lock(folder / ".fit.lock"):
-        return _train_locked(dataset, split, fold, cell, folder, recipe, max_epochs=max_epochs)
+    if part is not None and (type(part) is not int or part not in range(config()["crossfit"]["parts"]) or finalize_only):
+        raise ValueError("Choose a single valid cross-fit part or finalization")
+    with file_lock(folder / ".fit.lock", shared=part is not None):
+        if part is not None:
+            with file_lock(folder / f".fit_{part}.lock"):
+                return _train_locked(dataset, split, fold, cell, folder, recipe,
+                                     max_epochs=max_epochs, only_part=part)
+        return _train_locked(dataset, split, fold, cell, folder, recipe,
+                             max_epochs=max_epochs, finalize_only=finalize_only)
 
 
-def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
+def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs, only_part=None, finalize_only=False):
     cfg = config()
     dataset_id = dataset.metadata.dataset_id
     if cell == "head_only":
@@ -843,6 +862,9 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
             raise ValueError("C1 vectors changed before C2 training")
     if (folder / "manifest.json").exists():
         manifest = _read_bundle(folder, recipe, dataset)
+        if only_part is not None:
+            return {"status": "part_ready", "part": only_part, "fold": fold, "cell": cell,
+                    "sha256": manifest["files"][f"fit_{only_part}.npy"]}
         return {"dataset_id": dataset_id, "fold": fold, "cell": cell, "artifact_id": manifest["artifact_id"]}
     train_rows = np.asarray(split["folds"][fold]["train"])
     assignment = crossfit_parts(train_rows, dataset_id=dataset_id, split_id=split["split_id"], fold=fold,
@@ -854,7 +876,7 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
     reports = []
     settings = recipe_values(cfg)
     width = cfg["regression_bins"] if dataset.metadata.task_type == "regression" else len(dataset.metadata.classes)
-    for part in range(cfg["crossfit"]["parts"]):
+    for part in range(cfg["crossfit"]["parts"]) if only_part is None else (only_part,):
         target = folder / f"fit_{part}.npy"
         report = folder / f"fit_{part}.json"
         reusing = report.is_file()
@@ -864,6 +886,8 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
                     or stored["checkpoint"] != recipe["sources"]["checkpoint"]
                     or not target.is_file() or stored["sha256"] != file_sha256(target)):
                 raise ValueError("A stored fit belongs to another recipe or changed")
+        elif finalize_only:
+            raise ValueError(f"C2 finalization is missing cross-fit part {part}")
         else:
             stored = train_fit(dataset, split, fold, part, cell, seed=settings["seed"],
                                max_epochs=max_epochs, input_set_id=input_set_id)
@@ -891,6 +915,8 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
             write_json(report, stored)
         reports.append(stored)
         fits.append(target)
+    if only_part is not None:
+        return {"status": "part_ready", "part": only_part, "sha256": reports[0]["sha256"], "fold": fold, "cell": cell}
     probabilities = [np.load(f, allow_pickle=False) for f in fits]
     values = assemble_fold(len(dataset.frame), train_rows, split["folds"][fold]["test"], assignment,
                            probabilities, [r["optimizer_rows"] + r["validation_rows"] for r in reports],
@@ -901,7 +927,7 @@ def _train_locked(dataset, split, fold, cell, folder, recipe, *, max_epochs):
     return seal_bundle(folder, recipe, names, reports)
 
 
-def run_fold(dataset_id: str, fold: int, cell: str, *, execute=False) -> dict:
+def run_fold(dataset_id: str, fold: int, cell: str, *, execute=False, part=None, finalize_only=False) -> dict:
     """Train a production fold after a matching, published native pilot for its cell and task."""
     if execute is not True or config()["training_enabled"] is not True:
         raise RuntimeError("C2 training is disabled; enable C2 training and pass --execute")
@@ -910,8 +936,11 @@ def run_fold(dataset_id: str, fold: int, cell: str, *, execute=False) -> dict:
     runtime = _require_native_runtime()
     dataset, split = _dataset_split(dataset_id)
     _qualified_pilot(dataset.metadata.task_type, cell)
+    if dataset_id == WINE_STRESS_DATASET and cell != "head_only":
+        _require_wine_stress(runtime, split["split_id"])
     recipe = fold_recipe(dataset, split, fold, cell)
-    return _train_bundle(dataset, split, fold, cell, bundle_dir(dataset_id, fold, cell), recipe, runtime)
+    return _train_bundle(dataset, split, fold, cell, bundle_dir(dataset_id, fold, cell), recipe, runtime,
+                         part=part, finalize_only=finalize_only)
 
 
 def _pilot_token_lengths(dataset_id):
@@ -931,6 +960,79 @@ def _pilot_token_lengths(dataset_id):
             raise ValueError("C2 pilot token counts differ from the audited recipe")
         lengths = dict(db.execute("SELECT input_no,input_tokens FROM counts WHERE dataset_id=?", (dataset_id,)))
     return np.array([lengths[int(n)] if n >= 0 else 0 for n in joint])
+
+
+WINE_STRESS_DATASET = "MUL_TEXT_WINE_REVIEW"
+
+
+def _longest_training_rows(train, lengths, count):
+    eligible = [r for r in train if lengths[r] > 0]
+    if len(eligible) < count:
+        raise ValueError("Too few nonempty training prompts for the C0 microbatch")
+    return sorted(eligible, key=lambda r: (-int(lengths[r]), int(r)))[:count]
+
+
+def _require_wine_stress(runtime, split_id):
+    from src.utils.acceptance import evidence_path, reviewed_acceptance
+
+    path = paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json"
+    review = config()["pilot_acceptance"]
+    approval = reviewed_acceptance(review, stage="c2_adaptation_pilot")
+    if not any(evidence_path(review, item).resolve() == path.resolve() for item in approval["evidence"]):
+        raise ValueError("Wine LoRA requires reviewed C0 longest-microbatch evidence")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    expected = {**wine_stress(), **runtime, "split_id": split_id, "status": "passed",
+                "code_sha256": file_sha256(Path(__file__))}
+    del expected["execution"]
+    if any(record.get(k) != v for k, v in expected.items()) or not record.get("peak_gpu_bytes"):
+        raise ValueError("Wine stress evidence differs from the current training configuration")
+
+
+def wine_stress(*, execute=False):
+    """Exercise one full C2 training step on the longest training prompts of Wine fold zero."""
+    cfg = config()
+    settings = recipe_values(cfg)
+    size = settings["micro_batch_size"]
+    spec = {"dataset_id": WINE_STRESS_DATASET, "fold": 0, "cell": "lora_head", "micro_batch_size": size}
+    if not execute:
+        return {**spec, "execution": False}
+    if cfg.get("pilot_enabled") is not True:
+        raise RuntimeError("C0 pilot execution is disabled")
+    from src.jev.inputs import iter_prepared_inputs
+    from src.jev.strands_hidden import dispatched_payload
+
+    runtime = _require_native_runtime()
+    dataset, split = _dataset_split(WINE_STRESS_DATASET)
+    lengths = _pilot_token_lengths(WINE_STRESS_DATASET)
+    rows = _longest_training_rows(split["folds"][0]["train"], lengths, size)
+    identity, joint = _joint_inputs(WINE_STRESS_DATASET)
+    needed = {int(joint[r]) for r in rows}
+    states = {rec["input_no"]: dispatched_payload(rec) for rec in iter_prepared_inputs(
+        paths.dataset_question_path(WINE_STRESS_DATASET), input_set_id=identity, input_numbers=needed)}
+    targets, kind, options, _ = _targets(dataset, np.array(rows), np.array(rows), cfg)
+    if kind != "choice" or options != 30:
+        raise ValueError("Wine stress requires the 30-class task")
+    fit = _Fit("lora_head", dataset, cfg, seed=settings["seed"])
+    torch = fit.torch
+    fit.head.train()
+    fit.model.train()
+    torch.cuda.reset_peak_memory_stats()
+    optim, _ = fit.optimizer(1)
+    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=settings["bf16_autocast"]):
+        scores, _, loss = fit.prompt_batch([states[int(joint[r])] for r in rows], targets.tolist(),
+                                          kind, train=True, rng=random.Random(settings["seed"]))
+    if tuple(scores.shape) != (size, options) or not torch.isfinite(loss).item():
+        raise ValueError("Wine stress returned invalid scores or loss")
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(fit.parameters(), settings["max_grad_norm"], error_if_nonfinite=True)
+    optim.step()
+    torch.cuda.synchronize()
+    report = {**spec, **runtime, "status": "passed", "job_id": os.environ["SLURM_JOB_ID"],
+              "code_sha256": file_sha256(Path(__file__)), "input_set_id": identity,
+              "split_id": split["split_id"], "rows": [int(r) for r in rows],
+              "joint_tokens": lengths[rows].tolist(), "peak_gpu_bytes": torch.cuda.max_memory_reserved()}
+    write_json(paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json", report)
+    return report
 
 
 def _pilot_partition(dataset, split, spec, lengths):
@@ -995,7 +1097,7 @@ def _qualified_pilot(task_type, cell):
     return report
 
 
-def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
+def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None, part=None, finalize_only=False) -> dict:
     """Run one bounded, end-to-end qualification fold in an isolated, resumable pilot directory."""
     cfg = config()
     spec = cfg["pilot"]
@@ -1016,7 +1118,10 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
     epochs = spec["epochs"]
     if type(epochs) is not int or not 2 <= epochs <= cfg["early_stopping"]["max_epochs"]:
         raise ValueError("C0 must compare at least two validation epochs within the C2 training budget")
-    _train_bundle(dataset, split, spec["fold"], cell, folder, recipe, runtime, max_epochs=epochs)
+    result = _train_bundle(dataset, split, spec["fold"], cell, folder, recipe, runtime, max_epochs=epochs,
+                           part=part, finalize_only=finalize_only)
+    if part is not None:
+        return result
     published = _read_bundle(folder, recipe, dataset)
     fits = published["fits"]
     if any(len(fit["history"]) < 2 for fit in fits):
@@ -1026,7 +1131,15 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
     examples = sum(h["examples"] for h in histories)
     if not math.isfinite(seconds) or seconds <= 0 or examples < 1:
         raise ValueError("C2 pilot has no finite positive training measurement")
+    lengths = _pilot_token_lengths(dataset_id)
+    micro = cfg["recipe"]["micro_batch_size"]["value"]
+    measured_fits = [json.loads((folder / f"fit_{i}.json").read_text(encoding="utf-8")) for i in range(len(fits))]
+    padded_tokens = sum(
+        len(f["history"]) * len(f["optimizer_rows"]) *
+        _expected_padded_tokens(lengths[f["optimizer_rows"]], micro) for f in measured_fits
+    ) / examples
     report = {"status": "passed", "dataset_id": dataset_id, "cell": cell, "task_type": family,
+              "estimated_padded_train_tokens_per_example": padded_tokens,
               "recipe_id": digest(recipe), "artifact_id": published["artifact_id"],
               "train_rows": len(recipe["train"]), "test_rows": len(recipe["test"]),
               "max_joint_tokens": recipe["pilot_max_joint_tokens"],
@@ -1042,6 +1155,16 @@ def pilot(*, execute=False, dataset_id=None, cell=None, task_type=None) -> dict:
         report.update(job_id=os.environ["SLURM_JOB_ID"], created_utc=datetime.now(UTC).isoformat())
         write_json(receipt, report)
     return report
+
+
+def _expected_padded_tokens(lengths, batch_size):
+    """Mean max prompt length of a random microbatch, sampled with replacement for sizing only."""
+    lengths = np.asarray(lengths)
+    if lengths.ndim != 1 or len(lengths) == 0 or np.any(lengths <= 0) or batch_size < 1:
+        raise ValueError("Expected positive audited lengths for a nonempty microbatch")
+    sizes, counts = np.unique(lengths, return_counts=True)
+    cdf = (np.cumsum(counts) / len(lengths)) ** batch_size
+    return float(sizes @ np.diff(cdf, prepend=0.0))
 
 
 def size_jobs(pilot_report: dict) -> list[dict]:
@@ -1060,11 +1183,20 @@ def size_jobs(pilot_report: dict) -> list[dict]:
     for e in selected_entries(load_catalog(), load_yaml("B1")):
         if semantics[e["id"]]["task_type"] != task_type:
             continue
-        rows = e["paper_summary"]["rows"]
+        lengths = _pilot_token_lengths(e["id"])
+        rows = len(lengths)
+        token_ratio = 1.0
+        if cell != "head_only":
+            reference = pilot_report.get("estimated_padded_train_tokens_per_example", 0)
+            if not np.isfinite(reference) or reference <= 0:
+                raise ValueError("LoRA sizing needs a current C0 pilot with a positive padded-token estimate")
+            micro = config()["recipe"]["micro_batch_size"]["value"]
+            token_ratio = max(1.0, _expected_padded_tokens(lengths[lengths > 0], micro) / reference)
         examples = 0.8 * rows * 2 / 3  # outer-training rows in two parts
         # training epochs + validation + scoring held-out and test rows (forward ~ 1/3 of a step)
         seconds = 3 * (3 * examples / rate + (0.8 * rows / 3 + 0.2 * rows) / (3 * rate))
-        out.append({"dataset_id": e["id"], "cell": cell, "task_type": task_type, "rows": rows,
+        seconds *= token_ratio
+        out.append({"dataset_id": e["id"], "prompt_length_factor": token_ratio, "cell": cell, "task_type": task_type, "rows": rows,
                     "hours_per_fold_cell": seconds / 3600,
                     "slurm_time_hours": math.ceil(1.5 * seconds / 3600 + 0.5)})
     return out
@@ -1079,6 +1211,10 @@ def main():
     parser.add_argument("--pilot", action="store_true", help="Run one C0 Strands v1 qualification case with --execute")
     parser.add_argument("--task-type", choices=TASK_TYPES)
     parser.add_argument("--plan", action="store_true")
+    work = parser.add_mutually_exclusive_group()
+    work.add_argument("--part", type=int, choices=range(3))
+    work.add_argument("--finalize-only", action="store_true")
+    parser.add_argument("--wine-stress", action="store_true", help="C0 longest-microbatch memory check")
     parser.add_argument("--size-from", type=Path, help="pilot report JSON for job sizing")
     args = parser.parse_args()
     if args.plan:
@@ -1087,13 +1223,16 @@ def main():
                           "lora_fits": sum(p["cell"] != "head_only" for p in plan),
                           "jobs_dataset_fold_cell": len({(p["dataset_id"], p["fold"], p["cell"]) for p in plan}),
                           "pilots": [pilot(task_type=t, cell=c) for t in TASK_TYPES for c in CELLS]}, indent=2))
+    elif args.wine_stress:
+        print(json.dumps(wine_stress(execute=args.execute), indent=2))
     elif args.size_from:
         print(json.dumps(size_jobs(json.loads(args.size_from.read_text(encoding="utf-8"))), indent=2))
     elif args.pilot:
         print(json.dumps(pilot(execute=args.execute, dataset_id=args.dataset, cell=args.cell,
-                               task_type=args.task_type), indent=2))
+                               task_type=args.task_type, part=args.part, finalize_only=args.finalize_only), indent=2))
     else:
-        print(json.dumps(run_fold(args.dataset, args.fold, args.cell, execute=args.execute), indent=2))
+        print(json.dumps(run_fold(args.dataset, args.fold, args.cell, execute=args.execute, part=args.part,
+                                  finalize_only=args.finalize_only), indent=2))
 
 
 if __name__ == "__main__":

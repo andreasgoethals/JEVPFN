@@ -11,9 +11,12 @@ required_local_tests:
 - tests/test_feature_selection.py
 - tests/test_benchmark_qualification.py
 - tests/test_group_b.py
+- tests/test_benchmark_bundling.py
+- tests/test_exp0b_post_campaign.py
 checks:
 - training_only_pca_and_thresholds
 - tar_outer_fold_identity
+- native_device_mapping_for_optional_multi_gpu_jobs
 - shared_baseline_and_splits
 - training_defined_subgroups
 - full_fold_profiles_for_each_task_and_largest_class_vocabulary

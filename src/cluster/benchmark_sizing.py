@@ -17,7 +17,7 @@ B200_VRAM_BYTES = 192 * 1024**3
 CPU_NODE_CORES = 192
 MINDWELL_CPU_MIB_PER_CORE = 4_000
 MINDWELL_GPU_MIB_PER_CORE = 8_000
-MAX_CPU_WORKERS = 8
+UNPROFILED_CPU_WORKERS = 8
 TIME_BUCKETS_HOURS = (2, 6, 12, 24, 48, 72)
 VRAM_HEADROOM = 0.85  # CUDA contexts, fragmentation and allocator caching.
 
@@ -121,7 +121,7 @@ def workers(summary, *, gpu, threads, arms, requested=None):
         else:
             limit = int(VRAM_HEADROOM * B200_VRAM_BYTES // summary["peak_gpu_reserved_bytes"])
     else:
-        limit = MAX_CPU_WORKERS
+        limit = CPU_NODE_CORES // threads if summary and summary["peak_rss_bytes"] else UNPROFILED_CPU_WORKERS
     if gpu:
         limit = min(limit, B200_CORES_PER_GPU // threads)
     else:
@@ -148,6 +148,8 @@ def estimated_arm_seconds(summary, rows):
     """Five outer folds at the slowest measured per-row rate (inner fits included)."""
     if not summary or summary["seconds_per_training_row"] is None:
         return None
+    if "test_seconds_per_row" in summary and not isinstance(rows, tuple):
+        rows = (math.ceil(0.8 * rows), math.ceil(0.2 * rows))
     if isinstance(rows, tuple):
         # B4 keeps the full held-out fold even at 128 training examples.
         train, test = rows
@@ -176,7 +178,7 @@ def task_batches(summary, indices, workloads, workers):
             if cost > limit:
                 raise ValueError(f"One five-fold arm exceeds the {TIME_BUCKETS_HOURS[-1]}-hour job limit")
             worker = len(batch) % workers
-            if loads[worker] + cost > limit:
+            if loads[worker] and loads[worker] + cost > (24 * 3600 - 1800) / 1.5:
                 yield batch
                 batch, loads, worker = [], [0.0] * workers, 0
             loads[worker] += cost
@@ -185,19 +187,35 @@ def task_batches(summary, indices, workloads, workers):
         yield batch
 
 
-def resources(summary, *, gpu, threads, workers_per_task, arm_rows):
+def worker_queues(summary, batch, workloads, workers):
+    """Use measured costs to balance unequal arms; preserve the old plan if it costs less."""
+    original = [batch[w::workers] for w in range(workers)]
+    costs = {i: estimated_arm_seconds(summary, workloads[i]) for i in batch}
+    if workers == 1 or any(v is None for v in costs.values()):
+        return original
+    queues, loads = [[] for _ in original], [0.0] * workers
+    for i in sorted(batch, key=costs.__getitem__, reverse=True):
+        w = min(range(workers), key=loads.__getitem__)
+        queues[w].append(i)
+        loads[w] += costs[i]
+    return queues if max(loads) < max(sum(costs[i] for i in q) for q in original) else original
+
+
+def resources(summary, *, gpu, threads, workers_per_task, arm_rows, worker_rows=None, fold_count=5, devices=1):
     """Slurm request for one task; time is bucketed so tasks can share an array."""
     estimates = [estimated_arm_seconds(summary, rows) for rows in arm_rows]
     if any(e is None for e in estimates):
         hours = 48  # Unprofiled default; resume makes a timeout recoverable.
     else:
         longest_worker = max(sum(estimates[i::workers_per_task]) for i in range(workers_per_task))
-        seconds = 1.5 * longest_worker + 1800
+        if worker_rows is not None:
+            longest_worker = max(sum(estimated_arm_seconds(summary, r) for r in q) for q in worker_rows)
+        seconds = 1.5 * longest_worker * fold_count / 5 + 1800
         hours = next((b for b in TIME_BUCKETS_HOURS if seconds <= b * 3600), None)
         if hours is None:
             raise ValueError("Projected task exceeds the longest supported Slurm walltime")
     cpus = threads * workers_per_task
     mem_mib = _memory_mib(summary, workers_per_task) or None
-    if mem_mib and mem_mib > _memory_ceiling(gpu):
+    if mem_mib and mem_mib > _memory_ceiling(gpu) * devices:
         raise ValueError("Measured benchmark memory request exceeds this node")
     return {"cpus": cpus, "time_hours": hours, "mem_mib": mem_mib}

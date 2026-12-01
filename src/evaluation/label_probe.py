@@ -362,7 +362,7 @@ class ProbeControl:
         return self.estimator.predict_proba(self.transform(x))
 
 
-def run(dataset_id, encoder):
+def run(dataset_id, encoder, *, outer_fold=None):
     """Prepare all five outer-training partitions of one dataset/encoder for both views."""
     from src.cluster.freeze import check_if_present
     from src.data.loaders import load_catalog, load_dataset
@@ -383,7 +383,11 @@ def run(dataset_id, encoder):
     vectors = load(dataset, encoder_config(encoder))
     target = pd.Series(dataset.frame[dataset.metadata.target].to_numpy(), index=vectors.index)
     split = shared_splits(dataset, seed=cfg["random_seed"], folds=5)
+    if outer_fold is not None and (type(outer_fold) is not int or outer_fold not in range(len(split["folds"]))):
+        raise ValueError("Invalid probe outer fold")
     for number, fold in enumerate(split["folds"]):
+        if outer_fold is not None and number != outer_fold:
+            continue
         train = vectors.iloc[fold["train"]]
         for view in VIEWS:
             ProbeControl(None, vectors.attrs["embedding_groups"], view=view,
@@ -448,8 +452,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--encoder", required=True)
+    parser.add_argument("--fold", type=int, choices=range(5), help="Prepare one independent outer fold")
     args = parser.parse_args()
-    run(args.dataset, args.encoder)
+    run(args.dataset, args.encoder, outer_fold=args.fold)
 
 
 if __name__ == "__main__":

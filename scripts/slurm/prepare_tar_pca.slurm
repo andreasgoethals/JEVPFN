@@ -12,10 +12,9 @@
 #SBATCH --output="output_JEVPFN/B/B3/logs/%x_%A_%a.log"
 #SBATCH --error="output_JEVPFN/B/B3/logs/%x_%A_%a.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_PHASE=B3
 export JEVPFN_CONDA_ENV=JEVPFN
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select allocated GPFS PROJECT}"
-cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
 "${JEVPFN_PYTHON:?}" -m src.evaluation.tar --dataset "${1:?Pass dataset ID}" --fold "${SLURM_ARRAY_TASK_ID:?}" --pca --execute
