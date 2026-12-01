@@ -24,6 +24,18 @@ from src.visualize import style  # noqa: E402
 PREDICTORS = list(style.MAIN_PREDICTORS)
 
 
+def test_verified_a2_export_can_still_be_incomplete():
+    from src.evaluation.benchmark_export import decision_roster
+    from src.visualize.overview import _export
+
+    datasets, _, _ = roster()
+    pairs = [(d, p) for d in datasets for p in decision_roster()]
+    exports = pd.DataFrame([{"study": "A2", "status": "verified_export"}])
+    for rows, expected in [(pairs[:-1] + pairs[:1], "partial"), (pairs, "verified")]:
+        exports.attrs["frames"] = {"A2": {"sources": pd.DataFrame(rows, columns=["dataset", "provider"])}}
+        assert _export(exports, "A2")[0] == expected
+
+
 def roster():
     from src.data.loaders import load_catalog
     from src.data.selection import selected_entries

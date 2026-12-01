@@ -201,6 +201,20 @@ def _export(exports, study):
         return "waiting", "no export registered"
     row = row.iloc[0]
     if str(row.status).startswith("verified"):
+        if study == "A2":
+            from src.data.loaders import load_catalog
+            from src.data.selection import selected_entries
+            from src.evaluation.benchmark_export import decision_roster
+            from src.utils.config import load_yaml
+
+            expected = {(entry["id"], provider) for entry in selected_entries(load_catalog(), load_yaml("B1"))
+                        for provider in decision_roster()}
+            sources = exports.attrs.get("frames", {}).get(study, {}).get("sources")
+            observed = (set(sources[["dataset", "provider"]].itertuples(index=False, name=None))
+                        if sources is not None and not sources.empty else set())
+            complete = len(expected & observed)
+            return ("verified" if expected and complete == len(expected) else "partial",
+                    f"{complete}/{len(expected)} model–dataset runs in verified export")
         return "verified", f"verified export · {str(row.created_utc)[:10]}"
     if row.status == "awaiting_export":
         return "waiting", "awaiting result export"
