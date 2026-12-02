@@ -100,6 +100,9 @@ def test_review_needs_all_three_pairs_and_in_tolerance_controls(tmp_path):
     assert not evidence.native_pilot_matches(report, "old", .001)
     report["extraction_comparison"]["max_abs_difference"] = 0
     assert evidence.native_pilot_matches(report, "old", .001)
+    report["design"]["purpose"] = "strands_full_sample_archive_audit"
+    assert not evidence.native_pilot_matches(report, "old", .001)
+    del report["design"]["purpose"]
     report["counts"].pop()
     assert not evidence.native_pilot_matches(report, "old", .001)
 

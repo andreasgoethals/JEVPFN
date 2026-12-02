@@ -25,6 +25,41 @@ from src.utils.serialization import canonical_json, digest
 from tests.test_prepared_inputs import preparation as preparation
 
 
+def test_full_archive_audit_measures_drift_without_publishing_a2(preparation, tmp_path, monkeypatch):
+    dataset, questions = preparation
+    ds = dataset.metadata.dataset_id
+    saved = prepare_dataset_inputs(dataset, questions, variant="accepted")
+    bank = Path(saved["path"])
+    sentence = questions["datasets"][ds]["variants"]["accepted"]["question"]["text"]
+    wording = dict(original=sentence, paraphrase_1="First?", paraphrase_2="Second?", paraphrase_3="Third?")
+    monkeypatch.setattr(robustness, "catalogue", lambda: {ds: wording})
+    monkeypatch.setattr(robustness.paths, "dataset_question_path", lambda name: bank)
+    monkeypatch.setattr(robustness.paths, "manifests_dir", lambda phase: tmp_path / phase / "manifests")
+    monkeypatch.setattr(robustness.paths, "results_dir", lambda *p, phase: tmp_path.joinpath(phase, "results", *p))
+    monkeypatch.setattr(robustness.paths, "on_vsc", lambda: True)
+    monkeypatch.setattr(robustness, "model_input", lambda _, payload: digest(payload))
+    plan = robustness.sample(bank, ds, robustness.load_yaml("A2")["requests_per_dataset"])[2]
+    archive = SimpleNamespace(compare=lambda *args: .03, fingerprint="archived", changes=[])
+    monkeypatch.setattr(robustness.replay_evidence, "Archive", lambda *args: archive)
+    settings = dict(provider="strands", model="fixture", version="pinned",
+                    api_mapping_version="strands-self-hosted-v1", request_configuration=dict(batch_size=1))
+    def evaluate(request):
+        return dict(provider="strands", model="fixture", version="pinned", settings_sha256=digest(settings),
+                    usage={"input_tokens": 10}, answers={QUESTION_ID: {"type": "noul", "noul": .7}})
+    client = SimpleNamespace(provider="strands", settings=settings, counter=None, evaluate=evaluate)
+    with pytest.raises(ValueError, match="requires a native Strands diagnostic"):
+        robustness.run(ds, "strands", pilot=False, acceptance=None, client=client, archive_audit=True)
+    receipt = robustness.run(ds, "strands", pilot=True, acceptance=None, client=client, archive_audit=True)
+    data = json.loads(receipt.read_text())
+    assert data["design"]["sample"] == digest(plan)
+    assert sum(row["count"] for row in data["counts"]) == sum(len(v["variants"]) for v in plan.values())
+    assert data["extraction_comparison"]["above_tolerance"] == len(plan)
+    assert data["extraction_comparison"]["passed"] is False
+    assert data["design"]["pilot"] and data["design"]["purpose"] == "strands_full_sample_archive_audit"
+    assert receipt.is_relative_to(tmp_path / "A0" / "manifests" / "robustness_archive_audit")
+    assert not (tmp_path / "A2").exists()
+
+
 def journal(root, settings, ds, groups, idx=1):
     provider = settings["provider"]
     run_id = f"{idx:032x}"

@@ -199,16 +199,20 @@ def effect(reference, result, regression):
     return out
 
 
-def run(dataset, provider, *, pilot, acceptance, client=None):
+def run(dataset, provider, *, pilot, acceptance, client=None, archive_audit=False):
     from src.evaluation.hosted_robustness import HostedReplay
     from src.jev.catalog import SELF_HOSTED
     from src.jev.self_hosted import SelfHostedClient
 
     hosted = provider == "jev" and isinstance(client, HostedReplay)
+    if archive_audit and (not pilot or acceptance is not None or provider != "strands" or not paths.on_vsc()):
+        raise ValueError("A full archive audit requires a native Strands diagnostic")
     if provider not in SELF_HOSTED and not hosted:
         raise ValueError("Use a separately budgeted hosted protocol for Jev")
     cfg = load_yaml("A2")
-    limit = min(3, cfg["requests_per_dataset"]) if pilot else cfg["requests_per_dataset"]
+    limit = cfg["requests_per_dataset"]
+    if pilot and not archive_audit:
+        limit = min(3, limit)
     path = paths.dataset_question_path(dataset)
     identity, wording, trials = sample(path, dataset, limit)
     a0_review = False
@@ -242,6 +246,10 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
         pilot=pilot,
         config=digest(cfg),
     )
+    if archive_audit:
+        # Capture the registered paired measurements while investigating drift. The
+        # primary exporter and the A0 review only consume their own stores and receipts.
+        design["purpose"] = "strands_full_sample_archive_audit"
     if a0_review:
         from src.evaluation.qualification import decision_selector
 
@@ -291,13 +299,14 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
             )
     if hosted:
         client.start(design)
-    folder = paths.results_dir("robustness", dataset, provider, phase="A0" if pilot else "A2")
+    result_kind = "robustness_archive_audit" if archive_audit else "robustness"
+    folder = paths.results_dir(result_kind, dataset, provider, phase="A0" if pilot else "A2")
     folder.mkdir(parents=True, exist_ok=True)
     store = folder / (digest(design) + ".sqlite3")
     with file_lock(store.with_suffix(".lock"), timeout=1), closing(sqlite3.connect(store)) as db, ExitStack() as stack:
         archive = None
         deviations = []
-        if not hosted and (not pilot or provider in replay_batches.PROVIDERS
+        if not hosted and (not pilot or archive_audit or provider in replay_batches.PROVIDERS
                            or (pilot and isinstance(client, SelfHostedClient) and paths.on_vsc())):
             archive = replay_evidence.Archive(stack, dataset, identity, client.settings)
         batches = (replay_batches.recover(archive, path, identity, dataset, trials, client.settings)
@@ -445,13 +454,17 @@ def run(dataset, provider, *, pilot, acceptance, client=None):
                                       excess_tv=float(np.mean(differences)) if differences else None)
         receipt = store.with_suffix(".json")
         if pilot:
-            receipt = paths.manifests_dir("A0") / "robustness" / dataset / provider / receipt.name
+            receipt = paths.manifests_dir("A0") / result_kind / dataset / provider / receipt.name
         comparison = None
         if archive:
             comparison = dict(extraction_settings=archive.fingerprint, changed_settings=archive.changes,
                               checked=len(deviations), exact=sum(d == 0 for d in deviations),
                               max_abs_difference=max(deviations),
                               passed=len(deviations) == len(trials) and max(deviations) <= design["parity_tolerance"])
+        if archive_audit:
+            if comparison is None or comparison["checked"] != len(trials):
+                raise ValueError("Every sampled original must be compared with the extraction archive")
+            comparison["above_tolerance"] = sum(d > design["parity_tolerance"] for d in deviations)
         return write_json(
             receipt,
             dict(
@@ -476,8 +489,12 @@ if __name__ == "__main__":
     mode.add_argument("--pilot-suite", action="store_true")
     parser.add_argument("--provider", required=True)
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--archive-audit", action="store_true",
+                        help="Measure the full frozen Strands sample in the separate A0 diagnostics store")
     parser.add_argument("--acceptance", type=Path)
     args = parser.parse_args()
+    if args.archive_audit and (not args.dataset or args.pilot_suite or args.acceptance):
+        parser.error("--archive-audit requires a dataset and writes diagnostic evidence only")
     if args.pilot_suite:
         from src.jev.self_hosted import SelfHostedClient
 
@@ -487,4 +504,5 @@ if __name__ == "__main__":
                 run(dataset, args.provider, pilot=True, acceptance=None, client=client), flush=True
             )
     else:
-        print(run(args.dataset, args.provider, pilot=args.pilot, acceptance=args.acceptance))
+        print(run(args.dataset, args.provider, pilot=args.pilot or args.archive_audit,
+                  acceptance=args.acceptance, archive_audit=args.archive_audit))

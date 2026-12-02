@@ -109,7 +109,7 @@ def native_pilot_matches(report, extraction, tolerance):
 
     design = report["design"]
     sample = {int(k): v for k, v in report.get("sample", {}).items()}
-    if (not sample or design.get("sample") != digest(sample)
+    if (design.get("purpose") or not sample or design.get("sample") != digest(sample)
             or design.get("observability") != "tokenizer_input"
             or digest(report.get("decision_settings")) != design.get("settings")):
         return False
