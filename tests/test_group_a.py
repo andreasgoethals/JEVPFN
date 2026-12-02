@@ -595,11 +595,14 @@ def test_robustness_analysis_identity_is_scoped_to_selected_provider_pins(monkey
     from src.evaluation.design import decision_versions
     from src.utils.config import load_yaml
 
-    main, cfg = load_yaml("B1"), load_yaml("A2")
-    monkeypatch.setattr(robustness_export, "load_yaml", lambda name: main)
+    main, cfg, reporting = load_yaml("B1"), load_yaml("A2"), load_yaml("A2/reporting")
+    monkeypatch.setattr(robustness_export, "load_yaml", {"B1": main, "A2/reporting": reporting}.__getitem__)
     old = robustness_export.analysis_identity(cfg, "open_weight")
     main["feature_selectors"]["future-hosted"] = {"settings_sha256": "outside-this-edition"}
     assert robustness_export.analysis_identity(cfg, "open_weight") == old
+    with monkeypatch.context() as patch:
+        patch.setitem(reporting["within_run"], "verification_sha256", "other-reviewed-evidence")
+        assert robustness_export.analysis_identity(cfg, "open_weight") != old
     pin, = decision_versions(["kev"])
     main["feature_selectors"]["kev"] = {
         **pin, "question_bank_id": "bank", "question_variant": "accepted", "settings_sha256": "changed"}
@@ -726,3 +729,46 @@ def test_feature_selector_uses_dataset_specific_production_settings(monkeypatch)
     assert decision_selector(config, provider, "newer")["settings_sha256"] == "default"
     assert "settings_sha256_by_dataset" not in decision_selector(config, provider, "older")
     assert config["feature_selectors"][provider] == selector
+
+@pytest.mark.parametrize("failure", [None, "partial", "small_pilot", "store_changed", "review_changed"])
+def test_full_within_run_study_keeps_archive_drift_and_verifies_inputs(tmp_path, failure):
+    from src.utils.serialization import digest, file_sha256
+
+    policy = {"provider": "strands", "purpose": "strands_full_sample_archive_audit"}
+    settings = {"provider": "strands", "model": "fixture", "version": "frozen"}
+    pin = {**settings, "settings_sha256": "archived", "settings_sha256_by_dataset": {}}
+    design = {"provider": "strands", "dataset": "example", "settings": digest(settings), "pilot": True,
+              "purpose": "qualifying_pilot" if failure == "small_pilot" else policy["purpose"]}
+    receipt_dir = tmp_path / "manifests" / "example" / "strands"
+    store_dir = tmp_path / "results" / "example" / "strands"
+    receipt_dir.mkdir(parents=True)
+    store_dir.mkdir(parents=True)
+    receipt = receipt_dir / (digest(design) + ".json")
+    receipt.write_text(json.dumps({"design": design, "decision_settings": settings, "completed": True,
+                                  "extraction_comparison": {"checked": 1, "above_tolerance": 1,
+                                                            "max_abs_difference": 0.02,
+                                                            "extraction_settings": "archived", "passed": False},
+                                  "sample": {"0": {}}, "counts": [{"count": 4}]}))
+    store = store_dir / receipt.with_suffix(".sqlite3").name
+    store.write_bytes(b"fixture database")
+    seal = {"originals": 1, "presentations": 4, "out_of_tolerance": 1, "max_abs_difference": 0.02,
+            "receipt_sha256": file_sha256(receipt), "sqlite_sha256": file_sha256(store)}
+    review = tmp_path / "verified.json"
+    review.write_text(json.dumps({"status": "all_measurements_verified", "incomplete": {},
+                                 "valid": {"example": seal}, "primary_A2_accepted": False}))
+    policy["verification_sha256"] = file_sha256(review)
+    if failure == "store_changed":
+        store.write_bytes(b"other database")
+    if failure == "review_changed":
+        review.write_text("{}")
+    datasets = ["example", "absent"] if failure == "partial" else ["example"]
+    evidence = []
+    runs = robustness_export._verified_paired_runs(policy, pin, datasets, review, tmp_path / "manifests",
+                                                   tmp_path / "results", evidence)
+    if failure:
+        with pytest.raises(ValueError):
+            list(runs)
+    else:
+        row, = runs
+        assert row[1] == store and row[2]["extraction_comparison"]["passed"] is False
+        assert row[4] == "verified_within_run" and evidence[0]["store_sha256"] == seal["sqlite_sha256"]

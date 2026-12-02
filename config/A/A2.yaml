@@ -103,3 +103,12 @@ native_batch_recovery:
       members:
         - [17012, b44773cd3a84560877067878403d7eefcb96deb77271749339b6b76b673c6668, 1374d51f19fe60086baab156875afd232376df1b7414f4c780943470e6268ad1, 9aa4bd233d914fb55e12de2851fece110e9b91a69d85930abfd8639f753265b5, 443]
         - [17013, 892a1c863c87c2a82c3e5d86533229608deb348c523e22cc6301066e7bd19156, 5416f6037a9fc793a1a281b79a5c93cf5e57f8ab6ab769671342a5e56301e1d6, 6774dbc43f257672ed6a68a27d394b9d330280e35ac26f92b5ebe95fe31677d5, 483]
+sections:
+  reporting:
+    # Full registered sample; paired effects use the fresh original in the same execution.
+    # This reporting decision leaves the extraction and archive-replay contracts intact.
+    within_run:
+      provider: strands
+      purpose: strands_full_sample_archive_audit
+      verification: strands_recovery_20261202/verified_measurements.json
+      verification_sha256: a7cb04f1ca2e70b5c256bbb1bf0c92b99dcb3382cbd8d3404ff9e5696b784fd0

@@ -1,4 +1,4 @@
-"""Read the compact A2/A3 exports locally. Validation pilots never enter the exports."""
+"""Read the compact, verified Group A tables locally."""
 
 import numpy as np
 import pandas as pd

@@ -1,7 +1,8 @@
 """A2: one compact export of the completed stability campaigns.
 
-Reads only already-collected responses: every completed, non-pilot `robustness.run` store
-under `results/robustness/<dataset>/<provider>/` on PROJECT. No model is called. The Mindwell
+Reads completed robustness stores and the independently verified full-sample Strands study.
+All presentation effects use the unchanged original from the same execution. Agreement with
+the extraction archive is reported separately for each dataset. No model is called. The Mindwell
 CPU job (`scripts/slurm/A2_export.slurm`) writes a ZIP keyed by the selected decision-model roster:
 
 * ``release_evidence`` identifies the completed receipts examined for each selected
@@ -42,7 +43,7 @@ import json
 import sqlite3
 from collections import Counter
 from contextlib import closing
-from itertools import product
+from itertools import chain, product
 from pathlib import Path, PureWindowsPath
 
 import numpy as np
@@ -54,7 +55,7 @@ from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import digest, file_sha256
 
-SCHEMA = "jevpfn.rq1b.export.v4"  # v4 includes per-campaign model release evidence.
+SCHEMA = "jevpfn.rq1b.export.v5"
 #: Ordered regression levels (lowest first) that the decision answers distribute over.
 REGRESSION_LEVELS = 9
 #: Scoring roles: lower_is_better, and convex in the probabilities (averaging gain guaranteed).
@@ -81,7 +82,7 @@ REPEATS = ("repeat_1", "repeat_2")
 def export_path(cohort=None) -> Path:
     from src.evaluation.benchmark_export import cohort_key
 
-    return paths.results_dir("robustness", f"robustness.{cohort_key(cohort)}.zip", phase="A2")
+    return paths.results_dir("robustness", f"robustness.{cohort_key(cohort)}.paired-v1.zip", phase="A2")
 
 
 def _release_selectors(roster=None):
@@ -162,6 +163,46 @@ def _selected_runs(root, *, roster, release_evidence):
             raise ValueError("Select one robustness campaign for each dataset and provider")
         seen.add(identity)
         yield file, body, pin, status
+
+
+def _verified_paired_runs(policy, pin, datasets, review_path, manifests, stores, evidence):
+    """Admit exactly the full-sample receipts and databases sealed by the native verifier."""
+    if file_sha256(review_path) != policy["verification_sha256"]:
+        raise ValueError("A2 within-run verification receipt checksum differs")
+    review = json.loads(review_path.read_bytes())
+    verified = review["valid"]
+    if (review["status"] != "all_measurements_verified" or review["incomplete"]
+            or not datasets or set(verified) != set(datasets)):
+        raise ValueError("A2 within-run verification does not cover the selected datasets")
+    provider = policy["provider"]
+    for dataset, seal in sorted(verified.items()):
+        receipts = (manifests / dataset / provider).glob("*.json")
+        matches = [f for f in receipts if file_sha256(f) == seal["receipt_sha256"]]
+        if len(matches) != 1:
+            raise ValueError(f"{dataset}/{provider}: missing or ambiguous verified within-run receipt")
+        file, = matches
+        store = stores / dataset / provider / file.with_suffix(".sqlite3").name
+        if file_sha256(store) != seal["sqlite_sha256"]:
+            raise ValueError(f"{dataset}/{provider}: verified within-run database checksum differs")
+        body = json.loads(file.read_bytes())
+        design, settings, archive = body["design"], body["decision_settings"], body["extraction_comparison"]
+        expected_settings = pin["settings_sha256_by_dataset"].get(dataset, pin["settings_sha256"])
+        if (body["completed"] is not True or design["purpose"] != policy["purpose"] or design["pilot"] is not True
+                or design["dataset"] != dataset or design["provider"] != provider or file.stem != digest(design)
+                or any(settings[k] != pin[k] for k in ("provider", "model", "version"))
+                or digest(settings) != design["settings"] or archive["extraction_settings"] != expected_settings
+                or len(body["sample"]) != seal["originals"] or archive["checked"] != seal["originals"]
+                or sum(c["count"] for c in body["counts"]) != seal["presentations"]
+                or archive["above_tolerance"] != seal["out_of_tolerance"]
+                or archive["max_abs_difference"] != seal["max_abs_difference"]):
+            raise ValueError(f"{dataset}/{provider}: within-run identity or measurements differ from verification")
+        status = "verified_within_run"
+        evidence.append({"dataset": dataset, "provider": provider, "file": file.name, "status": status,
+                         "settings_sha256": design["settings"], "recorded_model": settings["model"],
+                         "recorded_version": settings["version"], "selected_model": pin["model"],
+                         "selected_version": pin["version"], "store_sha256": seal["sqlite_sha256"],
+                         "verification_sha256": policy["verification_sha256"]})
+        yield file, store, body, pin, status
 
 
 def stored_results(store: Path) -> dict[int, dict[str, dict]]:
@@ -398,7 +439,8 @@ def _mode_effects(trials, links, base):
     return rows
 
 
-def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_path=None) -> dict[str, pd.DataFrame]:
+def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_path=None,
+            within_run=None) -> dict[str, pd.DataFrame]:
     """All export tables from completed campaigns (labels only for the quality scores)."""
     from src.evaluation.zero_shot import target_values
 
@@ -408,14 +450,23 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
     tables = {name: [] for name in COLLECTED}
     targets_cache = {}
     shared_designs = {}
-    for file, body, pin, release_status in _selected_runs(root, roster=roster, release_evidence=tables["release_evidence"]):
+    evidence = tables["release_evidence"]
+    runs = ((f, f.with_suffix(".sqlite3"), body, pin, status)
+            for f, body, pin, status in _selected_runs(root, roster=roster, release_evidence=evidence))
+    if within_run:
+        runs = chain(runs, _verified_paired_runs(**within_run, evidence=evidence))
+    seen = set()
+    for file, store, body, pin, release_status in runs:
         design = body["design"]
         dataset, provider = design["dataset"], design["provider"]
+        if (dataset, provider) in seen:
+            raise ValueError(f"{dataset}/{provider}: multiple selected A2 campaigns")
+        seen.add((dataset, provider))
         paired_design = (design["source"], design["sample"], design["wording"], design["config"])
         if design["config"] != digest(cfg) or shared_designs.setdefault(dataset, paired_design) != paired_design:
             raise ValueError("Selected A2 campaigns use different questions, samples or study configurations")
         base = {"dataset": dataset, "provider": provider}
-        trials = stored_results(file.with_suffix(".sqlite3"))
+        trials = stored_results(store)
         reported = set()
         for variants in trials.values():
             for trial in variants.values():
@@ -423,7 +474,7 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
                     continue
                 model, version = trial.get("reported_model"), trial.get("reported_version")
                 if ((model is not None and model != pin["model"]) or (version is not None and version != pin["version"])
-                        or (release_status in {"recorded_settings", "reviewed_replay_parity"} and
+                        or (release_status in {"recorded_settings", "reviewed_replay_parity", "verified_within_run"} and
                             (not model or (pin.get("delivery") == "self_hosted" and not version)))):
                     raise ValueError(f"{dataset}/{provider}: stored reply differs from its requested decision release")
                 if model:
@@ -438,12 +489,17 @@ def collect(root: Path, cfg: dict, *, roster=None, load_targets=None, question_p
                 or not links["mode"].isin(["per_column", "joint"]).all()
                 or links.loc[links["mode"] == "joint", "row_position"].duplicated().any()):
             raise ValueError("Incomplete or invalid source-row links for the frozen replay sample")
+        archive = body.get("extraction_comparison") or {}
         tables["sources"].append({**base, "file": file.name, "json_sha256": file_sha256(file),
                                   "design_sha256": digest(design), "requests": len(trials),
                                   "model": pin["model"], "version": pin["version"],
                                   "settings_sha256": design.get("settings"), "release_evidence": release_status,
                                   "reported_model": next(iter(reported), None),
-                                  "task": task})
+                                  "task": task, "effect_reference": "fresh_original_same_run",
+                                  "archive_checked": archive.get("checked"), "archive_exact": archive.get("exact"),
+                                  "archive_above_tolerance": archive.get("above_tolerance"),
+                                  "archive_max_difference": archive.get("max_abs_difference"),
+                                  "archive_tolerance": design.get("parity_tolerance")})
         tables["coverage"] += [{**base, **row} for row in body["counts"]]
         tables["effects"] += [{**base, "variant": variant, **item,
                                **body.get("replay_contrasts", {}).get(variant, {})}
@@ -512,7 +568,7 @@ def analysis_identity(cfg: dict, cohort=None) -> str:
 
     settings = {k: v for k, v in cfg.items() if k not in EXECUTION_FIELDS and k != "scientific_dispatch"}
     record = cohort_record(cohort)
-    return digest({"behavior": settings, "schema": SCHEMA, "cohort": record,
+    return digest({"behavior": settings, "schema": SCHEMA, "cohort": record, "reporting": load_yaml("A2/reporting"),
                    "selectors": _release_selectors(record["decision_roster"]),
                    "analysis": code_identity(["src/evaluation/robustness_export.py", "src/evaluation/robustness.py",
                                               "src/evaluation/replay_batches.py", "src/evaluation/field_presentation.py",
@@ -528,13 +584,25 @@ def read_export(target=None, *, cohort=None):
 
 
 def build(*, cohort=None):
+    from src.data.loaders import load_catalog
+    from src.data.selection import selected_entries
     from src.evaluation.benchmark_export import cohort_record
 
     study_export.require_mindwell_cpu("A2 stability")
     cfg = load_yaml("A2")
     record = cohort_record(cohort)
     root = paths.results_dir("robustness", phase="A2")
-    tables = collect(root, cfg, roster=record["decision_roster"])
+    policy = load_yaml("A2/reporting")["within_run"]
+    roster = record["decision_roster"]
+    pins = _release_selectors(roster)
+    review = None
+    if policy["provider"] in pins:
+        review = dict(policy=policy, pin=pins[policy["provider"]],
+                      datasets=[e["id"] for e in selected_entries(load_catalog(), load_yaml("B1"))],
+                      review_path=paths.manifests_dir("A2") / policy["verification"],
+                      manifests=paths.manifests_dir("A0") / "robustness_archive_audit",
+                      stores=paths.results_dir("robustness_archive_audit", phase="A0"))
+    tables = collect(root, cfg, roster=roster, within_run=review)
     if tables["sources"].empty:
         raise ValueError("No completed scientific robustness campaign matches the selected releases")
     tables.update(historical_tables())

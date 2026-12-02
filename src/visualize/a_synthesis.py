@@ -252,8 +252,7 @@ def measure_correlations(correlations: pd.DataFrame, measures: pd.DataFrame):
         "(the measures and their aggregation as in the fingerprint figure; ↑/↓ mark the better side). (a) Lower "
         "triangle, colour and cell text = ρ over the models measured on both; bold = model-bootstrap 95% interval "
         "(2,000 resamples of models with replacement) excludes 0. A number after a label is the number of models "
-        "with that measure when fewer than all (A2 lacks Strands 2B; parameter counts are verified for "
-        "only some models). (b) ρ of each measure with the quality percentile, with its model-bootstrap 95% "
+        "with that measure when coverage is partial. (b) ρ of each measure with the quality percentile, with its model-bootstrap 95% "
         "interval. The models are a selected cohort, not a sample, so ρ and intervals are descriptive."
     )
 
