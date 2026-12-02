@@ -258,6 +258,26 @@ def test_probe_selects_c_by_inner_cv_and_records_it():
     (diagnostic,) = probe.diagnostics_
     assert diagnostic["selected_C"] in label_probe.C_GRID
     assert set(diagnostic["inner_log_loss"]) == {str(c) for c in label_probe.C_GRID}
+    expected_fits = (probe.crossfit_folds + 1) * (probe.inner_folds * len(probe.c_grid) + 1)
+    assert diagnostic["convergence"]["fits"] == expected_fits
+    assert 0 < diagnostic["convergence"]["max_iterations"] <= label_probe.MAX_ITER
+
+
+@pytest.mark.parametrize("task", ["binary_classification", "multiclass_classification", "regression"])
+def test_unconverged_probe_cannot_publish_or_reuse_old_features(tmp_path, monkeypatch, task):
+    x, y, classes = _probe_data(task)
+    cache = tmp_path / "probe.sqlite3"
+    groups = [["e3", "e4", "e5"]]
+    train = x.iloc[:100]
+    kwargs = dict(view="joint", task_type=task, classes=classes, seed=2,
+                  prepared_cache=cache, embedding_artifacts=["fixture"], prepare=True)
+    args = (train.index, y.iloc[:100], groups, "joint", task, 2, ["fixture"])
+    normal = label_probe.identity(*args, classes=classes)
+    monkeypatch.setattr(label_probe, "MAX_ITER", 1)
+    assert label_probe.identity(*args, classes=classes) != normal
+    with pytest.raises(RuntimeError, match=r"failed to converge .*training rows.*limit 1"):
+        label_probe.ProbeControl(None, groups, **kwargs).fit(train, y.iloc[:100], all_rows=x)
+    assert not cache.exists()
 
 
 def test_probe_control_uses_prepared_features_and_never_fits_test_rows(tmp_path):

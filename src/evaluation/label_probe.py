@@ -34,10 +34,12 @@ import io
 import json
 import os
 import sqlite3
+import warnings
 from contextlib import closing
 
 import numpy as np
 import pandas as pd
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import KFold, StratifiedKFold
@@ -46,12 +48,13 @@ from sklearn.preprocessing import StandardScaler
 
 from src.utils.serialization import canonical_json, digest, scalar
 
-VERSION = "supervised-probe-v4"  # Each block defines regression quantiles on its own text-bearing rows.
+VERSION = "supervised-probe-v5"
 C_GRID = (0.001, 0.01, 0.1, 1.0, 10.0)
 INNER_FOLDS = 3
 CROSSFIT_FOLDS = 5
 REGRESSION_BINS = 9
-MAX_ITER = 1000  # lbfgs; the library default (100) often stops before convergence at 1,024 dims.
+MAX_ITER = 10000  # L-BFGS stops earlier when it meets the convergence criterion.
+SOLVER_TOL = 1e-4
 VIEWS = ("per_column", "joint")
 
 
@@ -87,7 +90,7 @@ def _pipeline(c, seed):
     return make_pipeline(
         SimpleImputer(strategy="mean", keep_empty_features=True),
         StandardScaler(),
-        LogisticRegression(C=c, max_iter=MAX_ITER, random_state=seed),
+        LogisticRegression(C=c, solver="lbfgs", tol=SOLVER_TOL, max_iter=MAX_ITER, random_state=seed),
     )
 
 
@@ -102,10 +105,23 @@ class _Prior:
         return np.tile(self.p, (len(x), 1))
 
 
-def _fit(x, labels, n_outputs, c, seed):
+def _fit(x, labels, n_outputs, c, seed, convergence=None):
     if len(np.unique(labels)) < 2:
         return _Prior(labels, n_outputs)
-    return _pipeline(c, seed).fit(x, labels)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", ConvergenceWarning)
+        try:
+            model = _pipeline(c, seed).fit(x, labels)
+        except ConvergenceWarning as exc:
+            raise RuntimeError(
+                f"Supervised probe failed to converge (C={c}, {len(labels)} training rows, "
+                f"{x.shape[1]} features, limit {MAX_ITER}): {exc}"
+            ) from exc
+    iterations = int(np.max(model.named_steps["logisticregression"].n_iter_))
+    if convergence is not None:
+        convergence["fits"] += 1
+        convergence["max_iterations"] = max(convergence["max_iterations"], iterations)
+    return model
 
 
 def _predict(model, x, n_outputs):
@@ -147,7 +163,7 @@ class SupervisedProbe:
             p = p[:, -1:]
         return {f"probe__{name}__p_{j:02d}": p[:, j] for j in range(p.shape[1])}
 
-    def _choose_c(self, matrix, labels, targets, stream):
+    def _choose_c(self, matrix, labels, targets, stream, convergence):
         """C with the lowest mean inner log loss on these rows; a tie keeps the stronger
         regularisation."""
         losses = {}
@@ -166,7 +182,7 @@ class SupervisedProbe:
         for c in self.c_grid:
             scores = []
             for a, t, fit_labels, validation_labels in partitions:
-                model = _fit(matrix[a], fit_labels, self.n_outputs, c, self.seed)
+                model = _fit(matrix[a], fit_labels, self.n_outputs, c, self.seed, convergence)
                 scores.append(_log_loss(validation_labels, _predict(model, matrix[t], self.n_outputs)))
             losses[c] = float(np.mean(scores))
         return min(self.c_grid, key=lambda c: (losses[c], c)), losses
@@ -181,7 +197,8 @@ class SupervisedProbe:
             targets = np.asarray(y, dtype=object)[present]
             values = np.full((len(x), self.n_outputs), np.nan)
             n = len(targets)
-            diagnostic = {"block": name, "training_rows": int(n), "fallback": None}
+            convergence = {"fits": 0, "max_iterations": 0, "iteration_limit": MAX_ITER}
+            diagnostic = {"block": name, "training_rows": int(n), "fallback": None, "convergence": convergence}
             if n < max(self.crossfit_folds, self.inner_folds) * 2:
                 model = _Prior(np.arange(self.n_outputs), self.n_outputs) if n else None
                 diagnostic["fallback"] = "uniform_label_independent" if n else "no_training_text"
@@ -195,7 +212,7 @@ class SupervisedProbe:
                 labels = encode_target(targets, self.task_type, self.classes, edges)
                 if edges is not None:
                     diagnostic["regression_bin_edges"] = edges.tolist()
-                chosen, losses = self._choose_c(matrix, labels, targets, stream)
+                chosen, losses = self._choose_c(matrix, labels, targets, stream, convergence)
                 crossfit = np.full((n, self.n_outputs), np.nan)
                 part_c = []
                 # Unstratified parts: which rows share a part never depends on a row's own label.
@@ -208,12 +225,12 @@ class SupervisedProbe:
                     if len(np.unique(part_labels)) < 2:
                         model, c = _Prior(part_labels, self.n_outputs), None
                     else:
-                        c, _ = self._choose_c(matrix[a], part_labels, targets[a], stream + 101 * (k + 1))
-                        model = _fit(matrix[a], part_labels, self.n_outputs, c, self.seed)
+                        c, _ = self._choose_c(matrix[a], part_labels, targets[a], stream + 101 * (k + 1), convergence)
+                        model = _fit(matrix[a], part_labels, self.n_outputs, c, self.seed, convergence)
                     part_c.append(c)
                     crossfit[t] = _predict(model, matrix[t], self.n_outputs)
                 values[present] = crossfit
-                self.models_.append(_fit(matrix, labels, self.n_outputs, chosen, self.seed))
+                self.models_.append(_fit(matrix, labels, self.n_outputs, chosen, self.seed, convergence))
                 diagnostic.update(selected_C=chosen, inner_log_loss={str(k): v for k, v in losses.items()},
                                   crossfit_selected_C=part_c)
             self.diagnostics_.append(diagnostic)
@@ -252,6 +269,7 @@ def identity(train_index, y, groups, view, task_type, seed, artifacts, *, classe
         "columns": groups, "view": view, "task_type": task_type, "seed": seed,
         "class_order": [scalar(label) for label in classes],
         "c_grid": list(C_GRID), "inner_folds": INNER_FOLDS, "crossfit_folds": CROSSFIT_FOLDS,
+        "solver": {"name": "lbfgs", "max_iter": MAX_ITER, "tol": SOLVER_TOL, "require_convergence": True},
         "embedding_artifacts": artifacts,
     })
 
@@ -259,7 +277,7 @@ def identity(train_index, y, groups, view, task_type, seed, artifacts, *, classe
 def cache_path(dataset_id, encoder):
     from src.utils import paths
 
-    return paths.results_dir("supervised_probe", phase="B3") / encoder / f"{dataset_id}.sqlite3"
+    return paths.results_dir("supervised_probe", phase="B3") / VERSION / encoder / f"{dataset_id}.sqlite3"
 
 
 def write(path, key, table, diagnostics):
@@ -424,15 +442,26 @@ def verify_prepared(dataset, encoder, artifact_id):
             cached = read(path, key)
             if cached is None:
                 raise ValueError(f"Missing prepared {view} supervised probe partition")
-            table, _ = cached
+            table, diagnostics = cached
             blocks = ([(f"text_{i:03d}", mask) for i, mask in enumerate(present)]
                       if view == "per_column" else [("all_text", np.any(present, axis=0))])
             names = [f"probe__{name}__p_{j:02d}" for name, _ in blocks for j in range(width)]
             if (not table.index.is_unique or set(table.index) != set(rows)
                     or list(table.columns) != names):
                 raise ValueError("Prepared probe rows or probability columns differ")
+            if [entry["block"] for entry in diagnostics] != [name for name, _ in blocks]:
+                raise ValueError("Missing or misordered prepared probe diagnostics")
             values = table.loc[rows].to_numpy(dtype=float)
             for i, (_, mask) in enumerate(blocks):
+                entry = diagnostics[i]
+                evidence = entry.get("convergence", {})
+                fits = evidence.get("fits")
+                iterations = evidence.get("max_iterations")
+                if (entry.get("training_rows") != int(mask[train].sum())
+                        or evidence.get("iteration_limit") != MAX_ITER
+                        or type(fits) is not int or fits < 0 or type(iterations) is not int
+                        or not 0 <= iterations <= MAX_ITER or (fits == 0 and iterations != 0)):
+                    raise ValueError("Invalid prepared probe convergence evidence")
                 block = values[:, i * width:(i + 1) * width]
                 if not mask[train].any():
                     # A field absent from every training row has no fitted probe.

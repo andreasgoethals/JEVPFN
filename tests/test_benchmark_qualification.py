@@ -729,12 +729,19 @@ def test_both_prepared_probe_layouts_are_read_for_the_exact_five_folds(isolated_
                                   for name,mask in blocks}, index=rows)
             key = probe.identity(rows[train], data.frame[data.metadata.target].iloc[train], groups,
                                  view, data.metadata.task_type, seed, ["asset"], classes=data.metadata.classes)
-            probe.write(path, key, table, [])
+            diagnostics = [dict(block=name, training_rows=int(mask[train].sum()),
+                                convergence=dict(fits=1, max_iterations=12, iteration_limit=probe.MAX_ITER))
+                           for name, mask in blocks]
+            probe.write(path, key, table, diagnostics)
             keys.append(key)
     assert probe.verify_prepared(data, encoder, "asset") == keys
     with sqlite3.connect(path) as conn:
         conn.execute("DELETE FROM features WHERE key=?", (keys[-1],))
     with pytest.raises(ValueError, match="Missing prepared"):
+        probe.verify_prepared(data, encoder, "asset")
+    diagnostics[0]["convergence"]["max_iterations"] = probe.MAX_ITER + 1
+    probe.write(path, keys[-1], table, diagnostics)
+    with pytest.raises(ValueError, match="convergence evidence"):
         probe.verify_prepared(data, encoder, "asset")
 
 
