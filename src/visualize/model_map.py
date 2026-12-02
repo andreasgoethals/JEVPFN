@@ -144,7 +144,7 @@ def decision_model_map(table):
         f"model), ring = Strands 2B; panels a–e plot {quality} against: (a) the median over datasets of the mean "
         "top probability on joint requests (A1); (b) the median share of distinct joint-request inputs whose top "
         "answer equals the leave-one-out consensus (A1); (c) the equal-dataset mean excess total variation (TV) of "
-        "the three rewordings over unchanged replays on joint requests (A2; Strands not measured); (d) the "
+        "the three rewordings over unchanged replays on joint requests (A2); (d) the "
         "equal-dataset mean Spearman correlation between the model's and the frozen encoders' pairwise distances "
         "(A3, averaged over three encoders); (e) the verified parameter count (models without a verified count "
         "omitted). (f) Mean top probability against the median top-label expected calibration error (ECE, ten "
