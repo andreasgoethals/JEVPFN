@@ -1,15 +1,15 @@
 """Shared statistics for the Group B moderator analyses and B5 pooling.
 
-* ``benjamini_hochberg``: step-up FDR q-values (NaN p-values are not counted); B4 applies it
-  within the primary and the exploratory moderator families (`config/B/B4.yaml`).
+* ``benjamini_hochberg``: step-up FDR q-values (NaN p-values are not counted); B6 applies it
+  within the primary and the exploratory moderator families (`config/B/B6.yaml`).
 * ``permutation_p``: two-sided permutation p-value of Spearman rho.
 * ``dersimonian_laird``: random-effects pooling, used by `data_efficiency` over training-size
   draws, whose variance comes from independent draws.
 
-The earlier B4 plan helpers (primary-moderator tests, partial Spearman and a
+The earlier B6 plan helpers (primary-moderator tests, partial Spearman and a
 DerSimonian-Laird meta-analysis over datasets with five-fold variances) were removed on
 3 December 2026. They read the retired `aggregate` gain schema and were never wired into the
-B4 export; outer folds share training rows, so fold variances understate within-dataset
+B6 export; outer folds share training rows, so fold variances understate within-dataset
 variance and the dataset-level random-effects weights and intervals would be too narrow.
 """
 

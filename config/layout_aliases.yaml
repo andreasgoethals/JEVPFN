@@ -221,3 +221,257 @@ rekey:
     store: B/B3/results/tar/<dataset>/fold_<k>/manifest.json
     source: src/evaluation/tar.py
     old_sha256_lf: 1a475b38836a6446beeba8f27065b69618b605b6e516e92749e848a91a279911
+
+# ---------------------------------------------------------------------------
+# Version 5 (03-12-2026, DecisionLift layout). Appended below the unchanged v4 entries.
+# Translation order for a path recorded under the old root: the v1-v3 prefixes above take it
+# to v4, then this block takes v4 to v5 (`src.utils.structure.translate_output`).
+# ---------------------------------------------------------------------------
+v5:
+  version: 5
+  created: 03-12-2026
+  # The output root was output_JEVPFN (layouts v1-v4); `archive/` stays beside it.
+  output_root: {from: output_JEVPFN, to: output}
+  # Group B experiments 4 and 6 swapped numbers: B4 raw-text systems (was B6), B6 when and
+  # why decision features help (was B4). A swap, so paths translate once, never chained.
+  phases: {B4: B6, B6: B4}
+  output_prefixes:
+    B/B4: B/B6
+    B/B6: B/B4
+    figures/B/B4: figures/B/B6
+    figures/B/B6: figures/B/B4
+  # File-name tokens inside the swapped folders (export ZIPs, figure PDFs).
+  file_tokens: {b4_: b6_, b6_: b4_}
+  config_files:
+    config/B/B4.yaml: config/B/B6.yaml
+    config/B/B6.yaml: config/B/B4.yaml
+  config_keys:
+    B4: B6
+    B6: B4
+    B4/text_column_refits: B6/text_column_refits
+  notebooks:
+    B/B4: B/B6
+    B/B6: B/B4
+  learner_applications:
+    B4_when_text_helps: B6_when_text_helps
+    B6_native_text_systems: B4_native_text_systems
+  # A2 study keys; `identity_key` in config/A/A2.yaml keeps the old key in identities.
+  a2_studies:
+    B1_replay: replay
+    B2_wording: wording
+    B3_field_order: field_order
+    B4_option_order: option_order
+  # Python modules (commands recorded in receipts: `python -m <old>` -> `python -m <new>`).
+  packages:
+    src.cluster: src.platform
+    src.visualize: src.reporting
+  commands:
+    src.evaluation.results: src.stages.paired_summary
+  directories:
+    src/evaluation/vendor: src/models/encoders/vendor
+    src/jev/upstream: src/models/decision/runtimes/upstream
+    src/data/upstream: src/benchmark/data/upstream
+  modules:
+    src.cluster.accept_features: src.platform.accept_features
+    src.cluster.benchmark_jobs: src.platform.benchmark_jobs
+    src.cluster.benchmark_sizing: src.benchmark.utility.benchmark_sizing
+    src.cluster.build_network: src.platform.build_network
+    src.cluster.cancel_h100: src.platform.cancel_h100
+    src.cluster.closed_publication: src.platform.closed_publication
+    src.cluster.compute_ledger: src.platform.compute_ledger
+    src.cluster.container_templates: src.platform.container_templates
+    src.cluster.containers: src.platform.containers
+    src.cluster.control_runtime: src.platform.control_runtime
+    src.cluster.diagnostics: src.platform.diagnostics
+    src.cluster.embedding_contracts: src.platform.embedding_contracts
+    src.cluster.evidence: src.platform.evidence
+    src.cluster.experiment_zero: src.platform.experiment_zero
+    src.cluster.feature_admission: src.platform.feature_admission
+    src.cluster.feature_campaign: src.platform.feature_campaign
+    src.cluster.freeze: src.platform.freeze
+    src.cluster.fresh_start: src.platform.fresh_start
+    src.cluster.gpu_contracts: src.platform.gpu_contracts
+    src.cluster.input_transfer: src.platform.input_transfer
+    src.cluster.job_graph: src.platform.job_graph
+    src.cluster.maintenance: src.platform.maintenance
+    src.cluster.monitor: src.platform.monitor
+    src.cluster.native_qualification: src.platform.native_qualification
+    src.cluster.predictor_assets: src.platform.predictor_assets
+    src.cluster.predictor_contracts: src.benchmark.utility.predictor_contracts
+    src.cluster.preflight: src.platform.preflight
+    src.cluster.project_migration: src.platform.project_migration
+    src.cluster.release_recovery: src.platform.release_recovery
+    src.cluster.runtime_cache: src.platform.runtime_cache
+    src.cluster.runtime_profiles: src.platform.runtime_profiles
+    src.cluster.runtime_setup: src.platform.runtime_setup
+    src.cluster.scheduling: src.platform.scheduling
+    src.cluster.scratch_capacity: src.platform.scratch_capacity
+    src.cluster.scratch_stage: src.platform.scratch_stage
+    src.cluster.semantic_contracts: src.benchmark.extraction.semantic_contracts
+    src.cluster.setup: src.platform.setup
+    src.cluster.setup_extractors: src.platform.setup_extractors
+    src.cluster.setup_recovery: src.platform.setup_recovery
+    src.cluster.storage_config: src.platform.storage_config
+    src.cluster.storage_contracts: src.platform.storage_contracts
+    src.cluster.storage_migration: src.platform.storage_migration
+    src.cluster.token_audit: src.benchmark.extraction.token_audit
+    src.cluster.token_preparation: src.benchmark.extraction.token_preparation
+    src.cluster.token_shards: src.benchmark.extraction.token_shards
+    src.cluster.transfer: src.platform.transfer
+    src.cluster.workspace_graph: src.platform.workspace_graph
+    src.data.audit: src.benchmark.data.audit
+    src.data.loaders: src.benchmark.data.loaders
+    src.data.long_text: src.benchmark.data.long_text
+    src.data.metadata: src.benchmark.data.metadata
+    src.data.official_types: src.benchmark.data.official_types
+    src.data.prepare: src.benchmark.data.prepare
+    src.data.selection: src.benchmark.data.selection
+    src.data.text_embeddings: src.benchmark.extraction.text_embeddings
+    src.data.text_reuse: src.benchmark.data.text_reuse
+    src.evaluation.a_synthesis: src.A.a_synthesis
+    src.evaluation.acceptance: src.benchmark.utility.acceptance
+    src.evaluation.ag_mm: src.models.predictors.ag_mm_backend
+    src.evaluation.aggregate: src.benchmark.utility.aggregate
+    src.evaluation.attribution: src.benchmark.utility.attribution
+    src.evaluation.benchmark_export: src.stages.group_b_export
+    src.evaluation.campaign: src.benchmark.utility.campaign
+    src.evaluation.checkpoint_paths: src.models.predictors.checkpoint_paths
+    src.evaluation.comparison_report: src.A.comparison_report
+    src.evaluation.comparison_shards: src.A.comparison_shards
+    src.evaluation.complementarity: src.benchmark.utility.complementarity
+    src.evaluation.data_efficiency: src.benchmark.utility.data_efficiency
+    src.evaluation.decision_comparison: src.benchmark.behaviour.decision_comparison
+    src.evaluation.decision_diagnostics: src.benchmark.behaviour.decision_diagnostics
+    src.evaluation.design: src.benchmark.utility.design
+    src.evaluation.diagnostic_reports: src.benchmark.behaviour.diagnostic_reports
+    src.evaluation.embedding_control: src.benchmark.utility.embedding_control
+    src.evaluation.endpoints: src.benchmark.utility.endpoints
+    src.evaluation.features: src.benchmark.utility.features
+    src.evaluation.field_presentation: src.benchmark.behaviour.field_presentation
+    src.evaluation.field_types: src.benchmark.data.field_types
+    src.evaluation.fold_wins: src.B.fold_wins
+    src.evaluation.geometry: src.benchmark.behaviour.geometry
+    src.evaluation.geometry_export: src.A.geometry_export
+    src.evaluation.geometry_study: src.benchmark.behaviour.geometry_study
+    src.evaluation.group_a: src.A.group_a
+    src.evaluation.group_b: src.benchmark.utility.gains
+    src.evaluation.group_b_views: src.B.group_b_views
+    src.evaluation.hosted_robustness: src.benchmark.behaviour.hosted_robustness
+    src.evaluation.inference: src.benchmark.utility.inference
+    src.evaluation.jev_provenance: src.benchmark.behaviour.jev_provenance
+    src.evaluation.label_probe: src.benchmark.utility.label_probe
+    src.evaluation.learner_scores: src.stages.learner_scores
+    src.evaluation.limix_preprocessing: src.models.predictors.limix_preprocessing
+    src.evaluation.meaning_swap: src.benchmark.behaviour.meaning_swap
+    src.evaluation.metrics: src.benchmark.utility.metrics
+    src.evaluation.model_properties: src.benchmark.behaviour.model_properties
+    src.evaluation.models: src.benchmark.utility.predictors
+    src.evaluation.moderator_statistics: src.benchmark.utility.moderator_statistics
+    src.evaluation.moderators: src.stages.moderators
+    src.evaluation.notebook_evidence: src.stages.notebook_evidence
+    src.evaluation.notebook_study: src.stages.notebook_study
+    src.evaluation.pca_cache: src.benchmark.utility.pca_cache
+    src.evaluation.pca_variance: src.benchmark.utility.pca_variance
+    src.evaluation.portable_features: src.benchmark.stores.portable_features
+    src.evaluation.prepare_pca: src.benchmark.utility.prepare_pca
+    src.evaluation.protocol: src.benchmark.utility.protocol
+    src.evaluation.qualification: src.benchmark.utility.qualification
+    src.evaluation.records: src.benchmark.utility.records
+    src.evaluation.replay_batches: src.benchmark.behaviour.replay_batches
+    src.evaluation.replay_evidence: src.benchmark.behaviour.replay_evidence
+    src.evaluation.representation_views: src.B.representation_views
+    src.evaluation.research_questions: src.benchmark.utility.research_questions
+    src.evaluation.response_bias: src.A.response_bias
+    src.evaluation.results: src.benchmark.utility.results
+    src.evaluation.robustness: src.benchmark.behaviour.robustness
+    src.evaluation.robustness_export: src.A.robustness_export
+    src.evaluation.row_benefit: src.benchmark.utility.row_benefit
+    src.evaluation.store: src.benchmark.utility.predictions
+    src.evaluation.study_audit: src.stages.study_audit
+    src.evaluation.study_export: src.benchmark.utility.study_export
+    src.evaluation.study_reports: src.A.study_reports
+    src.evaluation.synthesis_overview: src.stages.synthesis_overview
+    src.evaluation.tabstar_assets: src.models.predictors.tabstar_assets
+    src.evaluation.tar: src.models.encoders.tar
+    src.evaluation.text_overlap: src.benchmark.utility.text_overlap
+    src.evaluation.widths: src.benchmark.utility.widths
+    src.evaluation.zero_shot: src.A.zero_shot
+    src.jev.alternatives: src.benchmark.extraction.alternatives
+    src.jev.arena_decisions: src.models.decision.runtimes.arena
+    src.jev.auth: src.benchmark.extraction.auth
+    src.jev.cache: src.benchmark.stores.cache
+    src.jev.catalog: src.benchmark.catalog
+    src.jev.catalog_inspection: src.reporting.catalog_inspection
+    src.jev.checkpoint_hashes: src.benchmark.extraction.checkpoint_hashes
+    src.jev.checkpoints: src.benchmark.extraction.checkpoints
+    src.jev.context: src.benchmark.questions.context
+    src.jev.cost: src.benchmark.questions.cost
+    src.jev.design: src.benchmark.questions.design
+    src.jev.dimensions: src.benchmark.data.dimensions
+    src.jev.extended_runtimes: src.models.decision.runtimes.extended
+    src.jev.extraction: src.benchmark.extraction.extraction
+    src.jev.feasibility: src.benchmark.questions.feasibility
+    src.jev.feature_retirement: src.benchmark.stores.feature_retirement
+    src.jev.features: src.benchmark.stores.features
+    src.jev.frontier_decisions: src.models.decision.runtimes.frontier
+    src.jev.glide: src.models.decision.runtimes.glide
+    src.jev.hosted: src.benchmark.extraction.hosted
+    src.jev.identity: src.benchmark.questions.identity
+    src.jev.inputs: src.benchmark.stores.inputs
+    src.jev.inspection: src.reporting.inspection
+    src.jev.liquid_hosted: src.models.decision.runtimes.liquid_hosted
+    src.jev.liquid_lfm3: src.models.decision.runtimes.liquid_lfm3
+    src.jev.merge: src.benchmark.stores.merge
+    src.jev.open_runtimes: src.models.decision.runtimes.open
+    src.jev.pilot: src.benchmark.extraction.pilot
+    src.jev.prefix_pilot: src.benchmark.extraction.prefix_pilot
+    src.jev.preparation: src.benchmark.questions.preparation
+    src.jev.presentation: src.reporting.presentation
+    src.jev.provider: src.benchmark.questions.provider
+    src.jev.question_audit: src.benchmark.questions.question_audit
+    src.jev.question_bank: src.benchmark.questions.question_bank
+    src.jev.recovery: src.benchmark.extraction.recovery
+    src.jev.registry: src.models.decision.runtimes.registry
+    src.jev.requests: src.benchmark.questions.requests
+    src.jev.review: src.benchmark.extraction.review
+    src.jev.self_hosted: src.benchmark.extraction.self_hosted
+    src.jev.semantics: src.benchmark.data.semantics
+    src.jev.setup_pilot: src.benchmark.extraction.setup_pilot
+    src.jev.smoke: src.benchmark.extraction.smoke
+    src.jev.spending: src.benchmark.extraction.spending
+    src.jev.templates: src.benchmark.questions.templates
+    src.utils.clean_run: src.platform.clean_run
+    src.utils.execute_notebook: src.reporting.execute_notebook
+    src.utils.layout_migration: src.platform.layout_migration
+    src.utils.legacy_identity: src.stages.legacy_identity
+    src.utils.notebook_display: src.reporting.notebook_display
+    src.utils.notebook_report: src.reporting.notebook_report
+    src.utils.output_cleanup: src.platform.output_cleanup
+    src.utils.paper_figures: src.reporting.paper_figures
+    src.utils.run_notebooks: src.reporting.run_notebooks
+    src.visualize.a_synthesis: src.reporting.a_synthesis
+    src.visualize.audit: src.reporting.audit
+    src.visualize.build_review: src.reporting.build_review
+    src.visualize.critical_difference: src.reporting.critical_difference
+    src.visualize.decision_comparison: src.reporting.decision_comparison
+    src.visualize.decision_diagnostics: src.reporting.decision_diagnostics
+    src.visualize.exploration: src.reporting.exploration
+    src.visualize.feature_design: src.reporting.feature_design
+    src.visualize.figures: src.reporting.figures
+    src.visualize.geometry: src.reporting.geometry
+    src.visualize.group_b: src.reporting.group_b
+    src.visualize.group_b_synthesis: src.reporting.group_b_synthesis
+    src.visualize.layout: src.reporting.layout
+    src.visualize.long_text: src.reporting.long_text
+    src.visualize.model_map: src.reporting.model_map
+    src.visualize.outputs: src.reporting.outputs
+    src.visualize.overview: src.reporting.overview
+    src.visualize.paired: src.reporting.paired
+    src.visualize.replay_parity: src.reporting.replay_parity
+    src.visualize.representation_views: src.reporting.representation_views
+    src.visualize.research: src.reporting.research
+    src.visualize.stability: src.reporting.stability
+    src.visualize.study: src.reporting.study
+    src.visualize.style: src.reporting.style
+    src.visualize.when_text_helps: src.reporting.when_text_helps
+    src.visualize.zero_shot: src.reporting.zero_shot

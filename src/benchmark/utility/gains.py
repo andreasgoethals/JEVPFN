@@ -8,7 +8,7 @@ per dataset the five-fold mean gives the raw gain and its share of the baseline'
 bootstrap interval over datasets, and win/tie/loss counts use a fixed tie band. Headline
 metrics are fixed (binary ROC-AUC, multiclass macro one-vs-rest ROC-AUC, regression R2).
 
-B4 relates configured gain contrasts (decision features over the baseline, beyond frozen
+B6 relates configured gain contrasts (decision features over the baseline, beyond frozen
 embeddings, beyond TAR, and the frozen and TAR gains) to label-free dataset properties
 (including decision redundancy and A1 cross-model agreement) with declared primary moderators
 and dataset-cluster bootstrap intervals; relates decision models and dataset x model cells to
@@ -403,7 +403,7 @@ def summarize_normalized(per_dataset: pd.DataFrame, *, keys=("model_id", "repres
     return pd.DataFrame(rows, columns=columns)
 
 
-# ---------------------------------------------------------------------- B4: text columns
+# ---------------------------------------------------------------------- B6: text columns
 
 
 def text_column_importance(head: pd.DataFrame) -> pd.DataFrame:
@@ -430,7 +430,7 @@ def text_column_importance(head: pd.DataFrame) -> pd.DataFrame:
     return out[out.folds.eq(5) & out.finite.eq(5)].drop(columns="finite").reset_index(drop=True)
 
 
-# ------------------------------------------------------------- B4: associations, models
+# ------------------------------------------------------------- B6: associations, models
 
 
 def _cluster_means(matrix, weights):
@@ -848,7 +848,7 @@ def dataset_model_associations(gains: pd.DataFrame, dataset_diagnostics: pd.Data
     return out
 
 
-# ------------------------------------------------------------------ B4: predict in advance
+# ------------------------------------------------------------------ B6: predict in advance
 
 
 def _ridge_fit_predict(x_train, y_train, x_test, alpha):
@@ -1011,7 +1011,7 @@ def lodo_input_sets(outcome: pd.DataFrame, properties: pd.DataFrame, *, input_se
     return (pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=columns)), pd.DataFrame(summary)
 
 
-# ------------------------------------------------------------------ B4: redundancy
+# ------------------------------------------------------------------ B6: redundancy
 
 
 def pilot_rows(n_rows: int, *, dataset_id: str, size: int = 200, seed: int = SEED) -> np.ndarray:

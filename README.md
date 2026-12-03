@@ -13,7 +13,7 @@ Use the [study registry](config/structure.yaml) to find each experiment's config
 | Research question | Experiments |
 |---|---|
 | **A. What do the probabilities capture?** | [A1](notebooks/A/A1.ipynb) compares model outputs on identical text. [A2](notebooks/A/A2.ipynb) changes wording, field order or answer order one at a time, with unchanged replays as controls. [A3](notebooks/A/A3.ipynb) tests whether nearby texts in a frozen embedding also receive similar decisions. |
-| **B. When do decision features improve prediction?** | Seven fixed predictors compare [decision features](notebooks/B/B1.ipynb), [frozen embeddings and combined inputs](notebooks/B/B2.ipynb) and [supervised text representations](notebooks/B/B3.ipynb). [B4](notebooks/B/B4.ipynb) examines where gains occur. [B5](notebooks/B/B5.ipynb) varies the amount of labelled training data. [B6](notebooks/B/B6.ipynb) compares three native-text systems. |
+| **B. When do decision features improve prediction?** | Seven fixed predictors compare [decision features](notebooks/B/B1.ipynb), [frozen embeddings and combined inputs](notebooks/B/B2.ipynb) and [supervised text representations](notebooks/B/B3.ipynb). [B4](notebooks/B/B4.ipynb) compares three native-text systems. [B5](notebooks/B/B5.ipynb) varies the amount of labelled training data. [B6](notebooks/B/B6.ipynb) examines when and why gains occur. |
 
 The former Group C (Strands hidden states and adaptation) lives in the separate DecisionSubtext repository.
 

@@ -83,7 +83,7 @@ def test_alias_map_is_checksummed_in_the_registry(tmp_path):
     ("B1", "B/B1.yaml", None),
     ("B1/models", "B/B1.yaml", "models"),
     ("B1/protocol", "B/B1.yaml", "protocol"),
-    ("B4/text_column_refits", "B/B4.yaml", "text_column_refits"),
+    ("B6/text_column_refits", "B/B6.yaml", "text_column_refits"),
     ("A2", "A/A2.yaml", None),
     ("0/debug", "general/0/debug.yaml", None),
     ("feature_creation/extractors", "general/2_feature_creation/extractors.yaml", None),
@@ -103,7 +103,7 @@ def test_sections_and_inheritance_load_the_previous_dictionaries():
     assert load_yaml("B1")["model_catalog"] == "B1/models"
     assert load_yaml("B2")["random_seed"] == load_yaml("B1/protocol")["random_seed"]
     assert load_yaml("B3")["encoders"] == ["e5_small_v2_tar"]
-    assert load_yaml("B4/text_column_refits")["phase"] == "B4"
+    assert load_yaml("B6/text_column_refits")["phase"] == "B6"
     with pytest.raises(ValueError, match="section"):
         load_yaml("B1/unknown")
     assert paths.config_file("A2_question_versions.csv").is_file()
@@ -142,7 +142,7 @@ def test_figure_groups_follow_notebooks():
     assert structure.figure_group("B3") == "B/B3"
     assert structure.figure_group("general/0") == "general/0"
     assert structure.figure_folder("B/B2") == "B/B2"
-    assert paths.figures_dir("B/B4").parts[-3:] == ("figures", "B", "B4")
+    assert paths.figures_dir("B/B6").parts[-3:] == ("figures", "B", "B6")
 
 
 @pytest.mark.parametrize("old, new", [
@@ -153,7 +153,7 @@ def test_figure_groups_follow_notebooks():
     ("rq2/4. experiment_1/results/cv_folds/a.json", "B/B1/results/cv_folds/a.json"),
     ("rq2/5. experiment_2/results/pca/e5/D.sqlite3", "B/B2/results/pca/e5/D.sqlite3"),
     ("6. experiment_3/results/tar/D/fold_0/manifest.json", "B/B3/results/tar/D/fold_0/manifest.json"),
-    ("7. experiment_4/logs/x.log", "B/B6/logs/x.log"),
+    ("7. experiment_4/logs/x.log", "B/B4/logs/x.log"),
     ("rq1/results/outputs/comparison.zip", "A/A1/results/outputs/comparison.zip"),
     ("rq1/results/geometry_pilots/p/D.json", "A/A0/results/geometry_pilots/p/D.json"),
     ("rq1/results/geometry/D.json", "A/A3/results/geometry/D.json"),
@@ -176,8 +176,8 @@ def test_figure_groups_follow_notebooks():
     ("B/exp04_decision_features/manifests/reports.json", "B/B1/manifests/reports.json"),
     ("B/exp05_frozen_embeddings/results/pca/e5/D.sqlite3", "B/B2/results/pca/e5/D.sqlite3"),
     ("B/exp06_tar/results/supervised_probe/e5/D.sqlite3", "B/B3/results/supervised_probe/e5/D.sqlite3"),
-    ("B/exp07_native_text/results/x", "B/B6/results/x"),
-    ("B/exp08_when_text_helps/results/x", "B/B4/results/x"),
+    ("B/exp07_native_text/results/x", "B/B4/results/x"),
+    ("B/exp08_when_text_helps/results/x", "B/B6/results/x"),
     ("B/exp09_data_efficiency/results/x", "B/B5/results/x"),
     ("C/exp10_representations/results/x", "C/C1/results/x"),
     ("C/exp11_adaptation/results/x", "C/C2/results/x"),
@@ -394,3 +394,40 @@ def test_slurm_scripts_use_registry_folders_only():
         text = script.read_text(encoding="utf-8")
         for folder in re.findall(r"output_JEVPFN/([^\"\s]+?)/logs/", text):
             assert folder in FOLDERS, (script.name, folder)
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("B/B4/results/group_b/b4_when_text_helps.all-0123.zip", "B/B6/results/group_b/b6_when_text_helps.all-0123.zip"),
+    ("B/B6/results/group_b/b6_native_text.all-0123.zip", "B/B4/results/group_b/b4_native_text.all-0123.zip"),
+    ("figures/B/B4/03_b4_headroom_and_properties.pdf", "figures/B/B6/03_b6_headroom_and_properties.pdf"),
+    ("B/B4/logs/run.log", "B/B6/logs/run.log"),
+    ("B/B5/results/x", "B/B5/results/x"),
+    ("rq2/results/x", "B/B6/results/x"),
+])
+def test_v4_paths_translate_once_through_the_v5_swap(old, new):
+    assert structure.translate_output(PurePosixPath(old)) == PurePosixPath(new)
+    # Relative to the v5 root, a current path is itself and an old one is unknown.
+    assert structure.translate_output(PurePosixPath(new), legacy=False) == PurePosixPath(new)
+
+
+def test_v5_phase_and_root_aliases():
+    v5 = structure.aliases()["v5"]
+    assert v5["output_root"] == {"from": "output_JEVPFN", "to": "output"}
+    assert structure.renamed_phase("B4") == "B6" and structure.renamed_phase("B6") == "B4"
+    assert structure.renamed_phase("rq2") == "B6" and structure.renamed_phase("experiment_4") == "B4"
+    assert structure.renamed_phase("B1") == "B1"
+    assert v5["a2_studies"]["B1_replay"] == "replay"
+
+
+def test_recorded_legacy_paths_resolve_in_the_v5_root_or_the_unmigrated_one(tmp_path):
+    legacy = tmp_path / "output_JEVPFN" / "B" / "B4" / "results" / "b4_when_text_helps.zip"
+    assert structure.recorded_output_path(legacy) == legacy  # Nothing exists yet.
+    unmigrated = legacy
+    unmigrated.parent.mkdir(parents=True)
+    unmigrated.write_bytes(b"v4")
+    assert structure.recorded_output_path(legacy) == legacy
+    migrated = tmp_path / "output" / "B" / "B6" / "results" / "b6_when_text_helps.zip"
+    migrated.parent.mkdir(parents=True)
+    migrated.write_bytes(b"v5")
+    unmigrated.unlink()
+    assert structure.recorded_output_path(legacy) == migrated

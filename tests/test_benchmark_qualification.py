@@ -150,7 +150,7 @@ def test_real_profile_plan_covers_inner_oof_for_each_applicable_recipe():
     def needs_inner_oof(arm):
         return arm["dataset_id"].startswith("BIN_") and arm["phase"] != "B3"
 
-    # B3 refits and B4 samples are covered by the profiles of the full-size pipelines.
+    # B3 refits and B5 samples are covered by the profiles of the full-size pipelines.
     arms = [a for a in benchmark_plan() if a["phase"] in q.PROFILED_PHASES]
     expected = {group(a) for a in arms if needs_inner_oof(a) and a["width_status"] != "unsupported_width"}
     actual = {group(a) for a in q.profile_plan(arms) if needs_inner_oof(a)}
@@ -584,11 +584,11 @@ def test_later_phase_coverage():
     core = q.profile_plan(arms)
     probes = {(a["encoder"], a.get("probe_view")) for a in core if a["phase"] == "B3" and a.get("probe_view")}
     assert len(probes) == 6 and all(view in {"per_column", "joint"} for _, view in probes)
-    b4 = [a for a in core if a["phase"] == "B5"]
-    assert {a["training_size"] for a in b4} == {128, 16384}
-    assert {q.profile_fold_number(a) for a in b4} == {0, 1}
-    assert {a["model"] for a in b4} == set(MAIN_MODELS)
-    second = [a for a in b4 if a["draw"] == 1]
+    b5 = [a for a in core if a["phase"] == "B5"]
+    assert {a["training_size"] for a in b5} == {128, 16384}
+    assert {q.profile_fold_number(a) for a in b5} == {0, 1}
+    assert {a["model"] for a in b5} == set(MAIN_MODELS)
+    second = [a for a in b5 if a["draw"] == 1]
     assert {a["feature_set"] for a in second} == {
         "non_text", "non_text_plus_both", "non_text_plus_frozen_e5", "non_text_plus_supervised_probe",
     }
@@ -596,7 +596,7 @@ def test_later_phase_coverage():
         "e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b",
     }
     assert all(a["model"] == "linear" and a["training_size"] == 128 for a in second)
-    fields = [a for a in core if a["phase"] == "B4" and a["model"] == "linear"]
+    fields = [a for a in core if a["phase"] == "B6" and a["model"] == "linear"]
     assert any(
         {0, 1} <= {a["dropped_text_column"] for a in fields
                    if (a["dataset_id"], a["provider"]) == (witness["dataset_id"], witness["provider"])}
@@ -659,7 +659,7 @@ def test_interrupted_fixture_resumes_and_its_durable_predictions_reproduce(isola
         pc.verify_published_fixtures(report)
 
 
-def test_real_b4_profile_binds_sample_size_parent_and_whole_test_fold(isolated_output, monkeypatch):
+def test_real_b6_profile_binds_sample_size_parent_and_whole_test_fold(isolated_output, monkeypatch):
     import json
 
     from sklearn.dummy import DummyClassifier

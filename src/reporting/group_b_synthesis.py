@@ -1,7 +1,7 @@
 """B synthesis figures (B/B_synthesis): every Group B experiment combined on its declared estimands.
 
 Inputs come from `group_b_views` (ladder summaries, per-dataset gains, win/tie/loss counts, arm
-ranks, B4 properties, B5 curves, compute costs). Each function yields ``(figure, name, caption)``
+ranks, B6 properties, B5 curves, compute costs). Each function yields ``(figure, name, caption)``
 and nothing for an empty table, so the notebook shows a waiting state instead of an empty axes.
 
 Fixed encodings (shared with the experiment notebooks): colour = representation (decision view,
@@ -398,7 +398,7 @@ def win_rate_matrix(pairwise, *, name, what):
         "(dataset-cluster bootstrap) are in the printed table.")
 
 
-# --------------------------------------------------------- B4 and B5 summaries, compute
+# --------------------------------------------------------- B6 and B5 summaries, compute
 
 
 PROPERTY_SHORT = {"log10_n_rows": "log10 rows", "n_text_fields": "text columns",
@@ -411,7 +411,7 @@ PROPERTY_SHORT = {"log10_n_rows": "log10 rows", "n_text_fields": "text columns",
 
 
 def where_text_helps(shares, associations, *, name, what, representation="decision/both/median"):
-    """B4 summary: (a) Spearman rho of each label-free property with the headroom share gained,
+    """B6 summary: (a) Spearman rho of each label-free property with the headroom share gained,
     over predictors; (b, c) the two prespecified rule inputs against the gain, per dataset."""
     if shares is None or shares.empty:
         return
@@ -477,10 +477,10 @@ def where_text_helps(shares, associations, *, name, what, representation="decisi
                            label="q > 0.10")]
     fig.legend(handles=handles, loc="outside lower center", ncol=5, frameon=False, fontsize=7)
     yield fig, name, (
-        f"{what} (B4, exploratory): (a) Spearman correlation across datasets between each label-free "
+        f"{what} (B6, exploratory): (a) Spearman correlation across datasets between each label-free "
         "dataset property and the share of the no-text headroom gained by the median decision model's "
         "both-view features, one estimate per predictor (dot: median over the seven predictors; line: "
-        "their range; filled when any predictor's Benjamini–Hochberg q ≤ 0.10 over the B4 property grid; "
+        "their range; filled when any predictor's Benjamini–Hochberg q ≤ 0.10 over the B6 property grid; "
         "blue negative, red positive). (b, c) Per dataset, the same gain (median over predictors; line: "
         "their range) against the two prespecified inputs of the leave-one-dataset-out rule: median text "
         "length and decision redundancy (how well non-text columns predict the decision output); marker "

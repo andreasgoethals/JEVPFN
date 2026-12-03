@@ -11,7 +11,7 @@ from src.utils.config import identity_view, load_yaml
 from src.utils.provenance import frozen_sources, source_hash, versions
 from src.utils.serialization import digest
 
-GROUP_B_CONFIGS = ("B4/text_column_refits", "B5")
+GROUP_B_CONFIGS = ("B6/text_column_refits", "B5")
 PROVIDER_FIELDS = frozenset({"candidate_extractors", "initial_decision_providers", "decision_extensions",
                              "feature_selectors", "dataset_feature_artifacts"})
 EXECUTION_FIELDS = frozenset({"enabled", "prepare_enabled", "training_enabled", "pilot_enabled",
@@ -28,7 +28,7 @@ def evaluation_identity():
     main = load_yaml("B1")
     catalog = load_yaml("B1/models")["models"]
     phases = {"B1": main}
-    for phase in ("B2", "B3", "B6"):
+    for phase in ("B2", "B3", "B4"):
         phases[phase] = load_yaml(phase)
     feature_fields = (
         "random_seed",
@@ -65,8 +65,8 @@ def evaluation_identity():
         },
         "tar": {k: v for k, v in load_yaml("B3").items()
                 if k not in EXECUTION_FIELDS | PROVIDER_FIELDS},
-        "native_models": load_yaml("B6")["candidate_models"],
-        # B4/B5 scientific settings; execution switches and status labels stay outside,
+        "native_models": load_yaml("B4")["candidate_models"],
+        # B6/B5 scientific settings; execution switches and status labels stay outside,
         # as for the other phases.
         "group_b": {
             name: {k: v for k, v in load_yaml(name).items() if k not in EXECUTION_FIELDS | PROVIDER_FIELDS}
@@ -86,7 +86,7 @@ def decision_input_identity(providers):
 
     scoped = {}
     for phase in ("B1", "B2", "B3",
-                  "B6", *GROUP_B_CONFIGS):
+                  "B4", *GROUP_B_CONFIGS):
         config = load_yaml(phase)
         selectors = config.get("feature_selectors", {})
         pins = config.get("dataset_feature_artifacts", {})

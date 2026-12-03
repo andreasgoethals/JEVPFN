@@ -5,7 +5,7 @@ a value that the local sources (extractors config, dm-library summaries, pinned 
 configs) do not state is ``null`` with ``verified: false`` and is never guessed.
 
 The table is an interpretation aid: it explains *who* the decision models are when their
-outputs or downstream gains differ (A1, B4). It never selects providers, features or
+outputs or downstream gains differ (A1, B6). It never selects providers, features or
 predictors, and it never enters a decision request.
 """
 
@@ -28,7 +28,7 @@ FIELDS = (
 EXTRACTOR_KEYS = {"context_tokens": "context_tokens", "source_url": "reference"}
 NUMERIC = {"parameters_billion": (int, float), "hidden_size": (int,), "num_layers": (int,),
            "context_tokens": (int,)}
-#: Model-level covariates offered to B4 moderators.
+#: Model-level covariates offered to B6 moderators.
 COVARIATES = ("parameters_billion", "log10_parameters", "architecture_family", "readout_type")
 
 

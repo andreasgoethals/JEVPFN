@@ -97,7 +97,7 @@ def burden_figures(table):
     for ax in axes[:, 0]:
         ax.set_ylabel("fit time (s, log)", fontsize=7)
     names = {"B1": "Decision features", "B2": "Frozen embedding",
-             "B3": "Supervised TAR", "B6": "Native text"}
+             "B3": "Supervised TAR", "B4": "Native text"}
     handles = [Line2D([], [], linestyle="none", marker="o", markersize=4, color=c, label=names[p])
                for p, c in style.FAMILY_COLORS.items() if p in set(table.phase)]
     fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), fontsize=7,

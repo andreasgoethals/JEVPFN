@@ -1,28 +1,126 @@
+# B6 moderator analysis plan, fixed before any benchmark result exists.
+# Moderator analysis approved with the Group B design on 20 November 2026; upgraded at the
+# owner's request on 3 December 2026 (before the main B grid ran; B0 is requalified).
 version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
-extends: B1
-phase: B6
-name: original_text_baselines
-enabled: false
-proposal: false
-model_catalog: B1/models
-candidate_models:
-- tabstar
-- contexttab
-- ag_mm
-feature_artifacts: []
-candidate_combinations:
-- original_features
-native_text_preprocessing: inside_each_training_partition
-text_length_policy: record_publisher_encoder_limits_and_text_coverage
-new_jev_calls_required: false
-requires:
-- approved_experiment_1_protocol
-- agreed_native_text_handling
-dataset_selection:
-  exclude:
-  - REG_TEXT_ZOMATO_RESTAURANTS
-  - MUL_TEXT_SPOTIFY_GENRES
-gate_acceptance: null
-input: all_original_non_text_and_text_columns
-model_required_adaptation: TabSTAR_and_AGMM_fixed_training_and_internal_validation_not_HPO
-contexttab_context_policy: all_training_rows_bagging_1_no_8192_row_subsampling
+schema: jevpfn.b4_analysis.v2  # Historical schema name (B6 was B4 until 03-12-2026).
+status: approved
+proposed: 19-11-2026
+approved_by: owner
+# Unit: one gain per dataset x predictor x contrast (group_b.contrast_gains): the headroom
+# share over all datasets and the raw gain within each task family.
+#
+# Owner request 3 December 2026 (supersedes the 19-11-2026 "no primary moderator" decision):
+# four declared primary moderators, chosen before results because each has a mechanism:
+# longer text carries more that the structured columns lack; high decision redundancy means
+# the non-text columns already predict the decision output; little baseline headroom caps
+# any gain (outer-test based, so descriptive, never a rule input); cross-model agreement (A1,
+# label-free) marks text whose answer is unambiguous. Primary rows = these moderators x the
+# primary contrast's headroom share, per predictor, with their own Benjamini-Hochberg
+# family; every other property, contrast and raw-gain row is one exploratory BH family.
+# The earlier unwired meta-analysis block (DerSimonian-Laird over datasets with fold
+# variances) was removed with its code on 3 December 2026: outer folds share training rows,
+# so fold variances understate within-dataset variance and the random-effects weights and
+# intervals would be anti-conservative; the dataset bootstrap of B1 covers pooling.
+moderators:
+  primary: [log10_median_text_chars, decision_redundancy_r2, baseline_headroom, a1_consensus_agreement]
+  exploratory: all_other_numeric_properties  # a raw column with a log10 twin is dropped (same ranks)
+  correction: benjamini_hochberg_within_family  # families: primary, exploratory
+  fdr_level: 0.10
+  test: spearman_permutation_two_sided
+  n_permutations: 5000
+  n_boot: 2000  # dataset-cluster bootstrap 95% percentile interval for every Spearman rho
+  seed: 20261119
+  min_datasets: 5
+# Gain contrasts moderated and predicted (owner request 3 December 2026). Medians run over the
+# whole configured decision-model roster; a reference arm shares the predictor's baseline, so
+# each contrast is a share of the same baseline headroom.
+primary_contrast: decision_both
+contrasts:
+  decision_both: {arm: decision/both/median, reference: baseline}
+  beyond_embeddings: {arm: decision+frozen/both/median, reference: frozen/e5_small_v2/per_column32}
+  beyond_tar: {arm: decision+tar/both/median, reference: tar/e5_small_v2_tar/per_column32}
+  frozen: {arm: frozen/e5_small_v2/per_column32, reference: baseline}
+  tar: {arm: tar/e5_small_v2_tar/per_column32, reference: baseline}
+# Dataset x model (owner request 3 December 2026): each decision model's both-view headroom
+# share against its label-free A1/A2 diagnostics on that dataset. Within-dataset Spearman
+# across models, averaged with equal dataset weight (permutation within datasets, BH across
+# the table), and the rho pooled over cells; both with dataset-cluster bootstrap intervals.
+# meaning_following is read when A2/meaning_swap receipts exist; otherwise its row says why.
+dataset_model:
+  diagnostics: [mean_top_probability, consensus_distance, stability_excess_tv, meaning_following]
+  min_models_per_dataset: 5
+
+# ---------------------------------------------------------------------------------------
+# Group B, B6 "when and for whom" (approved grid 20 November 2026), fixed before results.
+# Datasets: label-free properties (moderators.dataset_covariates: text length, empty share,
+# repetition/uniqueness, number of text columns, rows), decision redundancy (how well the
+# non-text columns predict each model's joint decision output; group_b.decision_redundancy,
+# label-free) and A1 agreement/confidence (median over the roster), against every contrast
+# with the moderator families above. Decision models: Group A diagnostics vs usefulness,
+# exploratory (n = models). Text columns: refits without one column (B6/text_column_refits).
+# Rows: row_benefit cohorts (availability/length, baseline uncertainty, decision confidence,
+# cross-model agreement) for the decision, decision + frozen and decision + TAR arms; novelty
+# and prediction-shift cohorts, permutation importance, SHAP and top-10% turnover analyses
+# are not part of B6.
+group_b:
+  tie_tolerance: 0.001  # |raw gain| <= this counts as a tie (headline-metric units)
+  bootstrap: {n_boot: 2000, seed: 20261120, unit: dataset}
+predict_in_advance:
+  # Leave-one-dataset-out: a ridge rule on <= 2 prespecified label-free properties predicts
+  # each held-out dataset's gain; use decision features when the prediction exceeds 0.
+  # Owner decision 23-11-2026: the same rule on three nested input sets, one common dataset
+  # cohort, so the sets differ only in how much decision output they need beforehand.
+  rule: ridge_on_standardized_properties
+  input_sets:
+    pre_extraction:
+      properties: [log10_median_text_chars]
+      claim: should_i_acquire_decision_features
+    # Owner request 3 December 2026: A1 cross-model agreement (median over the roster of each
+    # model's leave-one-out consensus top agreement) needs decision outputs but no labels and
+    # no downstream fit.
+    label_free:
+      properties: [log10_median_text_chars, a1_consensus_agreement]
+      claim: should_i_use_decision_features_before_any_labelled_fit
+    pilot:
+      properties: [log10_median_text_chars, pilot_redundancy_r2]
+      claim: should_i_acquire_after_a_200_row_pilot_per_decision_model
+    post_extraction:
+      properties: [log10_median_text_chars, decision_redundancy_r2]
+      claim: should_i_use_decision_features_i_already_have
+  # Pilot redundancy: the 200 rows with the smallest seeded hash of (dataset, row position),
+  # never chosen by label or content; 5-fold CV inside the pilot. Here it reuses stored
+  # outputs of those rows; in deployment it costs 200 decision requests per model.
+  pilot: {rows: 200, seed: 20261123, folds: 5}
+  alpha: 1.0
+  outcome: headroom_share  # all-task gain over the same predictor's non-text baseline
+  # Every configured contrast is predicted; the primary contrast (median over every model in
+  # the declared cohort, per predictor) is the B6 rule (lodo); the others are lodo_contrasts.
+  use_threshold: 0.0
+  n_shuffles: 2000  # null: whole datasets' gains shuffled, whole LODO rule refitted
+  seed: 20261120
+  report: [spearman_rho, use_accuracy, regret_vs_always_and_never, shuffle_p]
+  # Per-model variant (owner request 3 December 2026), reported apart from the median rule:
+  # one ridge over models x training datasets predicts every model's both-view headroom share
+  # on the held-out dataset from the same input sets, with the model's own redundancy and A1
+  # agreement; each model is used when its prediction exceeds 0. Common cohort: datasets with
+  # every roster model defined; regret weights datasets equally.
+  per_model: {arm_prefix: decision/both/, cohort: complete_roster_per_dataset}
+
+# The text-column refits of B6 (load_yaml('B6/text_column_refits')).
+sections:
+  text_column_refits:
+    # B6 text columns (approved 20 November 2026): which text column carries the decision gain?
+    # Each decision model's per-column arm is refitted WITHOUT one text column's decision block
+    # (its availability flag stays), for every text column of every dataset with at least two
+    # text columns, on all seven predictors and the shared five folds. Column importance =
+    # per-column arm minus the refit (headline metric). This replaces permutation/shuffle
+    # importance; no shuffling and no SHAP are used. With one text column the refit equals the
+    # baseline, which B1 already measures.
+    extends: B1
+    phase: B6
+    name: text_column_refits
+    enabled: false
+    gate_acceptance: null
+    source_feature_set: non_text_plus_per_column
+    refit_feature_set: non_text_plus_per_column_without_one_text
+    minimum_text_columns: 2

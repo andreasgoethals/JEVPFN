@@ -14,7 +14,7 @@ from src.utils import paths
 from src.utils.serialization import digest, write_json
 
 
-def collect(phases=("B1", "B2", "B3", "B6")):
+def collect(phases=("B1", "B2", "B3", "B4")):
     rows = []
     for phase in phases:
         for recipe in all_recipes(phase):
@@ -203,7 +203,7 @@ def collect(phases=("B1", "B2", "B3", "B6")):
 
 
 
-def collect_for_notebook(phases=("B1", "B2", "B3", "B6")):
+def collect_for_notebook(phases=("B1", "B2", "B3", "B4")):
     """Verify compact prediction stores once per notebook run and share their metric tables."""
     import os
 

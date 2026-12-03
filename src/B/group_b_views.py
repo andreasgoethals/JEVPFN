@@ -562,7 +562,7 @@ def size_slopes(head: pd.DataFrame, *, roster, representations, max_size=2048, o
     return _spread(slopes[complete], ["dataset_id", "representation"], "slope_per_doubling")
 
 
-# --------------------------------------------------------------------------- B6
+# --------------------------------------------------------------------------- B4
 
 
 def native_scores(head: pd.DataFrame, *, roster) -> pd.DataFrame:
@@ -640,7 +640,7 @@ def representations(*exports: dict) -> dict:
     return combined
 
 
-def ladder_gains(b1: dict, b2: dict, b6: dict) -> pd.DataFrame:
+def ladder_gains(b1: dict, b2: dict, b4: dict) -> pd.DataFrame:
     """Per dataset x predictor x arm gains behind the ladder: the B1 median-model rows, every
     combined B2/B3 arm (`representations`) and each native system against the median no-text
     baseline (`native_gains`, ``model_id = "native"``). Overlapping exports must agree."""
@@ -651,12 +651,12 @@ def ladder_gains(b1: dict, b2: dict, b6: dict) -> pd.DataFrame:
             parts.append(b1["dataset_gains"][b1["dataset_gains"].family.eq("structured")])
     if b2:
         parts += [b2["dataset_gains"], b2["median_gains"]]
-    if b6:
-        parts.append(native_gains(group_b.headline(b6["folds"])))
+    if b4:
+        parts.append(native_gains(group_b.headline(b4["folds"])))
     parts = [p for p in parts if p is not None and not p.empty]
     if not parts:
         return pd.DataFrame()
-    merged_heads(*((frames or {}).get("folds") for frames in (b1, b2, b6)))
+    merged_heads(*((frames or {}).get("folds") for frames in (b1, b2, b4)))
     gains = pd.concat(parts, ignore_index=True)
     keys = ["dataset_id", "task_type", "model_id", "representation"]
     gains = gains[[*keys, "raw_gain", "headroom_share", "baseline", "family"]].drop_duplicates()
@@ -665,10 +665,10 @@ def ladder_gains(b1: dict, b2: dict, b6: dict) -> pd.DataFrame:
     return gains.reset_index(drop=True)
 
 
-def ladder(b1: dict, b2: dict, b6: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
+def ladder(b1: dict, b2: dict, b4: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
     """Every main arm's per-family raw gain and pooled headroom share (`family_summaries`),
-    from the B1, the combined B2/B3 (`representations`) and B6 exports that exist."""
-    gains = ladder_gains(b1, b2, b6)
+    from the B1, the combined B2/B3 (`representations`) and B4 exports that exist."""
+    gains = ladder_gains(b1, b2, b4)
     if gains.empty:
         return pd.DataFrame()
     arms = [*LADDER, *sorted(r for r in set(gains.representation) if r.startswith("native/"))]
@@ -753,7 +753,7 @@ def arm_rank_stability(summary: pd.DataFrame, arms, *, value="mean_headroom_shar
 def dataset_shares(medians: pd.DataFrame, properties: pd.DataFrame | None = None, *,
                    representation="decision/both/median") -> pd.DataFrame:
     """Per dataset: the median model's headroom share (median over predictors, with range),
-    joined to the label-free B4 properties when given."""
+    joined to the label-free B6 properties when given."""
     data = medians[medians.representation.eq(representation)]
     if data.empty:
         return pd.DataFrame()
@@ -891,10 +891,10 @@ def pareto_points(summaries, costs: pd.DataFrame) -> pd.DataFrame:
     return points.merge(costs, on="representation", how="left")
 
 
-def normalized_ladder(b1: dict, b2: dict, b6: dict, *, roster, n_boot=N_BOOT):
+def normalized_ladder(b1: dict, b2: dict, b4: dict, *, roster, n_boot=N_BOOT):
     """The B synthesis ladder (no-text baseline, every main arm, each native system) on the
-    normalised score, from the B1, combined B2/B3 and B6 fold tables that exist (B1 arms first;
+    normalised score, from the B1, combined B2/B3 and B4 fold tables that exist (B1 arms first;
     `merged_heads`). Returns ``(per_dataset, summary)``; relative to this set."""
-    head = merged_heads(*((f or {}).get("folds") for f in (b1, b2, b6)))
+    head = merged_heads(*((f or {}).get("folds") for f in (b1, b2, b4)))
     natives = sorted(r for r in set(head.representation) if str(r).startswith("native/"))
     return normalized_view(head, [*NORMALIZED_LADDER, *natives], roster=roster, n_boot=n_boot)

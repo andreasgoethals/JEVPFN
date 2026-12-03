@@ -89,25 +89,25 @@ def test_normalised_gain_is_undefined_without_headroom():
 def test_b5_compares_native_systems_with_structured_references_in_the_export():
     datasets = {"toy-a": "binary_classification", "toy-b": "regression"}
     systems = ("tabstar", "contexttab", "ag_mm")
-    plan = pd.DataFrame([{"phase": "B6", "model_id": model, "representation": f"native/{model}"}
+    plan = pd.DataFrame([{"phase": "B4", "model_id": model, "representation": f"native/{model}"}
                          for model in systems])
     rows = []
     for dataset, task in datasets.items():
         for model in MODELS:
             rows.extend(fold_rows(dataset, task, model, "non_text", 0.5))
         for i, model in enumerate(systems):
-            rows.extend({**r, "phase": "B6"} for r in
+            rows.extend({**r, "phase": "B4"} for r in
                         fold_rows(dataset, task, model, "original_features", 0.7 + 0.01 * i))
     folds = pd.DataFrame(rows)
     study = design(datasets=datasets, plan=plan)
-    result = learner_scores.run_application("B6_native_text_systems", {"folds": folds},
+    result = learner_scores.run_application("B4_native_text_systems", {"folds": folds},
                                             analysis=approved_analysis(), design=study)
     group = result["groups"][0]
     assert group["status"] == "compared" and group["table"].empty
     assert group["omnibus"]["mean_ranks"] == {f"native/{model}": 3 - i for i, model in enumerate(systems)}
-    native_row = folds[folds.phase.eq("B6")].iloc[[0]]
+    native_row = folds[folds.phase.eq("B4")].iloc[[0]]
     with pytest.raises(ValueError, match="Several fold records"):
-        learner_scores.b6_groups({"folds": pd.concat([folds, native_row])}, study)
+        learner_scores.b4_groups({"folds": pd.concat([folds, native_row])}, study)
 
 
 def test_application_names_match_the_framework_entries():
@@ -265,7 +265,7 @@ def test_fold_level_win_rates_and_pama_are_wired_into_compared_and_stopped_group
     assert flipped["win_rates"].set_index("learner").loc["decision/both/median", "losses"] == 90
 
 
-def test_b4_fold_level_averages_each_fold_over_the_planned_draws():
+def test_b5_fold_level_averages_each_fold_over_the_planned_draws():
     rows, plan = [], []
     for dataset, task in DATASETS.items():
         for model in MODELS:
@@ -373,10 +373,10 @@ def test_b3_regret_matches_the_lodo_evaluation_policy_regret():
             rows += [dict(dataset_id=d, actual=a, predicted=p, input_set=name, model_id=model)
                      for d, a, p in zip(DATASETS, actual, predicted)]
     table = pd.DataFrame(rows).assign(outcome="headroom_share")
-    groups = learner_scores.application_groups("B4_when_text_helps", {"lodo_predictions": table}, design())
+    groups = learner_scores.application_groups("B6_when_text_helps", {"lodo_predictions": table}, design())
     for incompatible in (table.drop(columns="outcome"), table.assign(outcome="raw_gain")):
         with pytest.raises(ValueError, match="headroom-share outcomes"):
-            learner_scores.application_groups("B4_when_text_helps", {"lodo_predictions": incompatible}, design())
+            learner_scores.application_groups("B6_when_text_helps", {"lodo_predictions": incompatible}, design())
     assert learner_scores.rope_for(learner_scores.REGRET, {"rope": {learner_scores.NORMALISED_GAIN: 0.02,
         "roc_auc": 0.1, "roc_auc_ovr_macro": 0.1, "r2": 0.1}}) == 0.02
     scores = groups[0].scores.set_index("learner")
@@ -385,7 +385,7 @@ def test_b3_regret_matches_the_lodo_evaluation_policy_regret():
     assert scores.loc["rule/pilot", "score"].mean() == pytest.approx(expected["regret"])
     assert scores.loc["always", "score"].mean() == pytest.approx(expected["regret_always"])
     assert scores.loc["never", "score"].mean() == pytest.approx(expected["regret_never"])
-    result = learner_scores.run_application("B4_when_text_helps", {"lodo_predictions": table},
+    result = learner_scores.run_application("B6_when_text_helps", {"lodo_predictions": table},
                                             analysis=approved_analysis(), design=design())
     assert result["groups"][0]["status"] == "compared" and result["rope"] == 0.01
     pairs = result["groups"][0]["table"]
@@ -395,7 +395,7 @@ def test_b3_regret_matches_the_lodo_evaluation_policy_regret():
     assert pairs.holm_family_size.eq(6).all()
     np.testing.assert_allclose(pairs.p_holm, inference.holm(pairs.p_wilcoxon))
     table.loc[table.index[0], "predicted"] = np.nan
-    stopped = learner_scores.run_application("B4_when_text_helps", {"lodo_predictions": table},
+    stopped = learner_scores.run_application("B6_when_text_helps", {"lodo_predictions": table},
                                              analysis=approved_analysis(), design=design())
     assert stopped["status"] == "stopped" and "nonfinite" in stopped["reason"]
     assert "fold_level" not in result["groups"][0]  # B3 regret has no fold-level scores
@@ -540,7 +540,7 @@ def test_planned_design_reads_the_configuration_only():
     assert len(real.datasets) == 18 and len(real.roster) == 16 and "jev" not in real.roster
     assert len(learner_scores.planned_design("with_jev").roster) == 17
     assert sum(t == "regression" for t in real.datasets.values()) == 9
-    assert set(real.plan.phase) >= {"B1", "B2", "B3", "B6", "B5"}
+    assert set(real.plan.phase) >= {"B1", "B2", "B3", "B4", "B5"}
     # Field order is declared from the catalog before results: two or more text columns.
     assert len(real.a2_datasets["field_order"]) == 16
     assert not {"BIN_TEXT_JIGSAW_TOXICITY", "MUL_TEXT_PRODUCT_SENTIMENT"} & set(real.a2_datasets["field_order"])

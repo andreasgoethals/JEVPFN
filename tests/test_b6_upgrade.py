@@ -1,4 +1,4 @@
-"""B4 upgrade of 3 December 2026: contrasts, moderator families, cluster bootstrap intervals,
+"""B6 upgrade of 3 December 2026: contrasts, moderator families, cluster bootstrap intervals,
 dataset x model diagnostics, label-free and per-model LODO, and combined-arm row cohorts."""
 
 import json

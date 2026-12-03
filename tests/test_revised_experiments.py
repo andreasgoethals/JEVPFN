@@ -16,12 +16,12 @@ def test_primary_grid_and_widths():
         "B1": 6678,  # B1: (2 + 17 x 3) x 7 x 18, incl. structured_only
         "B2": 2898,
         "B3": 3150,  # B3: (2 TAR + 6 probes + 17 TAR + both) x 7 x 18
-        "B6": 54,
-        "B4": 9282,
+        "B4": 54,
+        "B6": 9282,
         "B5": 61446,
     }
     assert all(a["provider"] is None for a in plan
-               if (a["phase"] in ("B3", "B6") and a["feature_set"] != "non_text_plus_tar_plus_both")
+               if (a["phase"] in ("B3", "B4") and a["feature_set"] != "non_text_plus_tar_plus_both")
                or a["feature_set"] in ("non_text_plus_frozen_e5", "structured_only"))
     assert all(a["width_status"] == "within_known_width_limit" for a in plan)
     widened = [a for a in plan if a.get("kumo_max_columns_override")]

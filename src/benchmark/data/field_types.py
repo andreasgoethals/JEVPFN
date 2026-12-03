@@ -1,4 +1,4 @@
-"""Label-free text-field taxonomy for B4 moderators, fixed before any result.
+"""Label-free text-field taxonomy for B6 moderators, fixed before any result.
 
 MulTaBench reviewers asked to distinguish short categorical strings, IDs, names,
 long descriptions and reviews. Each text column gets one type from its non-empty

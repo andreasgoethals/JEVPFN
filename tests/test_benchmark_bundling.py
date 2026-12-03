@@ -186,7 +186,7 @@ def test_over_limit_tasks_split_without_repeating_arms_or_clipping_walltime(two_
 
 
 
-def test_b4_estimates_account_for_full_held_out_fold_at_fixed_training_size():
+def test_b5_estimates_account_for_full_held_out_fold_at_fixed_training_size():
     p = dict(n_train=128, n_test=60_000, wall_seconds=10_000, fit_seconds=50, test_seconds=9900,
              device_workers=1, peak_rss_bytes=1_000_000, peak_gpu_reserved_bytes=0)
     summary = benchmark_sizing.summarize([p])

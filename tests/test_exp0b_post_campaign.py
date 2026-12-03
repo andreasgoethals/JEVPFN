@@ -289,7 +289,7 @@ def test_b3_pilot_with_too_few_answered_rows_is_undefined_and_leaves_the_common_
     outcome = pd.DataFrame({"dataset_id": ids, "raw_gain": rng.normal(0, 0.01, 18)})
     from src.utils.config import load_yaml
 
-    sets = load_yaml("B4")["predict_in_advance"]["input_sets"]
+    sets = load_yaml("B6")["predict_in_advance"]["input_sets"]
     predictions, summary = group_b.lodo_input_sets(outcome, properties, input_sets=sets, n_shuffles=5)
     assert list(summary.input_set) == ["pre_extraction", "label_free", "pilot", "post_extraction"]
     assert summary.datasets.eq(17).all() and summary.excluded_datasets.eq("d03").all()

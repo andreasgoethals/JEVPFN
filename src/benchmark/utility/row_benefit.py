@@ -1,4 +1,4 @@
-"""B4. Pair saved held-out predictions with the structured baseline, without fitting."""
+"""B6. Pair saved held-out predictions with the structured baseline, without fitting."""
 
 import argparse
 import json
@@ -464,7 +464,7 @@ class Pairing:
 def report_folder(kind, cohort=None):
     from src.benchmark.utility.cohorts import cohort_key
 
-    return paths.results_dir(kind, cohort_key(cohort, main=load_yaml("B1")), phase="B4")
+    return paths.results_dir(kind, cohort_key(cohort, main=load_yaml("B1")), phase="B6")
 
 
 def run(dataset_id, *, decision_loader=load_decision_block, cohort=None):
@@ -569,7 +569,7 @@ def summaries(*, cohort=None):
     by["augmented_loss"] = by.augmented_loss_sum / by.defined.replace(0, np.nan)
     by["interpretation"] = by.axis.map(axis_interpretation)
     if by.duplicated(["dataset", *keys]).any():
-        raise ValueError("Multiple arms map to the same B4 comparison")
+        raise ValueError("Multiple arms map to the same B6 comparison")
     balanced = by.groupby([*keys, "interpretation"], as_index=False).agg(
         mean_benefit=("benefit", "mean"), datasets=("benefit", "count")
     )

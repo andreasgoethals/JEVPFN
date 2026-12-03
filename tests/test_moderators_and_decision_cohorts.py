@@ -1,4 +1,4 @@
-"""B4 dataset moderators and label-free decision-input row cohorts (synthetic only)."""
+"""B6 dataset moderators and label-free decision-input row cohorts (synthetic only)."""
 
 import json
 from types import SimpleNamespace

@@ -1,7 +1,7 @@
-"""The one registry of physical names: `config/structure.yaml` (schema v4, 26-11-2026).
+"""The one registry of physical names: `config/structure.yaml` (schema v5, 03-12-2026).
 
 Every experiment has exactly one name, used literally as its phase ID, config file, output
-folder and notebook name (`B3`: phase `B3`, `config/B/B3.yaml`, `output_JEVPFN/B/B3/`,
+folder and notebook name (`B3`: phase `B3`, `config/B/B3.yaml`, `output/B/B3/`,
 `notebooks/B/B3.ipynb`). Three top-level groups, in study order (Group C moved to the
 separate DecisionSubtext repository on 3 December 2026):
 
@@ -13,10 +13,11 @@ separate DecisionSubtext repository on 3 December 2026):
     figures/CAPTIONS.md         every caption;  All_Results.md   every notebook's report
     ../archive/                 previous-layout records, beside (not inside) the output root
 
-Earlier names (layouts v1-v3, phase IDs such as `experiment_1` or `rq1`, config keys and
-notebook IDs) live ONLY in the checksummed `config/layout_aliases.yaml`. They are used to
-locate paths recorded in earlier receipts (`recorded_output_path`) and by
-`layout_migration`; no other code path accepts an old name.
+Earlier names (layouts v1-v4: the old output root `output_JEVPFN`, phase IDs such as
+`experiment_1` or `rq1`, config keys, notebook IDs and the B4/B6 numbers swapped in v5) live
+ONLY in the checksummed `config/layout_aliases.yaml`. They are used to locate paths recorded
+in earlier receipts (`recorded_output_path`) and by `layout_migration`; no other code path
+accepts an old name.
 
 Import-light on purpose: `paths` imports this module, so it must not import `paths`.
 """
@@ -59,7 +60,11 @@ ALL_GROUPS = (GENERAL, *GROUPS)
 #: is a same-filesystem rename). Paths below are relative to the output root.
 ARCHIVE_DIR_NAME = "archive"
 ARCHIVE_ROOT = PurePosixPath("..", ARCHIVE_DIR_NAME)
-SCHEMA = "jevpfn.structure.v4"
+SCHEMA = "jevpfn.structure.v5"
+#: The output root (v5) and the root of layouts v1-v4. A path recorded under the old root is
+#: an earlier-layout path; one under the new root is current.
+OUTPUT_ROOT = "output"
+LEGACY_OUTPUT_ROOT = "output_JEVPFN"
 ALIASES_SCHEMA = "jevpfn.layout-aliases.v1"
 NOTEBOOK_RECORD_KINDS = ("logs", "manifests", "results")
 #: Sub-folder of `<folder>/{logs,manifests,results}/` holding the folder notebook's records,
@@ -379,6 +384,11 @@ def _cached_aliases(path: str, mtime: float) -> dict:
         raise ValueError("Unknown layout alias schema")
     raw["output_prefixes"] = {str(k): str(v) for k, v in raw["output_prefixes"].items()}
     raw["phases"] = {str(k): str(v) for k, v in raw["phases"].items()}
+    v5 = raw.get("v5") or {}
+    if v5.get("version") != 5 or v5.get("output_root") != {"from": LEGACY_OUTPUT_ROOT, "to": OUTPUT_ROOT}:
+        raise ValueError("The layout alias map lacks its v5 block")
+    v5["output_prefixes"] = {str(k): str(v) for k, v in v5["output_prefixes"].items()}
+    v5["phases"] = {str(k): str(v) for k, v in v5["phases"].items()}
     return raw
 
 
@@ -390,12 +400,18 @@ def aliases(path: Path | None = None) -> dict:
 
 
 def renamed_phase(old: str, sub: str = "") -> str | None:
-    """The current phase of an old phase ID (and sub-path), or None when unknown."""
+    """The current phase of a phase ID recorded before layout v5 (and sub-path), or None.
+
+    v1-v3 IDs map to their v4 phase first; every v4 phase then maps through the v5 swap.
+    """
     table = aliases()
+    v4 = None
     for route in table.get("phase_routes", ()):
         if route["phase"] == old and (sub == route["prefix"] or sub.startswith(route["prefix"] + "/")):
-            return str(route["to"])
-    return table["phases"].get(old)
+            v4 = str(route["to"])
+            break
+    v4 = v4 or table["phases"].get(old) or (old if old in PHASES else None)
+    return None if v4 is None else table["v5"]["phases"].get(v4, v4)
 
 
 # ---------------------------------------------------------------------------
@@ -403,14 +419,30 @@ def renamed_phase(old: str, sub: str = "") -> str | None:
 # ---------------------------------------------------------------------------
 
 
-def _alias_target(parts: tuple[str, ...]) -> tuple[str, ...] | None:
-    """Longest old output prefix of `parts` -> its current parts, or None."""
-    prefixes = aliases()["output_prefixes"]
+def _alias_target(parts: tuple[str, ...], prefixes: dict | None = None) -> tuple[str, ...] | None:
+    """Longest old output prefix of `parts` -> its new parts, or None (v1-v3 -> v4 by default)."""
+    prefixes = aliases()["output_prefixes"] if prefixes is None else prefixes
     for length in range(len(parts), 0, -1):
         new = prefixes.get("/".join(parts[:length]))
         if new is not None:
             return (*PurePosixPath(new).parts, *parts[length:])
     return None
+
+
+def _v5_target(parts: tuple[str, ...]) -> tuple[str, ...]:
+    """A v4 path -> v5: the B4/B6 folder swap, with file-name tokens swapped below it."""
+    spec = aliases()["v5"]
+    prefixes, tokens = spec["output_prefixes"], spec.get("file_tokens") or {}
+    pattern = re.compile(r"(^|_)(" + "|".join(re.escape(k) for k in tokens) + ")") if tokens else None
+    for length in range(len(parts), 0, -1):
+        new = prefixes.get("/".join(parts[:length]))
+        if new is None:
+            continue
+        rest = list(parts[length:])
+        if rest and pattern is not None:  # One pass: a swapped token is never swapped back.
+            rest[-1] = pattern.sub(lambda m: m.group(1) + tokens[m.group(2)], rest[-1])
+        return (*PurePosixPath(new).parts, *rest)
+    return parts
 
 
 def is_current(parts, reg: Registry | None = None) -> bool:
@@ -425,43 +457,72 @@ def is_current(parts, reg: Registry | None = None) -> bool:
     return reg.entry_at(parts) is not None
 
 
-def translate_output(relative, reg: Registry | None = None) -> PurePosixPath | None:
-    """Current location of a path relative to an output root; None when not a layout path.
+def _v4_parts(parts: tuple[str, ...], reg: Registry) -> tuple[str, ...] | None:
+    """A path under the old root in its v4 location (v1-v3 prefixes applied), or None."""
+    if parts in {(ALL_RESULTS,), (FIGURES, CAPTIONS)} or is_current(parts, reg):
+        return parts
+    moved = _alias_target(parts)
+    if moved is None:
+        return None
+    return PurePosixPath(os.path.normpath(PurePosixPath(*moved)).replace("\\", "/")).parts
 
-    A current path maps to itself. An earlier path (layouts v1-v3, see layout_aliases.yaml)
-    maps by its longest recorded prefix; archived records translate to `../archive/...`,
-    outside the output root.
+
+def translate_output(relative, reg: Registry | None = None, *, legacy: bool = True) -> PurePosixPath | None:
+    """Current (v5) location of a path relative to an output root; None when not a layout path.
+
+    `legacy` (the default) means the path is relative to the old root `output_JEVPFN`
+    (layouts v1-v4): a v1-v3 path maps by its longest recorded prefix to v4, then every v4
+    path through the v5 block (the B4/B6 swap). Archived records translate to
+    `../archive/...`, outside the output root. Relative to the v5 root `output`
+    (`legacy=False`), a current path maps to itself and anything else to None.
     """
     reg = reg or registry()
     parts = PurePosixPath(*Path(relative).parts).parts if str(relative) not in {"", "."} else ()
     if not parts:
         return None
-    if parts in {(ALL_RESULTS,), (FIGURES, CAPTIONS)} or is_current(parts, reg):
-        return PurePosixPath(*parts)
-    moved = _alias_target(parts)
-    if moved is None:
+    if not legacy:
+        current = parts in {(ALL_RESULTS,), (FIGURES, CAPTIONS)} or is_current(parts, reg)
+        return PurePosixPath(*parts) if current else None
+    v4 = _v4_parts(parts, reg)
+    if v4 is None:
         return None
-    return PurePosixPath(os.path.normpath(PurePosixPath(*moved)).replace("\\", "/"))
+    return PurePosixPath(*(v4 if v4[0] == ".." else _v5_target(v4)))
 
 
-def recorded_output_path(value, output_dir_name: str = "output_JEVPFN") -> Path:
+def translate_v4(relative, reg: Registry | None = None) -> PurePosixPath | None:
+    """A path under the old root in its v4 location (an old root not yet migrated)."""
+    parts = PurePosixPath(*Path(relative).parts).parts if str(relative) not in {"", "."} else ()
+    v4 = _v4_parts(parts, reg or registry()) if parts else None
+    return None if v4 is None else PurePosixPath(*v4)
+
+
+def recorded_output_path(value, output_dir_name: str = OUTPUT_ROOT) -> Path:
     """Locate a path recorded before a layout migration, e.g. in reviewed acceptances.
 
-    Unchanged when it exists or names no output tree. The caller still verifies checksums.
+    Unchanged when it exists or names no output tree. A path under the old root
+    `output_JEVPFN` is looked up at its v5 location in the sibling root `output_dir_name`,
+    then (an old root not yet migrated) at its v4 location in the old root. The caller still
+    verifies checksums.
     """
     path = Path(value)
     if path.exists():
         return path
     parts = Path(os.path.normpath(path)).parts
-    if output_dir_name not in parts:
+    root_name = next((name for name in (LEGACY_OUTPUT_ROOT, output_dir_name) if name in parts), None)
+    if root_name is None:
         return path
-    index = len(parts) - 1 - parts[::-1].index(output_dir_name)
-    moved = translate_output(PurePosixPath(*parts[index + 1:])) if parts[index + 1:] else None
+    index = len(parts) - 1 - parts[::-1].index(root_name)
+    relative = PurePosixPath(*parts[index + 1:]) if parts[index + 1:] else None
+    legacy = root_name == LEGACY_OUTPUT_ROOT != output_dir_name
+    moved = translate_output(relative, legacy=legacy) if relative else None
     if moved is None:
         return path
     # Archived records resolve to `archive/` beside the output root (`..` is normalised).
-    candidate = Path(os.path.normpath(Path(*parts[: index + 1], *moved.parts)))
-    return candidate if candidate.exists() else path
+    candidates = [Path(os.path.normpath(Path(*parts[:index], output_dir_name, *moved.parts)))]
+    if legacy:
+        v4 = translate_v4(relative)
+        candidates.append(Path(os.path.normpath(Path(*parts[: index + 1], *v4.parts))))
+    return next((c for c in candidates if c.exists()), path)
 
 
 # ---------------------------------------------------------------------------
@@ -504,7 +565,7 @@ def config_relative(name: str, reg: Registry | None = None) -> str:
 def legacy_literals() -> dict[str, str]:
     """Earlier physical output/config folders -> current, for literal source rewrites."""
     table = aliases()
-    pairs = {f"output_JEVPFN/{old}/": f"output_JEVPFN/{new}/"
+    pairs = {f"{LEGACY_OUTPUT_ROOT}/{old}/": f"{LEGACY_OUTPUT_ROOT}/{new}/"
              for old, new in table["output_prefixes"].items() if not new.startswith("..")}
     for old, new in table.get("config_files", {}).items():
         if isinstance(new, str) and "#" not in new and not old.endswith((".yaml", ".csv")):

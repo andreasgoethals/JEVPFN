@@ -1,7 +1,7 @@
 """Write bounded, bundled Slurm array plans; never submit jobs or enable experiments.
 
 One array task runs a time-bounded group of supported arms of one dataset for one predictor and phase
-(each arm: five folds, resumed by the evaluation store). Group B phases (B1-B6, including the B4
+(each arm: five folds, resumed by the evaluation store). Group B phases (B1-B6, including the B6
 text-column refits and B5 training-size curves) use the same bundling. Inputs are loaded once per
 process; every arm and fit is evaluated exactly as a single-arm task would evaluate
 it. A task may run several worker processes concurrently on one B200 or on disjoint

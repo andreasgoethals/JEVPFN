@@ -1,4 +1,4 @@
-"""B4 dataset-level moderators of the headroom-normalised gain; descriptive only.
+"""B6 dataset-level moderators of the headroom-normalised gain; descriptive only.
 
 Covariates are label-free dataset properties (size, text-field composition, text length,
 missing and repeated text, task type and number of classes) plus the predictor's own

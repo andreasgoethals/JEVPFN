@@ -215,8 +215,8 @@ def evaluate_cv(
         "B1",
         "B2",
         "B3",
-        "B6",
-        "B4",  # text-column refits
+        "B4",
+        "B6",  # text-column refits
         "B5",  # training-size curves
     }:
         raise ValueError("Evaluation requires an experiment phase")

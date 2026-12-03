@@ -1,4 +1,4 @@
-"""B4 field attribution: grouping, deterministic permutations, loss math and isolation."""
+"""B6 field attribution: grouping, deterministic permutations, loss math and isolation."""
 
 from types import SimpleNamespace
 
@@ -244,7 +244,7 @@ def test_settings_skip_native_text_and_validate():
     assert plain["permutation"] == "unconditional"
     with pytest.raises(ValueError, match="permutation"):
         attribution.settings_for_phase({"permutation": "within_class"}, "B1")
-    native = attribution.settings_for_phase({"enabled": True}, "B6")
+    native = attribution.settings_for_phase({"enabled": True}, "B4")
     assert not native["enabled"] and native["skip_reason"].startswith("native_text_system")
     for bad in ({"repeats": 0}, {"max_test_rows": 1}, {"enabled": "yes"}, {"extra": 1}):
         with pytest.raises(ValueError):
@@ -325,9 +325,9 @@ def test_native_text_records_skip_reason(isolated_output):
 
     dataset = _dataset()
     features = _features(dataset)
-    _run(dataset, features, "B6",
-         attribution.settings_for_phase({"enabled": True}, "B6"))
-    bodies = list(store.attribution_bodies("B6"))
+    _run(dataset, features, "B4",
+         attribution.settings_for_phase({"enabled": True}, "B4"))
+    bodies = list(store.attribution_bodies("B4"))
     assert len(bodies) == 5 and {b["status"] for b in bodies} == {"skipped"}
     assert bodies[0]["reason"].startswith("native_text_system")
 

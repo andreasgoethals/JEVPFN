@@ -116,7 +116,7 @@ def cross_system_contrasts(folds):
     counts = data.groupby("arm_id").value.count()
     data = data[data.arm_id.isin(counts[counts.eq(5)].index)]
     keys = ["dataset_id", "task_type", "split_id", "outer_fold", "metric"]
-    native = data[data.phase.eq("B6") & data.feature_set.eq("original_features")]
+    native = data[data.phase.eq("B4") & data.feature_set.eq("original_features")]
     other = data[(data.phase.eq("B1") & data.feature_set.isin(DECISION_FEATURE_SETS))
                  | data.phase.isin(["B2", "B3"])]
     if native.empty or other.empty:
@@ -172,7 +172,7 @@ def predictor_evidence(*, cohort="open_weight"):
             profiles[digest(body["arm"])] = body
     rows = []
     for model in (*load_yaml("B1")["candidate_models"],
-                  *load_yaml("B6")["candidate_models"]):
+                  *load_yaml("B4")["candidate_models"]):
         reports = []
         for filename in folder.glob(f"predictor_{model}_*.json"):
             body = json.loads(filename.read_text(encoding="utf-8"))

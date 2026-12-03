@@ -315,7 +315,7 @@ def _backend(model_id, task, settings, encoder, n_train):
                 paths.results_dir(
                     "tabstar_training",
                     uuid4().hex,
-                    phase=settings.get("output_phase", "B6"),
+                    phase=settings.get("output_phase", "B4"),
                 )
             ),
             **params,

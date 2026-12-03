@@ -130,11 +130,11 @@ def _removed():
 
 
 def text_field_profile(entries=None):
-    """B4's label-free dataset covariates and the same quantities per text column.
+    """B6's label-free dataset covariates and the same quantities per text column.
 
     Loads every catalog dataset once (default: all 20 core datasets, including the two
     exclusions) and applies `moderators.dataset_covariates` and the fixed text-field taxonomy
-    of `field_types.classify_text_column`, so this description uses exactly B4's moderator
+    of `field_types.classify_text_column`, so this description uses exactly B6's moderator
     definitions. Targets are never read. Returns ``(datasets, columns)``.
     """
     import pandas as pd
@@ -185,7 +185,7 @@ def _compact(value):
 def overview_figures(fields):
     """One page per dataset: size, columns, text-field mix, length, missing and repeated text.
 
-    ``fields`` is the dataset table of `text_field_profile` (B4's moderator definitions).
+    ``fields`` is the dataset table of `text_field_profile` (B6's moderator definitions).
     """
     from matplotlib.colors import to_rgb
 
@@ -286,7 +286,7 @@ def overview_figures(fields):
         "characters; otherwise long text. (d) Median length in characters over all nonempty text "
         "cells, log scale. (e) Percentage of text cells that are empty (null, nonfinite or whitespace "
         "only). (f) Percentage of nonempty text cells whose exact value occurs more than once in the "
-        "same column. Panels (b) to (f) are the label-free dataset moderators of B4."
+        "same column. Panels (b) to (f) are the label-free dataset moderators of B6."
     )
 
 

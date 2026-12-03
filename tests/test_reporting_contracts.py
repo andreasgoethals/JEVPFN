@@ -41,7 +41,7 @@ def test_all_reducers_reject_different_measurement_identities(identity):
         group_b_views.merged_heads(folds(), mixed)
 
 
-def test_b4_requires_finite_folds_planned_draws_and_the_declared_dataset_cohort():
+def test_b6_requires_finite_folds_planned_draws_and_the_declared_dataset_cohort():
     clean = folds(draws=5)
     head = group_b.headline(clean)
     result = data_efficiency.size_gains(head)
@@ -65,7 +65,7 @@ def test_empty_b3_exports_lodo_schema_and_exposes_missing_cells(monkeypatch):
                         lambda **k: (pd.DataFrame({"dataset_id": ["d"]}), pd.DataFrame()))
     monkeypatch.setattr(benchmark_export, "_group_a_frames", lambda **k: {})
     monkeypatch.setattr(row_benefit, "summaries", lambda **k: (pd.DataFrame(), pd.DataFrame()))
-    tables = benchmark_export.build_tables("B4", records)
+    tables = benchmark_export.build_tables("B6", records)
     assert tables["dataset_gains"].empty and "family" in tables["dataset_gains"]
     assert tables["lodo_predictions"].empty and {"model_id", "dataset_id", "input_set"} <= set(tables["lodo_predictions"])
     assert tables["lodo"].empty and "status" in tables["lodo"]
@@ -80,7 +80,7 @@ def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_co
     from src.benchmark.utility.moderator_statistics import benjamini_hochberg
     from src.utils.config import load_yaml
 
-    cfg = deepcopy(load_yaml("B4"))
+    cfg = deepcopy(load_yaml("B6"))
     cfg["moderators"].update(n_permutations=7, n_boot=20)
     cfg["predict_in_advance"]["n_shuffles"] = 7
     rule = cfg["predict_in_advance"]
@@ -107,7 +107,7 @@ def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_co
                         lambda **kwargs: (properties, pd.DataFrame()))
     monkeypatch.setattr(benchmark_export, "_group_a_frames", lambda **kwargs: {})
     monkeypatch.setattr(row_benefit, "summaries", lambda **kwargs: (pd.DataFrame(), pd.DataFrame()))
-    tables = benchmark_export.build_tables("B4", pd.DataFrame(records), cohort="paid")
+    tables = benchmark_export.build_tables("B6", pd.DataFrame(records), cohort="paid")
     got = tables["lodo_predictions"]
     summary = tables["lodo"].set_index("input_set")
     assert set(got.outcome) == set(summary.outcome) == {"headroom_share"}
@@ -374,7 +374,7 @@ def test_paid_comparisons_include_saved_controls_without_planning_new_control_fi
     assert design.roster == ("jev",) and len(design.datasets) == 18
     assert plan.provider.notna().sum() == len(pending_fits)
     assert set(plan.loc[plan.phase.eq("B5") & plan.provider.isna(), "representation"]) >= {"baseline"}
-    assert plan.loc[plan.phase.eq("B6"), "provider"].isna().all()
+    assert plan.loc[plan.phase.eq("B4"), "provider"].isna().all()
     dataset = next(d for d, task in design.datasets.items() if task == "binary_classification")
     phases = ("B1", "B2", "B3")  # The B2 and B3 exports share the B1 controls.
     arms = plan[plan.dataset_id.eq(dataset) & plan.model_id.eq("linear") & plan.phase.isin(phases)].copy()

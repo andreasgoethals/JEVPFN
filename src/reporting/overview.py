@@ -176,9 +176,9 @@ STAGES = (
     ("RQ2 · Group B", "B1", "Decision features in fixed predictors", "B/B1"),
     ("RQ2 · Group B", "B2", "Against frozen embeddings", "B/B2"),
     ("RQ2 · Group B", "B3", "Against label-trained TAR and classifiers", "B/B3"),
-    ("RQ2 · Group B", "B4", "When decision features help", "B/B4"),
+    ("RQ2 · Group B", "B6", "When decision features help", "B/B6"),
     ("RQ2 · Group B", "B5", "Amount of labelled training data", "B/B5"),
-    ("RQ2 · Group B", "B6", "Native-text reference systems", "B/B6"),
+    ("RQ2 · Group B", "B4", "Native-text reference systems", "B/B4"),
     ("RQ2 · Group B", "21", "Confirmatory family: 21 primary contrasts", "general/4_synthesis"),
 )
 

@@ -1,4 +1,4 @@
-"""B4 field attribution: grouped permutation importance on outer-test rows, no extra fits.
+"""B6 field attribution: grouped permutation importance on outer-test rows, no extra fits.
 
 After the final outer-training fit and the regular outer-test prediction, each feature
 GROUP (one decision block per provider/mode/text field, the text-availability flags, the
@@ -74,7 +74,7 @@ def settings_for_phase(config, phase):
         "skip_reason": None,
     }
     validate_settings(settings)
-    if phase == "B6":
+    if phase == "B4":
         settings.update(enabled=False, skip_reason=NATIVE_SKIP_REASON)
     elif phase not in STRUCTURED_PHASES:
         raise ValueError("Field attribution applies to benchmark phases only")
@@ -203,7 +203,7 @@ def permute_columns(frame: pd.DataFrame, columns, order) -> pd.DataFrame:
 
 
 def row_losses(y_true, prediction, classes, variance):
-    """Per-row loss with the B4 definitions used by ``row_benefit``."""
+    """Per-row loss with the B6 definitions used by ``row_benefit``."""
     prediction = np.asarray(prediction, dtype=float)
     if not len(classes):
         y = np.asarray(y_true, dtype=float)
@@ -323,7 +323,7 @@ def record_body(identity, settings, result=None):
         "schema": "jevpfn.field_attribution.v1",
         **identity,
         "settings": settings,
-        "run": run_identity("B1/protocol", "B4"),
+        "run": run_identity("B1/protocol", "B6"),
         **outcome,
     }
 
@@ -349,7 +349,7 @@ def _representation(recipe, feature_set, phase):
     return family(label), label
 
 
-def attribution_status(phases=STRUCTURED_PHASES + ("B6",)):
+def attribution_status(phases=STRUCTURED_PHASES + ("B4",)):
     """Completed folds versus stored attribution: complete, skipped, undefined or missing."""
     from src.benchmark.utility.predictions import all_recipes, attribution_bodies
 

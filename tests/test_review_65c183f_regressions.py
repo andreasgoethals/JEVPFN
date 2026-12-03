@@ -237,7 +237,7 @@ def test_lodo_shuffle_p_is_undefined_when_the_observed_rank_correlation_is():
     assert result["status"] == "rank_correlation_undefined"
 
 
-# ---------------------------------------------------------------------- claim 7: B4
+# ---------------------------------------------------------------------- claim 7: B6
 
 
 def _sizes():
@@ -268,7 +268,7 @@ def test_headroom_share_pooling_uses_its_own_draw_variance():
     assert pooled.set_index("training_size").loc[128, "pooled"] == pytest.approx(expected["pooled"])
 
 
-def test_b4_curves_keep_their_fixed_dataset_cohorts():
+def test_b6_curves_keep_their_fixed_dataset_cohorts():
     cohorts = {"main": {"datasets": ["d0", "d1", "d2", "d3"], "sizes": [128, 256]},
                "extended": {"datasets": ["d3"], "sizes": [128, 256, 4096]}}
     tagged = data_efficiency.cohort_gains(_sizes(), cohorts)

@@ -9,7 +9,7 @@ from src.benchmark.utility.predictors import predictor_settings_identity
 
 def test_predictor_identity_excludes_only_output_routing():
     settings = {"seed": 7, "checkpoint": "pinned", "parameters": {"epochs": 2}}
-    assert predictor_settings_identity({**settings, "output_phase": "B6"}) == (
+    assert predictor_settings_identity({**settings, "output_phase": "B4"}) == (
         predictor_settings_identity({**settings, "output_phase": "B2"})
     )
     assert predictor_settings_identity(settings) != predictor_settings_identity(
@@ -26,7 +26,7 @@ def test_tabstar_campaign_pairs_across_output_phases(isolated_output, monkeypatc
         dataset_id="fixture",
         model="tabstar",
         provider=None,
-        phase="B6",
+        phase="B4",
         feature_set="original_features",
     )
     original_config = campaign.load_yaml
@@ -73,7 +73,7 @@ def test_tabstar_campaign_pairs_across_output_phases(isolated_output, monkeypatc
     campaign.run_arm(base, allow_model_runs=True)
     campaign.run_arm(base, allow_model_runs=True, profile=True)
     assert [c["estimator_settings"]["output_phase"] for c in captured] == [
-        "B6",
+        "B4",
         "B0",
     ]
     assert captured[0]["checkpoint_id"] == captured[1]["checkpoint_id"]

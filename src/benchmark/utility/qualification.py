@@ -21,12 +21,12 @@ PHASE_CONFIGS = {
     "B1": "B1",
     "B2": "B2",
     "B3": "B3",
-    "B4": "B4/text_column_refits",  # text-column refits
+    "B6": "B6/text_column_refits",  # text-column refits
     "B5": "B5",  # training-size curves
-    "B6": "B6",
+    "B4": "B4",
 }
 # Full-size shape, task and class extremes; other phases use targeted real-path profiles.
-PROFILED_PHASES = ("B1", "B2", "B3", "B6")
+PROFILED_PHASES = ("B1", "B2", "B3", "B4")
 #: Declared B0 case (23 Nov 2026): the widest Kumo arm above the default 500-column recipe
 #: (Rotten Tomatoes decision + E5, 557 columns) runs a full-fold profile on a real B200 with
 #: every column per estimator, recording peak GPU memory and fold time.
@@ -189,7 +189,7 @@ def profile_plan(arms=None, *, cohort="all"):
 
 
 def _phase_profiles(phase, model, arms, rows, semantics):
-    """Exercise each distinct later workload, including B4's real sparse and 30-class samples."""
+    """Exercise each distinct later workload, including B6's real sparse and 30-class samples."""
     from src.benchmark.utility.features import SUPERVISED_PROBE
 
     def small(a):
@@ -205,7 +205,7 @@ def _phase_profiles(phase, model, arms, rows, semantics):
                     key=lambda a: (-len(semantics[a["dataset_id"]].get("classes", [])), *small(a)))
                 for task in sorted(tasks)]
 
-    if phase == "B4":
+    if phase == "B6":
         # Stress the widest retained per-column block. A second field is dropped where possible.
         widest = max(arms, key=lambda a: (a["predictor_columns"], rows[a["dataset_id"]],
                                           a["dropped_text_column"] == 1))
@@ -243,8 +243,8 @@ def _phase_profiles(phase, model, arms, rows, semantics):
 
 
 def profile_fold_number(arm):
-    # Small-sample supervised probes exercise fold 0. B4 and other B5 profiles use fold 1.
-    if arm["phase"] == "B4" or (arm["phase"] == "B5" and not arm.get("probe_view")):
+    # Small-sample supervised probes exercise fold 0. B6 and other B5 profiles use fold 1.
+    if arm["phase"] == "B6" or (arm["phase"] == "B5" and not arm.get("probe_view")):
         return 1
     return 0
 

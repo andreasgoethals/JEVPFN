@@ -25,7 +25,7 @@ def test_phase_inheritance_preserves_defaults():
     assert cfg["jev"]["regression_scores"] == list(range(-4, 5))
     assert cfg["provider_reference"]["state_plus_longest_question_tokens"] == 32000
     assert load_yaml("0/debug")["cluster"]["account"] == "lp_verbekelab"
-    for name in ("0/debug", "B1", "B2", "B3", "B6"):
+    for name in ("0/debug", "B1", "B2", "B3", "B4"):
         assert load_yaml(name)["enabled"] is False
 
 
@@ -52,7 +52,7 @@ def test_cannot_enable_live_features():
 
 def test_shared_experiment_proposals_preserve_validation_boundary_and_catalog():
     models = load_yaml("B1/models")["models"]
-    for name in ("B1", "B6"):
+    for name in ("B1", "B4"):
         cfg = load_yaml(name)
         assert cfg["enabled"] is False
         assert set(cfg["candidate_models"]) <= set(models)
@@ -93,7 +93,7 @@ def test_experiment_selection_excludes_zomato_but_audit_keeps_it():
         "feature_creation",
         "0/debug",
         "B1",
-        "B6",
+        "B4",
     ):
         entries = selected_entries(catalog, load_yaml(name))
         assert len(entries) == 18

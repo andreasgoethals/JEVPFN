@@ -18,7 +18,7 @@ def configuration(monkeypatch):
         "B1/protocol",
         "B2",
         "B3",
-        "B6",
+        "B4",
         "feature_creation/embedding_models",
         "A2",
         "A3",

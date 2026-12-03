@@ -51,7 +51,7 @@ def test_execution_catalog_and_metric_version_match_implementation():
         ("B1", B1_FEATURE_SETS),
         ("B3", TAR_FEATURE_SETS),
         ("B2", EMBEDDING_FEATURE_SETS[:1]),
-        ("B6", NATIVE_FEATURE_SETS[:1]),
+        ("B4", NATIVE_FEATURE_SETS[:1]),
     ):
         assert tuple(load_yaml(config)["candidate_combinations"]) == combinations
     assert tuple(load_yaml("feature_creation/text_embeddings")["models"]) == MAIN_MODELS

@@ -62,7 +62,7 @@ NATIVE_FEATURE_SETS = (
 DECISION_PLUS_EMBEDDING = "non_text_plus_both_plus_frozen_e5"
 #: B3: label-trained L2-logistic classifier on frozen embeddings (cross-fitted).
 SUPERVISED_PROBE = "non_text_plus_supervised_probe"
-#: B4: the per-column decision arm refitted without one text column's decision block.
+#: B6: the per-column decision arm refitted without one text column's decision block.
 PER_COLUMN_WITHOUT_ONE = "non_text_plus_per_column_without_one_text"
 TAR = "non_text_plus_tar"
 #: B3 (owner-approved 2 December 2026): one decision model's "both" block plus TAR

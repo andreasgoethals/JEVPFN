@@ -1,4 +1,4 @@
-"""Group B figures (B1, B2, B4, B5), drawn at final A4 width from the per-experiment exports.
+"""Group B figures (B1, B2, B6, B5), drawn at final A4 width from the per-experiment exports.
 
 Every generator yields ``(figure, name, caption)`` and yields nothing for an empty table, so
 the notebooks show a waiting state instead of an empty figure. Gains are "arm minus the same
@@ -6,7 +6,7 @@ predictor's no-text baseline" in the fixed headline metric; raw gains stay withi
 family (classification: ROC-AUC/macro AUC, N = 9; regression: R², N = 9) in separate panels,
 and only the headroom share pools all 18 datasets. Colour = representation, marker shape =
 predictor (one ink), grey dots = individual decision models. Tables come from
-`src.B.group_b_views`; B4 lives in `when_text_helps`, the synthesis in
+`src.B.group_b_views`; B6 lives in `when_text_helps`, the synthesis in
 `group_b_synthesis`.
 """
 
@@ -789,7 +789,7 @@ def compactness(table, *, name, what):
         "with separate axes.")
 
 
-# =============================================================================== B4
+# =============================================================================== B6
 
 
 SIZE_ARMS = ("decision/both/median", "frozen/e5_small_v2/per_column32", "probe/e5_small_v2/per_column")

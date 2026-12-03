@@ -33,8 +33,8 @@ def test_every_experiment_and_identity_stage_starts_at_version_one():
 
 
 def test_sections_inherit_the_file_version_and_unversioned_configs_are_refused(monkeypatch):
-    # B4/text_column_refits and B1/models declare no version of their own.
-    assert provenance.config_version("B4/text_column_refits") == provenance.config_version("B4")
+    # B6/text_column_refits and B1/models declare no version of their own.
+    assert provenance.config_version("B6/text_column_refits") == provenance.config_version("B6")
     assert provenance.config_version("B1/models") == provenance.config_version("B1")
     with pytest.raises(ValueError, match="declares no integer version"):
         provenance.config_version("jev_smoke")  # A string API version is not a run version.

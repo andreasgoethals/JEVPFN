@@ -1,4 +1,4 @@
-"""Group B (20 November 2026): predictor inputs, new arms, B3/B4 analyses. No real model fits
+"""Group B (20 November 2026): predictor inputs, new arms, B3/B6 analyses. No real model fits
 of tabular predictors; heavy backends are mocked."""
 
 from types import SimpleNamespace
@@ -323,10 +323,10 @@ def test_probe_cache_binds_class_meaning_and_rejects_conflicting_writes(tmp_path
     pd.testing.assert_frame_equal(label_probe.read(path, key)[0], table)
 
 
-# ---------------------------------------------------------------------------- B4
+# ---------------------------------------------------------------------------- B6
 
 
-def test_b4_subsamples_are_nested_stratified_and_keep_test_rows():
+def test_b5_subsamples_are_nested_stratified_and_keep_test_rows():
     rng = np.random.default_rng(0)
     labels = np.array(["a"] * 600 + ["b"] * 300 + ["c"] * 6)
     rng.shuffle(labels)
@@ -378,7 +378,7 @@ def test_b4_subsamples_are_nested_stratified_and_keep_test_rows():
         data_efficiency.subsample_specification(corrupt, labels, 16, 0, seed=9)
 
 
-def test_b4_fixed_dataset_sets_draws_and_grid():
+def test_b5_fixed_dataset_sets_draws_and_grid():
     from src.benchmark.data.loaders import load_catalog
     from src.benchmark.data.selection import selected_entries
     from src.utils.config import load_yaml
@@ -404,10 +404,10 @@ def test_group_b_plan_counts():
     plan = benchmark_plan(cohort="with_jev")
     counts = Counter(a["phase"] for a in plan)
     # B1: (2 + 17 x 3) x 7 x 18 (non_text, structured_only); B2: 3 encoders x 2 PCA + 17
-    # decision+frozen; B3: TAR 2 + 6 probes + 17 TAR+both; B4: 17 models x 78 text columns
+    # decision+frozen; B3: TAR 2 + 6 probes + 17 TAR+both; B6: 17 models x 78 text columns
     # (16 multi-text datasets) x 7; B5: 399 sample cells x 22 x 7.
     assert counts == {"B1": (2 + 17 * 3) * 7 * 18, "B2": (6 + 17) * 7 * 18,
-                      "B3": (2 + 6 + 17) * 7 * 18, "B6": 54, "B4": 17 * 78 * 7,
+                      "B3": (2 + 6 + 17) * 7 * 18, "B4": 54, "B6": 17 * 78 * 7,
                       "B5": 399 * 22 * 7}
     # Kumo's 500-column recipe default is widened, not excluded (owner-approved 23 Nov 2026).
     assert not [a for a in plan if a["width_status"] == "unsupported_width"]
@@ -712,13 +712,13 @@ def test_b3_row_cohorts_accept_only_matching_fold_recipes(tmp_path, monkeypatch)
                         lambda **kwargs: (properties, pd.DataFrame()))
     monkeypatch.setattr(benchmark_export, "_group_a_frames", lambda **kwargs: {})
 
-    current = benchmark_export.build_tables("B4", folds, cohort="open_weight")["row_cohorts"]
+    current = benchmark_export.build_tables("B6", folds, cohort="open_weight")["row_cohorts"]
     assert current.benefit.item() == pytest.approx(0.4) and current.decision_models.item() == len(providers)
     for column in ("recipe_id", "split_id", "data_identity", "checkpoint_id"):
         changed = folds.copy()
         changed[column] = "new-" + changed[column]
         with pytest.raises(ValueError, match="Row-benefit source differs"):
-            benchmark_export.build_tables("B4", changed, cohort="open_weight")
+            benchmark_export.build_tables("B6", changed, cohort="open_weight")
 
 
 def test_b3_group_a_inputs_distinguish_superseded_and_corrupt_archives(tmp_path, monkeypatch):
@@ -750,7 +750,7 @@ def test_b3_group_a_inputs_distinguish_superseded_and_corrupt_archives(tmp_path,
         benchmark_export._group_a_frames(cohort="open_weight")
 
 
-def test_b4_size_gains_and_pooled_curve():
+def test_b5_size_gains_and_pooled_curve():
     rows = []
     for d in range(4):
         for size in (128, 256):
@@ -769,7 +769,7 @@ def test_b4_size_gains_and_pooled_curve():
     assert slopes.slope_per_doubling.round(3).eq(-0.01).all()
 
 
-def test_b4_raw_pooling_never_mixes_auc_and_r2():
+def test_b5_raw_pooling_never_mixes_auc_and_r2():
     rows = []
     for d, task, delta in ((0, "regression", 0.20), (1, "regression", 0.20),
                            (2, "binary_classification", 0.01), (3, "binary_classification", 0.01)):
@@ -858,7 +858,7 @@ def test_exports_wait_when_absent(tmp_path):
     from src.benchmark.utility import study_export
     from src.stages import group_b_export as benchmark_export
 
-    frames, receipt = benchmark_export.read("B4", target=tmp_path / "absent.zip")
+    frames, receipt = benchmark_export.read("B6", target=tmp_path / "absent.zip")
     assert frames == {} and receipt["status"] == study_export.AWAITING
     assert set(benchmark_export.STUDIES) == {"B1", "B2", "B3", "B4", "B5", "B6"}
     for study in benchmark_export.STUDIES:  # One export per experiment, in its own folder.
@@ -906,7 +906,7 @@ def test_qualified_artifacts_cover_group_b_arms():
 
     assert ids(phase="B2", feature_set="non_text_plus_both_plus_frozen_e5", provider="jev",
                encoder="e5_small_v2") == ["emb", "jt", "pc"]
-    assert ids(phase="B4", feature_set="non_text_plus_per_column_without_one_text", provider="jev") == ["pc"]
+    assert ids(phase="B6", feature_set="non_text_plus_per_column_without_one_text", provider="jev") == ["pc"]
     assert ids(phase="B3", feature_set="non_text_plus_supervised_probe",
                encoder="e5_small_v2") == ["emb"]
     assert ids(phase="B3", feature_set="non_text_plus_tar", encoder="e5_small_v2_tar") == ["t0", "t1"]

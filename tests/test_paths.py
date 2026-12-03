@@ -287,5 +287,5 @@ def test_project_root_aliases_and_explicit_native_working_set(tmp_path, monkeypa
 
 
 def test_direct_research_results_do_not_repeat_the_research_folder():
-    for group, folder in (("A1", "A/A1"), ("B4", "B/B4")):
+    for group, folder in (("A1", "A/A1"), ("B6", "B/B6")):
         assert paths.result_relative(group) == Path(folder) / "results"

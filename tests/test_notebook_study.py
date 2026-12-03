@@ -21,7 +21,7 @@ def fixture_folds():
     for task, metric in HEADLINES.items():
         dataset = next(d for d, s in load_yaml("dataset_semantics")["datasets"].items() if s["task_type"] == task)
         for model in ["catboost", "tabstar", "contexttab", "ag_mm"]:
-            phase = "B1" if model == "catboost" else "B6"
+            phase = "B1" if model == "catboost" else "B4"
             for fold in range(5):
                 base = dict(arm_id=f"{dataset}/{model}", phase=phase, dataset_id=dataset, task_type=task,
                             model_id=model, checkpoint_id=model, feature_set="non_text" if phase == "B1" else "original_features",
@@ -86,7 +86,7 @@ def test_cross_system_pairing_is_explicit_and_split_bound():
     paired = study.cross_system_contrasts(frame)
     assert len(paired) == 45 and paired.reference_model.nunique() == 3
     assert np.allclose(paired.difference, 0)
-    frame.loc[frame.phase.eq("B6"), "split_id"] = "other"
+    frame.loc[frame.phase.eq("B4"), "split_id"] = "other"
     assert study.cross_system_contrasts(frame).empty
 
 

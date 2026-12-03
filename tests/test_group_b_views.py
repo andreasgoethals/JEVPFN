@@ -34,7 +34,7 @@ ROSTER = fx.roster()
 @pytest.fixture(scope="module")
 def exports(tmp_path_factory):
     folder = tmp_path_factory.mktemp("group_b_exports")
-    return {study: fx.export(study, folder)[0] for study in ("B1", "B2", "B3", "B6")}
+    return {study: fx.export(study, folder)[0] for study in ("B1", "B2", "B3", "B4")}
 
 
 def _check(generator, *, width=style.WIDTH_FULL, count=1):
@@ -114,7 +114,7 @@ def test_b1_figures_render(exports):
                                             what="Test"), width=style.WIDTH_HALF)
 
 
-def test_b2_b3_and_b6_figures_render(exports):
+def test_b2_b3_and_b4_figures_render(exports):
     b2 = exports["B2"]
     gains = views.combined_gains(views.representations(b2, exports["B3"]))
     pair = views.paired_gains(gains, x="frozen/e5_small_v2/per_column32", y="decision/both/median")
@@ -127,15 +127,15 @@ def test_b2_b3_and_b6_figures_render(exports):
     arms = ["decision/both/median", "decision+frozen/both/median", "frozen/e5_small_v2/per_column32"]
     _check(figures.compactness(views.compactness(gains, widths, arms), name="c", what="Test"))
     _check(representation_views.complementarity(b2["complementarity_summary"], name="d", what="Test"))
-    scores = views.native_scores(views.fold_long(exports["B6"]["folds"]), roster=ROSTER)
+    scores = views.native_scores(views.fold_long(exports["B4"]["folds"]), roster=ROSTER)
     assert {"native/tabstar", "baseline", "decision/both/median"} <= set(scores.representation)
     _check(figures.native_references(scores, name="e", what="Test"))
 
 
 def test_synthesis_ladder_win_matrix_and_compute(exports):
-    b1, b6 = exports["B1"], exports["B6"]
+    b1, b4 = exports["B1"], exports["B4"]
     b2 = views.representations(exports["B2"], exports["B3"])
-    ladder = views.ladder(b1, b2, b6, n_boot=50)
+    ladder = views.ladder(b1, b2, b4, n_boot=50)
     assert set(ladder[ladder.representation.str.startswith("native/")].model_id) == {"native"}
     _check(synthesis.representation_ladder(ladder, name="a", what="Test"))
     _check(synthesis.representation_ladder(ladder, name="b", what="Test", share=True))
@@ -156,10 +156,10 @@ def test_synthesis_ladder_win_matrix_and_compute(exports):
 
 
 def test_synthesis_combines_every_experiment_on_the_headline_estimand(exports):
-    b1, b6 = exports["B1"], exports["B6"]
+    b1, b4 = exports["B1"], exports["B4"]
     b2 = views.representations(exports["B2"], exports["B3"])
-    gains = views.ladder_gains(b1, b2, b6)
-    ladder = views.ladder(b1, b2, b6, n_boot=50)
+    gains = views.ladder_gains(b1, b2, b4)
+    ladder = views.ladder(b1, b2, b4, n_boot=50)
     arms = views.headline_arms(ladder.representation)
     assert arms[:3] == ["decision/per_column/median", "decision/joint/median", "decision/both/median"]
     assert arms[-1].startswith("native/") and "frozen/e5_small_v2/joint64" not in arms
@@ -182,8 +182,8 @@ def test_synthesis_combines_every_experiment_on_the_headline_estimand(exports):
     assert list(synthesis.headline_ladder(pd.DataFrame(), arms, name="x", what="x")) == []
 
 
-def test_synthesis_summarises_b4_and_b5():
-    tables = fx.b4_tables(fx.folds(("B1", "B4")), n_permutations=50, n_shuffles=10)
+def test_synthesis_summarises_b6_and_b5():
+    tables = fx.b6_tables(fx.folds(("B1", "B6")), n_permutations=50, n_shuffles=10)
     medians = group_b.median_over_decision_models(tables["dataset_gains"], roster=ROSTER)
     shares = views.dataset_shares(medians, tables["properties"])
     assert len(shares) == 18 and "decision_redundancy_r2" in shares
@@ -216,7 +216,7 @@ def test_extraction_and_fit_costs_preserve_their_units_and_roster():
 
 
 def test_b3_tables_and_figures_render():
-    tables = fx.b4_tables(fx.folds(("B1", "B4")), n_permutations=50, n_shuffles=10)
+    tables = fx.b6_tables(fx.folds(("B1", "B6")), n_permutations=50, n_shuffles=10)
     medians = group_b.median_over_decision_models(tables["dataset_gains"], roster=ROSTER)
     headroom = views.headroom_table(medians)
     assert len(headroom) == 18 and (headroom.headroom > 0).all()
@@ -236,7 +236,7 @@ def test_b3_tables_and_figures_render():
     _check(b3.lodo(tables["lodo_predictions"], tables["lodo"], name="e", what="Test"))
 
 
-def test_b4_curves_pool_per_task_family_with_fixed_cohorts():
+def test_b5_curves_pool_per_task_family_with_fixed_cohorts():
     tables = benchmark_export.build_tables("B5", fx.size_folds(), cohort="all")
     head = views.fold_long(tables["folds"])
     curves = views.size_curves(head, roster=ROSTER, curves=data_efficiency.config()["curves"],
@@ -272,7 +272,7 @@ def test_pca_variance_figure_and_empty_states():
 
 
 def test_normalized_score_views_and_figures(exports):
-    b1, b6 = exports["B1"], exports["B6"]
+    b1, b4 = exports["B1"], exports["B4"]
     b2 = views.representations(exports["B2"], exports["B3"])
     arms = ["baseline", "decision/per_column/median", "decision/joint/median", "decision/both/median"]
     per, summary = views.normalized_view(views.fold_long(b1["folds"]), arms, roster=ROSTER, n_boot=50)
@@ -287,7 +287,7 @@ def test_normalized_score_views_and_figures(exports):
     assert (spread["min"] < 0.5).all() and (spread["max"] > 0.5).all()
     produced = _check(figures.normalized_score_forest(summary, arms, name="n", what="Test"))
     assert "28 compared configurations" in produced[0][2] and "clipped at 0" in produced[0][2]
-    _, ladder = views.normalized_ladder(b1, b2, b6, roster=ROSTER, n_boot=50)
+    _, ladder = views.normalized_ladder(b1, b2, b4, roster=ROSTER, n_boot=50)
     assert {"baseline", "native/tabstar", "tar/e5_small_v2_tar/per_column32"} <= set(ladder.representation)
     assert ladder.configurations.max() == (1 + len(views.LADDER)) * 7 + 3
     _check(synthesis.normalized_ladder(ladder, name="l", what="Test"))

@@ -53,10 +53,10 @@ from src.utils.serialization import digest, write_json
 
 #: Group B (approved 20 November 2026; one name per experiment since 26 November 2026):
 #: B1 decision features, B2 frozen embeddings (and decision + frozen), B3 TAR and the
-#: label-trained classifier, B4 text-column refits, B5 training-size curves, B6 native text.
-GROUP_B_PHASES = {"B1": "B1", "B2": "B2", "B3": "B3", "B4": "B4", "B5": "B5", "B6": "B6"}
-#: The config of each phase's arms (B4's arms are its text-column refits).
-ARM_CONFIGS = {"B4": "B4/text_column_refits"}
+#: label-trained classifier, B6 text-column refits, B5 training-size curves, B4 native text.
+GROUP_B_PHASES = {"B1": "B1", "B2": "B2", "B3": "B3", "B6": "B6", "B5": "B5", "B4": "B4"}
+#: The config of each phase's arms (B6's arms are its text-column refits).
+ARM_CONFIGS = {"B6": "B6/text_column_refits"}
 PROBE_VIEWS = ("per_column", "joint")
 B2_DECISION_EMBEDDING = {"encoder": "e5_small_v2", "pca_scope": "per_column", "pca_components": 32}
 B3_DECISION_TAR = {"encoder": "e5_small_v2_tar", "pca_scope": "per_column", "pca_components": 32}
@@ -67,7 +67,7 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
 
     main = main or load_yaml("B1")
     providers = decision_providers(cohort, main)
-    text = text or load_yaml("B6")
+    text = text or load_yaml("B4")
     embedding = load_yaml("B2")
     tar = load_yaml("B3")
     if (
@@ -128,7 +128,7 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
                 add(entry, model, TAR, "B3",
                     encoder="e5_small_v2_tar", pca_scope=scope, pca_components=components)
         for model in TEXT_MODELS:
-            add(entry, model, NATIVE_FEATURE_SETS[0], "B6")
+            add(entry, model, NATIVE_FEATURE_SETS[0], "B4")
         # B2: each decision model's "both" block with frozen E5-small per-column PCA32.
         for model in MAIN_MODELS:
             for provider in providers:
@@ -145,12 +145,12 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
                 for model in MAIN_MODELS:
                     add(entry, model, SUPERVISED_PROBE, "B3", encoder=encoder,
                         probe_view=view)
-        # B4: per-column decision arm refitted without one text column's block.
+        # B6: per-column decision arm refitted without one text column's block.
         if entry["paper_summary"]["text_columns"] >= 2:
             for column in range(entry["paper_summary"]["text_columns"]):
                 for model in MAIN_MODELS:
                     for provider in providers:
-                        add(entry, model, PER_COLUMN_WITHOUT_ONE, "B4",
+                        add(entry, model, PER_COLUMN_WITHOUT_ONE, "B6",
                             dropped_text_column=column)
                         rows[-1]["provider"] = provider
     # B5: training-size curves (explicit, recorded subsamples; see data_efficiency).
@@ -423,7 +423,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
 
         base_factory = factory
         with _representation_storage():
-            # B4 samples are new training partitions: PCA is fitted inline on the sampled rows.
+            # B5 samples are new training partitions: PCA is fitted inline on the sampled rows.
             prepared_cache = None if subsampled else cache_path(entry["id"], arm["encoder"])
 
         def factory():
@@ -454,7 +454,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
 
         synchronize = torch.cuda.synchronize
     phase = "B0" if profile else arm["phase"]
-    # Group B (20 November 2026) replaced permutation attribution by B4 text-column refits:
+    # Group B (20 November 2026) replaced permutation attribution by B6 text-column refits:
     # no shuffled re-predictions are made (protocol field_attribution.enabled is false).
     fixed_threshold = tar_arm or probe_arm or subsampled
     log = paths.logs_dir(phase) / "benchmark.log"
@@ -574,8 +574,8 @@ def main():
                         "B1": B1_FEATURE_SETS,
                         "B2": EMBEDDING_FEATURE_SETS + (DECISION_PLUS_EMBEDDING,),
                         "B3": (*TAR_FEATURE_SETS, SUPERVISED_PROBE),
-                        "B6": NATIVE_FEATURE_SETS,
-                        "B4": (PER_COLUMN_WITHOUT_ONE,),
+                        "B4": NATIVE_FEATURE_SETS,
+                        "B6": (PER_COLUMN_WITHOUT_ONE,),
                         "B5": ("non_text", "non_text_plus_both",
                                             "non_text_plus_frozen_e5", SUPERVISED_PROBE),
                     },
@@ -587,7 +587,7 @@ def main():
                     "outer_folds": 5,
                     "inner_binary_threshold_folds_by_phase": {
                         "B1": 3, "B2": 3, "B3": 0,
-                        "B6": 3, "B4": 3, "B5": 0},
+                        "B4": 3, "B6": 3, "B5": 0},
                     "selected_arm_count": len(selected),
                     "unsupported_width_arms": sum(
                         a["width_status"] == "unsupported_width" for a in selected

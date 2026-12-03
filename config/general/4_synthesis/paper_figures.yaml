@@ -25,15 +25,15 @@ figures:
   status: planned
 - id: fig3_dataset_and_model_explanations
   title: When do decision features help - dataset moderators and decision models
-  notebook: B/B4
-  figures: [b4_headroom_and_properties, b4_model_diagnostics_vs_usefulness]
+  notebook: B/B6
+  figures: [b6_headroom_and_properties, b6_model_diagnostics_vs_usefulness]
   note: Exploratory associations use datasets or models as indicated. Their sampling units differ.
   placement: undecided
   status: planned
 - id: fig4_fields_and_prediction_in_advance
   title: Which text columns help, and predicting usefulness in advance
-  notebook: B/B4
-  figures: [b4_text_column_refits, b4_lodo_rule]
+  notebook: B/B6
+  figures: [b6_text_column_refits, b6_lodo_rule]
   note: Refitting after removing one text column measures its contribution. The rule is evaluated on held-out datasets.
   placement: undecided
   status: planned

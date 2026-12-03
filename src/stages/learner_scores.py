@@ -26,12 +26,12 @@ Units and scores (fixed before results):
   the results. A missing, incomplete (fewer than five finite folds) or undefined cell stops
   that group's inference with the cells named; nothing is dropped. Arms the plan marks
   ``unsupported_width`` are excluded by design before results, and listed.
-* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B3, B5, B6)
+* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B3, B5, B4)
   each group also carries its (dataset, outer fold, learner) headline metric. Within one
   (dataset, fold) cell all arms of a predictor share the baseline, so ordering the raw headline
   metric equals ordering the fold-level normalised gain. Roster medians are taken per fold; B5
   averages a fold over its planned draws. Win rates (vs the group's control, or all pairs) and
-  PAMA use dataset-cluster bootstrap intervals; A1, A2 and B4 have no fold-level scores.
+  PAMA use dataset-cluster bootstrap intervals; A1, A2 and B6 have no fold-level scores.
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def planned_design(cohort=None) -> Design:
     plan = pd.DataFrame(comparison_plan(cohort))
     plan["model_id"] = plan["model"]
     plan["representation"] = [group_b.representation(r) for r in plan.to_dict("records")]
-    rule = load_yaml("B4")["predict_in_advance"]
+    rule = load_yaml("B6")["predict_in_advance"]
     multiclass = [d for d, t in datasets.items() if t == "multiclass_classification"]
     return Design(datasets=datasets, roster=tuple(decision_roster(cohort)), plan=plan,
                   lodo_input_sets=tuple(rule["input_sets"]), lodo_threshold=float(rule["use_threshold"]),
@@ -340,21 +340,21 @@ def b5_groups(frames, design: Design) -> list[Group]:
     return out
 
 
-def b6_groups(frames, design: Design) -> list[Group]:
+def b4_groups(frames, design: Design) -> list[Group]:
     """Native systems: five-fold mean headline metric (descriptive; ranks per dataset)."""
-    # The B6 export also carries structured baselines for its separate reference plots.
+    # The B4 export also carries structured baselines for its separate reference plots.
     folds = frames["folds"]
-    native = folds if folds.empty else folds[folds.phase.eq("B6")]
+    native = folds if folds.empty else folds[folds.phase.eq("B4")]
     means = arm_means(native)
     means = means.assign(score=means["mean"].where(means.complete),
                          status=np.where(means.complete, OK, INCOMPLETE))
-    learners = _planned(design, "B6")
+    learners = _planned(design, "B4")
     folds = _fold_grid(fold_values(native), "native_systems", learners, design.datasets)
     return [Group("native_systems", learners, None, _grid(means, "native_systems", learners, design.datasets),
                   folds=folds)]
 
 
-def b4_groups(frames, design: Design) -> list[Group]:
+def b6_groups(frames, design: Design) -> list[Group]:
     """Per-dataset regret of the three LODO rules and of always/never using the features.
 
     Regret = max(actual, 0) - realised, realised = actual gain if the rule uses the features
@@ -364,7 +364,7 @@ def b4_groups(frames, design: Design) -> list[Group]:
     if table.empty:
         table = pd.DataFrame(columns=["model_id", "dataset_id", "input_set", "actual", "predicted"])
     elif "outcome" not in table or not table.outcome.eq("headroom_share").fillna(False).all():
-        raise ValueError("The all-dataset B4 regret comparison requires headroom-share outcomes")
+        raise ValueError("The all-dataset B6 regret comparison requires headroom-share outcomes")
     learners = [*(f"rule/{s}" for s in design.lodo_input_sets), "always", "never"]
     out = []
     for model in _main_models(design):
@@ -479,9 +479,9 @@ APPLICATIONS = {
     "B1_decision_features": Application("B1", ("folds",), b1_groups, NORMALISED_GAIN, True),
     "B2_frozen_embeddings": Application("B2", ("folds",), b2_groups, NORMALISED_GAIN, True),
     "B3_label_trained": Application("B3", ("folds",), b3_groups, NORMALISED_GAIN, True),
-    "B4_when_text_helps": Application("B4", ("lodo_predictions",), b4_groups, REGRET, False),
+    "B6_when_text_helps": Application("B6", ("lodo_predictions",), b6_groups, REGRET, False),
     "B5_data_efficiency": Application("B5", ("folds",), b5_groups, NORMALISED_GAIN, True),
-    "B6_native_text_systems": Application("B6", ("folds",), b6_groups, HEADLINE, True),
+    "B4_native_text_systems": Application("B4", ("folds",), b4_groups, HEADLINE, True),
 }
 
 
@@ -597,7 +597,7 @@ def run_application(name: str, frames: dict | None = None, *, analysis: dict | N
                                            "cells": bad[["dataset_id", "learner", "status"]].to_dict("records")})
             continue
         comparisons = None
-        if name == "B4_when_text_helps":
+        if name == "B6_when_text_helps":
             comparisons = [(rule, reference) for rule in group.learners if rule.startswith("rule/")
                            for reference in ("always", "never")]
         omnibus, table = compare_learners(

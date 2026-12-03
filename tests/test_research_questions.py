@@ -33,7 +33,7 @@ def test_removed_readout_is_absent_from_benchmark_and_qualification():
     plan = benchmark_plan()
     # Group B grid (B1-B6, incl. the 2-12-2026 structured-only and decision + TAR arms).
     assert len(plan) == 83508
-    assert {a["phase"] for a in plan} == set(PHASE_CONFIGS) == {"B1", "B2", "B3", "B6", "B4", "B5"}
+    assert {a["phase"] for a in plan} == set(PHASE_CONFIGS) == {"B1", "B2", "B3", "B4", "B6", "B5"}
     assert all(a["phase"] != "regression_readout" for a in profile_plan())
     widths = regression_width_table().set_index("dataset_id")
     row = widths.loc["REG_TEXT_ROTTEN_TOMATOES"]

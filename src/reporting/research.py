@@ -28,7 +28,7 @@ def study_grid_figure(grid):
         ("B1", "Decision features", "Selected extractors; per-column, joint or both.\nOne shared non-text reference; seven predictors."),
         ("B2", "Frozen embeddings", "Three pretrained encoders; seven predictors.\nPer-column PCA32 and joint PCA64."),
         ("B3", "Supervised TAR", "E5-small-v2 LoRA using training labels.\nSame seven predictors and two PCA recipes."),
-        ("B6", "Native text systems", "TabSTAR v1.1, ConTextTab and AG-MM.\nText and structured inputs, end-to-end."),
+        ("B4", "Native text systems", "TabSTAR v1.1, ConTextTab and AG-MM.\nText and structured inputs, end-to-end."),
     ]
     for ax, (phase, name, detail) in zip(axes.flat, rows):
         ax.set_axis_off()

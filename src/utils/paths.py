@@ -272,11 +272,11 @@ def results_dir(*parts: str, phase: str | None = None) -> Path:
     selected = phase_name(phase)
     if selected in {"exploration", "feature_creation"}:
         return notebook_cache_dir(selected, "results", *parts)
-    if selected in {"A0", "A1", "A2", "A3", "B4"} and on_vsc():
+    if selected in {"A0", "A1", "A2", "A3", "B6"} and on_vsc():
         durable = durable_project_override()
         if durable is None:
             raise ValueError("Research study results require an allocated durable PROJECT root")
-        # The B4 predictors write folds in the same working set as the other benchmark
+        # The B6 predictors write folds in the same working set as the other benchmark
         # arms. Their analysis exports are shared directly from PROJECT.
         if layout().home_entry(selected).group == "A" or not parts or parts[0] not in {
                 "evaluation", "splits", "cv_locks"}:

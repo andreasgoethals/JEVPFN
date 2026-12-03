@@ -151,7 +151,7 @@ def estimated_arm_seconds(summary, rows):
     if "test_seconds_per_row" in summary and not isinstance(rows, tuple):
         rows = (math.ceil(0.8 * rows), math.ceil(0.2 * rows))
     if isinstance(rows, tuple):
-        # B4 keeps the full held-out fold even at 128 training examples.
+        # B5 keeps the full held-out fold even at 128 training examples.
         train, test = rows
         if "test_seconds_per_row" in summary:
             seconds = (summary["fixed_fold_seconds"] + train * summary["fit_seconds_per_row"]

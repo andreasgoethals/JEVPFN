@@ -3,7 +3,7 @@
 Synthetic fold records in the exact `benchmark_export.collect_folds` schema (RECIPE_COLUMNS,
 `recipe_id`, `metric`, `value`, category labels) for the real 18 selected datasets (3 binary,
 6 multiclass, 9 regression, with their real text-column and class counts), the 17 configured
-decision models, the 7 predictors and 5 outer folds. B1/B2/B4/B5 tables come from
+decision models, the 7 predictors and 5 outer folds. B1/B2/B6/B5 tables come from
 `benchmark_export.build_tables`; B3 tables from the same `group_b` functions the export calls
 (its dataset properties need the raw data, so they are synthesised in the exported columns).
 `exports()` round-trips every table through `study_export.write_export` and
@@ -135,7 +135,7 @@ FEATURE_SET = {"per_column": "non_text_plus_per_column", "joint": "non_text_plus
 
 
 def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
-    """Complete five-fold records of the requested phases (B4 lives in `size_folds`)."""
+    """Complete five-fold records of the requested phases (B5 lives in `size_folds`)."""
     gen = _Generator(seed)
     rows = []
     for dataset, info in gen.data.iterrows():
@@ -184,25 +184,25 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
                              "non_text_plus_supervised_probe",
                              gen.gain(dataset, model, 1.1 + 0.05 * i - 0.1 * (view == "joint")),
                              gen.width(dataset, view), encoder=encoder, probe_view=view)
-            if "B4" in phases and info.text_columns >= 2:
+            if "B6" in phases and info.text_columns >= 2:
                 weights = gen.rng.dirichlet(np.ones(info.text_columns))
                 for provider, quality in gen.quality.items():
                     full = gen.gain(dataset, model, quality * VIEW_FACTOR["per_column"])
                     for column in range(info.text_columns):
-                        _arm(rows, gen, dataset, model, "B4",
+                        _arm(rows, gen, dataset, model, "B6",
                              "non_text_plus_per_column_without_one_text",
                              full * (1 - weights[column]),
                              gen.width(dataset, "per_column") - gen.width(dataset, "joint"),
                              provider=provider, dropped_text_column=column)
-        if "B6" in phases:
+        if "B4" in phases:
             for i, model in enumerate(TEXT_MODELS):
-                _arm(rows, gen, dataset, "catboost", "B6", "original_features",
+                _arm(rows, gen, dataset, "catboost", "B4", "original_features",
                      gen.gain(dataset, "catboost", 1.4 - 0.3 * i), 0, seconds=60.0)
                 rows[-15:] = [dict(r, model_id=model, checkpoint_id=f"{model}-checkpoint")
                               for r in rows[-15:]]
     frame = _categorise(rows)
-    if "B6" in phases:  # recipe ids of renamed native rows stay unique per system
-        native = frame.phase.eq("B6")
+    if "B4" in phases:  # recipe ids of renamed native rows stay unique per system
+        native = frame.phase.eq("B4")
         recipe_id = frame.recipe_id.astype(str)
         recipe_id.loc[native] = recipe_id[native] + "-" + frame.loc[native, "model_id"].astype(str)
         frame["recipe_id"] = recipe_id.astype("category")
@@ -210,7 +210,7 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
 
 
 def size_folds(*, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
-    """B4 records: baseline, 17 decision 'both' arms, 3 frozen encoders and the classifier per
+    """B6 records: baseline, 17 decision 'both' arms, 3 frozen encoders and the classifier per
     training size and draw (main: 18 datasets at 128-2,048; extended: 7 datasets to 16,384)."""
     from src.benchmark.utility import data_efficiency
 
@@ -271,7 +271,7 @@ def complementarity_pairs(gains: pd.DataFrame, seed=SEED) -> pd.DataFrame:
     }, columns=complementarity.PAIR_COLUMNS)
 
 
-def b4_properties(seed=SEED) -> pd.DataFrame:
+def b6_properties(seed=SEED) -> pd.DataFrame:
     """Label-free dataset properties in the exported columns (dataset_covariates + redundancy)."""
     rng = np.random.default_rng(seed + 3)
     info = datasets()
@@ -290,7 +290,7 @@ def b4_properties(seed=SEED) -> pd.DataFrame:
     })
 
 
-def b4_group_a(seed=SEED) -> dict[str, pd.DataFrame]:
+def b6_group_a(seed=SEED) -> dict[str, pd.DataFrame]:
     """A1/A2 export tables per decision model x dataset (joint requests, distinct inputs)."""
     rng = np.random.default_rng(seed + 4)
     info = datasets()
@@ -317,13 +317,13 @@ def b4_group_a(seed=SEED) -> dict[str, pd.DataFrame]:
             "a2_mode_effects": stability, "model_profile": profile}
 
 
-def b4_model_diagnostics(seed=SEED) -> pd.DataFrame:
-    a = b4_group_a(seed)
+def b6_model_diagnostics(seed=SEED) -> pd.DataFrame:
+    a = b6_group_a(seed)
     return group_b.model_diagnostics(a["quality"], a["output_shape"], a["loo_consensus"],
                                      a["model_profile"], a["a2_mode_effects"])
 
 
-def b4_row_cohorts(seed=SEED) -> pd.DataFrame:
+def b6_row_cohorts(seed=SEED) -> pd.DataFrame:
     """B3 per-dataset, per-predictor row benefits over the complete model roster."""
     rng = np.random.default_rng(seed + 5)
     axes = {"availability": ["present", "absent"], "length": [f"bin_{i}" for i in range(4)] + ["missing"],
@@ -345,33 +345,33 @@ def b4_row_cohorts(seed=SEED) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def b4_tables(e1_folds: pd.DataFrame, *, n_permutations=200, n_shuffles=50, n_boot=50) -> dict:
-    """B4 tables through the export's own `benchmark_export.b4_tables` (raw data, Group A
+def b6_tables(e1_folds: pd.DataFrame, *, n_permutations=200, n_shuffles=50, n_boot=50) -> dict:
+    """B6 tables through the export's own `benchmark_export.b6_tables` (raw data, Group A
     exports and row-benefit measurements replaced by fixtures)."""
     from copy import deepcopy
 
     from src.utils.config import load_yaml
 
-    cfg = deepcopy(load_yaml("B4"))
+    cfg = deepcopy(load_yaml("B6"))
     cfg["moderators"].update(n_permutations=n_permutations, n_boot=n_boot)
     cfg["predict_in_advance"]["n_shuffles"] = n_shuffles
     head = group_b.headline(e1_folds)
     gains = group_b.dataset_gains(group_b.fold_gains(head))
     gains = gains[gains.family.ne("without_text")].reset_index(drop=True)
-    properties = b4_properties()
+    properties = b6_properties()
     pilot = dict(zip(properties.dataset_id, properties.pilot_redundancy_r2))
     models = roster()
     redundancy = pd.DataFrame([{"dataset_id": d, "provider": p, "status": "computed", "rows": 1000,
                                 "r2": r + 0.01 * i, "pilot_r2": pilot[d] + 0.01 * i, "top_agreement": 0.8}
                                for d, r in zip(properties.dataset_id, properties.decision_redundancy_r2)
                                for i, p in enumerate(models)])
-    built = benchmark_export.b4_tables(gains, head, roster=models, properties=properties,
-                                       redundancy=redundancy, group_a=b4_group_a(), measured=pd.DataFrame(),
+    built = benchmark_export.b6_tables(gains, head, roster=models, properties=properties,
+                                       redundancy=redundancy, group_a=b6_group_a(), measured=pd.DataFrame(),
                                        cfg=cfg)
     return {
-        "coverage": benchmark_export.coverage(e1_folds, benchmark_export.STUDIES["B4"]["phases"]),
+        "coverage": benchmark_export.coverage(e1_folds, benchmark_export.STUDIES["B6"]["phases"]),
         "folds": e1_folds, "dataset_gains": gains, "summary": group_b.summarize(gains),
-        **built, "row_cohorts": b4_row_cohorts(),
+        **built, "row_cohorts": b6_row_cohorts(),
     }
 
 
@@ -385,12 +385,12 @@ def tables(study: str) -> dict[str, pd.DataFrame]:
         built.update(complementarity_pairs=pairs,
                      complementarity_summary=complementarity.complementarity_summary(pairs, roster=roster(), n_boot=200))
         return built
-    if study == "B4":
-        return b4_tables(folds(("B1", "B2", "B3", "B4")))
+    if study == "B6":
+        return b6_tables(folds(("B1", "B2", "B3", "B6")))
     if study == "B5":
         return benchmark_export.build_tables("B5", size_folds(), cohort="all")
-    if study == "B6":
-        return benchmark_export.build_tables("B6", folds(("B1", "B6")), cohort="all")
+    if study == "B4":
+        return benchmark_export.build_tables("B4", folds(("B1", "B4")), cohort="all")
     raise KeyError(study)
 
 

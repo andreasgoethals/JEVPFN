@@ -12,9 +12,9 @@ nothing else and shows an explicit waiting state when it is absent.
 | B1 decision features | B/B1 | B1 |
 | B2 frozen embeddings and decision + embedding | B/B2 | B1, B2 |
 | B3 TAR and the label-trained classifier | B/B3 | B1, B3 |
-| B4 when decision features help | B/B4 | B1-B4 (+ Group A exports, row cohorts) |
+| B6 when decision features help | B/B6 | B1-B6 (+ Group A exports, row cohorts) |
 | B5 amount of labelled data | B/B5 | B5 |
-| B6 native-text systems | B/B6 | B1, B6 |
+| B4 native-text systems | B/B4 | B1, B4 |
 """
 
 from __future__ import annotations
@@ -54,10 +54,10 @@ STUDIES = {
     "B1": {"phase": "B1", "file": "b1_decision_features.zip", "phases": ("B1",)},
     "B2": {"phase": "B2", "file": "b2_frozen_embeddings.zip", "phases": ("B1", "B2")},
     "B3": {"phase": "B3", "file": "b3_label_trained.zip", "phases": ("B1", "B3")},
-    # B4 moderates the decision, beyond-embedding and beyond-TAR contrasts (3 December 2026).
-    "B4": {"phase": "B4", "file": "b4_when_text_helps.zip", "phases": ("B1", "B2", "B3", "B4")},
+    # B6 moderates the decision, beyond-embedding and beyond-TAR contrasts (3 December 2026).
+    "B6": {"phase": "B6", "file": "b6_when_text_helps.zip", "phases": ("B1", "B2", "B3", "B6")},
     "B5": {"phase": "B5", "file": "b5_data_efficiency.zip", "phases": ("B5",)},
-    "B6": {"phase": "B6", "file": "b6_native_text.zip", "phases": ("B1", "B6")},
+    "B4": {"phase": "B4", "file": "b4_native_text.zip", "phases": ("B1", "B4")},
 }
 #: B2 and B3 compare decision features with an alternative representation family.
 REPRESENTATION_STUDIES = ("B2", "B3")
@@ -68,13 +68,13 @@ EXTRA_TABLES = {
            "complementarity_summary"),
     "B3": ("median_gains", "median_roster_gaps", "contrasts", "complementarity_pairs",
            "complementarity_summary"),
-    "B4": ("properties", "redundancy", "contrast_gains", "associations", "model_diagnostics",
+    "B6": ("properties", "redundancy", "contrast_gains", "associations", "model_diagnostics",
            "model_dataset_diagnostics", "model_usefulness", "model_relations",
            "dataset_model_associations", "column_importance", "row_cohorts", "lodo_predictions",
            "lodo", "lodo_contrast_predictions", "lodo_contrasts", "lodo_per_model_predictions",
            "lodo_per_model"),
     "B5": ("size_gains", "pooled_raw", "pooled_share", "slopes"),
-    "B6": (),
+    "B4": (),
 }
 #: B5's grid is large: only the headline and one proper score travel; all metrics stay on PROJECT.
 B5_METRICS = ("roc_auc", "roc_auc_ovr_macro", "r2", "log_loss", "rmse")
@@ -113,16 +113,16 @@ def scientific_configs(names, *, roster=None):
 
 def analysis_identity(study, cohort=None) -> str:
     configs = scientific_configs(("B1", "B1/protocol", "B2",
-                                  "B3", "B6", "B4",
-                                  "B4/text_column_refits", "B5"),
+                                  "B3", "B4", "B6",
+                                  "B6/text_column_refits", "B5"),
                                  roster=decision_roster(cohort))
     return digest({"schema": SCHEMA, "study": study, "configs": configs, "cohort": cohort_record(cohort),
                    "analysis": versions(*study_version_names(study))})
 
 
 def study_version_names(study) -> tuple[str, ...]:
-    """The configs whose declared versions identify a Group B export (B4 also reads A1/A2)."""
-    return (study, *(("A1", "A2", "A2/meaning_swap") if study == "B4" else ()))
+    """The configs whose declared versions identify a Group B export (B6 also reads A1/A2)."""
+    return (study, *(("A1", "A2", "A2/meaning_swap") if study == "B6" else ()))
 
 
 def _fold_metrics(batch):
@@ -280,7 +280,7 @@ def dataset_properties_and_redundancy(*, roster=None):
 
     main = load_yaml("B1")
     roster = decision_roster() if roster is None else roster
-    pilot = load_yaml("B4")["predict_in_advance"]["pilot"]
+    pilot = load_yaml("B6")["predict_in_advance"]["pilot"]
     properties, redundancy = [], []
     for entry in selected_entries(load_catalog(), main):
         dataset = load_dataset(entry, allow_download=False)
@@ -345,16 +345,16 @@ def meaning_swap_scores(roster):
     return table, f"available: {len(table)} model-dataset runs"
 
 
-def b4_tables(gains, head, *, roster, properties, redundancy, group_a, measured, meaning=None,
+def b6_tables(gains, head, *, roster, properties, redundancy, group_a, measured, meaning=None,
               meaning_status=None, cfg=None) -> dict[str, pd.DataFrame]:
-    """Every B4 analysis table from the B1-B4 dataset gains and the label-free inputs.
+    """Every B6 analysis table from the B1-B6 dataset gains and the label-free inputs.
 
     `group_a` holds the A1 comparison and A2 (``a2_*``) export tables; `measured` the
     row-benefit cohorts; `meaning` the optional A2/meaning_swap scores.
     """
     from src.B.group_b_views import row_cohort_cells
 
-    cfg = load_yaml("B4") if cfg is None else cfg
+    cfg = load_yaml("B6") if cfg is None else cfg
     mod, rule = cfg["moderators"], cfg["predict_in_advance"]
     stats = dict(n_permutations=mod["n_permutations"], seed=mod["seed"], min_units=mod["min_datasets"])
     medians = group_b.median_over_decision_models(gains, roster=roster)
@@ -420,7 +420,7 @@ def b4_tables(gains, head, *, roster, properties, redundancy, group_a, measured,
 
 
 def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
-    cfg = load_yaml("B4")
+    cfg = load_yaml("B6")
     roster = decision_roster(cohort)
     folds = folds[folds.provider.isna() | folds.provider.isin(roster)]
     head = group_b.headline(folds)
@@ -442,7 +442,7 @@ def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
             slopes=data_efficiency.gain_slopes(sizes))
         return tables
     paired, gains = _gains(head)
-    if study == "B4":  # refit arms enter only the column importance
+    if study == "B6":  # refit arms enter only the column importance
         gains = gains[gains.family.ne("without_text")].reset_index(drop=True)
     tables.update(dataset_gains=gains, summary=group_b.summarize(gains))
     medians = group_b.median_over_decision_models(gains, roster=roster)
@@ -461,13 +461,13 @@ def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
                       complementarity_pairs=pairs,
                       complementarity_summary=complementarity.complementarity_summary(pairs, roster=roster)
                       if not pairs.empty else pd.DataFrame())
-    elif study == "B4":
+    elif study == "B6":
         from src.benchmark.utility.row_benefit import summaries
 
         properties, redundancy = dataset_properties_and_redundancy(roster=roster)
         meaning, meaning_status = meaning_swap_scores(roster)
         measured, _ = summaries(cohort=cohort)
-        tables.update(b4_tables(gains, head, roster=roster, properties=properties, redundancy=redundancy,
+        tables.update(b6_tables(gains, head, roster=roster, properties=properties, redundancy=redundancy,
                                 group_a=_group_a_frames(cohort=cohort), measured=measured, meaning=meaning,
                                 meaning_status=meaning_status, cfg=cfg))
     return tables

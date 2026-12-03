@@ -1,4 +1,4 @@
-"""B4 additions (19 Nov 2026): model axis, statistics, complementarity, data map, figure map.
+"""B6 additions (19 Nov 2026): model axis, statistics, complementarity, data map, figure map.
 
 Synthetic inputs only; no benchmark result exists yet.
 """
@@ -173,14 +173,14 @@ def test_dersimonian_laird_matches_hand_computation():
     assert ms.dersimonian_laird([0.2, 0.3], [0.0, np.nan])["status"] == "too_few_datasets"
 
 
-def test_unwired_b4_meta_analysis_and_plan_helpers_are_removed():
+def test_unwired_b6_meta_analysis_and_plan_helpers_are_removed():
     """3 December 2026: fold variances of overlapping outer folds understate within-dataset
     variance, so the dataset-level random-effects meta-analysis was deleted, not wired."""
     from src.utils.config import load_yaml
 
     for name in ("load_plan", "moderator_tests", "partial_primary", "random_effects", "headline_gains"):
         assert not hasattr(ms, name)
-    plan = load_yaml("B4")
+    plan = load_yaml("B6")
     assert "meta_analysis" not in plan and "primary_moderators" not in plan
     assert plan["moderators"]["primary"] == ["log10_median_text_chars", "decision_redundancy_r2",
                                              "baseline_headroom", "a1_consensus_agreement"]
@@ -411,13 +411,13 @@ def test_paper_figure_map_validates_and_resolves_saved_files(tmp_path):
     assert ids[:4] == ["fig1_headline_gain", "fig2_representation_ladder_and_compute",
                        "fig3_dataset_and_model_explanations", "fig4_fields_and_prediction_in_advance"]
     assert all(f["placement"] == "undecided" for f in raw["figures"])
-    folder = tmp_path / "B" / "B4"
+    folder = tmp_path / "B" / "B6"
     folder.mkdir(parents=True)
-    (folder / "03_b4_headroom_and_properties.pdf").write_bytes(b"%PDF")
-    (folder / "04_b4_model_diagnostics_vs_usefulness.pdf").write_bytes(b"%PDF")
+    (folder / "03_b6_headroom_and_properties.pdf").write_bytes(b"%PDF")
+    (folder / "04_b6_model_diagnostics_vs_usefulness.pdf").write_bytes(b"%PDF")
     table = paper_figures.resolve(raw, figures_root=tmp_path).set_index("id")
     assert table.loc["fig3_dataset_and_model_explanations", "saved_figures"] == (
-        "b4_headroom_and_properties, b4_model_diagnostics_vs_usefulness")
+        "b6_headroom_and_properties, b6_model_diagnostics_vs_usefulness")
     assert table.loc["fig4_fields_and_prediction_in_advance", "saved_figures"] == "pending"
     for mutate, message in [
         (lambda r: r["figures"][0].update(notebook="exp99_missing"), "unknown notebook"),

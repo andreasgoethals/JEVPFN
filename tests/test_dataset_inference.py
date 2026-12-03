@@ -97,7 +97,7 @@ def test_primary_results_pair_exact_predictors_and_keep_native_references(isolat
         ("catboost", "B1", "non_text_plus_joint", 1.5, "liquid"),
         ("catboost", "B2", "non_text_plus_frozen_e5", 2, None),
         ("catboost", "B2", "non_text_plus_frozen_e5", 4, None),
-        ("tabstar", "B6", "original_features", 1, None),
+        ("tabstar", "B4", "original_features", 1, None),
     ):
         evaluate_cv(data, matrix,
             lambda error=error: SimpleNamespace(fit=lambda x,y: None, predict=lambda x: x.x.to_numpy()+error),

@@ -9,8 +9,8 @@
 #            2_feature_creation -> 3_study_audit -> 4_synthesis
 #   A        A0 (gate) -> A1 outputs -> A2 robustness -> A3 geometry -> A_synthesis
 #   B        B0 (gate) -> B1 decision features -> B2 frozen embeddings -> B3 TAR and
-#            label-trained classifiers -> B4 when decision features help -> B5 amount of
-#            labelled data -> B6 native-text systems -> B_synthesis
+#            label-trained classifiers -> B4 raw-text systems -> B5 amount of labelled
+#            data -> B6 when and why decision features help -> B_synthesis
 #
 # Each entry: output `output_JEVPFN/<group>/<folder>/{logs,manifests,results}/`, notebook
 # `notebooks/<group>/<folder>.ipynb` (ID `<group>/<folder>`), figures
@@ -25,9 +25,9 @@
 # Earlier layouts (v1-v3) and identifiers are mapped ONCE, in the checksummed
 # `layout_aliases.yaml` named below; nothing else in the code knows an old name.
 # Paper placement is decided separately under `paper:` and never encoded in a folder.
-schema: jevpfn.structure.v4
+schema: jevpfn.structure.v5
 approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext
-aliases: {file: layout_aliases.yaml, sha256: 7e6430629d3ebc5a380058b44a801f9c61e6edc81f61d8d6a64b190903b748a7}
+aliases: {file: layout_aliases.yaml, sha256: 66479c6be1a602e92412b55e7d4d4eeb5171c385d8759ca37531befa1521a43a}
 groups: [general, A, B]
 notebook_groups: [general, A, B, paper]
 entries:
@@ -137,7 +137,7 @@ entries:
 - id: B4
   group: B
   folder: B4
-  title: 'B4: when decision features help'
+  title: 'B4: native-text systems'
   phases: [B4]
   notebook: {phase: B4}
   config: true
@@ -151,7 +151,7 @@ entries:
 - id: B6
   group: B
   folder: B6
-  title: 'B6: native-text systems'
+  title: 'B6: when decision features help'
   phases: [B6]
   notebook: {phase: B6}
   config: true
@@ -160,7 +160,7 @@ entries:
   folder: B_synthesis
   title: Group B synthesis
   notebook_only: true
-  notebook: {phase: B4}
+  notebook: {phase: B6}
 
 # Paper placement: main | appendix | undecided. Decided later, never by folder name.
 paper:
