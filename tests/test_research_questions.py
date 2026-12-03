@@ -1,7 +1,10 @@
 """Research contracts: test leakage boundaries and output information, not prose."""
 
+import re
+
 import numpy as np
 import pytest
+import yaml
 
 from src.benchmark.utility.qualification import profile_plan
 from src.benchmark.utility.research_questions import (
@@ -14,6 +17,7 @@ from src.benchmark.utility.research_questions import (
 )
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.serialization import digest
 
 
 def test_research_layout_uses_one_name_per_experiment():
@@ -143,9 +147,11 @@ def test_replay_control_precedes_interventions():
     from src.utils.config import load_yaml
 
     studies = load_yaml("A2")["studies"]
-    assert list(studies) == ["B1_replay", "B2_wording", "B3_field_order", "B4_option_order"]
-    assert studies["B1_replay"]["eligible"] == "union_of_B2_B3_B4_samples"
-    assert studies["B1_replay"]["total_fresh_executions"] == 3
+    assert list(studies) == ["replay", "wording", "field_order", "option_order"]
+    assert [s["identity_key"] for s in studies.values()] == [
+        "B1_replay", "B2_wording", "B3_field_order", "B4_option_order"]
+    assert studies["replay"]["eligible"] == "union_of_B2_B3_B4_samples"
+    assert studies["replay"]["total_fresh_executions"] == 3
 
 
 def test_tied_cutpoints_keep_quartile_meaning_of_each_bin():
@@ -153,3 +159,20 @@ def test_tied_cutpoints_keep_quartile_meaning_of_each_bin():
     assert len(edges) == 3  # Tied cut-offs are kept, never renumbered.
     # bin_k = number of training quartile cut-offs at or below the value.
     assert bins.tolist() == [0, 2, 3, 3]
+
+
+def test_a2_study_rename_keeps_every_recorded_identity():
+    from src.utils.config import identity_view
+
+    view = identity_view(load_yaml("A2"))
+    assert list(view["studies"]) == ["B1_replay", "B2_wording", "B3_field_order", "B4_option_order"]
+    assert all("identity_key" not in study for study in view["studies"].values())
+    # The file as it was before the rename (keys B1_replay.., no identity_key) digests equally.
+    current = (paths.REPO_ROOT / "config/A/A2.yaml").read_text(encoding="utf-8")
+    text = current
+    for study in view["studies"]:
+        text = re.sub(rf"  \w+:\r?\n    identity_key: {study}\r?\n", f"  {study}:\n", text)
+    assert "    identity_key:" not in text
+    assert digest(yaml.safe_load(text)) == digest(identity_view(yaml.safe_load(current)))
+    with pytest.raises(ValueError, match="share the identity key"):
+        identity_view({"a": {"identity_key": "x"}, "b": {"identity_key": "x"}})
