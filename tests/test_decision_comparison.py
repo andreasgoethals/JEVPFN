@@ -334,7 +334,7 @@ def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatc
         for name in ("pairs", "inventory", "coverage", "row_diagnostics"):
             pd.testing.assert_frame_equal(parallel.table(name), serial.table(name))
     # A changed code version is a different artifact; never silently use the newest.
-    block.manifest["identity"]["code_sha256"] = "another-code-version"
+    block.manifest["identity"]["versions"] = {"feature_creation": 2}
     block.manifest["artifact_id"] = digest(block.manifest["identity"])
     with pytest.raises(ValueError, match="Equivalent feature publication"):
         save_block(block, path)

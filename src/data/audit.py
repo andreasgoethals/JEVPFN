@@ -349,9 +349,9 @@ def audit_collection(cfg: dict, *, refresh: bool = False) -> AuditCollection:
     """Both notebooks can run independently; identical complete audits are reused.
 
     Separate atomic files and a final manifest allow resuming at dataset boundaries.
-    The signature includes all audit source code, data hashes, runtime and relevant config.
+    The signature includes the declared audit version, data hashes, runtime and relevant config.
     """
-    from src.utils.provenance import code_identity, environment
+    from src.utils.provenance import environment, versions
 
     catalog = load_catalog(cfg["catalog"])
     identity = {
@@ -359,7 +359,7 @@ def audit_collection(cfg: dict, *, refresh: bool = False) -> AuditCollection:
         "audit_config": cfg["audit"],
         "tokens": cfg["token_estimation"],
         "version": AUDIT_VERSION,
-        "code": code_identity(),
+        "code": versions("audit"),
         "environment": environment(),
     }
     folder = paths.results_dir("data_audit", digest(identity)[:16], phase="exploration")

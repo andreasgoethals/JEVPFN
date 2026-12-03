@@ -9,7 +9,7 @@ from src.data.selection import selected_entries
 from src.jev.question_bank import build_question_bank, compile_frozen_question
 from src.jev.requests import build_requests
 from src.utils.config import load_yaml
-from src.utils.provenance import code_identity
+from src.utils.provenance import version_label
 
 
 def representative_requests(audit, cfg: dict) -> list:
@@ -23,7 +23,7 @@ def representative_requests(audit, cfg: dict) -> list:
     )
     requests = []
     bank = build_question_bank([audit.metadata(i) for i in catalog], load_yaml("question_design"))
-    version = code_identity()
+    version = version_label("audit")
     for dataset_id in selected.dataset_id:
         dataset = load_dataset(catalog[dataset_id], allow_download=cfg["allow_download"])
         features = dataset.features

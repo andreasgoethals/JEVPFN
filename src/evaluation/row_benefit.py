@@ -422,7 +422,7 @@ class Pairing:
                     "checkpoint_id",
                     "split_id",
                     "outer_fold",
-                    "protocol_sha256",
+                    "protocol_versions",
                     "estimator_settings",
                 )
             }

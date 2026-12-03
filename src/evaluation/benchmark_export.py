@@ -34,6 +34,7 @@ from src.evaluation.design import cohort_name, cohort_record
 from src.evaluation.endpoints import HEADLINES
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, file_sha256
 
 SCHEMA = "jevpfn.group_b.export.v1"
@@ -108,21 +109,17 @@ def scientific_configs(names, *, roster=None):
 
 
 def analysis_identity(study, cohort=None) -> str:
-    from src.utils.provenance import code_identity
-
     configs = scientific_configs(("B1", "B1/protocol", "B2",
                                   "B3", "B6", "B4",
                                   "B4/text_column_refits", "B5"),
                                  roster=decision_roster(cohort))
-    modules = ["group_b", "benchmark_export", "campaign", "design", "data_efficiency", "endpoints",
-               "records", "study_export"]
-    if study in REPRESENTATION_STUDIES:
-        modules.extend(["attribution", "complementarity", "row_benefit", "moderators"])
-    if study == "B4":
-        modules.extend(["group_a", "group_b_views", "moderators", "moderator_statistics", "row_benefit", "comparison_report",
-                        "robustness_export", "study_reports", "meaning_swap"])
     return digest({"schema": SCHEMA, "study": study, "configs": configs, "cohort": cohort_record(cohort),
-                   "analysis": code_identity([f"src/evaluation/{name}.py" for name in modules])})
+                   "analysis": versions(*study_version_names(study))})
+
+
+def study_version_names(study) -> tuple[str, ...]:
+    """The configs whose declared versions identify a Group B export (B4 also reads A1/A2)."""
+    return (study, *(("A1", "A2", "A2/meaning_swap") if study == "B4" else ()))
 
 
 def recipe_fields(recipe: dict) -> dict:
@@ -192,7 +189,7 @@ def cohort_recipes(recipes, scope, main):
 def _fold_metrics(batch):
     from src.evaluation.records import completed_fold
 
-    phase, recipes, metrics = batch
+    phase, recipes, metrics, *_ = batch
     rows = []
     for recipe in recipes:
         records = completed_fold(recipe, phase)
@@ -205,8 +202,9 @@ def _fold_metrics(batch):
             base = {"phase": phase, **recipe_fields(recipe), "recipe_id": arm_recipe_id(recipe),
                     "data_identity": recipe.get("data_identity"),
                     "n_train": record["metadata"].get("n_train"),
+                    "commit": (record.get("run") or {}).get("commit"),
                     "pairing_identity": digest({k: recipe.get(k) for k in
-                        ("data_identity", "task_schema_sha256", "protocol_sha256", "estimator_settings")})}
+                        ("data_identity", "task_schema_sha256", "protocol_versions", "estimator_settings")})}
             values = dict(record["scores"]["metrics"])
             values["columns.representation"] = record["metadata"].get("representation_feature_count")
             values["seconds.fit"] = record["timing"]["stages"].get("fit", {}).get("wall_seconds")
@@ -218,7 +216,8 @@ def _fold_metrics(batch):
     return rows
 
 
-def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=1) -> pd.DataFrame:
+def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=1,
+                  with_commits=False) -> pd.DataFrame:
     """Long table of complete outer-test fold metrics (scalar metrics; cohort scores excluded).
 
     An arm is complete only when ONE full recipe (``recipe_id``: every recipe field except the
@@ -226,6 +225,7 @@ def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=
     never combine, and two complete recipes of one arm are refused as ambiguous. A named
     cohort checks producer identities before reading scores. Historical unscoped callers
     can still inspect records written before producer selectors were captured.
+    `with_commits` adds each record's recorded git commit (export provenance only).
     """
     from src.evaluation.store import all_recipes
 
@@ -254,7 +254,7 @@ def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=
             for batch_rows in pool.map(_fold_metrics, batches):
                 rows.extend(batch_rows)
     frame = pd.DataFrame(rows, columns=[*RECIPE_COLUMNS, "recipe_id", "data_identity", "pairing_identity",
-                                        "n_train", "metric", "value"])
+                                        "n_train", "metric", "value", *(["commit"] if with_commits else [])])
     if frame.empty:
         return frame
     by_recipe = frame.groupby(["phase", "recipe_id", "metric"], dropna=False).outer_fold
@@ -571,9 +571,10 @@ def build(study, *, cohort=None):
     study_export.require_mindwell_cpu(f"Group B {study}")
     metrics = B5_METRICS if study == "B5" else None
     folds = collect_folds(STUDIES[study]["phases"], metrics=metrics, cohort=cohort_name(cohort),
-                          workers=min(4, int(os.environ.get("SLURM_CPUS_PER_TASK", 1))))
+                          workers=min(4, int(os.environ.get("SLURM_CPUS_PER_TASK", 1))), with_commits=True)
     if folds.empty:
         raise ValueError(f"No complete five-fold arm exists for {study}")
+    commits = list(folds.pop("commit").unique())
     tables = {name: _parquet_safe(frame) for name, frame in build_tables(study, folds, cohort=cohort).items()}
     missing = set(tables_for(study)) - set(tables)
     if missing:
@@ -581,7 +582,8 @@ def build(study, *, cohort=None):
     target = study_export.write_export(
         export_path(study, cohort), {name: tables[name] for name in tables_for(study)}, schema=SCHEMA,
         identity=analysis_identity(study, cohort), origin=study_export.job_origin(),
-        extra={"study": study, "headlines": HEADLINES, **cohort_record(cohort)})
+        extra={"study": study, "headlines": HEADLINES, **cohort_record(cohort)},
+        run=run_identity(*study_version_names(study)), commits=commits)
     print(f"{target}  SHA256 {file_sha256(target)}", flush=True)
 
 

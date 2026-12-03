@@ -31,7 +31,7 @@ from src.evaluation.text_overlap import (
 )
 from src.utils import paths
 from src.utils.locking import file_lock
-from src.utils.provenance import code_identity
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import canonical_json, digest, scalar, write_json
 
 
@@ -293,16 +293,11 @@ def evaluate_cv(
         "inner_folds": inner_folds if tune_threshold else None,
         "binary_threshold_policy": binary_threshold_policy,
         "text_overlap_version": OVERLAP_VERSION,
-        "protocol_sha256": code_identity(
-            [
-                "src/evaluation/protocol.py",
-                "src/evaluation/metrics.py",
-                "src/evaluation/records.py",
-                "src/evaluation/features.py",
-                "src/evaluation/text_overlap.py",
-            ]
-        ),
+        # Declared versions, not source checksums: a bump refuses earlier folds on resume.
+        "protocol_versions": versions("B1/protocol"),
     }
+    # Stored with every record; commit and dirty flag are provenance, not resume identity.
+    run = run_identity("B1/protocol", *(estimator_settings.get("versions") or {}))
     for number, fold in enumerate(specification["folds"]):
         if fold_numbers is not None and number not in fold_numbers:
             continue
@@ -482,6 +477,7 @@ def evaluate_cv(
                             metadata=identity,
                             run_id=f"{digest(identity)}_{attempt_id}",
                             phase=phase,
+                            run=run,
                             resources=primary_resources or monitor.snapshot(),
                             warnings=[
                                 {"category": w.category.__name__, "message": str(w.message)[:2000]}

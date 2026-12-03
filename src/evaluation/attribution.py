@@ -313,8 +313,8 @@ def run_fold(model, x, y_true, prediction, groups, *, predict, classes, variance
 
 
 def record_body(identity, settings, result=None):
-    """Store body: fold identity, resolved settings, code identity and the outcome."""
-    from src.utils.provenance import code_identity
+    """Store body: fold identity, resolved settings, run identity and the outcome."""
+    from src.utils.provenance import run_identity
 
     outcome = dict(result) if result else {
         "status": "skipped", "reason": settings.get("skip_reason") or "disabled_in_protocol_config"
@@ -323,7 +323,7 @@ def record_body(identity, settings, result=None):
         "schema": "jevpfn.field_attribution.v1",
         **identity,
         "settings": settings,
-        "code_sha256": code_identity(["src/evaluation/attribution.py"]),
+        "run": run_identity("B1/protocol", "B4"),
         **outcome,
     }
 

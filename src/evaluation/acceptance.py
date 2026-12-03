@@ -9,6 +9,7 @@ import json
 from src.cluster.freeze import source_hash
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import frozen_sources, versions
 from src.utils.serialization import digest
 
 GROUP_B_CONFIGS = ("B4/text_column_refits", "B5")
@@ -17,32 +18,11 @@ PROVIDER_FIELDS = frozenset({"candidate_extractors", "initial_decision_providers
 EXECUTION_FIELDS = frozenset({"enabled", "prepare_enabled", "training_enabled", "pilot_enabled",
                               "gate_acceptance", "pilot_acceptance", "status"})
 
-# Code that constructs, fits, scores, stores, or verifies accepted benchmark folds.
-# Decision extraction backends are identified by the producer artifacts and selectors.
-# Report notebooks, exports, and analysis-only modules do not participate in a fit.
-PIPELINE_MODULES = {
-    "cluster": ("benchmark_jobs", "benchmark_sizing", "containers", "control_runtime", "predictor_contracts",
-                "preflight", "runtime_profiles", "scheduling", "scratch_stage"),
-    "data": ("loaders", "metadata", "official_types", "selection", "text_embeddings"),
-    "evaluation": ("acceptance", "ag_mm", "attribution", "campaign", "checkpoint_paths", "data_efficiency",
-                   "design", "embedding_control", "features", "label_probe", "limix_preprocessing",
-                   "metrics", "models", "pca_cache", "prepare_pca", "protocol", "qualification", "records",
-                   "store", "tabstar_assets", "tar", "text_overlap", "widths"),
-    "jev": ("cache", "checkpoint_hashes", "checkpoints", "features", "feature_retirement", "inputs",
-            "provider", "question_bank", "requests", "templates"),
-    "utils": ("acceptance", "config", "files", "locking", "paths", "provenance", "serialization", "structure"),
-}
-
-
-def pipeline_sources():
-    root = paths.REPO_ROOT
-    files = [root / "src" / package / f"{name}.py"
-             for package, modules in PIPELINE_MODULES.items() for name in modules]
-    vendor = root / "src/evaluation/vendor"
-    files.extend(vendor.rglob("*.py"))
-    files.append(vendor / "SOURCE.json")
-    files.extend((root / "src/data/upstream").rglob("*.py"))
-    return {p.relative_to(root).as_posix(): source_hash(p) for p in files if p.is_file()}
+#: Configs whose declared versions identify the code that constructs, fits, scores, stores or
+#: verifies accepted benchmark folds (replacing the earlier per-module source checksums).
+#: Frozen third-party code (vendored TAR, data-source snapshots) keeps content checksums.
+PIPELINE_VERSIONS = ("feature_creation", "feature_creation/text_embeddings", "B0", "B1", "B1/models",
+                     "B1/protocol", "B2", "B3", "B4", "B5", "B6")
 
 
 def evaluation_identity():
@@ -64,7 +44,8 @@ def evaluation_identity():
         "dataset_catalog": load_yaml("datasets")["datasets"],
         "dataset_semantics": load_yaml("dataset_semantics")["datasets"],
         "environment": source_hash(paths.REPO_ROOT / "pyproject.toml"),
-        "source": pipeline_sources(),
+        "versions": versions(*PIPELINE_VERSIONS),
+        "frozen_sources": frozen_sources(),
         "models": {
             name: {key: cfg.get(key) for key in ("runtime", "interface", "model_generation")}
             for name, cfg in catalog.items()

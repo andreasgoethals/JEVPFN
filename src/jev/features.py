@@ -28,7 +28,7 @@ from src.jev.requests import build_requests, text_groups
 from src.jev.templates import make_question
 from src.utils import paths
 from src.utils.events import append_event
-from src.utils.provenance import code_identity
+from src.utils.provenance import version_label, versions
 from src.utils.serialization import digest, file_sha256, write_json
 
 
@@ -63,16 +63,8 @@ def block_identity(
         "request_configuration": cfg["jev"]["request_configuration"],
         "template_version": cfg["jev"]["template_version"],
         "api_mapping_version": MAPPING_VERSION,
-        "code_sha256": code_identity(
-            [
-                "src/jev/features.py",
-                "src/jev/provider.py",
-                "src/jev/requests.py",
-                "src/jev/question_bank.py",
-                "src/jev/templates.py",
-                "src/utils/serialization.py",
-            ]
-        ),
+        # Declared run-identity versions, never source paths or checksums.
+        "versions": versions("feature_creation"),
     }
     if question_bank is not None:
         from src.jev.question_bank import validate_bank
@@ -207,7 +199,7 @@ def _materialize_cached_block(
                     p,
                     cfg,
                     source=dataset.source,
-                    code_version=identity["code_sha256"],
+                    code_version=version_label("feature_creation"),
                 )
                 for p in range(position, min(position + 256, len(features)))
             }

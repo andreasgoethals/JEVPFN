@@ -786,7 +786,7 @@ def run_confirmatory_family(frames_by_application: dict | None = None, *, analys
                                       ("decision_cohort", "decision_roster", "decision_model_versions", "roster_sha256")):
                 return out | {"status": "stopped", "reason": f"{name} export has different decision-model versions or cohort"}
             out["export_receipts"][name] = {k: receipt.get(k) for k in
-                                            ("sha256", "receipt_sha256", "config_sha256", "roster_sha256")}
+                                            ("sha256", "receipt_sha256", "config_sha256", "roster_sha256", "run")}
             frames_by_application[name] = frames
     if missing:
         return out | {"status": "awaiting_export", "missing": missing}
@@ -815,7 +815,7 @@ def publish_confirmatory(result, *, target=None, analysis=None):
     from src.evaluation.design import decision_providers, incremental_cohort
     from src.utils import paths
     from src.utils.config import load_yaml
-    from src.utils.provenance import code_identity
+    from src.utils.provenance import run_identity
     from src.utils.serialization import digest
 
     if result["status"] != "compared":
@@ -844,15 +844,16 @@ def publish_confirmatory(result, *, target=None, analysis=None):
                                  ("decision_cohort", cohort), ("decision_models", len(roster))):
             if column in table and not table[column].eq(expected).fillna(False).all():
                 raise ValueError(f"Primary table {column} differs from the recorded analysis cohort")
-    code = code_identity(["src/evaluation/learner_scores.py", "src/evaluation/group_b.py",
-                          "src/evaluation/inference.py", "src/evaluation/group_b_views.py"])
+    run = run_identity("synthesis/analysis")
     return study_export.write_export(target, {"results": result["results"], "forest": result["forest"]},
                                      schema="jevpfn.confirmatory_family.v1",
                                      identity=digest({"contrasts": plan["contrasts"], "framework": plan["framework"],
-                                                      "decision_cohort": cohort, "decision_model_versions": versions, "code": code}),
+                                                      "decision_cohort": cohort, "decision_model_versions": versions,
+                                                      "code": run["versions"]}),
                                      origin="pooled_confirmatory_tests",
                                      extra={"decision_cohort": cohort, "decision_roster": roster,
                                             "decision_models": len(roster), "decision_model_versions": versions,
                                             "roster_sha256": signature,
                                             "contrasts": len(plan["contrasts"]),
-                                            "source_exports": result.get("export_receipts", {})})
+                                            "source_exports": result.get("export_receipts", {})},
+                                     run=run, commits=study_export.input_commits(result.get("export_receipts", {}).values()))

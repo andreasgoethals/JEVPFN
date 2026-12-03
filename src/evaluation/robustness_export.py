@@ -53,6 +53,7 @@ from src.evaluation import study_export
 from src.evaluation.decision_comparison import earth_movers
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, file_sha256
 
 SCHEMA = "jevpfn.rq1b.export.v5"
@@ -564,17 +565,12 @@ def _dataset_targets(dataset_id, target_values):
 def analysis_identity(cfg: dict, cohort=None) -> str:
     from src.evaluation.acceptance import EXECUTION_FIELDS
     from src.evaluation.benchmark_export import cohort_record
-    from src.utils.provenance import code_identity
 
     settings = {k: v for k, v in cfg.items() if k not in EXECUTION_FIELDS and k != "scientific_dispatch"}
     record = cohort_record(cohort)
     return digest({"behavior": settings, "schema": SCHEMA, "cohort": record, "reporting": load_yaml("A2/reporting"),
                    "selectors": _release_selectors(record["decision_roster"]),
-                   "analysis": code_identity(["src/evaluation/robustness_export.py", "src/evaluation/robustness.py",
-                                              "src/evaluation/replay_batches.py", "src/evaluation/field_presentation.py",
-                                              "src/evaluation/replay_evidence.py",
-                                              "src/evaluation/decision_comparison.py", "src/evaluation/zero_shot.py",
-                                              "src/evaluation/notebook_evidence.py", "src/evaluation/study_export.py"])})
+                   "analysis": versions("A2")})
 
 
 def read_export(target=None, *, cohort=None):
@@ -606,9 +602,11 @@ def build(*, cohort=None):
     if tables["sources"].empty:
         raise ValueError("No completed scientific robustness campaign matches the selected releases")
     tables.update(historical_tables())
+    receipts = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(root.rglob("*.json"))]
     target = study_export.write_export(export_path(cohort), tables, schema=SCHEMA,
                                        identity=analysis_identity(cfg, cohort), origin=study_export.job_origin(),
-                                       extra=record)
+                                       extra=record, run=run_identity("A2"),
+                                       commits=study_export.input_commits(r for r in receipts if r.get("completed") is True))
     print(f"{target}  SHA256 {file_sha256(target)}", flush=True)
 
 

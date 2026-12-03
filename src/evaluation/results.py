@@ -31,7 +31,7 @@ def collect(phases=("B1", "B2", "B3", "B6")):
                     "arm_id": arm_id,
                     "phase": phase,
                     "pairing_identity": digest({k: recipe.get(k) for k in
-                        ("data_identity", "task_schema_sha256", "protocol_sha256", "estimator_settings")}),
+                        ("data_identity", "task_schema_sha256", "protocol_versions", "estimator_settings")}),
                     "dataset_id": recipe["dataset_id"],
                     "task_type": recipe["task_type"],
                     "model_id": recipe["model_id"],

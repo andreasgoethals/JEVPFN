@@ -1,3 +1,4 @@
+version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
 name: exploration
 phase: exploration
 seed: 20260929

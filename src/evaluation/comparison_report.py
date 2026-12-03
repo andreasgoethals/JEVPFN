@@ -22,6 +22,7 @@ from src.utils import paths
 from src.utils.config import load_config, load_yaml
 from src.utils.files import atomic_replace
 from src.utils.locking import file_lock
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, file_sha256
 
 TABLES = (
@@ -90,7 +91,6 @@ def _cohort_metadata(cfg):
 
 def analysis_identity(cfg):
     # API prices and notebook-only settings do not change label-free comparisons.
-    from src.utils.provenance import code_identity
 
     comparison = dict(cfg.get("comparison") or {})
     if "artifacts" in comparison and "providers" in comparison:
@@ -98,10 +98,7 @@ def analysis_identity(cfg):
         chosen = {d: {p: v for p, v in pins.items() if p in included} for d, pins in comparison["artifacts"].items()}
         comparison["artifacts"] = {d: v for d, v in chosen.items() if v}
     return digest({"catalog": cfg.get("catalog"), "dataset_selection": cfg.get("dataset_selection"),
-                   "comparison": comparison, "cohort": _cohort_metadata(cfg), "analysis": code_identity([
-                       "src/evaluation/comparison_report.py", "src/evaluation/decision_comparison.py",
-                       "src/evaluation/decision_diagnostics.py", "src/evaluation/zero_shot.py",
-                       "src/evaluation/model_properties.py", "src/evaluation/study_export.py"])})
+                   "comparison": comparison, "cohort": _cohort_metadata(cfg), "analysis": versions("A1")})
 
 
 def report_path(cohort=None):
@@ -114,7 +111,8 @@ def write_report(result, cfg, target, *, origin, joint_rows):
     """Atomically publish a complete report. Member hashes also bind scientific scope."""
     return study_export.write_export(
         target, {name: result.table(name) for name in TABLES}, schema=SCHEMA,
-        identity=analysis_identity(cfg), origin=origin, extra={"joint_rows": joint_rows, **_cohort_metadata(cfg)})
+        identity=analysis_identity(cfg), origin=origin, extra={"joint_rows": joint_rows, **_cohort_metadata(cfg)},
+        run=run_identity("A1"))
 
 
 def read_tables(cfg, target=None, *, allow_previous_roster=False, cohort=None):

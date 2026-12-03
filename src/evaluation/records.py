@@ -219,6 +219,7 @@ def save_evaluation(
     warnings: list | None = None,
     run_id: str | None = None,
     phase: str = "B1",
+    run: dict | None = None,
 ) -> Path:
     """Save raw predictions first and a completion record last, with their checksum.
 
@@ -272,6 +273,7 @@ def save_evaluation(
                 **(resources or {}),
             },
             "warnings": warnings or [],
+            "run": run,
             "environment": {
                 "python": platform.python_version(),
                 "platform": platform.platform(),
@@ -323,6 +325,7 @@ def save_evaluation(
                     **(resources or {}),
                 },
                 "warnings": warnings or [],
+                "run": run,
                 "environment": {
                     "python": platform.python_version(),
                     "platform": platform.platform(),

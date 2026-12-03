@@ -23,7 +23,7 @@ from src.jev.requests import build_requests
 from src.utils import paths
 from src.utils.config import load_config, load_yaml
 from src.utils.events import append_event
-from src.utils.provenance import code_identity
+from src.utils.provenance import version_label
 from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
 
@@ -38,7 +38,7 @@ def dataset_pilot_requests(dataset, cfg):
     variant = copy.deepcopy(cfg)
     variant["jev"]["representation"] = "per_column_and_joint"
     requests = []
-    code_version = code_identity()
+    code_version = version_label("feature_creation")
     for position in sorted(positions):
         requests.extend(
             build_requests(

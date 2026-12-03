@@ -53,6 +53,7 @@ import pandas as pd
 from src.evaluation import study_export
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, file_sha256
 
 SCHEMA = "jevpfn.a1.response_bias.v1"
@@ -430,11 +431,9 @@ def _dataset_tables(entry, *, providers, representations, pins):
 def analysis_identity(cfg: dict, section: dict) -> str:
     """Binds the A1 scope (roster, pins, cohort) and this section's settings and code."""
     from src.evaluation.comparison_report import analysis_identity as a1_identity
-    from src.utils.provenance import code_identity
 
     return digest({"schema": SCHEMA, "a1": a1_identity(cfg), "section": section,
-                   "analysis": code_identity(["src/evaluation/response_bias.py", "src/evaluation/study_export.py",
-                                              "src/evaluation/row_benefit.py", "src/evaluation/zero_shot.py"])})
+                   "analysis": versions("A1/response_bias")})
 
 
 def export_path(section: dict | None = None, cohort=None) -> Path:
@@ -497,7 +496,8 @@ def build(*, cohort=None, workers: int | None = None):
     target = export_path(section, cohort)
     study_export.write_export(target, tables, schema=SCHEMA, identity=analysis_identity(cfg, section),
                               origin=study_export.job_origin(),
-                              extra={"uses_target_labels_for_scoring_only": True, **_cohort_metadata(cfg)})
+                              extra={"uses_target_labels_for_scoring_only": True, **_cohort_metadata(cfg)},
+                              run=run_identity("A1", "A1/response_bias"))
     print(f"{target}  SHA256 {file_sha256(target)}", flush=True)
 
 

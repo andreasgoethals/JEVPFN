@@ -25,17 +25,16 @@ import json
 import sqlite3
 from contextlib import ExitStack, closing
 from copy import deepcopy
-from pathlib import Path
 
 import numpy as np
 
-from src.cluster.freeze import source_hash
 from src.evaluation import replay_batches, replay_evidence, robustness
 from src.jev.inputs import iter_prepared_inputs
 from src.jev.requests import IntendedRequest
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
+from src.utils.provenance import run_identity, version_label
 from src.utils.serialization import canonical_json, digest, write_json
 
 STUDY = "meaning_swap"
@@ -128,8 +127,8 @@ def trials_for(path, dataset, limit):
 
 
 def experiment_code():
-    files = (__file__, robustness.__file__, replay_evidence.__file__, replay_batches.__file__)
-    return digest([source_hash(Path(f)) for f in files])
+    """The meaning-reversal run-identity version (`A2/meaning_swap`), never a path or checksum."""
+    return version_label("A2/meaning_swap")
 
 
 def _qualifying_pilots(cfg, provider, design):
@@ -283,6 +282,7 @@ def run(dataset, provider, *, pilot, client=None):
             completed=True,
             sample=trials,
             summary=summarize(effects),
+            run=run_identity("A2/meaning_swap"),
         ))
 
 

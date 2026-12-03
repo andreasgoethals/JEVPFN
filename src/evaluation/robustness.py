@@ -10,7 +10,6 @@ from pathlib import Path
 
 import numpy as np
 
-from src.cluster.freeze import source_hash
 from src.evaluation import field_presentation, replay_batches, replay_evidence
 from src.evaluation.research_questions import random_probe_requests
 from src.jev.inputs import _read_set, iter_prepared_inputs
@@ -19,6 +18,7 @@ from src.jev.requests import IntendedRequest
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
+from src.utils.provenance import run_identity, version_label
 from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
 
@@ -237,9 +237,7 @@ def run(dataset, provider, *, pilot, acceptance, client=None, archive_audit=Fals
         provider=provider,
         settings=digest(client.settings),
         source=identity,
-        experiment_code=digest([source_hash(Path(f)) for f in
-                                (__file__, field_presentation.__file__, replay_evidence.__file__,
-                                 replay_batches.__file__)]),
+        experiment_code=version_label("A2"),
         parity_tolerance=load_yaml("0/gpu_contracts")["batch_probability_tolerance"],
         wording=digest(wording),
         sample=digest(trials),
@@ -478,6 +476,7 @@ def run(dataset, provider, *, pilot, acceptance, client=None, archive_audit=Fals
                 counts=[dict(variant=v, status=s, count=n) for (v, s), n in counts.items()],
                 effects=summary,
                 replay_contrasts=contrasts,
+                run=run_identity("A2"),
             ),
         )
 

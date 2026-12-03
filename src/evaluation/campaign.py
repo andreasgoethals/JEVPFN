@@ -48,7 +48,7 @@ from src.evaluation.protocol import evaluate_cv, shared_splits
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.events import append_event
-from src.utils.provenance import code_identity
+from src.utils.provenance import versions
 from src.utils.serialization import digest, write_json
 
 #: Group B (approved 20 November 2026; one name per experiment since 26 November 2026):
@@ -266,27 +266,9 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
     settings["seed"] = cfg["random_seed"]
     if arm["model"] == "tabstar":
         settings["output_phase"] = "B0" if profile else arm["phase"]
-    settings["code_sha256"] = code_identity(
-        [
-            "src/evaluation/models.py",
-            "src/evaluation/limix_preprocessing.py",
-            "src/evaluation/protocol.py",
-            "src/evaluation/features.py",
-            "src/evaluation/metrics.py",
-            "src/evaluation/records.py",
-            "src/evaluation/text_overlap.py",
-            "src/evaluation/campaign.py",
-            "src/evaluation/embedding_control.py",
-            "src/evaluation/ag_mm.py",
-            "src/evaluation/widths.py",
-            "src/evaluation/design.py",
-            "src/evaluation/pca_cache.py",
-            "src/evaluation/prepare_pca.py",
-            "src/evaluation/tar.py",
-            "src/evaluation/label_probe.py",
-            "src/evaluation/data_efficiency.py",
-        ]
-    )
+    # Declared versions of the predictor catalog and this arm's experiment (part of the
+    # checkpoint and fold-recipe identity); bump them on a scientific code change.
+    settings["versions"] = versions("B1/models", ARM_CONFIGS.get(arm["phase"], arm["phase"]))
     entry = next(e for e in load_catalog()["datasets"] if e["id"] == arm["dataset_id"])
     dataset = _cached(("dataset", entry["id"]), lambda: load_dataset(entry, allow_download=False))
     from src.evaluation.widths import width_status

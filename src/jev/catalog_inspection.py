@@ -14,7 +14,7 @@ from src.jev.provider import semantic_question
 from src.jev.question_bank import apply_frozen_question
 from src.jev.requests import build_requests
 from src.utils.notebook_report import record
-from src.utils.provenance import code_identity
+from src.utils.provenance import version_label
 from src.utils.serialization import text_value
 
 
@@ -52,7 +52,7 @@ def dataset_example(dataset, cfg, bank, catalog):
     config = copy.deepcopy(cfg)
     config["jev"]["representation"] = "per_column_and_joint"
     requests = build_requests(
-        features, meta, position, config, source=dataset.source, code_version=code_identity()
+        features, meta, position, config, source=dataset.source, code_version=version_label("audit")
     )
     groups = []
     for accepted in requests:

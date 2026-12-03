@@ -22,7 +22,10 @@ def scientific_manifest(encoded):
     item = json.loads(encoded)
     item.pop("created_at", None)
     item.pop("artifact_id")
+    # Producer code identities (the earlier source digest or the declared versions) are not
+    # scientific content.
     item["identity"].pop("code_sha256", None)
+    item["identity"].pop("versions", None)
     return item
 
 
@@ -61,7 +64,7 @@ def canonical_equivalent(db, row):
     # A new producer fingerprint needs an explicit canonical choice. Do not publish
     # a second identical result or discard provenance by guessing which ID to keep.
     manifest = json.loads(row[1])
-    if "code_sha256" not in manifest.get("identity", {}):
+    if not {"code_sha256", "versions"} & manifest.get("identity", {}).keys():
         return None
     for artifact_id, encoded in db.execute(
         "SELECT artifact_id,manifest_json FROM feature_artifacts WHERE artifact_id<>?", (row[0],)

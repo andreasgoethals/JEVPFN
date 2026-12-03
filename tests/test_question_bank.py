@@ -114,7 +114,6 @@ def test_all_six_share_saved_semantics_but_not_cache_entries(dataset, tmp_path):
 
 
 def test_gallery_uses_exact_row_text_all_groups_and_no_true_target(dataset, monkeypatch):
-    monkeypatch.setattr("src.jev.catalog_inspection.code_identity", lambda: "fixture")
     bank = build_question_bank([dataset.metadata], load_yaml("question_design"))
     example = dataset_example(dataset, load_config(), bank, load_yaml("extractors"))
     assert example["row_id"] == "csv:1"
@@ -169,6 +168,5 @@ def test_short_examples_use_only_the_selected_question_bank_members(dataset, mon
         inspection, "build_question_bank", lambda metadata, _: members.extend(metadata) or {}
     )
     monkeypatch.setattr(inspection, "compile_frozen_question", lambda *a: lambda r: r)
-    monkeypatch.setattr(inspection, "code_identity", lambda: "fixture")
     inspection.representative_requests(audit, cfg)
     assert members == [dataset.metadata]

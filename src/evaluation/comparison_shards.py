@@ -36,8 +36,7 @@ def selection(cfg, dataset):
             if len(matches) != 1:
                 raise ValueError(f"A1 requires one qualified block for {dataset}/{provider}/{mode}")
             chosen.append((provider, mode, matches.artifact_id.iloc[0]))
-    identity = digest(dict(analysis=report.analysis_identity(cfg), dataset=dataset, artifacts=chosen,
-                           worker=file_sha256(Path(__file__))))
+    identity = digest(dict(analysis=report.analysis_identity(cfg), dataset=dataset, artifacts=chosen))
     return inv, identity
 
 

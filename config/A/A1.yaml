@@ -1,3 +1,4 @@
+version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
 extends: feature_creation
 phase: A1
 name: saved_decision_feature_comparison
@@ -52,6 +53,7 @@ sections:
   # share) are rendered locally from the A1/A2 exports; the full-store tables are computed by
   # `python -m src.evaluation.response_bias` on native Mindwell CPU (no Slurm script yet).
   response_bias:
+    version: 1  # This section's own run-identity version.
     status: implemented_requires_native_cpu_export
     uses_target_labels_for_scoring_only: true
     representations:

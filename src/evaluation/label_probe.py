@@ -256,14 +256,14 @@ class SupervisedProbe:
 def identity(train_index, y, groups, view, task_type, seed, artifacts, *, classes):
     import sklearn
 
-    from src.utils.provenance import code_identity
+    from src.utils.provenance import versions
 
     if not artifacts:
         raise ValueError("Probe reuse requires immutable embedding artifacts")
     return digest({
         "version": VERSION,
         "sklearn": sklearn.__version__,
-        "implementation": code_identity(["src/evaluation/label_probe.py"]),
+        "implementation": versions("B3"),
         "training_rows": list(train_index),
         "targets_sha256": digest([canonical_json(scalar(v)) for v in y]),
         "columns": groups, "view": view, "task_type": task_type, "seed": seed,

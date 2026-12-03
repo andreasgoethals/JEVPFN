@@ -47,8 +47,16 @@ def job_origin() -> str:
 
 
 def write_export(target, tables: dict[str, pd.DataFrame], *, schema: str, identity: str,
-                 origin: str, extra: dict | None = None, max_bytes: int = MAX_EXPORT_BYTES) -> Path:
-    """Atomically publish a complete export, verified by reading it back first."""
+                 origin: str, extra: dict | None = None, max_bytes: int = MAX_EXPORT_BYTES,
+                 run: dict | None = None, commits=None) -> Path:
+    """Atomically publish a complete export, verified by reading it back first.
+
+    `run` is the exporter's `provenance.run_identity`; `commits` are the commits recorded by
+    the export's inputs. `source_changes` lists source files changed since them (or
+    "unavailable"): a warning for the reader, never part of the identity check.
+    """
+    from src.utils.provenance import changed_since
+
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as work:
@@ -60,7 +68,8 @@ def write_export(target, tables: dict[str, pd.DataFrame], *, schema: str, identi
                 out.writestr(f"{name}.parquet", data)
                 hashes[name] = hashlib.sha256(data).hexdigest()
             meta = dict(schema=schema, config_sha256=identity, origin=origin,
-                        created_utc=datetime.now(UTC).isoformat(), members=hashes, **(extra or {}))
+                        created_utc=datetime.now(UTC).isoformat(), members=hashes, run=run,
+                        source_changes=changed_since(commits), **(extra or {}))
             out.writestr("manifest.json", json.dumps({**meta, "receipt_sha256": digest(meta)}))
         if candidate.stat().st_size > max_bytes:
             raise ValueError(f"{target.name} is {candidate.stat().st_size:,} bytes; the limit is {max_bytes:,}")
@@ -100,6 +109,11 @@ def read_export(target, *, schema: str, tables, identity: str | None = None):
     if identity is not None and meta.get("config_sha256") != identity:
         raise ValueError(f"{target.name}: configuration differs from this checkout")
     return frames, {**meta, **found, "status": "verified_export", "receipt_sha256": receipt}
+
+
+def input_commits(items) -> list:
+    """Commits recorded in the `run` identities of records, receipts or export manifests."""
+    return [(item.get("run") or {}).get("commit") for item in items if isinstance(item, dict)]
 
 
 def file_identity(target) -> dict:

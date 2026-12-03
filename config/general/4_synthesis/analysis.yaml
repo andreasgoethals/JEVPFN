@@ -3,6 +3,7 @@
 # Owner approval in chat on 24-11-2026 ("you can ungate everything"); verified before any
 # comparative result export existed locally (no B1-B5 or C1-C2 export; the A1 ZIP is a
 # superseded-schema RQ1A output description, not a predictor comparison).
+version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
 approved_before_results: true
 reviewed_by: Andreas Goethals (owner approval in chat, 24-11-2026; recorded by Claude)
 unit: per_dataset_mean_of_five_paired_outer_fold_differences

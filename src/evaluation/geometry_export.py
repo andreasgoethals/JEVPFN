@@ -17,6 +17,7 @@ import pandas as pd
 from src.evaluation import study_export
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, file_sha256
 
 SCHEMA = "jevpfn.rq1c.export.v2"
@@ -65,11 +66,8 @@ def collect(root: Path, *, members=None) -> dict[str, pd.DataFrame]:
 
 def analysis_identity(cfg: dict, cohort=None) -> str:
     from src.evaluation.benchmark_export import cohort_record
-    from src.utils.provenance import code_identity
 
-    return digest({"geometry": cfg, "schema": SCHEMA, **cohort_record(cohort),
-                   "code": code_identity(["src/evaluation/geometry.py", "src/evaluation/decision_comparison.py",
-                                          "src/evaluation/geometry_study.py", "src/evaluation/geometry_export.py"])})
+    return digest({"geometry": cfg, "schema": SCHEMA, **cohort_record(cohort), "code": versions("A3")})
 
 
 def read_export(target=None, *, cohort=None):
@@ -89,8 +87,11 @@ def build(cohort=None):
         raise ValueError("No completed full geometry summary to export")
     if set(tables["sources"].config) != {digest(cfg)}:
         raise ValueError("Geometry summaries use a configuration other than geometry.yaml")
+    bodies = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(target_path.parent.glob("*.json"))]
     target = study_export.write_export(target_path, tables, schema=SCHEMA, extra=record,
-                                       identity=analysis_identity(cfg, cohort), origin=study_export.job_origin())
+                                       identity=analysis_identity(cfg, cohort), origin=study_export.job_origin(),
+                                       run=run_identity("A3"),
+                                       commits=study_export.input_commits(b for b in bodies if b.get("pilot") is False))
     print(f"{target}  SHA256 {file_sha256(target)}", flush=True)
 
 

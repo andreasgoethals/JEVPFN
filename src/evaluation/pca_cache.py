@@ -20,14 +20,11 @@ def cache_path(dataset_id, encoder):
     return paths.results_dir("pca", phase="B2") / encoder / f"{dataset_id}.sqlite3"
 
 
-#: The implementation sources whose identity is part of every key.
-IMPLEMENTATION_SOURCES = ["src/evaluation/embedding_control.py", "src/evaluation/pca_cache.py"]
-
-
 def implementation_identity():
-    from src.utils.provenance import code_identity
+    """The declared B2 version, part of every key (bump it when the PCA preparation changes)."""
+    from src.utils.provenance import versions
 
-    return code_identity(IMPLEMENTATION_SOURCES)
+    return digest(versions("B2"))
 
 
 def identity(x, group, components, scope, seed, artifacts, *, standardize=False, implementation=None):

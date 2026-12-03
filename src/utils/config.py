@@ -32,6 +32,10 @@ def load_yaml(name: str, *, _seen: tuple[str, ...] = ()) -> dict:
         if section not in sections or not isinstance(sections[section], dict):
             raise ValueError(f"Unknown config section: {name}")
         child = copy.deepcopy(sections[section])
+    # An integer `version:` is the run-identity version (provenance.config_version), not
+    # configuration content: config digests stay unchanged when only the version is bumped.
+    if isinstance(child.get("version"), int) and not isinstance(child["version"], bool):
+        child.pop("version")
     parent = child.pop("extends", None)
     if parent is None:
         return child

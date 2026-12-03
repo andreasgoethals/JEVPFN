@@ -1,3 +1,4 @@
+version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
 extends: audit
 name: semantic_feature_creation
 phase: feature_creation

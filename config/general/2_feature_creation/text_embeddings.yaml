@@ -1,4 +1,5 @@
 # Conventional representation control; no labels, fine-tuning or silent truncation.
+version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
 enabled: true  # Three frozen-encoder Experiment 0 contracts reviewed; explicit execution still required.
 model: intfloat/e5-small-v2
 revision: ffb93f3bd4047442299a41ebb6fa998a38507c52

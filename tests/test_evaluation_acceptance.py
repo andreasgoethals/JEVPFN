@@ -80,29 +80,42 @@ def test_optional_paid_selectors_preserve_open_review_and_shared_predictor_contr
     assert acceptance.decision_input_identity(open_providers) != open_identity
 
 
-def test_changed_code_invalidates_0b_identity(configuration, monkeypatch, tmp_path):
+def test_versions_and_frozen_sources_not_first_party_edits_change_0b_identity(configuration, monkeypatch, tmp_path):
+    from src.utils import provenance
+
     root = tmp_path / "workspace"
-    (root / "src/evaluation").mkdir(parents=True)
+    vendor = root / "src/evaluation/vendor"
+    vendor.mkdir(parents=True)
     (root / "src/jev").mkdir()
+    (root / "src/data/upstream").mkdir(parents=True)
+    (vendor / "SOURCE.json").write_text('{"commit": "pinned"}\n', encoding="utf-8")
+    frozen = vendor / "tar_model.py"
+    frozen.write_text("pass\n", encoding="utf-8")
     questions = root / "config/A/A2_question_versions.csv"
     questions.parent.mkdir(parents=True)
     questions.write_text("dataset,original\nexample,Sentence?\n", encoding="utf-8")
     source = root / "src/evaluation/protocol.py"
     source.write_text("pass\n", encoding="utf-8")
     (root / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    declared = dict.fromkeys(acceptance.PIPELINE_VERSIONS, 1)
+    monkeypatch.setattr(provenance, "config_version", lambda name: declared[name])
     monkeypatch.setattr(acceptance.paths, "REPO_ROOT", root)
     before = acceptance.evaluation_identity()
     source.write_bytes(b"pass\r\n")
     assert acceptance.evaluation_identity() == before
-    for name in ("src/jev/new_paid_adapter.py", "src/evaluation/group_b.py", "src/evaluation/geometry_export.py",
-                 "src/evaluation/study_audit.py"):
-        (root / name).write_text("# independent module\n", encoding="utf-8")
+    # First-party code is identified by declared versions only: edits, new modules and a
+    # module copied elsewhere change nothing until the owning version is bumped.
+    for name in ("src/jev/new_paid_adapter.py", "src/evaluation/group_b.py", "src/evaluation/models.py",
+                 "src/jev/templates.py", "src/elsewhere/protocol.py"):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text("# different implementation\n", encoding="utf-8")
     assert acceptance.evaluation_identity() == before
-    for name in ("evaluation/protocol", "evaluation/models", "evaluation/qualification", "jev/cache",
-                 "jev/checkpoints", "jev/checkpoint_hashes", "jev/templates", "jev/question_bank"):
-        before = acceptance.evaluation_identity()
-        (root / f"src/{name}.py").write_text("# different implementation\n", encoding="utf-8")
-        assert acceptance.evaluation_identity() != before
+    declared["B1/protocol"] = 2
+    bumped = acceptance.evaluation_identity()
+    assert bumped != before
+    # Frozen third-party code keeps its content checksum.
+    frozen.write_text("changed = True\n", encoding="utf-8")
+    assert acceptance.evaluation_identity() != bumped
 
 
 def test_checksums_alone_do_not_authorize_a_different_pipeline(tmp_path):
@@ -132,7 +145,7 @@ def test_checksums_alone_do_not_authorize_a_different_pipeline(tmp_path):
         )
 
 
-def test_group_b_analysis_edits_invalidate_exports_and_preserve_fit_qualification(monkeypatch):
+def test_version_bumps_not_source_edits_invalidate_exports_and_fit_qualification(monkeypatch):
     from src.evaluation import benchmark_export
     from src.utils import provenance
 
@@ -145,11 +158,21 @@ def test_group_b_analysis_edits_invalidate_exports_and_preserve_fit_qualificatio
     def changed(path):
         return "f" * 64 if path.as_posix().endswith("/evaluation/group_b.py") else hash_source(path)
 
+    # Editing first-party source without a version bump changes no identity.
     monkeypatch.setattr(provenance, "source_hash", changed)
     monkeypatch.setattr(acceptance, "source_hash", changed)
+    assert identities() == before
+    declared = provenance.config_version
+
+    def bumped(names):
+        return lambda name: declared(name) + (name in names)
+
+    # A synthesis-only bump leaves both; a B1 bump changes the export and the fit identity.
+    monkeypatch.setattr(provenance, "config_version", bumped({"synthesis/analysis"}))
+    assert identities() == before
+    monkeypatch.setattr(provenance, "config_version", bumped({"B1"}))
     after = identities()
-    assert before[0] == after[0]
-    assert all(old != new for old, new in zip(before[1:], after[1:]))
+    assert all(old != new for old, new in zip(before, after))
 
 
 def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):

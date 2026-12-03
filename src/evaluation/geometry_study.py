@@ -20,6 +20,7 @@ from src.evaluation.research_questions import random_probe_requests
 from src.jev.features import FeatureBlock, load_block
 from src.utils import paths
 from src.utils.config import load_yaml
+from src.utils.provenance import run_identity, versions
 from src.utils.serialization import digest, write_json
 
 
@@ -87,12 +88,10 @@ def relation(left, right, seed, permutations=19):
 def geometry_protocol(dataset_id, source, cfg, main, members):
     from src.evaluation.design import decision_versions
     from src.evaluation.qualification import decision_artifact_pins, decision_selector
-    from src.utils.provenance import code_identity
 
     return {
         "source": source, "config": digest(cfg), "decision_model_versions": decision_versions(members),
-        "implementation": code_identity(["src/evaluation/geometry_study.py", "src/evaluation/geometry.py",
-                                         "src/evaluation/decision_comparison.py"]),
+        "implementation": versions("A3"),
         "providers": {p: [decision_selector(main, p, dataset_id) if main["feature_selectors"].get(p) else None,
                           decision_artifact_pins(main, dataset_id, p)] for p in members},
         "decision_roster": members,
@@ -254,6 +253,7 @@ def run(dataset_id, *, pilot=False, cohort=None):
         comparisons=rows,
         encoder_references=references,
         missing_providers=missing,
+        run=run_identity("A3"),
     )
     if pilot and (missing or not rows):
         raise ValueError("A0 geometry pilot requires every selected provider and a measurable text field")

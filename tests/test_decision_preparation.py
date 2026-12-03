@@ -117,7 +117,6 @@ def test_context_screen_counts_distinct_text_groups_not_rows_or_classes():
 def test_offline_pilot_has_distinct_provider_identities_and_no_raw_text(monkeypatch):
     dataset = fixture_dataset()
     monkeypatch.setattr("src.jev.pilot.load_dataset", lambda *a, **k: dataset)
-    monkeypatch.setattr("src.jev.pilot.code_identity", lambda: "test-code")
     cfg, pilot_cfg = load_config("feature_creation"), load_yaml("decision_pilot")
     pilot_cfg["question_variants"] = [
         "accepted",

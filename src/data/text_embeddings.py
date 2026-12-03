@@ -25,7 +25,7 @@ from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.events import append_event
 from src.utils.locking import file_lock
-from src.utils.provenance import code_identity
+from src.utils.provenance import versions
 from src.utils.serialization import canonical_json, digest, file_sha256, text_value, write_json
 from src.utils.timing import TimingJournal
 
@@ -376,7 +376,7 @@ def build(dataset, cfg, encoder, *, destination=None):
             )
         },
         "runtime": encoder.identity,
-        "code_sha256": code_identity(["src/data/text_embeddings.py"]),
+        "versions": versions("feature_creation/text_embeddings"),
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
     log = paths.logs_dir("feature_creation") / "text_embeddings.log"
