@@ -26,11 +26,12 @@ WAITING = "waiting for export"
 PHASE_STUDY = {phase: phase for phase in ("B1", "B2", "B3", "B4", "B5", "B6", "C1", "C2")}
 #: Feature set -> arm family (one column group per family in the completeness matrix).
 FEATURE_FAMILY = {
-    "non_text": "no text",
+    "non_text": "no text", "structured_only": "structured only",
     "non_text_plus_joint": "decision", "non_text_plus_per_column": "decision",
     "non_text_plus_both": "decision",
     "non_text_plus_frozen_e5": "frozen", "non_text_plus_both_plus_frozen_e5": "decision+frozen",
-    "non_text_plus_tar": "TAR", "non_text_plus_supervised_probe": "classifier",
+    "non_text_plus_tar": "TAR", "non_text_plus_tar_plus_both": "decision+TAR",
+    "non_text_plus_supervised_probe": "classifier",
     "non_text_plus_per_column_without_one_text": "column refit",
     "original_features": "native",
     "non_text_plus_hidden": "hidden", "non_text_plus_per_column_plus_hidden": "hidden+decision",

@@ -9,6 +9,7 @@ from src.evaluation.features import (
     ADAPTED,
     HIDDEN_FEATURE_SETS,
     PER_COLUMN_WITHOUT_ONE,
+    STRUCTURED_ONLY,
     SUPERVISED_PROBE,
     decision_feature_set,
     uses_embeddings,
@@ -22,8 +23,8 @@ def feature_width(metadata, arm):
     name = decision_feature_set(arm["feature_set"])
     if arm["feature_set"].startswith("original_features"):
         base += texts
-    if arm["feature_set"] == "original_features":
-        width = base
+    if arm["feature_set"] in ("original_features", STRUCTURED_ONLY):
+        width = base  # structured_only: no missing-text flags
     elif name == "non_text":
         width = base + texts
     else:

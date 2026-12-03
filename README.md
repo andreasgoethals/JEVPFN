@@ -24,7 +24,7 @@ In C2, three copies of Strands are adapted inside each outer training fold. A tr
 
 The headline scores are ROC-AUC for binary tasks, macro one-vs-rest ROC-AUC for multiclass tasks and R² for regression. The unit of comparison is a dataset. For each of seven predictors, the [analysis plan](config/general/4_synthesis/analysis.yaml) compares decision features with structured inputs alone, frozen E5-small and supervised E5-small. One Holm correction covers these 21 primary contrasts. The [release configuration](config/B/B1.yaml) fixes the participating decision models before scores are examined.
 
-The open-weight design specifies 77,397 predictor configurations in B and 2,142 in C, or 397,695 outer fits before inner fits, adapter training or qualification. A separately funded Jev 1.14 release would add 3,843 configurations and reuse shared controls. These counts describe the design. Completed scientific results require the corresponding saved exports.
+The open-weight design specifies 79,539 predictor configurations in B and 2,142 in C, or 408,405 outer fits before inner fits, adapter training or qualification. A separately funded Jev 1.14 release would add 3,969 configurations and reuse shared controls. These counts describe the design. Completed scientific results require the corresponding saved exports.
 
 ## Available evidence
 

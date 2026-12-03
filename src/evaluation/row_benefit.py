@@ -175,11 +175,16 @@ class DecisionInputs:
 
 
 def decision_modes(recipe, feature_set, phase):
-    """Decision modes of a decision arm; None for baselines and embedding arms."""
+    """Decision modes of a decision arm (B1, or the B2/B3 "both" block joined to an embedding);
+    None for baselines and embedding-only arms."""
     from src.evaluation.aggregate import DECISION_MODES
+    from src.evaluation.group_b import COMBINED_FEATURE_SETS
 
-    mode = DECISION_MODES.get(feature_set)
-    if phase != "B1" or mode is None or not (recipe or {}).get("provider"):
+    if not (recipe or {}).get("provider"):
+        return None
+    combined = COMBINED_FEATURE_SETS.get(feature_set)
+    mode = "both" if combined and combined[0] == phase else DECISION_MODES.get(feature_set) if phase == "B1" else None
+    if mode is None:
         return None
     return ("per_column", "joint") if mode == "both" else (mode,)
 

@@ -112,19 +112,11 @@ def test_moderator_outcomes_keep_raw_auc_and_r2_separate():
     gains = aggregate.dataset_gains(paired, roster=PROVIDERS)
     covariates = _moderators(gains)
     covariates["task_type"] = covariates.dataset_id.map(gains.set_index("dataset_id").task_type.to_dict())
-    plan = {**ms.load_plan(), "min_datasets": 3, "n_boot": 0, "n_permutations": 0,
-            "primary_moderators": [{"name": "rows", "column": "n_rows"}]}
-    tables = [m.moderator_associations(gains, covariates, n_boot=0),
-              ms.moderator_tests(gains, covariates, plan), ms.partial_primary(gains, covariates, plan)]
-    for table in tables:
-        counts = set(table[["outcome", "task_family", "n_datasets"]].itertuples(index=False, name=None))
-        assert counts == {("gain", "all", 8), ("raw_gain", "classification", 4), ("raw_gain", "regression", 4)}
+    table = m.moderator_associations(gains, covariates, n_boot=0)
+    counts = set(table[["outcome", "task_family", "n_datasets"]].itertuples(index=False, name=None))
+    assert counts == {("gain", "all", 8), ("raw_gain", "classification", 4), ("raw_gain", "regression", 4)}
     ranking = m.model_gain_table(gains)
     assert ranking.mean_raw_gain.isna().all() and ranking.mean_gain.notna().all()
-    covariates.loc[covariates.task_type.eq("regression"), "n_rows"] = np.nan
-    partial = ms.partial_primary(gains, covariates, plan)
-    missing = partial[partial.task_family.eq("regression")]
-    assert len(missing) and missing.n_datasets.eq(0).all() and missing.status.eq("too_few_datasets").all()
 
 
 def test_unseen_and_free_text_shares_are_label_free():
@@ -149,18 +141,6 @@ def test_unseen_and_free_text_shares_are_label_free():
 # ---------------------------------------------------------------------------- statistics
 
 
-def test_plan_config_singles_out_no_moderator_in_advance():
-    plan = ms.load_plan()
-    assert plan["status"] == "approved"
-    assert ms.primary_columns(plan) == {}  # Owner decision 19-11-2026.
-    broken = copy.deepcopy(plan)
-    broken["exploratory_correction"] = "none"
-    with pytest.raises(ValueError, match="Benjamini"):
-        ms.load_plan(broken)
-    with pytest.raises(ValueError, match="proposed"):
-        ms.load_plan({**plan, "status": "after_results"})
-
-
 def test_benjamini_hochberg_matches_hand_computation():
     p = [0.01, 0.04, 0.03, np.nan, 0.20]
     q = ms.benjamini_hochberg(p)
@@ -175,49 +155,6 @@ def test_permutation_p_is_small_for_perfect_and_large_for_null():
     rng = np.random.default_rng(0)
     assert ms.permutation_p(x, rng.permutation(x), n_permutations=999, seed=1) > 0.05
     assert np.isnan(ms.permutation_p(x, np.ones(12), n_permutations=10, seed=1))
-
-
-def test_without_primaries_every_moderator_is_fdr_adjusted():
-    plan = {**ms.load_plan(), "n_permutations": 199, "n_boot": 50}
-    gains = aggregate.dataset_gains(_paired(), roster=PROVIDERS)
-    table = ms.moderator_tests(gains, _moderators(gains), plan)
-    assert set(table.role) == {"exploratory"}
-    tested = table[table.p_value.notna()]
-    assert len(tested) and tested.q_value.ge(tested.p_value - 1e-12).all()
-
-
-def test_moderator_tests_flag_primary_and_adjust_only_exploratory():
-    plan = {**ms.load_plan(), "n_permutations": 199, "n_boot": 50,
-            "primary_moderators": [{"name": n, "column": c} for n, c in (("free_text_share", "free_text_share"), ("median_text_length", "median_text_chars"),
-                                                         ("unseen_text_share", "unseen_text_share"), ("baseline_headroom", "baseline_headroom"))]}
-    gains = aggregate.dataset_gains(_paired(), roster=PROVIDERS)
-    table = ms.moderator_tests(gains, _moderators(gains), plan)
-    assert set(table.role) == {"primary", "exploratory"}
-    primary = table[table.role.eq("primary")]
-    assert set(primary.moderator) == set(ms.primary_columns(plan))
-    assert primary.q_value.isna().all() and not primary.significant_fdr.any()
-    explore = table[table.role.eq("exploratory") & table.p_value.notna()]
-    assert len(explore) and explore.q_value.ge(explore.p_value - 1e-12).all()
-    # Only headline rows (median over decision models, recipes) enter.
-    assert set(table.representation) == {"decision/joint/median", "embedding/e5_small_v2/per_column32"}
-
-
-def test_partial_spearman_removes_a_shared_driver():
-    rng = np.random.default_rng(3)
-    z = rng.standard_normal(200)
-    x = z + 0.1 * rng.standard_normal(200)
-    y = z + 0.1 * rng.standard_normal(200)
-    assert m.spearman_rows(x, y)[0] > 0.9
-    assert abs(ms.partial_spearman(x, y, z[:, None])) < 0.2
-    w = rng.standard_normal(200)
-    assert ms.partial_spearman(w + z, w, z[:, None]) > 0.9
-    assert np.isnan(ms.partial_spearman(x[:3], y[:3], z[:3, None]))
-    plan = {**ms.load_plan(), "n_boot": 20, "primary_moderators": [{"name": n, "column": c} for n, c in (("free_text_share", "free_text_share"), ("median_text_length", "median_text_chars"),
-                                                         ("unseen_text_share", "unseen_text_share"), ("baseline_headroom", "baseline_headroom"))]}
-    gains = aggregate.dataset_gains(_paired(), roster=PROVIDERS)
-    table = ms.partial_primary(gains, _moderators(gains), plan)
-    assert set(table.moderator) == set(ms.primary_columns(plan))
-    assert table.controls.str.count(",").eq(2).all()
 
 
 def test_dersimonian_laird_matches_hand_computation():
@@ -235,9 +172,19 @@ def test_dersimonian_laird_matches_hand_computation():
     homogeneous = ms.dersimonian_laird([0.2, 0.2, 0.2], [0.01, 0.02, 0.03])
     assert homogeneous["tau2"] == 0 and homogeneous["i2"] == 0
     assert ms.dersimonian_laird([0.2, 0.3], [0.0, np.nan])["status"] == "too_few_datasets"
-    table = ms.random_effects(aggregate.dataset_gains(_paired(), roster=PROVIDERS))
-    assert table.status.eq("estimated").all() and table.variance_note.str.contains("approximate").all()
-    assert (table.ci_low <= table.pooled_gain).all() and table.k.eq(8).all()
+
+
+def test_unwired_b4_meta_analysis_and_plan_helpers_are_removed():
+    """3 December 2026: fold variances of overlapping outer folds understate within-dataset
+    variance, so the dataset-level random-effects meta-analysis was deleted, not wired."""
+    from src.utils.config import load_yaml
+
+    for name in ("load_plan", "moderator_tests", "partial_primary", "random_effects", "headline_gains"):
+        assert not hasattr(ms, name)
+    plan = load_yaml("B4")
+    assert "meta_analysis" not in plan and "primary_moderators" not in plan
+    assert plan["moderators"]["primary"] == ["log10_median_text_chars", "decision_redundancy_r2",
+                                             "baseline_headroom", "a1_consensus_agreement"]
 
 
 # ------------------------------------------------------------------------- row cohorts

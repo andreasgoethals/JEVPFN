@@ -19,6 +19,7 @@ candidate_combinations:
 - non_text_plus_joint
 - non_text_plus_per_column
 - non_text_plus_both
+- structured_only  # non-text columns without text-presence flags (owner-approved 2 December 2026)
 include_non_text_features_in_jev: false
 feature_view:
   binary_classification: positive_class_probability

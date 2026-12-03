@@ -74,6 +74,8 @@ def test_empty_b3_exports_lodo_schema_and_exposes_missing_cells(monkeypatch):
     assert tables["dataset_gains"].empty and "family" in tables["dataset_gains"]
     assert tables["lodo_predictions"].empty and {"model_id", "dataset_id", "input_set"} <= set(tables["lodo_predictions"])
     assert tables["lodo"].empty and "status" in tables["lodo"]
+    for name in ("lodo_contrasts", "lodo_per_model", "associations", "dataset_model_associations"):
+        assert tables[name].empty, name
 
 
 def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_cohort(monkeypatch):
@@ -84,7 +86,8 @@ def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_co
     from src.utils.config import load_yaml
 
     cfg = deepcopy(load_yaml("B4"))
-    cfg["n_permutations"] = cfg["predict_in_advance"]["n_shuffles"] = 7
+    cfg["moderators"].update(n_permutations=7, n_boot=20)
+    cfg["predict_in_advance"]["n_shuffles"] = 7
     rule = cfg["predict_in_advance"]
     ids = [f"d{i}" for i in range(12)] + ["zero", "unmeasured"]
     tasks = ["binary_classification", "regression"] * 7
@@ -114,10 +117,16 @@ def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_co
     summary = tables["lodo"].set_index("input_set")
     assert set(got.outcome) == set(summary.outcome) == {"headroom_share"}
     assert set(summary.excluded_datasets) == {"unmeasured,zero"}
-    assert summary.datasets.eq(12).all()
+    # Without an A1 export the label-free set is reported, not silently dropped, and it does
+    # not shrink the common cohort of the other three rules.
+    assert summary.loc["label_free", "status"] == "properties_unavailable"
+    measured = summary.drop(index="label_free")
+    assert measured.datasets.eq(12).all() and len(measured) == 3
     # The numerical oracle receives only the twelve manually specified dimensionless gains.
     reference = pd.DataFrame({"dataset_id": ids[:12], "value": shares})
     for name, spec in rule["input_sets"].items():
+        if name == "label_free":
+            continue
         args = {"features": spec["properties"], "value": "value"}
         expected = group_b.lodo_predictions(reference, properties, **args)
         actual = got[got.input_set.eq(name)].set_index("dataset_id").loc[ids[:12]]
@@ -129,8 +138,16 @@ def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_co
     associations = tables["associations"]
     assert set(zip(associations.task_family, associations.outcome)) == {
         ("all", "headroom_share"), ("classification", "raw_gain"), ("regression", "raw_gain")}
-    assert set(associations.loc[associations.task_family.eq("all"), "units"]) == {12}
-    assert associations.q_value_bh.to_numpy() == pytest.approx(benjamini_hochberg(associations.p_value))
+    pooled = associations[associations.task_family.eq("all")]
+    absent = pooled.property.str.startswith("a1_")  # no A1 export: kept, with no units
+    assert set(pooled.loc[~absent, "units"]) == {12} and set(pooled.loc[absent, "units"]) == {0}
+    for role in ("primary", "exploratory"):  # two BH families (owner request 3 December 2026)
+        rows = associations[associations.role.eq(role)]
+        assert rows.q_value_bh.to_numpy() == pytest.approx(benjamini_hochberg(rows.p_value), nan_ok=True)
+    primary = associations[associations.role.eq("primary")]
+    assert set(primary.property) == set(cfg["moderators"]["primary"])
+    assert set(primary.outcome) == {"headroom_share"} and set(primary.contrast) == {"decision_both"}
+    assert primary.set_index("property").loc["baseline_headroom", "units"] == 12
     mixed = reference.assign(raw_gain=shares, task_type=tasks[:12])
     with pytest.raises(ValueError, match="cannot be pooled"):
         group_b.lodo_predictions(mixed, properties, features=rule["input_sets"]["pre_extraction"]["properties"])
@@ -358,7 +375,7 @@ def test_paid_comparisons_include_saved_controls_without_planning_new_control_fi
     from src.evaluation.campaign import benchmark_plan
 
     pending_fits = benchmark_plan(cohort="paid")
-    assert len(pending_fits) == 3843 and {arm["provider"] for arm in pending_fits} == {"jev"}
+    assert len(pending_fits) == 3969 and {arm["provider"] for arm in pending_fits} == {"jev"}
     design = learner_scores.planned_design("paid")
     plan = design.plan
     assert design.roster == ("jev",) and len(design.datasets) == 18

@@ -382,8 +382,13 @@ def test_widest_kumo_override_arm_is_a_declared_full_fold_profile():
     assert wide["predictor_columns"] == wide["kumo_max_columns_override"] == 557
     profiles = q.profile_plan(arms)
     assert wide in profiles
-    # The declared case reuses the width extreme rather than adding a second 557 profile.
-    assert [a for a in profiles if a.get("kumo_max_columns_override")] == [wide]
+    # The declared case reuses the B2 width extreme rather than adding a second B2 557 profile;
+    # B3's decision + TAR arm (2 December 2026) is its own group's width extreme on the TAR path.
+    widened = [a for a in profiles if a.get("kumo_max_columns_override")]
+    assert len(widened) == 2 and wide in widened
+    tar = next(a for a in widened if a is not wide)
+    assert (tar["phase"], tar["dataset_id"], tar["feature_set"], tar["predictor_columns"]) == (
+        "B3", "REG_TEXT_ROTTEN_TOMATOES", "non_text_plus_tar_plus_both", 557)
     # The phase/model profile job (benchmark_jobs.plan(profile_fold=True)) also selects it.
     kumo = [a for a in arms if a["model"] == "kumo_tabular" and a["phase"] == "B2"]
     assert wide in q.profile_plan(kumo)

@@ -281,14 +281,15 @@ def test_b3_pilot_with_too_few_answered_rows_is_undefined_and_leaves_the_common_
     ids = [f"d{i:02d}" for i in range(18)]
     properties = pd.DataFrame({"dataset_id": ids, "log10_median_text_chars": rng.normal(size=18),
                                "pilot_redundancy_r2": rng.uniform(size=18),
-                               "decision_redundancy_r2": rng.uniform(size=18)})
+                               "decision_redundancy_r2": rng.uniform(size=18),
+                               "a1_consensus_agreement": rng.uniform(size=18)})
     properties.loc[3, "pilot_redundancy_r2"] = dropped["pilot_r2"]
     outcome = pd.DataFrame({"dataset_id": ids, "raw_gain": rng.normal(0, 0.01, 18)})
     from src.utils.config import load_yaml
 
     sets = load_yaml("B4")["predict_in_advance"]["input_sets"]
     predictions, summary = group_b.lodo_input_sets(outcome, properties, input_sets=sets, n_shuffles=5)
-    assert list(summary.input_set) == ["pre_extraction", "pilot", "post_extraction"]
+    assert list(summary.input_set) == ["pre_extraction", "label_free", "pilot", "post_extraction"]
     assert summary.datasets.eq(17).all() and summary.excluded_datasets.eq("d03").all()
     assert "d03" not in set(predictions.dataset_id)
 

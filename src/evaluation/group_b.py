@@ -8,12 +8,17 @@ per dataset the five-fold mean gives the raw gain and its share of the baseline'
 bootstrap interval over datasets, and win/tie/loss counts use a fixed tie band. Headline
 metrics are fixed (binary ROC-AUC, multiclass macro one-vs-rest ROC-AUC, regression R2).
 
-B4 adds label-free dataset properties (including decision redundancy), exploratory
-model-level relations (n = selected decision models), text-column refit importance and a
-leave-one-dataset-out (LODO) rule that predicts each dataset's gain in advance. The rule runs
-on three nested input sets (owner decision 23-11-2026): label-free properties only ("should I
-acquire?"), plus redundancy on a fixed 200-row label-free pilot ("should I acquire after a
-200-request pilot?") and plus redundancy on all rows ("should I use features I already have?").
+B4 relates configured gain contrasts (decision features over the baseline, beyond frozen
+embeddings, beyond TAR, and the frozen and TAR gains) to label-free dataset properties
+(including decision redundancy and A1 cross-model agreement) with declared primary moderators
+and dataset-cluster bootstrap intervals; relates decision models and dataset x model cells to
+Group A diagnostics; reports text-column refit importance; and tests a leave-one-dataset-out
+(LODO) rule that predicts each dataset's gain in advance. The rule runs on four input sets
+(owner decisions 23-11-2026 and 3-12-2026): label-free text length only ("should I
+acquire?"), plus A1 cross-model agreement (label-free, before any downstream fit), plus
+redundancy on a fixed 200-row label-free pilot ("should I acquire after a 200-request
+pilot?") and plus redundancy on all rows ("should I use features I already have?"); a
+per-model variant predicts and decides for every decision model separately.
 """
 
 from __future__ import annotations
@@ -32,6 +37,11 @@ SEED = 20261120
 
 MODE_LABELS = {"non_text_plus_joint": "joint", "non_text_plus_per_column": "per_column",
                "non_text_plus_both": "both"}
+#: Families whose arms hold one decision model each (medians over the roster apply).
+DECISION_FAMILIES = ("decision", "decision+frozen", "decision+tar")
+#: Decision "both" blocks joined to an embedding: feature set -> (phase, family).
+COMBINED_FEATURE_SETS = {"non_text_plus_both_plus_frozen_e5": ("B2", "decision+frozen"),
+                         "non_text_plus_tar_plus_both": ("B3", "decision+tar")}
 
 
 # ------------------------------------------------------------------ representation labels
@@ -42,12 +52,16 @@ def representation(row) -> str:
     fs, provider = row["feature_set"], row.get("provider")
     if fs == "non_text":
         return "baseline"
+    if fs == "structured_only":  # non-text columns without text-presence flags
+        return "structured"
     if fs in MODE_LABELS:
         return f"decision/{MODE_LABELS[fs]}/{provider}"
     if fs == "non_text_plus_frozen_e5":
         return f"frozen/{row.get('encoder')}/{row.get('pca_scope')}{int(row.get('pca_components'))}"
     if fs == "non_text_plus_both_plus_frozen_e5":
         return f"decision+frozen/both/{provider}"
+    if fs == "non_text_plus_tar_plus_both":
+        return f"decision+tar/both/{provider}"
     if fs == "non_text_plus_tar":
         return f"tar/{row.get('encoder')}/{row.get('pca_scope')}{int(row.get('pca_components'))}"
     if fs == "non_text_plus_supervised_probe":
@@ -152,7 +166,7 @@ def dataset_gains(paired: pd.DataFrame, extra_keys=()) -> pd.DataFrame:
 
 
 def _decision_modes(gains: pd.DataFrame) -> pd.DataFrame:
-    data = gains[gains.family.isin(["decision", "decision+frozen"])].copy()
+    data = gains[gains.family.isin(DECISION_FAMILIES)].copy()
     if data.empty:
         return data
     parts = data.representation.str.split("/")
@@ -424,30 +438,55 @@ def text_column_importance(head: pd.DataFrame) -> pd.DataFrame:
     return out[out.folds.eq(5) & out.finite.eq(5)].drop(columns="finite").reset_index(drop=True)
 
 
-# ------------------------------------------------------------- B3: associations, models
+# ------------------------------------------------------------- B4: associations, models
+
+
+def _cluster_means(matrix, weights):
+    """Units x datasets values (NaN = undefined) and draws x datasets resampling counts ->
+    draws x units weighted means over each unit's defined datasets (NaN when none is drawn)."""
+    finite = np.isfinite(matrix)
+    total = weights @ np.where(finite, matrix, 0.0).T
+    count = weights @ finite.T.astype(float)
+    return np.divide(total, count, out=np.full(total.shape, np.nan), where=count > 0)
+
+
+def _percentile_interval(values):
+    values = np.asarray(values, float)
+    values = values[np.isfinite(values)]
+    if not len(values):
+        return np.nan, np.nan, 0
+    low, high = np.percentile(values, [2.5, 97.5])
+    return float(low), float(high), len(values)
 
 
 def associations(outcomes: pd.DataFrame, properties: pd.DataFrame, *, by=("model_id",),
                  unit="dataset_id", outcome="raw_gain", n_permutations=5000, seed=SEED,
-                 min_units=5) -> pd.DataFrame:
-    """Spearman rho of an outcome with every numeric property, permutation p-value and one
-    Benjamini-Hochberg adjustment across ALL rows (no prespecified primary property)."""
+                 min_units=5, n_boot=0, row_properties=()) -> pd.DataFrame:
+    """Spearman rho of an outcome with every numeric property, a two-sided permutation p-value,
+    a percentile interval from resampling units (n_boot > 0; datasets as units make it the
+    dataset-cluster bootstrap) and one Benjamini-Hochberg adjustment across ALL rows.
+
+    `row_properties` name outcome columns that act as properties of each row (the predictor's
+    own baseline headroom). Ties take average ranks; fewer than `min_units` units or a constant
+    column leaves the row in the table with an undefined rho.
+    """
     from src.evaluation.moderator_statistics import benjamini_hochberg, permutation_p
-    from src.evaluation.moderators import spearman_rows
+    from src.evaluation.moderators import bootstrap_spearman
 
     numeric = [c for c in properties.columns if c != unit and pd.api.types.is_numeric_dtype(properties[c])]
-    data = outcomes.merge(properties, on=unit, how="inner")
+    data = outcomes.merge(properties, on=unit, how="inner", suffixes=("", "_property"))
     rows = []
     for key, group in data.groupby(list(by), sort=True):
-        for name in numeric:
-            pair = group[[outcome, name]].dropna()
+        for name in [*numeric, *row_properties]:
+            pair = group[[outcome, name]].replace([np.inf, -np.inf], np.nan).dropna()
             row = dict(zip(by, key if isinstance(key, tuple) else (key,))) | dict(
-                property=name, units=len(pair), spearman_rho=np.nan, p_value=np.nan)
+                property=name, units=len(pair), spearman_rho=np.nan, ci_low=np.nan, ci_high=np.nan,
+                p_value=np.nan)
             if len(pair) >= min_units and pair[name].nunique() > 1 and pair[outcome].nunique() > 1:
-                row["spearman_rho"] = float(spearman_rows(pair[name].to_numpy(float),
-                                                          pair[outcome].to_numpy(float))[0])
-                row["p_value"] = permutation_p(pair[name], pair[outcome],
-                                               n_permutations=n_permutations, seed=seed)
+                x, y = pair[name].to_numpy(float), pair[outcome].to_numpy(float)
+                rho, low, high, _ = bootstrap_spearman(x, y, n_boot=n_boot, seed=seed)
+                row.update(spearman_rho=rho, ci_low=low, ci_high=high,
+                           p_value=permutation_p(x, y, n_permutations=n_permutations, seed=seed))
             rows.append(row)
     out = pd.DataFrame(rows)
     if not out.empty:
@@ -455,14 +494,14 @@ def associations(outcomes: pd.DataFrame, properties: pd.DataFrame, *, by=("model
     return out
 
 
-def model_diagnostics(quality=None, output_shape=None, consensus=None, profile=None,
-                      stability=None) -> pd.DataFrame:
-    """One row per decision model from the Group A exports (joint requests), equal dataset weight.
-
-    stand-alone quality (AUC; regression Spearman), calibration (ECE), mean top probability,
-    distance to the leave-one-out consensus, excess change over replay (stability) and size.
-    Missing exports leave their columns missing.
-    """
+def model_dataset_diagnostics(quality=None, output_shape=None, consensus=None, stability=None,
+                              meaning=None) -> pd.DataFrame:
+    """One row per decision model x dataset from the Group A exports (joint requests, each
+    distinct input once): stand-alone quality (AUC; regression Spearman) and calibration (ECE),
+    which read labels, and the label-free mean top probability, leave-one-out consensus
+    distance and top agreement, A2 excess change over replay (the three wording variants form
+    one factor; factors equally weighted) and, when supplied, the A2/meaning_swap
+    meaning-following score. Missing exports leave their columns missing."""
     parts = []
 
     def distinct(table):
@@ -472,26 +511,25 @@ def model_diagnostics(quality=None, output_shape=None, consensus=None, profile=N
             table = table[table.weighting.eq("unique_inputs")]
         return table[table.representation.eq("joint")] if "representation" in table else table
 
-    output_shape = None if output_shape is None else distinct(output_shape)
-    consensus = None if consensus is None else distinct(consensus)
+    def per_cell(table, column, name, dataset="dataset_id"):
+        parts.append(table.groupby(["provider", dataset])[column].mean()
+                     .rename_axis(["provider", "dataset_id"]).rename(name))
+
     if quality is not None and not quality.empty:
         q = quality.dropna(subset=["value"])
         for name, metrics in (("standalone_classification_auc", ("roc_auc", "roc_auc_ovr_macro")),
-                              ("standalone_regression_spearman", ("spearman_expected_level", "spearman"))):
+                              ("standalone_regression_spearman", ("spearman_expected_level", "spearman")),
+                              ("calibration_ece", ("ece",))):
             scores = q[q.metric.isin(metrics)]
             if not scores.empty:
-                parts.append(scores.groupby(["provider", "dataset_id"]).value.mean()
-                             .groupby("provider").mean().rename(name))
-        ece = q[q.metric.eq("ece")]
-        if not ece.empty:
-            parts.append(ece.groupby(["provider", "dataset_id"]).value.mean()
-                         .groupby("provider").mean().rename("calibration_ece"))
+                per_cell(scores, "value", name)
+    output_shape = None if output_shape is None else distinct(output_shape)
     if output_shape is not None and not output_shape.empty and "mean_top_probability" in output_shape:
-        parts.append(output_shape.groupby(["provider", "dataset_id"]).mean_top_probability.mean()
-                     .groupby("provider").mean().rename("mean_top_probability"))
-    if consensus is not None and not consensus.empty and "distance" in consensus:
-        parts.append(consensus.groupby(["provider", "dataset_id"]).distance.mean()
-                     .groupby("provider").mean().rename("consensus_distance"))
+        per_cell(output_shape, "mean_top_probability", "mean_top_probability")
+    consensus = None if consensus is None else distinct(consensus)
+    for column, name in (("distance", "consensus_distance"), ("top_agreement", "consensus_agreement")):
+        if consensus is not None and not consensus.empty and column in consensus:
+            per_cell(consensus, column, name)
     if stability is not None and "mode" in stability:  # A2 mode_effects: joint requests only
         stability = stability[stability["mode"].eq("joint")]
     if stability is not None and not stability.empty and "excess_tv" in stability:
@@ -500,14 +538,66 @@ def model_diagnostics(quality=None, output_shape=None, consensus=None, profile=N
 
             stability = (stability.assign(factor=stability.variant.map(A2_VARIANT_FACTOR))
                          .groupby(["provider", "dataset", "factor"], as_index=False).excess_tv.mean())
-        parts.append(stability.groupby(["provider", "dataset"]).excess_tv.mean()
-                     .groupby("provider").mean().rename("stability_excess_tv"))
+        per_cell(stability, "excess_tv", "stability_excess_tv", dataset="dataset")
+    if meaning is not None and not meaning.empty:
+        per_cell(meaning, "meaning_following", "meaning_following")
+    if not parts:
+        return pd.DataFrame(columns=["provider", "dataset_id"])
+    return pd.concat(parts, axis=1).reset_index()
+
+
+def model_diagnostics(quality=None, output_shape=None, consensus=None, profile=None,
+                      stability=None, meaning=None) -> pd.DataFrame:
+    """One row per decision model: the equal-dataset mean of every `model_dataset_diagnostics`
+    column over the datasets where it is defined, and log10 size (billion parameters)."""
+    per = model_dataset_diagnostics(quality, output_shape, consensus, stability, meaning)
+    parts = [per.drop(columns="dataset_id").groupby("provider").mean()] if len(per.columns) > 2 else []
     if profile is not None and not profile.empty and "parameters_billion" in profile:
         parts.append(np.log10(profile.set_index("provider").parameters_billion.astype(float))
                      .rename("log10_parameters_billion"))
     if not parts:
         return pd.DataFrame(columns=["provider"])
     return pd.concat(parts, axis=1).rename_axis("provider").reset_index()
+
+
+#: Dataset-level A1 properties: median over the roster of each model's label-free value.
+A1_PROPERTIES = {"a1_consensus_agreement": "consensus_agreement",
+                 "a1_mean_top_probability": "mean_top_probability"}
+
+
+def a1_dataset_properties(dataset_diagnostics: pd.DataFrame, *, roster) -> pd.DataFrame:
+    """Per dataset: the median over ALL roster models of the leave-one-out consensus top
+    agreement and of the mean top probability (label-free, A1); undefined unless every roster
+    model has a value on that dataset."""
+    data = dataset_diagnostics[dataset_diagnostics.provider.isin(roster)] if len(dataset_diagnostics) else None
+    out = pd.DataFrame({"dataset_id": pd.Series([] if data is None else sorted(data.dataset_id.unique()),
+                                                dtype=object)})
+    for name, column in A1_PROPERTIES.items():
+        if data is None or column not in data:
+            out[name] = np.nan
+            continue
+        stats = data.groupby("dataset_id")[column].agg(["median", "count"])
+        out[name] = out.dataset_id.map(stats["median"].where(stats["count"].eq(len(set(roster)))))
+    return out
+
+
+def model_level_properties(properties, redundancy, dataset_diagnostics, *, roster) -> pd.DataFrame:
+    """Per dataset x roster model: the dataset properties, with the model's own decision
+    redundancy (all rows, 200-row pilot) and A1 values replacing the dataset medians."""
+    out = properties.merge(pd.DataFrame({"provider": sorted(set(roster))}), how="cross")
+    own = []
+    if redundancy is not None and not redundancy.empty:
+        columns = {"r2": "decision_redundancy_r2", "pilot_r2": "pilot_redundancy_r2"}
+        own.append(redundancy[["dataset_id", "provider", *[c for c in columns if c in redundancy]]]
+                   .rename(columns=columns))
+    if dataset_diagnostics is not None and not dataset_diagnostics.empty:
+        columns = {c: n for n, c in A1_PROPERTIES.items() if c in dataset_diagnostics}
+        own.append(dataset_diagnostics[["dataset_id", "provider", *columns]].rename(columns=columns))
+    for table in own:
+        names = [c for c in table if c not in ("dataset_id", "provider")]
+        out = out.drop(columns=names, errors="ignore").merge(table, on=["dataset_id", "provider"],
+                                                             how="left", validate="one_to_one")
+    return out
 
 
 def per_model_usefulness(gains: pd.DataFrame, *, datasets=None) -> pd.DataFrame:
@@ -518,9 +608,31 @@ def per_model_usefulness(gains: pd.DataFrame, *, datasets=None) -> pd.DataFrame:
     average the unit-free headroom share over all datasets and leave ``raw_gain`` empty.
     Incomplete outcomes keep their coverage counts and have no comparable mean.
     """
-    data = gains[gains.family.eq("decision")].copy()
+    data, tasks = _single_decision_rows(gains, datasets)
     if data.empty:
         return pd.DataFrame()
+    keys = ["model_id", "mode", "provider"]
+    if data.duplicated([*keys, "dataset_id"]).any():
+        raise ValueError("Several usefulness scores for one decision model, predictor, mode and dataset")
+    values = ["raw_gain", "headroom_share"]
+    scoped = pd.concat([data, data.assign(task_family="all", raw_gain=np.nan)], ignore_index=True)
+    out = scoped.groupby([*keys, "task_family"], as_index=False).agg(
+        raw_gain=("raw_gain", "mean"), headroom_share=("headroom_share", "mean"),
+        datasets=("dataset_id", "nunique"), raw_gain_datasets=("raw_gain", "count"),
+        headroom_share_datasets=("headroom_share", "count"))
+    expected = tasks.map(task_family).value_counts().to_dict() | {"all": len(tasks)}
+    out["expected_datasets"] = out.task_family.map(expected)
+    for value in values:
+        out[value] = out[value].where(out[f"{value}_datasets"].eq(out.expected_datasets))
+    return out
+
+
+def _single_decision_rows(gains, datasets=None):
+    """Single-model decision rows on the declared datasets, with mode, provider and task family,
+    and the declared dataset task types."""
+    data = gains[gains.family.eq("decision") & ~gains.representation.str.endswith("/median")].copy()
+    if data.empty:
+        return data, pd.Series(dtype=object)
     if datasets is None:
         from src.data.loaders import load_catalog
         from src.data.selection import selected_entries
@@ -537,24 +649,13 @@ def per_model_usefulness(gains: pd.DataFrame, *, datasets=None) -> pd.DataFrame:
     parts = data.representation.str.split("/")
     data["mode"], data["provider"] = parts.str[1], parts.str[2]
     data["task_family"] = data.task_type.map(task_family)
-    keys = ["model_id", "mode", "provider"]
-    if data.duplicated([*keys, "dataset_id"]).any():
-        raise ValueError("Several usefulness scores for one decision model, predictor, mode and dataset")
     values = ["raw_gain", "headroom_share"]
     data[values] = data[values].replace([np.inf, -np.inf], np.nan)
-    scoped = pd.concat([data, data.assign(task_family="all", raw_gain=np.nan)], ignore_index=True)
-    out = scoped.groupby([*keys, "task_family"], as_index=False).agg(
-        raw_gain=("raw_gain", "mean"), headroom_share=("headroom_share", "mean"),
-        datasets=("dataset_id", "nunique"), raw_gain_datasets=("raw_gain", "count"),
-        headroom_share_datasets=("headroom_share", "count"))
-    expected = tasks.map(task_family).value_counts().to_dict() | {"all": len(tasks)}
-    out["expected_datasets"] = out.task_family.map(expected)
-    for value in ("raw_gain", "headroom_share"):
-        out[value] = out[value].where(out[f"{value}_datasets"].eq(out.expected_datasets))
-    return out
+    return data, tasks
 
 
-def _gain_associations(units, properties, *, unit, by, n_permutations, seed, min_units):
+def _gain_associations(units, properties, *, unit, by, n_permutations, seed, min_units, n_boot=0,
+                       row_properties=()):
     """Raw gain within each family and headroom share across families, with one BH adjustment."""
     from src.evaluation.moderator_statistics import benjamini_hochberg
 
@@ -563,9 +664,9 @@ def _gain_associations(units, properties, *, unit, by, n_permutations, seed, min
                           ("headroom_share", units[units.task_family.eq("all")])):
         if rows.empty:
             continue
-        out = associations(rows, properties, by=by, unit=unit,
-                           outcome=outcome, n_permutations=n_permutations, seed=seed,
-                           min_units=min_units)
+        out = associations(rows, properties, by=by, unit=unit, outcome=outcome,
+                           n_permutations=n_permutations, seed=seed, min_units=min_units,
+                           n_boot=n_boot, row_properties=row_properties)
         if not out.empty:
             parts.append(out.assign(outcome=outcome))
     if not parts:
@@ -575,26 +676,185 @@ def _gain_associations(units, properties, *, unit, by, n_permutations, seed, min
     return out
 
 
-def dataset_associations(medians, properties, *, n_permutations=5000, seed=SEED, min_units=5):
-    """Relate each dataset property to comparable gains for each predictor and representation."""
-    if medians.empty:
+def contrast_gains(gains: pd.DataFrame, medians: pd.DataFrame, contrasts: dict) -> pd.DataFrame:
+    """Per dataset and predictor, each configured gain contrast: an arm's gain over the non-text
+    baseline or over a reference arm, in raw units and as a share of the same predictor's
+    baseline headroom (so decomposition shares add up). Arms are single representations or
+    medians over the decision-model roster."""
+    keys = ["dataset_id", "task_type", "model_id"]
+    values = ["baseline", "raw_gain", "headroom_share"]
+    columns = [*keys, "contrast", "representation", *values]
+    pool = pd.concat([gains, medians], ignore_index=True)
+    parts = []
+    for name, spec in contrasts.items():
+        arm = pool[pool.representation.eq(spec["arm"])][[*keys, *values]]
+        label, reference = spec["arm"], spec.get("reference", "baseline")
+        if reference != "baseline":
+            other = pool[pool.representation.eq(reference)][[*keys, *values]]
+            arm = arm.merge(other, on=keys, suffixes=("", "_reference"), validate="one_to_one")
+            if not np.allclose(arm.baseline.astype(float), arm.baseline_reference.astype(float), rtol=0, atol=1e-12):
+                raise ValueError(f"{name}: arm and reference have different no-text baselines")
+            arm = arm.assign(raw_gain=arm.raw_gain - arm.raw_gain_reference,
+                             headroom_share=arm.headroom_share - arm.headroom_share_reference)
+            label = f"{spec['arm']} - {reference}"
+        parts.append(arm.assign(contrast=name, representation=label)[columns])
+    frames = [p for p in parts if not p.empty]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
+
+
+def dataset_associations(gains, properties, *, primary=(), primary_contrast=None, n_permutations=5000,
+                         seed=SEED, min_units=5, n_boot=0):
+    """Relate each dataset property and the predictor's baseline headroom to comparable gains,
+    per predictor and contrast (or representation): headroom share over all datasets, raw gain
+    within each task family.
+
+    Two Benjamini-Hochberg families (owner request 3 December 2026): ``primary`` rows are the
+    declared moderators against the primary contrast's headroom share; every other row is
+    ``exploratory``. A raw column whose log10 version is present is dropped (identical ranks
+    would only duplicate tests in the family).
+    """
+    from src.evaluation.moderator_statistics import benjamini_hochberg
+
+    if gains.empty:
         return pd.DataFrame()
-    units = pd.concat([medians.assign(task_family=medians.task_type.map(task_family)),
-                       medians.assign(task_family="all")], ignore_index=True)
-    return _gain_associations(units, properties, unit="dataset_id", by=("model_id", "representation", "task_family"),
-                              n_permutations=n_permutations, seed=seed, min_units=min_units)
+    duplicates = [c.removeprefix("log10_") for c in properties
+                  if c.startswith("log10_") and c.removeprefix("log10_") in properties]
+    properties = properties.drop(columns=duplicates)
+    data = gains.assign(baseline_headroom=1 - gains.baseline)
+    units = pd.concat([data.assign(task_family=data.task_type.map(task_family)),
+                       data.assign(task_family="all")], ignore_index=True)
+    by = ("model_id", *(("contrast",) if "contrast" in data else ()), "representation", "task_family")
+    out = _gain_associations(units, properties, unit="dataset_id", by=by, n_permutations=n_permutations,
+                             seed=seed, min_units=min_units, n_boot=n_boot,
+                             row_properties=("baseline_headroom",))
+    if out.empty:
+        return out
+    contrast = out.contrast if "contrast" in out else out.representation
+    primary_rows = out.property.isin(primary) & contrast.eq(primary_contrast) & out.outcome.eq("headroom_share")
+    out["role"] = np.where(primary_rows, "primary", "exploratory")
+    for role in ("primary", "exploratory"):
+        rows = out.role.eq(role)
+        out.loc[rows, "q_value_bh"] = benjamini_hochberg(out.loc[rows, "p_value"])
+    return out
 
 
-def model_relations(usefulness: pd.DataFrame, diagnostics: pd.DataFrame, *,
-                    n_permutations=5000, seed=SEED, min_units=5) -> pd.DataFrame:
-    """Relate comparable per-model usefulness to Group A diagnostics, with one BH adjustment."""
+def model_relations(usefulness: pd.DataFrame, diagnostics: pd.DataFrame, *, decision_gains=None,
+                    dataset_diagnostics=None, n_permutations=5000, seed=SEED, min_units=5,
+                    n_boot=0) -> pd.DataFrame:
+    """Relate comparable per-model usefulness to Group A diagnostics, with one BH adjustment.
+
+    With `decision_gains`, `dataset_diagnostics` and n_boot > 0, each rho gets a 95% percentile
+    interval from a dataset-cluster bootstrap: datasets are resampled, and every model's
+    usefulness and dataset-level diagnostics are re-averaged over the drawn datasets.
+    """
     if usefulness.empty or diagnostics is None or len(diagnostics.columns) <= 1:
         return pd.DataFrame()
-    return _gain_associations(usefulness, diagnostics, unit="provider", by=("model_id", "mode", "task_family"),
-                              n_permutations=n_permutations, seed=seed, min_units=min_units)
+    out = _gain_associations(usefulness, diagnostics, unit="provider", by=("model_id", "mode", "task_family"),
+                             n_permutations=n_permutations, seed=seed, min_units=min_units)
+    if out.empty or not n_boot or decision_gains is None:
+        return out
+    from src.evaluation.moderators import spearman_rows
+
+    gains, _ = _single_decision_rows(decision_gains, decision_gains[["dataset_id", "task_type"]].drop_duplicates())
+    families = gains.drop_duplicates("dataset_id").set_index("dataset_id").task_family
+    wide = {o: gains.pivot_table(index=["model_id", "mode", "provider"], columns="dataset_id", values=o,
+                                 aggfunc="first") for o in ("raw_gain", "headroom_share")}
+    per_dataset = dataset_diagnostics if dataset_diagnostics is not None else pd.DataFrame(columns=["provider"])
+    covariates = {c: per_dataset.pivot_table(index="provider", columns="dataset_id", values=c, aggfunc="first")
+                  for c in per_dataset if c not in ("provider", "dataset_id")}
+    constants = diagnostics.set_index("provider")
+    rng = np.random.default_rng(seed)
+    draws = {}
+    for i, row in out[out.spearman_rho.notna()].iterrows():
+        cell = usefulness[usefulness.model_id.eq(row.model_id) & usefulness["mode"].eq(row["mode"])
+                          & usefulness.task_family.eq(row.task_family)]
+        cell = cell.merge(diagnostics[["provider", row.property]], on="provider")
+        providers = sorted(cell.dropna(subset=[row.outcome, row.property]).provider)
+        useful = wide[row.outcome].loc[(row.model_id, row["mode"])].reindex(providers)
+        if row.task_family != "all":
+            useful = useful.loc[:, families.reindex(useful.columns).eq(row.task_family).to_numpy()]
+        values = covariates.get(row.property)
+        universe = sorted(set(useful.columns) | (set(values.columns) if values is not None else set()))
+        if len(universe) not in draws:  # common resamples for every row over the same universe size
+            picks = rng.integers(0, len(universe), (n_boot, len(universe)))
+            draws[len(universe)] = np.stack([np.bincount(d, minlength=len(universe)) for d in picks]).astype(float)
+        weights = draws[len(universe)]
+        means = _cluster_means(useful.reindex(columns=universe).to_numpy(float), weights)
+        if values is not None:
+            covariate = _cluster_means(values.reindex(index=providers, columns=universe).to_numpy(float), weights)
+        else:  # a model constant (size): the same value in every draw
+            covariate = np.broadcast_to(constants.loc[providers, row.property].to_numpy(float), means.shape)
+        low, high, _ = _percentile_interval(spearman_rows(covariate, means))
+        out.loc[i, ["ci_low", "ci_high"]] = low, high
+    return out
 
 
-# ------------------------------------------------------------------ B3: predict in advance
+def dataset_model_associations(gains: pd.DataFrame, dataset_diagnostics: pd.DataFrame, *, diagnostics,
+                               roster, outcome="headroom_share", n_permutations=5000, n_boot=2000,
+                               seed=SEED, min_units=5, unavailable=None) -> pd.DataFrame:
+    """Per predictor and dataset x model diagnostic: does the decision model whose both-view
+    gain is larger on a dataset also differ on the diagnostic there?
+
+    ``mean_within_rho`` is Spearman rho across decision models within each dataset (at least
+    `min_units` models), averaged with equal dataset weight; its 95% interval resamples
+    datasets and its two-sided p-value permutes the diagnostic across models within every
+    dataset (BH across the table). ``pooled_rho`` pools all dataset x model cells, with a
+    dataset-cluster bootstrap interval only (between-dataset differences enter it).
+    Diagnostics absent from the inputs keep a row with their status (`unavailable`).
+    """
+    from src.evaluation.moderator_statistics import benjamini_hochberg
+    from src.evaluation.moderators import spearman_rows
+
+    columns = ["model_id", "diagnostic", "outcome", "datasets", "cells", "mean_within_rho",
+               "within_ci_low", "within_ci_high", "p_value", "pooled_rho", "pooled_ci_low",
+               "pooled_ci_high", "status", "q_value_bh"]
+    cells = gains[gains.family.eq("decision") & gains.representation.str.startswith("decision/both/")
+                  & ~gains.representation.str.endswith("/median")].copy()
+    cells["provider"] = cells.representation.str.split("/").str[2]
+    cells = cells[cells.provider.isin(roster)]
+    rows = []
+    for model, group in cells.groupby("model_id", sort=True):
+        for name in diagnostics:
+            row = {"model_id": model, "diagnostic": name, "outcome": outcome, "datasets": 0, "cells": 0}
+            if name not in dataset_diagnostics:
+                rows.append(row | {"status": (unavailable or {}).get(name, "diagnostic_absent")})
+                continue
+            pair = (group.merge(dataset_diagnostics[["provider", "dataset_id", name]], on=["provider", "dataset_id"])
+                    .replace([np.inf, -np.inf], np.nan).dropna(subset=[outcome, name]))
+            blocks = [(d[name].to_numpy(float), d[outcome].to_numpy(float)) for _, d in pair.groupby("dataset_id")]
+            within = [(x, y) for x, y in blocks if len(x) >= min_units and np.ptp(x) > 0 and np.ptp(y) > 0]
+            row.update(datasets=len(within), cells=len(pair))
+            rng = np.random.default_rng(seed)
+            if len(within) >= min_units:
+                rhos = np.array([spearman_rows(x, y)[0] for x, y in within])
+                observed = float(rhos.mean())
+                draws = rng.integers(0, len(rhos), (n_boot, len(rhos)))
+                low, high, _ = _percentile_interval(rhos[draws].mean(axis=1)) if n_boot else (np.nan, np.nan, 0)
+                null = np.mean([spearman_rows(np.stack([x[rng.permutation(len(x))] for _ in range(n_permutations)]),
+                                              np.broadcast_to(y, (n_permutations, len(y))))
+                                for x, y in within], axis=0) if n_permutations else np.array([])
+                p = (float((1 + np.sum(np.abs(null) >= abs(observed) - 1e-12)) / (1 + len(null)))
+                     if len(null) else np.nan)
+                pooled = spearman_rows(pair[name].to_numpy(float), pair[outcome].to_numpy(float))[0]
+                samples = []
+                for _ in range(n_boot):
+                    chosen = [blocks[j] for j in rng.integers(0, len(blocks), len(blocks))]
+                    samples.append(spearman_rows(np.concatenate([x for x, _ in chosen]),
+                                                 np.concatenate([y for _, y in chosen]))[0])
+                pooled_low, pooled_high, _ = _percentile_interval(samples)
+                row.update(mean_within_rho=observed, within_ci_low=low, within_ci_high=high, p_value=p,
+                           pooled_rho=float(pooled), pooled_ci_low=pooled_low, pooled_ci_high=pooled_high,
+                           status="estimated")
+            else:
+                row["status"] = "too_few_datasets"
+            rows.append(row)
+    out = pd.DataFrame(rows, columns=columns)
+    if not out.empty:
+        out["q_value_bh"] = benjamini_hochberg(out.p_value.astype(float))
+    return out
+
+
+# ------------------------------------------------------------------ B4: predict in advance
 
 
 def _ridge_fit_predict(x_train, y_train, x_test, alpha):
@@ -607,65 +867,97 @@ def _ridge_fit_predict(x_train, y_train, x_test, alpha):
     return zt @ coef + y_mean
 
 
-def lodo_predictions(outcome: pd.DataFrame, properties: pd.DataFrame, *, features,
-                     alpha=1.0, unit="dataset_id", value="raw_gain") -> pd.DataFrame:
-    """Leave-one-dataset-out predicted gain from <= 2 prespecified label-free properties."""
+def _lodo_inputs(outcome, properties, *, features, unit, value, on, sort=False):
+    """Rows with the outcome and every feature defined (sorted by `on`, unit first, if asked)."""
     if len(features) > 2:
         raise ValueError("The prespecified LODO rule uses at most two properties")
     if value == "raw_gain" and "task_type" in outcome and outcome.task_type.map(task_family).nunique() > 1:
         raise ValueError("Raw AUC and R² gains cannot be pooled by a LODO rule")
-    data = (outcome[[unit, value]].merge(properties[[unit, *features]], on=unit, validate="one_to_one")
+    data = (outcome[[*on, value]].merge(properties[[*on, *features]], on=on, validate="one_to_one")
             .replace([np.inf, -np.inf], np.nan).dropna())
-    rows = []
-    for i in range(len(data)):
-        train = data.drop(index=data.index[i])
-        test = data.iloc[[i]]
-        if len(train) < 3:
-            continue
-        predicted = _ridge_fit_predict(train[features].to_numpy(float), train[value].to_numpy(float),
-                                       test[features].to_numpy(float), alpha)[0]
-        rows.append({unit: test[unit].iloc[0], "actual": float(test[value].iloc[0]),
-                     "predicted": float(predicted)})
-    return pd.DataFrame(rows, columns=[unit, "actual", "predicted"])
+    data = (data.sort_values(on, kind="stable") if sort else data).reset_index(drop=True)
+    return data, data[list(features)].to_numpy(float), data[value].to_numpy(float), \
+        pd.factorize(data[unit], sort=True)[0]
+
+
+def _lodo_fit(x, y, units, alpha):
+    """Leave one unit (all its rows) out: standardisation, ridge and intercept use only the
+    other units; fewer than three training units leave the prediction undefined."""
+    predicted = np.full(len(y), np.nan)
+    for held in np.unique(units):
+        train = units != held
+        if len(np.unique(units[train])) >= 3:
+            predicted[~train] = _ridge_fit_predict(x[train], y[train], x[~train], alpha)
+    return predicted
+
+
+def lodo_predictions(outcome: pd.DataFrame, properties: pd.DataFrame, *, features,
+                     alpha=1.0, unit="dataset_id", value="raw_gain", on=None) -> pd.DataFrame:
+    """Leave-one-dataset-out predicted gain from <= 2 prespecified label-free properties.
+
+    `on` (default: the dataset) keys one row; with ``on=("dataset_id", "provider")`` the rule
+    predicts every model's gain on the held-out dataset from models x other datasets."""
+    on = [unit] if on is None else list(on)
+    data, x, y, units = _lodo_inputs(outcome, properties, features=features, unit=unit, value=value, on=on)
+    predicted = _lodo_fit(x, y, units, alpha)
+    keep = np.isfinite(predicted)
+    return data.loc[keep, on].assign(actual=y[keep], predicted=predicted[keep]).reset_index(drop=True)
+
+
+def _lodo_score(predicted, actual, threshold):
+    """Rank correlation, use/don't-use accuracy and realised gain (equal weight per row; the
+    callers' complete grids give every dataset the same number of rows)."""
+    from src.evaluation.moderators import spearman_rows
+
+    use, helpful = predicted > threshold, actual > threshold
+    rho = (spearman_rows(predicted, actual)[0]
+           if len(np.unique(predicted)) > 1 and len(np.unique(actual)) > 1 else np.nan)
+    return float(rho), float((use == helpful).mean()), float(np.where(use, actual, 0).mean())
 
 
 def lodo_evaluation(predictions: pd.DataFrame, *, threshold=0.0, n_shuffles=2000, seed=SEED,
-                    outcome=None, properties=None, features=None, alpha=1.0, unit="dataset_id", value="raw_gain") -> dict:
+                    outcome=None, properties=None, features=None, alpha=1.0, unit="dataset_id",
+                    value="raw_gain", on=None) -> dict:
     """Rank correlation, use/don't-use accuracy, regret against always/never and a shuffle null.
 
     Use the decision features when the predicted gain exceeds `threshold`. Realised gain of a
     policy = mean over datasets of (actual gain if used else 0); regret = oracle - realised.
-    The null refits the whole LODO rule after shuffling gains across datasets.
+    The null permutes whole datasets' gains (every row of a dataset moves together) and refits
+    the whole LODO rule, so it respects the leave-one-dataset-out structure.
     """
-    from scipy.stats import spearmanr
-
-    if len(predictions) < 3:
-        return {"datasets": len(predictions), "status": "too_few_datasets"}
-
-    def score(table):
-        use = table.predicted > threshold
-        helpful = table.actual > threshold
-        rho = (spearmanr(table.predicted, table.actual).statistic
-               if table.predicted.nunique() > 1 and table.actual.nunique() > 1 else np.nan)
-        return float(rho), float((use == helpful).mean()), float(np.where(use, table.actual, 0).mean())
-
-    rho, accuracy, realised = score(predictions)
-    actual = predictions.actual.to_numpy(float)
+    on = [unit] if on is None else list(on)
+    datasets = int(predictions[unit].nunique()) if len(predictions) else 0
+    if datasets < 3:
+        return {"datasets": datasets, "cells": len(predictions), "status": "too_few_datasets"}
+    predicted, actual = predictions.predicted.to_numpy(float), predictions.actual.to_numpy(float)
+    rho, accuracy, realised = _lodo_score(predicted, actual, threshold)
     oracle = float(np.maximum(actual, 0).mean())
-    result = dict(datasets=len(predictions), spearman_rho=rho, use_accuracy=accuracy,
+    result = dict(datasets=datasets, cells=len(predictions), spearman_rho=rho, use_accuracy=accuracy,
                   realised_gain=realised, always_gain=float(actual.mean()), never_gain=0.0,
                   oracle_gain=oracle, regret=oracle - realised,
                   regret_always=oracle - float(actual.mean()), regret_never=oracle,
                   status="estimated" if np.isfinite(rho) else "rank_correlation_undefined")
     if outcome is not None and properties is not None and n_shuffles:
+        data, x, y, units = _lodo_inputs(outcome, properties, features=features, unit=unit, value=value,
+                                         on=on, sort=True)
+        n_units = units.max() + 1
+        others = [k for k in on if k != unit]
+        width = len(y) // n_units
+        same = len(y) == n_units * width and np.bincount(units).min() == width
+        if same and others:
+            grid = data[others].to_numpy().reshape(n_units, width, -1)
+            same = bool((grid == grid[:1]).all())
+        if not same:
+            raise ValueError("The shuffle null needs the same rows (models) for every dataset")
+        blocks = y.reshape(n_units, width)
         rng = np.random.default_rng(seed)
-        outcome = outcome.sort_values(unit, kind="stable")
         null_rho, null_acc = [], []
         for _ in range(n_shuffles):
-            shuffled = outcome.assign(**{value: rng.permutation(outcome[value].to_numpy())})
-            table = lodo_predictions(shuffled, properties, features=features, alpha=alpha, unit=unit, value=value)
-            if len(table) >= 3:
-                r, a, _ = score(table)
+            shuffled = blocks[rng.permutation(n_units)].ravel()
+            table = _lodo_fit(x, shuffled, units, alpha)
+            keep = np.isfinite(table)
+            if len(np.unique(units[keep])) >= 3:
+                r, a, _ = _lodo_score(table[keep], shuffled[keep], threshold)
                 null_rho.append(r)
                 null_acc.append(a)
         null_rho, null_acc = np.asarray(null_rho, float), np.asarray(null_acc, float)
@@ -678,38 +970,54 @@ def lodo_evaluation(predictions: pd.DataFrame, *, threshold=0.0, n_shuffles=2000
 
 
 def lodo_input_sets(outcome: pd.DataFrame, properties: pd.DataFrame, *, input_sets, alpha=1.0,
-                    threshold=0.0, n_shuffles=2000, seed=SEED, unit="dataset_id", value="raw_gain"):
+                    threshold=0.0, n_shuffles=2000, seed=SEED, unit="dataset_id", value="raw_gain",
+                    on=None):
     """The same LODO rule, outcome and shuffle null on several prespecified input sets.
 
     All sets use one common dataset cohort: datasets with the outcome and every property of
-    every set defined, so the sets differ only in their inputs. Returns (predictions, summary);
-    both carry `input_set` and its `claim`, and the summary lists excluded datasets.
+    every set defined (with `on` naming several keys, also every row of the complete grid,
+    e.g. every roster model), so the sets differ only in their inputs. A set whose property is
+    undefined on every dataset (its source export is absent) is reported as
+    ``properties_unavailable`` and does not shrink the cohort of the others. Returns
+    (predictions, summary); both carry `input_set` and its `claim`, and the summary lists
+    excluded datasets.
     """
+    on = [unit] if on is None else list(on)
     needed = sorted({f for spec in input_sets.values() for f in spec["properties"]})
     missing = [f for f in needed if f not in properties]
     if missing:
         raise ValueError(f"Prespecified LODO properties are absent: {missing}")
-    data = outcome[[unit, value]].merge(properties[[unit, *needed]], on=unit, how="outer", validate="one_to_one")
-    complete = np.isfinite(data[[value, *needed]].to_numpy(dtype=float)).all(axis=1)
-    cohort = set(data.loc[complete, unit])
+    defined = {f for f in needed if np.isfinite(properties[f].to_numpy(dtype=float)).any()}
+    usable = {name: spec for name, spec in input_sets.items() if set(spec["properties"]) <= defined}
+    needed = sorted({f for spec in usable.values() for f in spec["properties"]})
+    data = outcome[[*on, value]].merge(properties[[*on, *needed]], on=on, how="outer", validate="one_to_one")
+    complete = pd.Series(np.isfinite(data[[value, *needed]].to_numpy(dtype=float)).all(axis=1), index=data.index)
+    others = [k for k in on if k != unit]
+    width = len(data[others].drop_duplicates()) if others else 1
+    by_unit = complete.groupby(data[unit])
+    cohort = set(by_unit.all()[by_unit.all() & by_unit.size().eq(width)].index)
     excluded = sorted(set(data[unit]) - cohort)
     outcome = outcome[outcome[unit].isin(cohort)]
     properties = properties[properties[unit].isin(cohort)]
     rows, summary = [], []
     for name, spec in input_sets.items():
+        record = {"input_set": name, "claim": spec["claim"], "outcome": value,
+                  "properties": ",".join(spec["properties"]), "excluded_datasets": ",".join(excluded)}
+        if name not in usable:
+            summary.append(record | {"datasets": 0, "status": "properties_unavailable"})
+            continue
         predictions = lodo_predictions(outcome, properties, features=spec["properties"], alpha=alpha,
-                                       unit=unit, value=value)
+                                       unit=unit, value=value, on=on)
         rows.append(predictions.assign(input_set=name, claim=spec["claim"], outcome=value))
-        summary.append({"input_set": name, "claim": spec["claim"], "outcome": value,
-                        "properties": ",".join(spec["properties"]),
-                        "excluded_datasets": ",".join(excluded),
-                        **lodo_evaluation(predictions, threshold=threshold, n_shuffles=n_shuffles,
-                                          seed=seed, outcome=outcome, properties=properties,
-                                          features=spec["properties"], alpha=alpha, unit=unit, value=value)})
-    return pd.concat(rows, ignore_index=True), pd.DataFrame(summary)
+        summary.append(record | lodo_evaluation(predictions, threshold=threshold, n_shuffles=n_shuffles,
+                                                seed=seed, outcome=outcome, properties=properties,
+                                                features=spec["properties"], alpha=alpha, unit=unit,
+                                                value=value, on=on))
+    columns = [*on, "actual", "predicted", "input_set", "claim", "outcome"]
+    return (pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=columns)), pd.DataFrame(summary)
 
 
-# ------------------------------------------------------------------ B3: redundancy
+# ------------------------------------------------------------------ B4: redundancy
 
 
 def pilot_rows(n_rows: int, *, dataset_id: str, size: int = 200, seed: int = SEED) -> np.ndarray:

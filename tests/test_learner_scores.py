@@ -492,6 +492,27 @@ def test_no_difference_groups_join_only_pairwise_non_significant_runs():
     assert critical_difference.no_difference_groups(order, table) == [(0, 1), (1, 3)]
 
 
+@pytest.mark.parametrize("reference_rank", [1, 17])
+def test_long_reference_rank_label_fits_inside_both_page_edges(reference_rank):
+    from matplotlib import pyplot as plt
+
+    ranks = {f"m{rank}": rank for rank in range(1, 18) if rank != reference_rank}
+    ranks["reference"] = reference_rank
+    fig = critical_difference.cd_diagram(
+        {"mean_ranks": ranks, "nemenyi_cd": 5.82, "datasets": 18},
+        pd.DataFrame(columns=["learner", "versus", "p_holm"]),
+        labels={"reference": "Mean single-presentation score"}, control="reference",
+    )
+    try:
+        fig.canvas.draw()
+        label = next(t for t in fig.axes[0].texts if "Mean single-presentation score" in t.get_text())
+        bounds = label.get_window_extent(fig.canvas.get_renderer())
+        inset = 8 * fig.dpi / 72
+        assert bounds.x0 >= inset and bounds.x1 <= fig.bbox.x1 - inset
+    finally:
+        plt.close(fig)
+
+
 def test_cd_diagram_draws_all_pairwise_and_control_modes_at_full_width():
     rng = np.random.default_rng(11)
     matrix = rng.normal(size=(18, 9)) + np.linspace(0, 1.5, 9)

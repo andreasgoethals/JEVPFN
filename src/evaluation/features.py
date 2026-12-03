@@ -48,8 +48,11 @@ MAIN_FEATURE_SETS = (
 )
 
 EMBEDDING_BASELINE = "non_text_plus_frozen_e5"
-PROVIDER_INDEPENDENT_SETS = ("non_text", EMBEDDING_BASELINE)
+#: B1 (owner-approved 2 December 2026): non-text columns without the text-presence flags.
+STRUCTURED_ONLY = "structured_only"
+PROVIDER_INDEPENDENT_SETS = ("non_text", EMBEDDING_BASELINE, STRUCTURED_ONLY)
 DECISION_FEATURE_SETS = MAIN_FEATURE_SETS[:4]
+B1_FEATURE_SETS = (*DECISION_FEATURE_SETS, STRUCTURED_ONLY)
 EMBEDDING_FEATURE_SETS = MAIN_FEATURE_SETS[4:]
 NATIVE_FEATURE_SETS = (
     "original_features",
@@ -61,7 +64,13 @@ DECISION_PLUS_EMBEDDING = "non_text_plus_both_plus_frozen_e5"
 SUPERVISED_PROBE = "non_text_plus_supervised_probe"
 #: B4: the per-column decision arm refitted without one text column's decision block.
 PER_COLUMN_WITHOUT_ONE = "non_text_plus_per_column_without_one_text"
-GROUP_B_FEATURE_SETS = (DECISION_PLUS_EMBEDDING, SUPERVISED_PROBE, PER_COLUMN_WITHOUT_ONE)
+TAR = "non_text_plus_tar"
+#: B3 (owner-approved 2 December 2026): one decision model's "both" block plus TAR
+#: E5-small per-column PCA32.
+TAR_PLUS_DECISION = "non_text_plus_tar_plus_both"
+TAR_FEATURE_SETS = (TAR, TAR_PLUS_DECISION)
+GROUP_B_FEATURE_SETS = (DECISION_PLUS_EMBEDDING, SUPERVISED_PROBE, PER_COLUMN_WITHOUT_ONE,
+                        STRUCTURED_ONLY, TAR_PLUS_DECISION)
 #: Group C additions (approved 20 November 2026), Strands only.
 #: C1a: one Strands hidden-state position/layer, PCA fitted on outer-training rows only.
 HIDDEN = "non_text_plus_hidden"
@@ -75,7 +84,7 @@ GROUP_C_FEATURE_SETS = (*HIDDEN_FEATURE_SETS, ADAPTED)
 
 
 def uses_embeddings(name):
-    return name in (*MAIN_FEATURE_SETS[4:], "non_text_plus_tar", DECISION_PLUS_EMBEDDING,
+    return name in (*MAIN_FEATURE_SETS[4:], *TAR_FEATURE_SETS, DECISION_PLUS_EMBEDDING,
                     SUPERVISED_PROBE)
 
 
@@ -86,6 +95,7 @@ def decision_feature_set(name):
         | dict(zip(NATIVE_FEATURE_SETS, DECISION_FEATURE_SETS))
         | {
             DECISION_PLUS_EMBEDDING: "non_text_plus_both",
+            TAR_PLUS_DECISION: "non_text_plus_both",
             SUPERVISED_PROBE: "non_text",
             PER_COLUMN_WITHOUT_ONE: "non_text_plus_per_column",
             HIDDEN: "non_text",
@@ -260,10 +270,13 @@ def load_feature_selection(path, selector, representations=("per_column", "joint
 
 
 def assemble_feature_set(dataset, blocks, name: str, *, view="main", selector=None):
-    """Build one of the configured primary arms; retain stable row IDs and exclude raw text."""
+    """Build one of the configured primary arms; retain stable row IDs and exclude raw text.
+
+    Every arm carries the shared text-presence flags except `structured_only`."""
     from src.jev.features import assemble_features
 
     modes = {
+        STRUCTURED_ONLY: set(),
         "non_text": set(),
         "non_text_plus_per_column": {"per_column"},
         "non_text_plus_joint": {"joint"},
@@ -302,4 +315,4 @@ def assemble_feature_set(dataset, blocks, name: str, *, view="main", selector=No
             matrix = matrix.drop(columns=right.columns)
     # pandas joins can discard attrs, including the baseline's explicit empty list.
     matrix.attrs["feature_artifact_ids"] = [b.manifest["artifact_id"] for b in selected]
-    return add_text_presence(matrix, dataset)
+    return matrix if name == STRUCTURED_ONLY else add_text_presence(matrix, dataset)

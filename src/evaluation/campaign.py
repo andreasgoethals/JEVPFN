@@ -17,6 +17,7 @@ from src.data.loaders import load_catalog, load_dataset
 from src.data.selection import selected_entries
 from src.evaluation.features import (
     ADAPTED,
+    B1_FEATURE_SETS,
     DECISION_FEATURE_SETS,
     DECISION_PLUS_EMBEDDING,
     EMBEDDING_FEATURE_SETS,
@@ -26,7 +27,11 @@ from src.evaluation.features import (
     MAIN_FEATURE_SETS,
     NATIVE_FEATURE_SETS,
     PER_COLUMN_WITHOUT_ONE,
+    STRUCTURED_ONLY,
     SUPERVISED_PROBE,
+    TAR,
+    TAR_FEATURE_SETS,
+    TAR_PLUS_DECISION,
     add_embeddings,
     assemble_feature_set,
     combine_representations,
@@ -59,6 +64,7 @@ GROUP_C_PHASES = {"C1": "C1", "C2": "C2"}
 ARM_CONFIGS = {"B4": "B4/text_column_refits"}
 PROBE_VIEWS = ("per_column", "joint")
 B2_DECISION_EMBEDDING = {"encoder": "e5_small_v2", "pca_scope": "per_column", "pca_components": 32}
+B3_DECISION_TAR = {"encoder": "e5_small_v2_tar", "pca_scope": "per_column", "pca_components": 32}
 
 
 def benchmark_plan(main=None, text=None, *, cohort="all"):
@@ -76,8 +82,8 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
         raise ValueError(
             "Model roster differs from the reviewed structured predictors or native-text systems"
         )
-    if tuple(main["candidate_combinations"]) != DECISION_FEATURE_SETS:
-        raise ValueError("Experiment 1 has exactly four decision feature configurations")
+    if tuple(main["candidate_combinations"]) != B1_FEATURE_SETS:
+        raise ValueError("B1 has exactly the four decision configurations and structured_only")
     selected = selected_entries(load_catalog(), main)
     for config in (embedding, tar, text):
         if (
@@ -86,6 +92,7 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
         ):
             raise ValueError("Benchmark phases must share the same datasets and split seed")
     if (tar["encoders"] != ["e5_small_v2_tar"] or tar["pca_grid"] != embedding["pca_grid"]
+            or tuple(tar["candidate_combinations"]) != TAR_FEATURE_SETS
             or tar["binary_threshold_policy"] != "fixed_0_5" or tar["inner_encoder_refits"] != 0):
         raise ValueError("TAR must use the reviewed encoder, matched PCA grid and fixed threshold")
     semantics = load_yaml("dataset_semantics")["datasets"]
@@ -114,6 +121,8 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
 
     for entry in selected:
         arms(entry, MAIN_MODELS, DECISION_FEATURE_SETS, "B1")
+        for model in MAIN_MODELS:  # B1: non-text columns without text-presence flags.
+            add(entry, model, STRUCTURED_ONLY, "B1")
         for encoder in embedding["encoders"]:
             for scope, components in grid:
                 for model in MAIN_MODELS:
@@ -121,7 +130,7 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
                     add(entry, model, EMBEDDING_FEATURE_SETS[0], "B2", **extra)
         for scope, components in grid:
             for model in MAIN_MODELS:
-                add(entry, model, "non_text_plus_tar", "B3",
+                add(entry, model, TAR, "B3",
                     encoder="e5_small_v2_tar", pca_scope=scope, pca_components=components)
         for model in TEXT_MODELS:
             add(entry, model, NATIVE_FEATURE_SETS[0], "B6")
@@ -129,6 +138,11 @@ def benchmark_plan(main=None, text=None, *, cohort="all"):
         for model in MAIN_MODELS:
             for provider in providers:
                 add(entry, model, DECISION_PLUS_EMBEDDING, "B2", **B2_DECISION_EMBEDDING)
+                rows[-1]["provider"] = provider
+        # B3: each decision model's "both" block with TAR E5-small per-column PCA32.
+        for model in MAIN_MODELS:
+            for provider in providers:
+                add(entry, model, TAR_PLUS_DECISION, "B3", **B3_DECISION_TAR)
                 rows[-1]["provider"] = provider
         # B3: label-trained classifier on each frozen encoder, per text column and joint.
         for encoder in embedding["encoders"]:
@@ -344,7 +358,8 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
     base = (
         original_features(dataset)
         if arm["model"] in TEXT_MODELS
-        else assemble_feature_set(dataset, [], "non_text")
+        else assemble_feature_set(
+            dataset, [], STRUCTURED_ONLY if arm["feature_set"] == STRUCTURED_ONLY else "non_text")
     )
     features = combine_representations(base, additions) if additions else base
     if arm["feature_set"] == PER_COLUMN_WITHOUT_ONE:
@@ -367,7 +382,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
         features = group_c.add_hidden(features, vectors)
     selector = selectors.get(arm["provider"]) if arm["provider"] else selectors or None
     embedding_cfg = None
-    tar_arm = arm["feature_set"] == "non_text_plus_tar"
+    tar_arm = arm["feature_set"] in TAR_FEATURE_SETS
     probe_arm = arm["feature_set"] == SUPERVISED_PROBE
     subsampled = arm["phase"] == "B5"
     if uses_embeddings(arm["feature_set"]) and not tar_arm:
@@ -409,7 +424,9 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
         from src.evaluation.tar import read_bundle
         bundles = [_cached(("tar", entry["id"], digest(specification["split_id"]), i),
                            lambda i=i: read_bundle(dataset, specification, i)) for i in range(5)]
-        features.attrs["feature_artifact_ids"] = [b["artifact_id"] for b in bundles]
+        # TAR + decision keeps the decision artifacts beside the five TAR fold bundles.
+        features.attrs["feature_artifact_ids"] = [
+            *features.attrs.get("feature_artifact_ids", []), *(b["artifact_id"] for b in bundles)]
     if adapted_arm:
         from src.evaluation.strands_adaptation import read_bundle as read_adapted
 
@@ -599,7 +616,7 @@ def main():
     parser.add_argument("--model", choices=MAIN_MODELS + TEXT_MODELS)
     parser.add_argument(
         "--feature-set",
-        choices=MAIN_FEATURE_SETS + NATIVE_FEATURE_SETS + ("non_text_plus_tar",) + GROUP_B_FEATURE_SETS
+        choices=MAIN_FEATURE_SETS + NATIVE_FEATURE_SETS + (TAR,) + GROUP_B_FEATURE_SETS
         + GROUP_C_FEATURE_SETS,
     )
     parser.add_argument("--hidden-view", choices=("per_column", "joint"))
@@ -658,9 +675,9 @@ def main():
                     "group_b_study_by_phase": GROUP_B_PHASES,
                     "group_c_study_by_phase": GROUP_C_PHASES,
                     "feature_sets_by_experiment": {
-                        "B1": DECISION_FEATURE_SETS,
+                        "B1": B1_FEATURE_SETS,
                         "B2": EMBEDDING_FEATURE_SETS + (DECISION_PLUS_EMBEDDING,),
-                        "B3": ("non_text_plus_tar", SUPERVISED_PROBE),
+                        "B3": (*TAR_FEATURE_SETS, SUPERVISED_PROBE),
                         "B6": NATIVE_FEATURE_SETS,
                         "B4": (PER_COLUMN_WITHOUT_ONE,),
                         "B5": ("non_text", "non_text_plus_both",

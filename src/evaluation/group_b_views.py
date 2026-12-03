@@ -22,7 +22,8 @@ N_BOOT = group_b.N_BOOT
 SEED = group_b.SEED
 WIN_RESAMPLES = 2000
 #: Arm order of every Group B figure: no text, decision, frozen, label-trained, native.
-FAMILY_ORDER = ("baseline", "decision", "decision+frozen", "frozen", "probe", "tar", "native")
+FAMILY_ORDER = ("baseline", "structured", "decision", "decision+frozen", "decision+tar", "frozen", "probe",
+                "tar", "native")
 
 
 def with_family(frame: pd.DataFrame) -> pd.DataFrame:
@@ -310,7 +311,7 @@ def arm_widths(folds: pd.DataFrame, *, roster) -> pd.DataFrame:
     widths = data.groupby(["dataset_id", "representation"], as_index=False).value.median()
     widths = widths.rename(columns={"value": "columns"})
     medians = []
-    for family in ("decision", "decision+frozen"):
+    for family in group_b.DECISION_FAMILIES:
         part = widths[widths.representation.str.startswith(f"{family}/")].copy()
         if part.empty:
             continue
@@ -419,16 +420,23 @@ def column_refits(importance: pd.DataFrame, *, field_types: pd.DataFrame | None 
 COHORT_AXES = ("availability", "length", "baseline_entropy", "decision_confidence", "decision_agreement")
 
 
+#: Decision feature sets with row cohorts and their phase: B1 views, decision + frozen (B2) and
+#: decision + TAR (B3), the last two added 3 December 2026.
+COHORT_FEATURES = ({fs: ("B1", "decision") for fs in group_b.MODE_LABELS}
+                   | dict(group_b.COMBINED_FEATURE_SETS))
+
+
 def row_cohort_cells(measured: pd.DataFrame, *, roster, headline_folds=None) -> pd.DataFrame:
-    """Combine the declared models' row benefits, verifying their source arms at export."""
+    """Combine the declared models' row benefits per decision arm family, verifying their source
+    arms at export (mean over the complete roster)."""
     import json
 
     keys = ["dataset", "task", "model", "features", "axis", "cohort"]
-    columns = [*keys, "benefit", "decision_models"]
+    columns = [*keys, "benefit", "decision_models", "family"]
     if measured.empty:
         return pd.DataFrame(columns=columns)
-    data = measured[measured.phase.eq("B1") & measured.axis.isin(COHORT_AXES)
-                    & measured.features.isin(group_b.MODE_LABELS)].copy()
+    phase = measured.features.map(lambda fs: COHORT_FEATURES.get(fs, (None,))[0])
+    data = measured[measured.phase.eq(phase) & measured.axis.isin(COHORT_AXES)].copy()
     data["provider"] = data.representation.map(lambda rep: json.loads(rep)["provider"])
     data = data[data.provider.isin(roster)]
     if headline_folds is not None and not data.empty:
@@ -446,16 +454,19 @@ def row_cohort_cells(measured: pd.DataFrame, *, roster, headline_folds=None) -> 
     if data.duplicated([*keys, "provider"]).any():
         raise ValueError("Several measurements for one row-benefit cohort and model")
     out = data.groupby(keys, as_index=False).agg(benefit=("benefit", "mean"), decision_models=("benefit", "count"))
-    return out[out.decision_models.eq(len(roster))].reset_index(drop=True)
+    out["family"] = out.features.map(lambda fs: COHORT_FEATURES[fs][1])
+    return out[out.decision_models.eq(len(roster))].reset_index(drop=True)[columns]
 
 
 def cohort_benefits(cells: pd.DataFrame) -> pd.DataFrame:
-    """Equal-dataset row benefit for each task family, over the seven prespecified predictors."""
+    """Equal-dataset row benefit for each task family, over the seven prespecified predictors
+    (B1 decision views; the decision + frozen and decision + TAR cells stay in the export)."""
     from src.evaluation.models import MAIN_MODELS
 
     if cells is None or cells.empty:
         return pd.DataFrame()
-    data = cells[cells.model.isin(MAIN_MODELS) & cells.axis.isin(COHORT_AXES)].copy()
+    data = cells[cells.model.isin(MAIN_MODELS) & cells.axis.isin(COHORT_AXES)
+                 & cells.features.isin(group_b.MODE_LABELS)].copy()
     data["task_family"] = data.task.map(group_b.task_family)
     data["mode"] = data.features.map(group_b.MODE_LABELS)
     keys = ["task_family", "mode", "axis", "cohort"]
@@ -571,8 +582,9 @@ def native_scores(head: pd.DataFrame, *, roster) -> pd.DataFrame:
 
 
 LADDER = (
+    "structured",
     "decision/per_column/median", "decision/joint/median", "decision/both/median",
-    "decision+frozen/both/median",
+    "decision+frozen/both/median", "decision+tar/both/median",
     "frozen/e5_small_v2/per_column32", "frozen/e5_small_v2/joint64",
     "frozen/e5_large_v2/per_column32", "frozen/e5_large_v2/joint64",
     "frozen/qwen3_embedding_0_6b/per_column32", "frozen/qwen3_embedding_0_6b/joint64",
@@ -635,6 +647,8 @@ def ladder_gains(b1: dict, b2: dict, b6: dict) -> pd.DataFrame:
     parts = []
     if b1:
         parts.append(b1["median_gains"])
+        if "dataset_gains" in b1:  # structured_only is provider-independent (per predictor)
+            parts.append(b1["dataset_gains"][b1["dataset_gains"].family.eq("structured")])
     if b2:
         parts += [b2["dataset_gains"], b2["median_gains"]]
     if b6:
@@ -665,7 +679,8 @@ def ladder(b1: dict, b2: dict, b6: dict, *, n_boot=N_BOOT) -> pd.DataFrame:
 #: (the matched per-column PCA32 recipe), label-trained (classifier on E5-small, TAR), then the
 #: native-text systems that exist. Joint-recipe variants stay in the full ladder.
 HEADLINE_ARMS = ("decision/per_column/median", "decision/joint/median", "decision/both/median",
-                 "decision+frozen/both/median", "frozen/e5_small_v2/per_column32",
+                 "decision+frozen/both/median", "decision+tar/both/median",
+                 "frozen/e5_small_v2/per_column32",
                  "frozen/e5_large_v2/per_column32", "frozen/qwen3_embedding_0_6b/per_column32",
                  "probe/e5_small_v2/per_column", "tar/e5_small_v2_tar/per_column32")
 
@@ -749,9 +764,9 @@ def dataset_shares(medians: pd.DataFrame, properties: pd.DataFrame | None = None
     return out
 
 
-MAIN_ARMS = ("baseline", "decision/both/median", "decision+frozen/both/median",
-             "frozen/e5_small_v2/per_column32", "probe/e5_small_v2/per_column",
-             "tar/e5_small_v2_tar/per_column32")
+MAIN_ARMS = ("baseline", "structured", "decision/both/median", "decision+frozen/both/median",
+             "decision+tar/both/median", "frozen/e5_small_v2/per_column32",
+             "probe/e5_small_v2/per_column", "tar/e5_small_v2_tar/per_column32")
 
 
 def main_arm_fold_scores(b1: dict, b2: dict, *, roster) -> pd.DataFrame:
@@ -759,8 +774,8 @@ def main_arm_fold_scores(b1: dict, b2: dict, *, roster) -> pd.DataFrame:
     head = merged_heads(*((frames or {}).get("folds") for frames in (b1, b2)))
     if head.empty:
         return head
-    medians = [median_fold_scores(head, roster=roster, modes=("both",))]
-    medians.append(median_fold_scores(head, roster=roster, modes=("both",), family="decision+frozen"))
+    medians = [median_fold_scores(head, roster=roster, modes=("both",), family=family)
+               for family in group_b.DECISION_FAMILIES]
     head = pd.concat([head, *medians], ignore_index=True)
     return head[head.representation.isin(MAIN_ARMS)]
 
@@ -804,7 +819,7 @@ def normalized_view(head: pd.DataFrame, representations, *, roster, n_boot=N_BOO
         return pd.DataFrame(), pd.DataFrame()
     wanted = list(dict.fromkeys(representations))
     medians = []
-    for family in ("decision", "decision+frozen"):
+    for family in group_b.DECISION_FAMILIES:
         modes = [r.split("/")[1] for r in wanted if r.startswith(f"{family}/") and r.endswith("/median")]
         if modes:
             medians.append(median_fold_scores(head, roster=roster, modes=tuple(modes), family=family))
@@ -847,7 +862,7 @@ def compute_costs(folds: pd.DataFrame, *, rows: dict | None = None, extraction: 
         decision = out.representation.str.startswith("decision/both/")
         out.loc[decision, cost] = provider[decision].map(lookup).to_numpy()
     medians = []
-    for family in ("decision", "decision+frozen"):
+    for family in group_b.DECISION_FAMILIES:
         part = out[out.representation.str.startswith(f"{family}/")].copy()
         bits = part.representation.str.split("/")
         part = part[bits.str[2].isin(roster)]

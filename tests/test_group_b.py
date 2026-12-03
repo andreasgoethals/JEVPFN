@@ -403,18 +403,20 @@ def test_group_b_plan_counts():
     # Group C phases (C1, C2) are counted in test_group_c.
     plan = [a for a in benchmark_plan(cohort="with_jev") if a["phase"] not in ("C1", "C2")]
     counts = Counter(a["phase"] for a in plan)
-    # B1: (1 + 17 x 3) x 7 x 18; B2: 3 encoders x 2 PCA + 17 decision+frozen (+ TAR 2 + 6 probes);
-    # B4: 17 models x 78 text columns (16 multi-text datasets) x 7; B5: 399 sample cells x 22 x 7.
-    assert counts == {"B1": 6552, "B2": (6 + 17) * 7 * 18,
-                      "B3": (2 + 6) * 7 * 18, "B6": 54, "B4": 17 * 78 * 7,
+    # B1: (2 + 17 x 3) x 7 x 18 (non_text, structured_only); B2: 3 encoders x 2 PCA + 17
+    # decision+frozen; B3: TAR 2 + 6 probes + 17 TAR+both; B4: 17 models x 78 text columns
+    # (16 multi-text datasets) x 7; B5: 399 sample cells x 22 x 7.
+    assert counts == {"B1": (2 + 17 * 3) * 7 * 18, "B2": (6 + 17) * 7 * 18,
+                      "B3": (2 + 6 + 17) * 7 * 18, "B6": 54, "B4": 17 * 78 * 7,
                       "B5": 399 * 22 * 7}
     # Kumo's 500-column recipe default is widened, not excluded (owner-approved 23 Nov 2026).
     assert not [a for a in plan if a["width_status"] == "unsupported_width"]
     widened = [a for a in plan if a.get("kumo_max_columns_override")]
     assert {(a["model"], a["dataset_id"], a["feature_set"], a["predictor_columns"])
             for a in widened} == {
-        ("kumo_tabular", "REG_TEXT_ROTTEN_TOMATOES", "non_text_plus_both_plus_frozen_e5", 557)}
-    assert len(widened) == 17
+        ("kumo_tabular", "REG_TEXT_ROTTEN_TOMATOES", "non_text_plus_both_plus_frozen_e5", 557),
+        ("kumo_tabular", "REG_TEXT_ROTTEN_TOMATOES", "non_text_plus_tar_plus_both", 557)}
+    assert len(widened) == 2 * 17
     assert all(a["recipe_column_limit"] == a["kumo_max_columns_override"] == a["predictor_columns"]
                for a in widened)
     assert {a["recipe_column_limit"] for a in plan if a["model"] == "kumo_tabular"
@@ -433,6 +435,87 @@ def test_text_column_refit_drops_only_that_column_block():
     assert out.attrs["feature_artifact_ids"] == ["a"]
     with pytest.raises(ValueError, match="No per-column"):
         without_text_column_block(frame, 5)
+
+
+def test_structured_only_is_non_text_without_presence_flags(mixed):
+    from src.evaluation.features import assemble_feature_set
+    from src.evaluation.widths import feature_width
+
+    structured = assemble_feature_set(mixed, [], "structured_only")
+    baseline = assemble_feature_set(mixed, [], "non_text")
+    assert not [c for c in structured if c.startswith("text_presence__")]
+    flags = [c for c in baseline if c.startswith("text_presence__")]
+    assert flags == ["text_presence__000__missing"]
+    pd.testing.assert_frame_equal(structured, baseline.drop(columns=flags))
+    assert structured.attrs["feature_artifact_ids"] == []
+    assert "missingness_policy" not in structured.attrs
+    meta = SimpleNamespace(text_columns=range(3), non_text_columns=range(2), classes=(),
+                           task_type="regression")
+    assert feature_width(meta, {"feature_set": "structured_only"}) == 2
+    assert feature_width(meta, {"feature_set": "non_text"}) == 2 + 3
+
+
+def test_tar_plus_decision_joins_tar_onto_the_decision_both_matrix(mixed, monkeypatch):
+    from src.evaluation import tar
+    from src.evaluation.features import assemble_feature_set, combine_representations
+    from src.evaluation.widths import feature_width
+
+    base = assemble_feature_set(mixed, [], "non_text")
+    decision = base.assign(per_column__text_only__text_000__p_positive=0.4, joint__p_positive=0.6)
+    decision.attrs["feature_artifact_ids"] = ["pc", "jt"]
+    features = combine_representations(base, [("jev", decision)])
+    rows = list(range(len(mixed.frame)))
+    vectors = pd.DataFrame(np.ones((len(rows), 2)), index=[f"csv:{i}" for i in rows],
+                           columns=["tar__000__000", "tar__000__001"])
+    monkeypatch.setattr(tar, "vector_frame", lambda dataset, fold, indices: (
+        vectors.loc[[f"csv:{i}" for i in indices]], [list(vectors)]))
+    control = tar.TarControl(None, mixed, {"folds": [{"train": rows[:4], "test": rows[4:]}]}, [],
+                             {"pca_components": 32, "pca_scope": "per_column"})
+    control.fold = 0
+    joined, groups = control._features(features)
+    assert groups == [["tar__000__000", "tar__000__001"]]
+    assert [c for c in joined if c.startswith("text_presence__")] == ["text_presence__000__missing"]
+    assert {"jev__per_column__text_only__text_000__p_positive", "jev__joint__p_positive",
+            "tar__000__000", "tar__000__001"} <= set(joined)
+    assert len(joined.columns) == len(base.columns) + 2 + 2
+    meta = SimpleNamespace(text_columns=range(3), non_text_columns=range(2), classes=(),
+                           task_type="binary_classification")
+    arm = {"feature_set": "non_text_plus_tar_plus_both", "provider": "jev", "pca_scope": "per_column",
+           "pca_components": 32}
+    both = feature_width(meta, {"feature_set": "non_text_plus_both", "provider": "jev"})
+    assert feature_width(meta, arm) == both + 32 * 3
+
+
+def test_planner_emits_structured_only_and_tar_plus_decision_arms():
+    from src.evaluation.campaign import B3_DECISION_TAR, benchmark_plan
+    from src.evaluation.design import decision_providers
+
+    plan = benchmark_plan(cohort="open_weight")
+    providers = decision_providers("open_weight")
+    structured = [a for a in plan if a["feature_set"] == "structured_only"]
+    assert len(structured) == 7 * 18
+    assert all(a["phase"] == "B1" and a["provider"] is None for a in structured)
+    combined = [a for a in plan if a["feature_set"] == "non_text_plus_tar_plus_both"]
+    assert len(combined) == len(providers) * 7 * 18
+    assert {a["provider"] for a in combined} == set(providers)
+    assert all(a["phase"] == "B3" and {k: a[k] for k in B3_DECISION_TAR} == B3_DECISION_TAR
+               for a in combined)
+    jev = [a for a in benchmark_plan(cohort="with_jev")
+           if a["feature_set"] == "non_text_plus_tar_plus_both" and a["provider"] == "jev"]
+    assert len(jev) == 7 * 18
+
+
+def test_group_b_labels_cover_the_new_arms():
+    assert group_b.representation({"feature_set": "structured_only"}) == "structured"
+    label = group_b.representation({"feature_set": "non_text_plus_tar_plus_both", "provider": "m1"})
+    assert label == "decision+tar/both/m1"
+    gains = pd.DataFrame({"dataset_id": "d", "task_type": "binary_classification", "model_id": "linear",
+                          "representation": ["decision+tar/both/m1", "decision+tar/both/m2"],
+                          "raw_gain": [0.01, 0.03], "headroom_share": [0.1, 0.3], "baseline": 0.9})
+    gains["family"] = gains.representation.map(group_b.family)
+    medians = group_b.median_over_decision_models(gains, roster=["m1", "m2"])
+    assert medians.representation.tolist() == ["decision+tar/both/median"]
+    assert medians.raw_gain.round(3).tolist() == [0.02]
 
 
 def test_text_column_importance_pairs_folds():
@@ -822,6 +905,12 @@ def test_qualified_artifacts_cover_group_b_arms():
     assert ids(phase="B3", feature_set="non_text_plus_supervised_probe",
                encoder="e5_small_v2") == ["emb"]
     assert ids(phase="B3", feature_set="non_text_plus_tar", encoder="e5_small_v2_tar") == ["t0", "t1"]
+    assert ids(phase="B3", feature_set="non_text_plus_tar_plus_both", provider="jev",
+               encoder="e5_small_v2_tar") == ["jt", "pc", "t0", "t1"]
+    _, checksums = expected_artifacts(evidence, {"dataset_id": "d", "provider": "jev",
+                                                 "feature_set": "non_text_plus_tar_plus_both",
+                                                 "encoder": "e5_small_v2_tar"})
+    assert checksums == {"pc": "1", "jt": "2"}
     assert ids(phase="B5", feature_set="non_text_plus_both", provider="jev") == ["jt", "pc"]
 
 

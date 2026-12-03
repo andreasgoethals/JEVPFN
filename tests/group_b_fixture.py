@@ -141,6 +141,9 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
         for model in predictors:
             if "B1" in phases:
                 _arm(rows, gen, dataset, model, "B1", "non_text", 0.0, 0)
+                # Without the text-presence flags (owner-approved 2 December 2026).
+                _arm(rows, gen, dataset, model, "B1", "structured_only",
+                     gen.gain(dataset, model, -0.1), 0)
                 for provider, quality in gen.quality.items():
                     for view in ("per_column", "joint", "both"):
                         # One text column: the three views are the same block (deduplicated).
@@ -166,6 +169,12 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
                     _arm(rows, gen, dataset, model, "B3", "non_text_plus_tar",
                          gen.gain(dataset, model, 1.2 - 0.1 * (scope == "joint")), width,
                          encoder="e5_small_v2_tar", pca_scope=scope, pca_components=components,
+                         seconds=4.0)
+                for provider, quality in gen.quality.items():
+                    _arm(rows, gen, dataset, model, "B3", "non_text_plus_tar_plus_both",
+                         gen.gain(dataset, model, quality * 1.05 + 0.25),
+                         gen.width(dataset, "both") + 32 * info.text_columns, provider=provider,
+                         encoder="e5_small_v2_tar", pca_scope="per_column", pca_components=32,
                          seconds=4.0)
                 for i, encoder in enumerate(ENCODERS):
                     for view in PROBE_VIEWS:
@@ -279,18 +288,37 @@ def b4_properties(seed=SEED) -> pd.DataFrame:
     })
 
 
-def b4_model_diagnostics(seed=SEED) -> pd.DataFrame:
+def b4_group_a(seed=SEED) -> dict[str, pd.DataFrame]:
+    """A1/A2 export tables per decision model x dataset (joint requests, distinct inputs)."""
     rng = np.random.default_rng(seed + 4)
+    info = datasets()
     models = roster()
-    return pd.DataFrame({
-        "provider": models, "standalone_classification_auc": rng.uniform(0.55, 0.85, len(models)),
-        "standalone_regression_spearman": rng.uniform(0.2, 0.7, len(models)),
-        "calibration_ece": rng.uniform(0.02, 0.25, len(models)),
-        "mean_top_probability": rng.uniform(0.5, 0.95, len(models)),
-        "consensus_distance": rng.uniform(0.05, 0.4, len(models)),
-        "stability_excess_tv": rng.uniform(0.0, 0.12, len(models)),
-        "log10_parameters_billion": np.log10(rng.choice([2, 3, 4, 9, 27, 31], len(models)).astype(float)),
-    })
+    cells = pd.DataFrame([(p, d, t) for p in models for d, t in zip(info.dataset_id, info.task_type)],
+                         columns=["provider", "dataset_id", "task_type"])
+    n = len(cells)
+    common = cells.assign(representation="joint", weighting="unique_inputs")
+    shape = common.assign(mean_top_probability=rng.uniform(0.5, 0.95, n))
+    consensus = common.assign(distance=rng.uniform(0.05, 0.4, n), top_agreement=rng.uniform(0.4, 0.95, n))
+    metric = np.where(cells.task_type.eq("binary_classification"), "roc_auc",
+                      np.where(cells.task_type.eq("regression"), "spearman_expected_level", "roc_auc_ovr_macro"))
+    ece = cells[cells.task_type.ne("regression")]
+    ece = ece.assign(value=rng.uniform(0.02, 0.2, len(ece)))
+    quality = pd.concat([cells.assign(metric=metric, value=rng.uniform(0.2, 0.85, n)),
+                         ece.assign(metric="ece")],
+                        ignore_index=True)
+    stability = pd.concat([cells.rename(columns={"dataset_id": "dataset"}).assign(
+        mode="joint", variant=variant, excess_tv=rng.uniform(0.0, 0.12, n))
+        for variant in ("paraphrase_1", "option_order")], ignore_index=True)
+    profile = pd.DataFrame({"provider": models,
+                            "parameters_billion": rng.choice([2, 3, 4, 9, 27, 31], len(models)).astype(float)})
+    return {"quality": quality, "output_shape": shape, "loo_consensus": consensus,
+            "a2_mode_effects": stability, "model_profile": profile}
+
+
+def b4_model_diagnostics(seed=SEED) -> pd.DataFrame:
+    a = b4_group_a(seed)
+    return group_b.model_diagnostics(a["quality"], a["output_shape"], a["loo_consensus"],
+                                     a["model_profile"], a["a2_mode_effects"])
 
 
 def b4_row_cohorts(seed=SEED) -> pd.DataFrame:
@@ -315,40 +343,33 @@ def b4_row_cohorts(seed=SEED) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def b4_tables(e1_folds: pd.DataFrame, *, n_permutations=200, n_shuffles=50) -> dict:
-    """B3 tables through the export's own `group_b` functions (raw data replaced by fixtures)."""
+def b4_tables(e1_folds: pd.DataFrame, *, n_permutations=200, n_shuffles=50, n_boot=50) -> dict:
+    """B4 tables through the export's own `benchmark_export.b4_tables` (raw data, Group A
+    exports and row-benefit measurements replaced by fixtures)."""
+    from copy import deepcopy
+
     from src.utils.config import load_yaml
 
+    cfg = deepcopy(load_yaml("B4"))
+    cfg["moderators"].update(n_permutations=n_permutations, n_boot=n_boot)
+    cfg["predict_in_advance"]["n_shuffles"] = n_shuffles
     head = group_b.headline(e1_folds)
     gains = group_b.dataset_gains(group_b.fold_gains(head))
-    gains = gains[gains.family.eq("decision")]
-    medians = group_b.median_over_decision_models(gains, roster=roster())
+    gains = gains[gains.family.ne("without_text")].reset_index(drop=True)
     properties = b4_properties()
-    rule = load_yaml("B4")["predict_in_advance"]
-    outcome = medians[medians.representation.eq(rule["outcome_representation"])]
-    lodo_rows, lodo = [], []
-    for model, group in outcome.groupby("model_id"):
-        predictions, summary = group_b.lodo_input_sets(
-            group, properties, input_sets=rule["input_sets"], alpha=rule["alpha"],
-            threshold=rule["use_threshold"], n_shuffles=n_shuffles, value=rule["outcome"])
-        lodo_rows.append(predictions.assign(model_id=model))
-        lodo.append(summary.assign(model_id=model))
-    diagnostics = b4_model_diagnostics()
-    usefulness = group_b.per_model_usefulness(gains, datasets=properties)
-    relations = group_b.model_relations(usefulness, diagnostics, n_permutations=n_permutations, min_units=5)
+    pilot = dict(zip(properties.dataset_id, properties.pilot_redundancy_r2))
+    models = roster()
     redundancy = pd.DataFrame([{"dataset_id": d, "provider": p, "status": "computed", "rows": 1000,
-                                "r2": r, "top_agreement": 0.8}
+                                "r2": r + 0.01 * i, "pilot_r2": pilot[d] + 0.01 * i, "top_agreement": 0.8}
                                for d, r in zip(properties.dataset_id, properties.decision_redundancy_r2)
-                               for p in roster()])
+                               for i, p in enumerate(models)])
+    built = benchmark_export.b4_tables(gains, head, roster=models, properties=properties,
+                                       redundancy=redundancy, group_a=b4_group_a(), measured=pd.DataFrame(),
+                                       cfg=cfg)
     return {
         "coverage": benchmark_export.coverage(e1_folds, benchmark_export.STUDIES["B4"]["phases"]),
         "folds": e1_folds, "dataset_gains": gains, "summary": group_b.summarize(gains),
-        "properties": properties, "redundancy": redundancy,
-        "associations": group_b.dataset_associations(medians, properties, n_permutations=n_permutations),
-        "model_diagnostics": diagnostics, "model_usefulness": usefulness, "model_relations": relations,
-        "column_importance": group_b.text_column_importance(head), "row_cohorts": b4_row_cohorts(),
-        "lodo_predictions": pd.concat(lodo_rows, ignore_index=True),
-        "lodo": pd.concat(lodo, ignore_index=True),
+        **built, "row_cohorts": b4_row_cohorts(),
     }
 
 
@@ -363,7 +384,7 @@ def tables(study: str) -> dict[str, pd.DataFrame]:
                      complementarity_summary=complementarity.complementarity_summary(pairs, roster=roster(), n_boot=200))
         return built
     if study == "B4":
-        return b4_tables(folds(("B1", "B4")))
+        return b4_tables(folds(("B1", "B2", "B3", "B4")))
     if study == "B5":
         return benchmark_export.build_tables("B5", size_folds(), cohort="all")
     if study == "B6":

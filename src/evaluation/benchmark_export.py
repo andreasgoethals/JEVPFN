@@ -12,7 +12,7 @@ nothing else and shows an explicit waiting state when it is absent.
 | B1 decision features | B/B1 | B1 |
 | B2 frozen embeddings and decision + embedding | B/B2 | B1, B2 |
 | B3 TAR and the label-trained classifier | B/B3 | B1, B3 |
-| B4 when decision features help | B/B4 | B1, B4 (+ Group A exports, row cohorts) |
+| B4 when decision features help | B/B4 | B1-B4 (+ Group A exports, row cohorts) |
 | B5 amount of labelled data | B/B5 | B5 |
 | B6 native-text systems | B/B6 | B1, B6 |
 """
@@ -42,7 +42,8 @@ STUDIES = {
     "B1": {"phase": "B1", "file": "b1_decision_features.zip", "phases": ("B1",)},
     "B2": {"phase": "B2", "file": "b2_frozen_embeddings.zip", "phases": ("B1", "B2")},
     "B3": {"phase": "B3", "file": "b3_label_trained.zip", "phases": ("B1", "B3")},
-    "B4": {"phase": "B4", "file": "b4_when_text_helps.zip", "phases": ("B1", "B4")},
+    # B4 moderates the decision, beyond-embedding and beyond-TAR contrasts (3 December 2026).
+    "B4": {"phase": "B4", "file": "b4_when_text_helps.zip", "phases": ("B1", "B2", "B3", "B4")},
     "B5": {"phase": "B5", "file": "b5_data_efficiency.zip", "phases": ("B5",)},
     "B6": {"phase": "B6", "file": "b6_native_text.zip", "phases": ("B1", "B6")},
 }
@@ -55,8 +56,11 @@ EXTRA_TABLES = {
            "complementarity_summary"),
     "B3": ("median_gains", "median_roster_gaps", "contrasts", "complementarity_pairs",
            "complementarity_summary"),
-    "B4": ("properties", "redundancy", "associations", "model_diagnostics", "model_usefulness",
-           "model_relations", "column_importance", "row_cohorts", "lodo_predictions", "lodo"),
+    "B4": ("properties", "redundancy", "contrast_gains", "associations", "model_diagnostics",
+           "model_dataset_diagnostics", "model_usefulness", "model_relations",
+           "dataset_model_associations", "column_importance", "row_cohorts", "lodo_predictions",
+           "lodo", "lodo_contrast_predictions", "lodo_contrasts", "lodo_per_model_predictions",
+           "lodo_per_model"),
     "B5": ("size_gains", "pooled_raw", "pooled_share", "slopes"),
     "B6": (),
 }
@@ -117,7 +121,7 @@ def analysis_identity(study, cohort=None) -> str:
         modules.extend(["attribution", "complementarity", "row_benefit", "moderators"])
     if study == "B4":
         modules.extend(["group_a", "group_b_views", "moderators", "moderator_statistics", "row_benefit", "comparison_report",
-                        "robustness_export", "study_reports"])
+                        "robustness_export", "study_reports", "meaning_swap"])
     return digest({"schema": SCHEMA, "study": study, "configs": configs, "cohort": cohort_record(cohort),
                    "analysis": code_identity([f"src/evaluation/{name}.py" for name in modules])})
 
@@ -327,7 +331,8 @@ def decision_roster(cohort=None) -> list[str]:
 
 def contrasts(gains: pd.DataFrame, *, roster) -> pd.DataFrame:
     """B2 descriptive contrasts per dataset and predictor: the median decision model's "both"
-    gain minus each frozen, decision+frozen, TAR and probe arm (positive = decision ahead).
+    gain minus each frozen, decision+frozen, decision+TAR, TAR and probe arm (positive = decision
+    ahead).
     Without complete decision medians the table is empty (waiting state)."""
     medians = group_b.median_over_decision_models(gains, roster=roster)
     if medians.empty:
@@ -335,7 +340,8 @@ def contrasts(gains: pd.DataFrame, *, roster) -> pd.DataFrame:
     reference = medians[medians.representation.eq("decision/both/median")][
         ["dataset_id", "model_id", "raw_gain"]].rename(columns={"raw_gain": "decision_both_median"})
     others = gains[gains.family.isin(["frozen", "tar", "probe"])]
-    combined = medians[medians.representation.eq("decision+frozen/both/median")]
+    combined = medians[medians.representation.isin(["decision+frozen/both/median",
+                                                     "decision+tar/both/median"])]
     others = pd.concat([others, combined], ignore_index=True)
     out = others.merge(reference, on=["dataset_id", "model_id"], how="inner")
     out["difference"] = out.decision_both_median - out.raw_gain
@@ -406,6 +412,106 @@ def dataset_properties_and_redundancy(*, roster=None):
     return properties, redundancy
 
 
+def meaning_swap_scores(roster):
+    """Completed A2/meaning_swap runs (not pilots) of the roster's models under the current
+    section configuration: (provider, dataset_id, meaning_following) and a status line."""
+    from src.evaluation import meaning_swap
+
+    columns = ["provider", "dataset_id", "meaning_following"]
+    root = paths.results_dir(meaning_swap.RESULT_KIND, phase="A2")
+    expected = digest(meaning_swap.config())
+    rows = []
+    for file in sorted(root.glob("*/*/*.json")) if root.is_dir() else ():
+        body = json.loads(file.read_text(encoding="utf-8"))
+        design = body.get("design") or {}
+        if (not body.get("completed") or design.get("pilot") or design.get("provider") not in roster
+                or design.get("config") != expected):
+            continue
+        rows.append({"provider": design["provider"], "dataset_id": design["dataset"],
+                     "meaning_following": (body.get("summary") or {}).get("meaning_following")})
+    table = pd.DataFrame(rows, columns=columns)
+    if table.duplicated(["provider", "dataset_id"]).any():
+        raise ValueError("Several completed A2/meaning_swap runs for one model and dataset")
+    if table.empty:
+        return table, "not_available: no completed A2/meaning_swap run of the roster under the current section"
+    table["meaning_following"] = pd.to_numeric(table.meaning_following, errors="coerce")
+    return table, f"available: {len(table)} model-dataset runs"
+
+
+def b4_tables(gains, head, *, roster, properties, redundancy, group_a, measured, meaning=None,
+              meaning_status=None, cfg=None) -> dict[str, pd.DataFrame]:
+    """Every B4 analysis table from the B1-B4 dataset gains and the label-free inputs.
+
+    `group_a` holds the A1 comparison and A2 (``a2_*``) export tables; `measured` the
+    row-benefit cohorts; `meaning` the optional A2/meaning_swap scores.
+    """
+    from src.evaluation.group_b_views import row_cohort_cells
+
+    cfg = load_yaml("B4") if cfg is None else cfg
+    mod, rule = cfg["moderators"], cfg["predict_in_advance"]
+    stats = dict(n_permutations=mod["n_permutations"], seed=mod["seed"], min_units=mod["min_datasets"])
+    medians = group_b.median_over_decision_models(gains, roster=roster)
+    per_dataset = group_b.model_dataset_diagnostics(
+        group_a.get("quality"), group_a.get("output_shape"), group_a.get("loo_consensus"),
+        group_a.get("a2_mode_effects"), meaning)
+    properties = properties.drop(columns=list(group_b.A1_PROPERTIES), errors="ignore").merge(
+        group_b.a1_dataset_properties(per_dataset, roster=roster), on="dataset_id", how="left")
+    contrasts = group_b.contrast_gains(gains, medians, cfg["contrasts"])
+    lodo = dict(input_sets=rule["input_sets"], alpha=rule["alpha"], threshold=rule["use_threshold"],
+                n_shuffles=rule["n_shuffles"], seed=rule["seed"], value=rule["outcome"])
+    predictions, summaries = [], []
+    for (name, model), group in contrasts.groupby(["contrast", "model_id"], sort=True):
+        rows, summary = group_b.lodo_input_sets(group, properties, **lodo)
+        tag = dict(contrast=name, representation=group.representation.iloc[0], model_id=model)
+        predictions.append(rows.assign(**tag))
+        summaries.append(summary.assign(**tag))
+    prediction_columns = ["dataset_id", "actual", "predicted", "input_set", "claim", "outcome", "contrast",
+                          "representation", "model_id"]
+    summary_columns = ["input_set", "claim", "outcome", "properties", "excluded_datasets", "datasets",
+                       "status", "contrast", "representation", "model_id"]
+    predictions = pd.concat(predictions, ignore_index=True) if predictions else pd.DataFrame(columns=prediction_columns)
+    summaries = pd.concat(summaries, ignore_index=True) if summaries else pd.DataFrame(columns=summary_columns)
+    primary = cfg["primary_contrast"]
+    cells = gains[gains.representation.str.startswith(rule["per_model"]["arm_prefix"])
+                  & ~gains.representation.str.endswith("/median")].copy()
+    cells["provider"] = cells.representation.str.split("/").str[2]
+    cells = cells[cells.provider.isin(roster)]
+    per_model = group_b.model_level_properties(properties, redundancy, per_dataset, roster=roster)
+    model_rows, model_summary = [], []
+    for model, group in cells.groupby("model_id", sort=True):
+        rows, summary = group_b.lodo_input_sets(group, per_model, on=("dataset_id", "provider"), **lodo)
+        model_rows.append(rows.assign(model_id=model))
+        model_summary.append(summary.assign(model_id=model))
+    diagnostics = group_b.model_diagnostics(
+        group_a.get("quality"), group_a.get("output_shape"), group_a.get("loo_consensus"),
+        group_a.get("model_profile"), group_a.get("a2_mode_effects"), meaning)
+    usefulness = group_b.per_model_usefulness(gains, datasets=properties)
+    unavailable = {"meaning_following": meaning_status} if meaning_status else None
+    return dict(
+        properties=properties, redundancy=redundancy, contrast_gains=contrasts,
+        associations=group_b.dataset_associations(contrasts, properties, primary=mod["primary"],
+                                                  primary_contrast=primary, n_boot=mod["n_boot"], **stats),
+        model_diagnostics=diagnostics, model_dataset_diagnostics=per_dataset, model_usefulness=usefulness,
+        model_relations=group_b.model_relations(usefulness, diagnostics, decision_gains=gains,
+                                                dataset_diagnostics=per_dataset, n_boot=mod["n_boot"], **stats),
+        dataset_model_associations=group_b.dataset_model_associations(
+            gains, per_dataset, diagnostics=cfg["dataset_model"]["diagnostics"], roster=roster,
+            n_permutations=mod["n_permutations"], n_boot=mod["n_boot"], seed=mod["seed"],
+            min_units=cfg["dataset_model"]["min_models_per_dataset"], unavailable=unavailable),
+        column_importance=group_b.text_column_importance(head),
+        row_cohorts=row_cohort_cells(measured, roster=roster, headline_folds=head),
+        lodo_predictions=predictions[predictions.contrast.eq(primary)].reset_index(drop=True),
+        lodo=summaries[summaries.contrast.eq(primary)].reset_index(drop=True),
+        lodo_contrast_predictions=predictions[predictions.contrast.ne(primary)].reset_index(drop=True),
+        lodo_contrasts=summaries[summaries.contrast.ne(primary)].reset_index(drop=True),
+        lodo_per_model_predictions=pd.concat(model_rows, ignore_index=True) if model_rows else pd.DataFrame(
+            columns=["dataset_id", "provider", "actual", "predicted", "input_set", "claim", "outcome", "model_id"]),
+        lodo_per_model=pd.concat(model_summary, ignore_index=True) if model_summary else pd.DataFrame(
+            columns=["input_set", "claim", "outcome", "properties", "excluded_datasets", "datasets", "status",
+                     "model_id"]),
+    )
+
+
 def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
     cfg = load_yaml("B4")
     roster = decision_roster(cohort)
@@ -429,8 +535,8 @@ def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
             slopes=data_efficiency.gain_slopes(sizes))
         return tables
     paired, gains = _gains(head)
-    if study == "B4":
-        gains = gains[gains.family.eq("decision")]
+    if study == "B4":  # refit arms enter only the column importance
+        gains = gains[gains.family.ne("without_text")].reset_index(drop=True)
     tables.update(dataset_gains=gains, summary=group_b.summarize(gains))
     medians = group_b.median_over_decision_models(gains, roster=roster)
     gaps = group_b.roster_gaps(gains, roster=roster) if not gains.empty else pd.DataFrame()
@@ -452,35 +558,11 @@ def build_tables(study, folds, *, cohort=None) -> dict[str, pd.DataFrame]:
         from src.evaluation.row_benefit import summaries
 
         properties, redundancy = dataset_properties_and_redundancy(roster=roster)
-        rule = cfg["predict_in_advance"]
-        outcome = medians[medians.representation.eq(rule["outcome_representation"])]
-        lodo_rows, lodo = [], []
-        for model, group in outcome.groupby("model_id"):
-            predictions, summary = group_b.lodo_input_sets(
-                group, properties, input_sets=rule["input_sets"], alpha=rule["alpha"],
-                threshold=rule["use_threshold"], n_shuffles=rule["n_shuffles"], value=rule["outcome"])
-            lodo_rows.append(predictions.assign(model_id=model))
-            lodo.append(summary.assign(model_id=model))
-        a = _group_a_frames(cohort=cohort)
-        diagnostics = group_b.model_diagnostics(
-            a.get("quality"), a.get("output_shape"), a.get("loo_consensus"), a.get("model_profile"),
-            a.get("a2_mode_effects"))
-        usefulness = group_b.per_model_usefulness(gains, datasets=properties)
-        relations = group_b.model_relations(usefulness, diagnostics,
-                                            n_permutations=cfg["n_permutations"], min_units=5)
-        from src.evaluation.group_b_views import row_cohort_cells
-
+        meaning, meaning_status = meaning_swap_scores(roster)
         measured, _ = summaries(cohort=cohort)
-        cohorts = row_cohort_cells(measured, roster=roster, headline_folds=head)
-        tables.update(
-            properties=properties, redundancy=redundancy,
-            associations=group_b.dataset_associations(medians, properties, n_permutations=cfg["n_permutations"]),
-            model_diagnostics=diagnostics, model_usefulness=usefulness, model_relations=relations,
-            column_importance=group_b.text_column_importance(head), row_cohorts=cohorts,
-            lodo_predictions=pd.concat(lodo_rows, ignore_index=True) if lodo_rows else pd.DataFrame(
-                columns=["dataset_id", "actual", "predicted", "input_set", "claim", "outcome", "model_id"]),
-            lodo=pd.concat(lodo, ignore_index=True) if lodo else pd.DataFrame(
-                columns=["input_set", "claim", "outcome", "properties", "excluded_datasets", "datasets", "status", "model_id"]))
+        tables.update(b4_tables(gains, head, roster=roster, properties=properties, redundancy=redundancy,
+                                group_a=_group_a_frames(cohort=cohort), measured=measured, meaning=meaning,
+                                meaning_status=meaning_status, cfg=cfg))
     return tables
 
 

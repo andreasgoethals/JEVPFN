@@ -45,3 +45,20 @@ comparison:
     representation: joint
     calibration_bins: 10
     uses_target_labels_for_scoring_only: true
+sections:
+  # A1 response bias (2 December 2026, owner request). A separate section: `load_yaml("A1")`
+  # drops `sections:`, so the A1 comparison digest and its published export stay valid.
+  # Compact metrics (regression/binary lean, A2 option-order position contrasts, first-option
+  # share) are rendered locally from the A1/A2 exports; the full-store tables are computed by
+  # `python -m src.evaluation.response_bias` on native Mindwell CPU (no Slurm script yet).
+  response_bias:
+    status: implemented_requires_native_cpu_export
+    uses_target_labels_for_scoring_only: true
+    representations:
+    - per_column
+    - joint
+    regression_neutral_level: 0.0
+    regression_clear_margin: 0.5
+    length_measure: characters_of_text_json_field_values
+    weighting: unique_inputs_label_free_rows_for_calibration
+    export: results/response_bias/response_bias.zip

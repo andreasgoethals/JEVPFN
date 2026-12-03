@@ -4,7 +4,9 @@ name: supervised_target_aware_embeddings
 enabled: false
 prepare_enabled: true  # Owner-authorized B0 preparation; full benchmark remains gated.
 encoders: [e5_small_v2_tar]
-candidate_combinations: [non_text_plus_tar]
+# non_text_plus_tar_plus_both: one decision model's "both" block + TAR per-column PCA32
+# (owner-approved 2 December 2026).
+candidate_combinations: [non_text_plus_tar, non_text_plus_tar_plus_both]
 upstream_commit: bc9e87130df9884ccd49d04055599c0eda9f3238
 runtime: e5_tar
 base_encoder: e5_small_v2

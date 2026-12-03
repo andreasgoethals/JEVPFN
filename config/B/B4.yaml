@@ -1,48 +1,66 @@
 # B4 moderator analysis plan, fixed before any benchmark result exists.
-# Moderator analysis approved with the Group B design on 20 November 2026.
-schema: jevpfn.b4_analysis.v1
+# Moderator analysis approved with the Group B design on 20 November 2026; upgraded at the
+# owner's request on 3 December 2026 (before the main B grid ran; B0 is requalified).
+schema: jevpfn.b4_analysis.v2
 status: approved
 proposed: 19-11-2026
 approved_by: owner
-# Unit: one headroom-normalised gain per dataset × predictor × representation
-# (aggregate.dataset_gains); raw (unnormalised) gain is always reported alongside.
-outcomes: [gain, raw_gain]
-# The analysed grid: headline representations only (median over decision models per
-# decision mode; each frozen-embedding and TAR recipe), each predictor separately.
-grid: headline_representations
-# No moderator is singled out in advance (owner decision, 19-11-2026): every
-# moderator is reported equally with Spearman rho, a dataset-bootstrap interval and
-# a Benjamini-Hochberg-adjusted permutation p-value across the whole grid.
-primary_moderators: []
-# All numeric moderators from moderators.dataset_moderators are analysed.
-exploratory: all_other_numeric_moderators
-exploratory_correction: benjamini_hochberg_fdr_across_the_exploratory_grid
-fdr_level: 0.10
-# Two-sided permutation test of Spearman rho (moderator shuffled over datasets).
-test: spearman_permutation_two_sided
-n_permutations: 5000
-n_boot: 2000
-seed: 20261119
-min_datasets: 5
-# Random-effects pooling over datasets per predictor × representation.
-meta_analysis:
-  method: dersimonian_laird
-  effect: per_dataset_mean_normalised_gain
-  within_variance: fold_variance_over_five_divided_by_five
-  caveat: outer folds share training rows, so fold variances understate within-dataset variance
-  interval: normal_95
+# Unit: one gain per dataset x predictor x contrast (group_b.contrast_gains): the headroom
+# share over all datasets and the raw gain within each task family.
+#
+# Owner request 3 December 2026 (supersedes the 19-11-2026 "no primary moderator" decision):
+# four declared primary moderators, chosen before results because each has a mechanism:
+# longer text carries more that the structured columns lack; high decision redundancy means
+# the non-text columns already predict the decision output; little baseline headroom caps
+# any gain (outer-test based, so descriptive, never a rule input); cross-model agreement (A1,
+# label-free) marks text whose answer is unambiguous. Primary rows = these moderators x the
+# primary contrast's headroom share, per predictor, with their own Benjamini-Hochberg
+# family; every other property, contrast and raw-gain row is one exploratory BH family.
+# The earlier unwired meta-analysis block (DerSimonian-Laird over datasets with fold
+# variances) was removed with its code on 3 December 2026: outer folds share training rows,
+# so fold variances understate within-dataset variance and the random-effects weights and
+# intervals would be anti-conservative; the dataset bootstrap of B1 covers pooling.
+moderators:
+  primary: [log10_median_text_chars, decision_redundancy_r2, baseline_headroom, a1_consensus_agreement]
+  exploratory: all_other_numeric_properties  # a raw column with a log10 twin is dropped (same ranks)
+  correction: benjamini_hochberg_within_family  # families: primary, exploratory
+  fdr_level: 0.10
+  test: spearman_permutation_two_sided
+  n_permutations: 5000
+  n_boot: 2000  # dataset-cluster bootstrap 95% percentile interval for every Spearman rho
+  seed: 20261119
+  min_datasets: 5
+# Gain contrasts moderated and predicted (owner request 3 December 2026). Medians run over the
+# whole configured decision-model roster; a reference arm shares the predictor's baseline, so
+# each contrast is a share of the same baseline headroom.
+primary_contrast: decision_both
+contrasts:
+  decision_both: {arm: decision/both/median, reference: baseline}
+  beyond_embeddings: {arm: decision+frozen/both/median, reference: frozen/e5_small_v2/per_column32}
+  beyond_tar: {arm: decision+tar/both/median, reference: tar/e5_small_v2_tar/per_column32}
+  frozen: {arm: frozen/e5_small_v2/per_column32, reference: baseline}
+  tar: {arm: tar/e5_small_v2_tar/per_column32, reference: baseline}
+# Dataset x model (owner request 3 December 2026): each decision model's both-view headroom
+# share against its label-free A1/A2 diagnostics on that dataset. Within-dataset Spearman
+# across models, averaged with equal dataset weight (permutation within datasets, BH across
+# the table), and the rho pooled over cells; both with dataset-cluster bootstrap intervals.
+# meaning_following is read when A2/meaning_swap receipts exist; otherwise its row says why.
+dataset_model:
+  diagnostics: [mean_top_probability, consensus_distance, stability_excess_tv, meaning_following]
+  min_models_per_dataset: 5
 
 # ---------------------------------------------------------------------------------------
 # Group B, B4 "when and for whom" (approved grid 20 November 2026), fixed before results.
 # Datasets: label-free properties (moderators.dataset_covariates: text length, empty share,
-# repetition/uniqueness, number of text columns, rows) plus decision redundancy (how well the
+# repetition/uniqueness, number of text columns, rows), decision redundancy (how well the
 # non-text columns predict each model's joint decision output; group_b.decision_redundancy,
-# label-free). Every property x predictor x representation is reported with Spearman rho and
-# one BH adjustment across all of them (primary_moderators stays empty). Decision models:
-# Group A diagnostics vs usefulness, exploratory (n = 17). Text columns: refits without one
-# column (B4/text_column_refits). Rows: row_benefit cohorts (availability/length, baseline
-# uncertainty, decision confidence, cross-model agreement); novelty and prediction-shift
-# cohorts, permutation importance, SHAP and top-10% turnover analyses are not part of B4.
+# label-free) and A1 agreement/confidence (median over the roster), against every contrast
+# with the moderator families above. Decision models: Group A diagnostics vs usefulness,
+# exploratory (n = models). Text columns: refits without one column (B4/text_column_refits).
+# Rows: row_benefit cohorts (availability/length, baseline uncertainty, decision confidence,
+# cross-model agreement) for the decision, decision + frozen and decision + TAR arms; novelty
+# and prediction-shift cohorts, permutation importance, SHAP and top-10% turnover analyses
+# are not part of B4.
 group_b:
   tie_tolerance: 0.001  # |raw gain| <= this counts as a tie (headline-metric units)
   bootstrap: {n_boot: 2000, seed: 20261120, unit: dataset}
@@ -56,6 +74,12 @@ predict_in_advance:
     pre_extraction:
       properties: [log10_median_text_chars]
       claim: should_i_acquire_decision_features
+    # Owner request 3 December 2026: A1 cross-model agreement (median over the roster of each
+    # model's leave-one-out consensus top agreement) needs decision outputs but no labels and
+    # no downstream fit.
+    label_free:
+      properties: [log10_median_text_chars, a1_consensus_agreement]
+      claim: should_i_use_decision_features_before_any_labelled_fit
     pilot:
       properties: [log10_median_text_chars, pilot_redundancy_r2]
       claim: should_i_acquire_after_a_200_row_pilot_per_decision_model
@@ -68,10 +92,18 @@ predict_in_advance:
   pilot: {rows: 200, seed: 20261123, folds: 5}
   alpha: 1.0
   outcome: headroom_share  # all-task gain over the same predictor's non-text baseline
-  outcome_representation: decision/both/median  # median over every model in the declared cohort, per predictor
+  # Every configured contrast is predicted; the primary contrast (median over every model in
+  # the declared cohort, per predictor) is the B4 rule (lodo); the others are lodo_contrasts.
   use_threshold: 0.0
-  n_shuffles: 2000  # null: gains shuffled across datasets, whole LODO rule refitted
+  n_shuffles: 2000  # null: whole datasets' gains shuffled, whole LODO rule refitted
+  seed: 20261120
   report: [spearman_rho, use_accuracy, regret_vs_always_and_never, shuffle_p]
+  # Per-model variant (owner request 3 December 2026), reported apart from the median rule:
+  # one ridge over models x training datasets predicts every model's both-view headroom share
+  # on the held-out dataset from the same input sets, with the model's own redundancy and A1
+  # agreement; each model is used when its prediction exceeds 0. Common cohort: datasets with
+  # every roster model defined; regret weights datasets equally.
+  per_model: {arm_prefix: decision/both/, cohort: complete_roster_per_dataset}
 
 # The text-column refits of B4 (load_yaml('B4/text_column_refits')).
 sections:

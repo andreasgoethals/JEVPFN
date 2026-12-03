@@ -41,13 +41,15 @@ def test_active_rosters_and_provider_pins_agree():
 
 def test_execution_catalog_and_metric_version_match_implementation():
     from src.evaluation.features import (
-        DECISION_FEATURE_SETS,
+        B1_FEATURE_SETS,
         EMBEDDING_FEATURE_SETS,
         NATIVE_FEATURE_SETS,
+        TAR_FEATURE_SETS,
     )
 
     for config, combinations in (
-        ("B1", DECISION_FEATURE_SETS),
+        ("B1", B1_FEATURE_SETS),
+        ("B3", TAR_FEATURE_SETS),
         ("B2", EMBEDDING_FEATURE_SETS[:1]),
         ("B6", NATIVE_FEATURE_SETS[:1]),
     ):

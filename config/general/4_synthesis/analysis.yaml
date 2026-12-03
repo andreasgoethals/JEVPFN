@@ -152,7 +152,7 @@ framework:
     B1_decision_features: {comparison: decision_modes_vs_non_text_control_per_predictor, procedure: wilcoxon_holm_plus_bayesian, ranking: friedman_cd_over_arms, inference: secondary, holm_family: decision_modes_vs_non_text_within_each_predictor}
     B2_frozen_embeddings: {comparison: decision_vs_frozen_embeddings_and_decision_plus_frozen, procedure: wilcoxon_holm_plus_bayesian, inference: secondary, holm_family: frozen_representations_vs_decision_control_within_each_predictor}
     B3_label_trained: {comparison: decision_vs_tar_and_label_trained_classifier, procedure: wilcoxon_holm_plus_bayesian, inference: secondary, holm_family: label_trained_representations_vs_decision_control_within_each_predictor}
-    B4_when_text_helps: {comparison: three_lodo_rules_vs_always_and_never, procedure: wilcoxon_on_regret_plus_bayesian, inference: exploratory}
+    B4_when_text_helps: {comparison: four_lodo_input_sets_vs_always_and_never, procedure: wilcoxon_on_regret_plus_bayesian, inference: exploratory}
     B5_data_efficiency: {comparison: arms_vs_baseline_per_size, procedure: wilcoxon_holm_vs_control, inference: exploratory}
     B6_native_text_systems: {comparison: native_text_systems, procedure: friedman_cd_diagram, inference: descriptive}
     C1_strands_states: {comparison: 14_arms_vs_non_text_control, procedure: friedman_then_wilcoxon_holm_vs_control, inference: exploratory}

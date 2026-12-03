@@ -51,7 +51,7 @@ def test_fixture_has_the_real_shape_and_reads_back_verified(exports):
     b1 = exports["B1"]
     gains = b1["dataset_gains"]
     assert gains.dataset_id.nunique() == 18 and gains.model_id.nunique() == 7
-    combinations = 7 * 3 * len(ROSTER)
+    combinations = 7 * (3 * len(ROSTER) + 1)  # three decision views per model + structured_only
     assert gains.task_type.value_counts().to_dict() == {
         "regression": 9 * combinations, "multiclass_classification": 6 * combinations,
         "binary_classification": 3 * combinations}

@@ -31,7 +31,8 @@ def test_removed_readout_is_absent_from_benchmark_and_qualification():
     from src.evaluation.campaign import benchmark_plan
     from src.evaluation.qualification import PHASE_CONFIGS
     plan = benchmark_plan()
-    assert len(plan) == 81240 + 2142  # Group B grid (B1-B5) + Group C (C1, C2), 20-11-2026
+    # Group B grid (B1-B6, incl. the 2-12-2026 structured-only and decision + TAR arms) + Group C.
+    assert len(plan) == 83508 + 2142
     assert {a["phase"] for a in plan} == set(PHASE_CONFIGS) == {
         "B1", "B2", "B3", "B6", "B4", "B5",
         "C1", "C2"}

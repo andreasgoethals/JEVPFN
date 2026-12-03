@@ -172,6 +172,8 @@ def profile_plan(arms=None, *, cohort="all"):
                 family = (arm["feature_set"], arm.get("encoder"))
             elif arm["phase"] == "B3" and arm.get("probe_view"):
                 family = (arm["encoder"], arm["probe_view"])
+            elif arm["phase"] == "B3":  # TAR alone per recipe, and TAR + decision "both"
+                family = (arm["feature_set"], arm["pca_scope"])
             else:
                 continue
             key = (rows[arm["dataset_id"]], arm["dataset_id"], arm.get("provider") or "")
@@ -964,7 +966,7 @@ def verify_inputs(evidence, dataset, features, arm, runtime, *, specification):
 
 
 def expected_artifacts(evidence, arm):
-    from src.evaluation.features import decision_feature_set
+    from src.evaluation.features import TAR_FEATURE_SETS, decision_feature_set
 
     _, decisions, embeddings = evidence
     dataset_id = arm["dataset_id"]
@@ -975,8 +977,8 @@ def expected_artifacts(evidence, arm):
         item = decisions[dataset_id, arm["provider"]]
         ids = [v for k, v in item["artifact_ids"].items() if view.endswith(("both", k))]
         checksums = {i: item["artifact_checksums"][i] for i in ids}
-    if arm["feature_set"] == "non_text_plus_tar":
-        return embeddings[dataset_id, arm["encoder"]]["artifact_ids"], {}
+    if arm["feature_set"] in TAR_FEATURE_SETS:  # five TAR folds (+ decision "both" artifacts)
+        return [*ids, *embeddings[dataset_id, arm["encoder"]]["artifact_ids"]], checksums
     if arm.get("encoder"):
         ids = [*ids, embeddings[dataset_id, arm["encoder"]]["artifact_id"]]
     return ids, checksums
