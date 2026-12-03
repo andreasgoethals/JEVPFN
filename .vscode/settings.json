@@ -3,7 +3,7 @@
   // repository's layout rather than from anyone's taste.
 
   // The repository root on the analysis path. WHY: `src/` is a FLAT package root
-  // (src/data, src/utils, src/visualize), so every import reads `from src.utils.paths import
+  // (src/benchmark, src/platform, src/utils, ...), so every import reads `from src.utils.paths import
   // ...`. Without this, Pylance cannot resolve any of them in a fresh clone and underlines
   // every import in every file until someone runs `pip install -e .`.
   "python.analysis.extraPaths": ["."],
