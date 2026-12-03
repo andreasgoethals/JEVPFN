@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.audit import AuditCollection, _save_lengths, audit_dataset, request_lengths
-from src.data.loaders import LoadedDataset
-from src.data.long_text import long_text_audit
-from src.data.metadata import extract_metadata
+from src.benchmark.data.audit import AuditCollection, _save_lengths, audit_dataset, request_lengths
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.long_text import long_text_audit
+from src.benchmark.data.metadata import extract_metadata
 from src.utils.config import load_config
 
 
@@ -65,7 +65,7 @@ def test_numeric_official_text_and_empty_column_lengths_are_supported():
 
 
 def test_encoder_workload_matches_native_input_keys_across_named_columns():
-    from src.data.text_embeddings import input_rows
+    from src.benchmark.extraction.text_embeddings import input_rows
 
     frame = pd.DataFrame({"a": pd.Series([1, 1.0, "same", "x", None], dtype=object),
                           "b": ["1", "same", np.inf, " x", "  "], "y": [0, 1, 0, 1, 0]})

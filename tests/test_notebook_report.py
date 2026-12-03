@@ -4,10 +4,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
-from src.utils import files, paths, run_notebooks
-from src.utils import notebook_report as report
-from src.utils.notebook_display import display_json, display_local
-from src.visualize.figures import FigureSaver
+from src.reporting import notebook_report as report
+from src.reporting import run_notebooks
+from src.reporting.figures import FigureSaver
+from src.reporting.notebook_display import display_json, display_local
+from src.utils import files, paths
 
 
 @pytest.mark.notebook
@@ -98,7 +99,7 @@ def test_unchanged_report_does_not_replace_a_potentially_open_file(tmp_path, mon
 
 
 def test_shared_audit_csv_retries_and_reuses_unchanged_content(tmp_path, monkeypatch):
-    from src.data.audit import _atomic_csv
+    from src.benchmark.data.audit import _atomic_csv
 
     path = tmp_path / "text.csv"
     frame = pd.DataFrame({"feature": ["description"], "count": [7]})

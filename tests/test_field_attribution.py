@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation import attribution
-from src.evaluation.features import missing_column
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.utility import attribution
+from src.benchmark.utility.features import missing_column
 
 DECISION_JOINT = "jev__jev__joint__text_only__all_text__p_positive"
 DECISION_FIELD = "liquid__liquid__per_column__text_only__text_001__p_positive"
@@ -148,7 +148,7 @@ def test_row_cap_is_recorded_and_hook_inputs_must_be_covered():
 
 
 def test_frozen_embedding_wrapper_accepts_joint_vector_and_flag_permutation():
-    from src.evaluation.embedding_control import EmbeddingControl
+    from src.benchmark.utility.embedding_control import EmbeddingControl
 
     dataset = _dataset(30)
     features = _features(dataset).drop(columns=[DECISION_JOINT, DECISION_FIELD])
@@ -264,7 +264,7 @@ class _Model:
 
 
 def _run(dataset, features, phase, settings):
-    from src.evaluation import protocol
+    from src.benchmark.utility import protocol
 
     return protocol.evaluate_cv(
         dataset, features, _Model, specification=protocol.shared_splits(dataset),
@@ -278,7 +278,8 @@ def _run(dataset, features, phase, settings):
 def test_attribution_leaves_primary_records_unchanged_and_outside_collection(isolated_output):
     import json
 
-    from src.evaluation import results, store
+    from src.benchmark.utility import predictions as store
+    from src.benchmark.utility import results
 
     dataset = _dataset()
     features = _features(dataset)
@@ -320,7 +321,7 @@ def test_attribution_leaves_primary_records_unchanged_and_outside_collection(iso
 
 
 def test_native_text_records_skip_reason(isolated_output):
-    from src.evaluation import store
+    from src.benchmark.utility import predictions as store
 
     dataset = _dataset()
     features = _features(dataset)
@@ -332,7 +333,7 @@ def test_native_text_records_skip_reason(isolated_output):
 
 
 def test_store_merge_carries_attribution(isolated_output, tmp_path):
-    from src.evaluation import store
+    from src.benchmark.utility import predictions as store
 
     dataset = _dataset()
     records = _run(dataset, _features(dataset), "B1",
@@ -353,7 +354,7 @@ def test_unassignable_column_fails_before_any_fit(isolated_output):
         def fit(self, x, y):
             calls.append(len(x))
 
-    from src.evaluation import protocol
+    from src.benchmark.utility import protocol
 
     with pytest.raises(ValueError, match="cannot be assigned"):
         protocol.evaluate_cv(

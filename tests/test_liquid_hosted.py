@@ -6,18 +6,18 @@ import json
 import pandas as pd
 import pytest
 
-from src.data.metadata import extract_metadata
-from src.evaluation import jev_provenance as prov
-from src.jev import liquid_hosted as liquid
-from src.jev.cache import ResponseCache
-from src.jev.extraction import (
+from src.benchmark.behaviour import jev_provenance as prov
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.extraction import (
     AccountCreditError,
     DatasetExtractor,
     ExtractionLimits,
     RejectedRetryable,
 )
-from src.jev.provider import api_preview, response_features
-from src.jev.requests import IntendedRequest, build_requests
+from src.benchmark.questions.provider import api_preview, response_features
+from src.benchmark.questions.requests import IntendedRequest, build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.models.decision.runtimes import liquid_hosted as liquid
 from src.utils.config import load_config
 from src.utils.serialization import canonical_json
 

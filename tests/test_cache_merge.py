@@ -6,10 +6,10 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from src.jev.cache import ResponseCache
-from src.jev.features import FeatureBlock, load_block, save_block
-from src.jev.merge import merge_cache, snapshot
-from src.jev.requests import IntendedRequest
+from src.benchmark.questions.requests import IntendedRequest
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import FeatureBlock, load_block, save_block
+from src.benchmark.stores.merge import merge_cache, snapshot
 from src.utils.serialization import canonical_json, digest, file_sha256
 
 
@@ -182,7 +182,7 @@ def test_mirror_ledger_reuses_unchanged_versions_across_snapshots_and_feedback(t
 def test_conflicting_ledger_identity_rolls_back_other_imported_changes(
     tmp_path, deduplicate_ledger
 ):
-    from src.jev.merge import LEDGER_SQL
+    from src.benchmark.stores.merge import LEDGER_SQL
 
     local = cache(tmp_path / "local.sqlite3")
     remote = cache(tmp_path / "remote.sqlite3", request(text="must roll back"))

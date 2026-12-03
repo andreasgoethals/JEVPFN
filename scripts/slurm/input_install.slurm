@@ -15,4 +15,4 @@ cd "${VSC_DATA:?}/JEVPFN"
 export JEVPFN_CONDA_ENV=JEVPFN
 export JEVPFN_STAGING_ROOT="${JEVPFN_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}"
 source scripts/activate_conda.sh
-"$JEVPFN_PYTHON" -m src.cluster.input_transfer install "$JEVPFN_STAGING_ROOT/JEVPFN/uploads/decision_inputs_v3.zip" --writers-stopped
+"$JEVPFN_PYTHON" -m src.platform.input_transfer install "$JEVPFN_STAGING_ROOT/JEVPFN/uploads/decision_inputs_v3.zip" --writers-stopped

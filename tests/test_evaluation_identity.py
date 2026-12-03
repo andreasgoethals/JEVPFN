@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation import protocol
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.utility import protocol
 
 
 def test_feature_identity_includes_values_row_order_and_dtype():

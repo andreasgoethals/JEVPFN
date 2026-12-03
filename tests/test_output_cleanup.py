@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.utils import output_cleanup as cleanup
+from src.platform import output_cleanup as cleanup
 from src.utils import paths
 
 

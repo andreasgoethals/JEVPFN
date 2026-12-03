@@ -93,7 +93,7 @@ def _isolate_repository_outputs(request, tmp_path, monkeypatch, _isolate_routing
 @pytest.fixture(autouse=True)
 def _isolate_local_credentials(tmp_path, monkeypatch):
     """Never let synthetic tests read the owner's real, ignored credential file."""
-    from src.jev import auth
+    from src.benchmark.extraction import auth
 
     monkeypatch.setattr(auth, "LOCAL_CREDENTIAL_PATH", tmp_path / "absent_credentials.json")
 

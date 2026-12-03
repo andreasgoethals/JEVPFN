@@ -15,10 +15,10 @@ from sklearn.decomposition import PCA
 from sklearn.dummy import DummyClassifier
 from sklearn.preprocessing import StandardScaler
 
-from src.cluster.predictor_contracts import fixtures
-from src.evaluation import tar
-from src.evaluation.features import assemble_feature_set
-from src.evaluation.protocol import evaluate_cv, shared_splits
+from src.benchmark.utility.features import assemble_feature_set
+from src.benchmark.utility.predictor_contracts import fixtures
+from src.benchmark.utility.protocol import evaluate_cv, shared_splits
+from src.models.encoders import tar
 from src.utils import paths
 from src.utils.serialization import digest, file_sha256, write_json
 

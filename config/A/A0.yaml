@@ -25,7 +25,7 @@ native_robustness_qualification:
   evidence: reviewed_native_pilots_bound_to_frozen_requests_selected_extractor_and_probability_tolerance
 native_geometry_qualification:
   script: scripts/slurm/A0_geometry.slurm
-  entry_point: src.evaluation.geometry_study
+  entry_point: src.benchmark.behaviour.geometry_study
   invocation: --dataset DATASET --pilot
   coverage: complete_selected_providers_and_three_frozen_encoders
   max_distinct_texts_per_field: 12

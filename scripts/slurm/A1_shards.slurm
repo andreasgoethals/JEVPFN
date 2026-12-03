@@ -15,7 +15,7 @@ export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}" JEVPFN_CONDA_ENV=JEVPFN
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 source scripts/activate_conda.sh
 if [[ "${1:-}" == --merge ]]; then
-    "${JEVPFN_PYTHON:?}" -m src.evaluation.comparison_shards --merge
+    "${JEVPFN_PYTHON:?}" -m src.A.comparison_shards --merge
 else
-    "${JEVPFN_PYTHON:?}" -m src.evaluation.comparison_shards --index "${SLURM_ARRAY_TASK_ID:?}"
+    "${JEVPFN_PYTHON:?}" -m src.A.comparison_shards --index "${SLURM_ARRAY_TASK_ID:?}"
 fi

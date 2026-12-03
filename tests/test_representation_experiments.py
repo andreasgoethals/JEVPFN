@@ -6,11 +6,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data import text_embeddings
-from src.evaluation.embedding_control import EmbeddingControl
-from src.evaluation.features import combine_representations
-from src.evaluation.models import KumoBackend
-from src.evaluation.widths import feature_width, width_status
+from src.benchmark.extraction import text_embeddings
+from src.benchmark.utility.embedding_control import EmbeddingControl
+from src.benchmark.utility.features import combine_representations
+from src.benchmark.utility.predictors import KumoBackend
+from src.benchmark.utility.widths import feature_width, width_status
 
 
 def test_joint_pca_fits_only_embedding_coordinates_from_training_rows():
@@ -220,7 +220,7 @@ def test_all_encoder_caches_transfer_without_namespace_collision(
 ):
     from test_frozen_text import Encoder, fixture_data
 
-    from src.cluster.transfer import export_bundle, import_bundle
+    from src.platform.transfer import export_bundle, import_bundle
     from src.utils import paths
 
     recipes = [

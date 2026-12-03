@@ -1,8 +1,8 @@
 import pytest
 
-from src.evaluation import meaning_swap as ms
-from src.jev.provider import semantic_question
-from src.jev.templates import REGRESSION_LABELS
+from src.benchmark.behaviour import meaning_swap as ms
+from src.benchmark.questions.provider import semantic_question
+from src.benchmark.questions.templates import REGRESSION_LABELS
 from src.utils.config import load_yaml
 from src.utils.serialization import canonical_json, digest
 

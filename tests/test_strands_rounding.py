@@ -10,8 +10,12 @@ import math
 
 import pytest
 
-from src.jev.provider import probability_distribution, response_features, score_consistency
-from src.jev.requests import IntendedRequest
+from src.benchmark.questions.provider import (
+    probability_distribution,
+    response_features,
+    score_consistency,
+)
+from src.benchmark.questions.requests import IntendedRequest
 from src.utils.serialization import canonical_json, digest
 
 

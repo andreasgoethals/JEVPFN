@@ -10,7 +10,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import data_efficiency, group_b, label_probe
+from src.benchmark.utility import data_efficiency, label_probe
+from src.benchmark.utility import gains as group_b
 
 HEAD = dict(task_type="binary_classification", checkpoint_id="c", split_id="s")
 
@@ -85,7 +86,9 @@ def _recipe(artifacts, fold):
 
 
 def _collect(monkeypatch, tmp_path, recipes, **selection):
-    from src.evaluation import benchmark_export, records, store
+    from src.benchmark.utility import predictions as store
+    from src.benchmark.utility import records
+    from src.stages import group_b_export as benchmark_export
 
     def completed(recipe, phase):
         path = tmp_path / f"{len(list(tmp_path.iterdir()))}.json"
@@ -111,8 +114,8 @@ def test_collect_folds_never_completes_an_arm_from_two_recipes(monkeypatch, tmp_
 
 
 def test_scoped_folds_match_the_recorded_version_selector_and_artifacts(monkeypatch, tmp_path):
-    from src.evaluation import benchmark_export as export
-    from src.evaluation.design import decision_versions
+    from src.benchmark.utility.design import decision_versions
+    from src.stages import group_b_export as export
     from src.utils.config import load_yaml
 
     main = load_yaml("B1")
@@ -186,7 +189,7 @@ def test_median_requires_the_configured_roster_and_names_the_missing_models():
 
 
 def test_b2_contrasts_wait_when_only_frozen_arms_exist():
-    from src.evaluation import benchmark_export
+    from src.stages import group_b_export as benchmark_export
 
     rows = []
     for fold in range(5):
@@ -202,7 +205,7 @@ def test_b2_contrasts_wait_when_only_frozen_arms_exist():
 
 
 def test_group_b_scientific_configs_enter_the_0b_identity(monkeypatch):
-    from src.evaluation import acceptance
+    from src.benchmark.utility import acceptance
 
     original = acceptance.load_yaml
     cache = {}
@@ -256,7 +259,7 @@ def _sizes():
 def test_headroom_share_pooling_uses_its_own_draw_variance():
     sizes = _sizes()
     assert not np.allclose(sizes.draw_variance, sizes.headroom_share_draw_variance)
-    from src.evaluation.moderator_statistics import dersimonian_laird
+    from src.benchmark.utility.moderator_statistics import dersimonian_laird
 
     one = sizes[sizes.training_size.eq(128)]
     expected = dersimonian_laird(one.headroom_share.to_numpy(),
@@ -276,8 +279,8 @@ def test_b4_curves_keep_their_fixed_dataset_cohorts():
 
 
 def test_paid_extension_adds_only_new_arms_to_the_open_benchmark():
-    from src.evaluation.campaign import benchmark_plan
-    from src.evaluation.design import decision_providers
+    from src.benchmark.utility.campaign import benchmark_plan
+    from src.benchmark.utility.design import decision_providers
 
     def identities(cohort):
         return {tuple(sorted(arm.items())) for arm in benchmark_plan(cohort=cohort)}
@@ -295,8 +298,8 @@ def test_paid_extension_adds_only_new_arms_to_the_open_benchmark():
 
 
 def test_group_b_reader_rejects_exports_of_another_configuration(tmp_path):
-    from src.evaluation import benchmark_export as reader
-    from src.evaluation import study_export
+    from src.benchmark.utility import study_export
+    from src.stages import group_b_export as reader
 
     study = "B1"
     tables = reader.tables_for(study)

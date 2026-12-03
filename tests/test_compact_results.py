@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import pytest
 
-from src.evaluation import store
-from src.evaluation.metrics import regression_metrics
-from src.evaluation.records import PhaseTimer, complete_fold, completed_fold, save_evaluation
+from src.benchmark.utility import predictions as store
+from src.benchmark.utility.metrics import regression_metrics
+from src.benchmark.utility.records import PhaseTimer, complete_fold, completed_fold, save_evaluation
 from src.utils import paths
 from src.utils.serialization import digest
 
@@ -73,7 +73,7 @@ def test_merge_is_idempotent_portable_and_atomic_on_conflict(isolated_output, tm
 
 
 def test_transfer_import_merges_evaluation_records(isolated_output, tmp_path, monkeypatch):
-    from src.cluster.transfer import export_bundle, import_bundle
+    from src.platform.transfer import export_bundle, import_bundle
 
     recipe, _, values = save(0)
     first = export_bundle()

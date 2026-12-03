@@ -21,5 +21,5 @@ JEVPFN_MIGRATION_QA_CONTEXT="$(python -c 'import json,os; from src.utils import 
 export JEVPFN_MIGRATION_QA_CONTEXT
 python -m pytest -q tests/test_closed_publication.py tests/test_scratch_stage.py tests/test_scratch_capacity.py tests/test_storage_migration.py
 unset JEVPFN_MIGRATION_QA_CONTEXT
-python -m src.cluster.storage_migration publish-workspaces
-python -m src.cluster.storage_migration numeric-backup
+python -m src.platform.storage_migration publish-workspaces
+python -m src.platform.storage_migration numeric-backup

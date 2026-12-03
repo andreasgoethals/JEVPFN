@@ -1,6 +1,6 @@
 import pytest
 
-from src.cluster import containers
+from src.platform import containers
 from src.utils import paths
 from src.utils.serialization import digest, write_json
 

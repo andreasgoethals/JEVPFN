@@ -1,7 +1,7 @@
 """B200 publication, cleanup and frozen identity use the correct storage tiers."""
 
-from src.cluster import freeze
-from src.utils import output_cleanup, paths
+from src.platform import freeze, output_cleanup
+from src.utils import paths
 
 
 def test_output_reset_includes_registered_scratch_only_and_preserves_features(

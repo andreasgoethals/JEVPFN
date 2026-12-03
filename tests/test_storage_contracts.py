@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster import storage_contracts as probe
+from src.platform import storage_contracts as probe
 from src.utils.locking import file_lock
 from src.utils.serialization import write_json
 
@@ -48,7 +48,7 @@ def receipt_clock(monkeypatch):
 @pytest.fixture
 def storage_run(isolated_output, monkeypatch, receipt_clock):
     monkeypatch.setattr(
-        "src.cluster.evidence.current_identity",
+        "src.platform.evidence.current_identity",
         lambda: {"source_sha256": "fixture", "runtime_pins_sha256": "fixture"},
     )
     monkeypatch.setenv("SLURM_JOB_ID", "synthetic-test")

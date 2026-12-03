@@ -6,9 +6,10 @@ import pandas as pd
 import pytest
 from group_a_fixtures import a1_tables, a2_tables, a3_tables
 
-from src.evaluation import a_synthesis, group_a, model_properties
-from src.visualize import a_synthesis as figures
-from src.visualize import model_map, style
+from src.A import a_synthesis, group_a
+from src.benchmark.behaviour import model_properties
+from src.reporting import a_synthesis as figures
+from src.reporting import model_map, style
 
 
 @pytest.fixture(scope="module")

@@ -6,18 +6,18 @@ import json
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset, load_catalog
-from src.data.metadata import TaskMetadata, extract_metadata
-from src.jev.preparation import preparation_tables
-from src.jev.provider import api_preview
-from src.jev.question_bank import (
+from src.benchmark.data.loaders import LoadedDataset, load_catalog
+from src.benchmark.data.metadata import TaskMetadata, extract_metadata
+from src.benchmark.data.semantics import dataset_semantics
+from src.benchmark.questions.preparation import preparation_tables
+from src.benchmark.questions.provider import api_preview
+from src.benchmark.questions.question_bank import (
     apply_frozen_question,
     build_question_bank,
     load_question_bank,
     save_question_bank,
 )
-from src.jev.requests import build_requests
-from src.jev.semantics import dataset_semantics
+from src.benchmark.questions.requests import build_requests
 from src.utils import paths
 from src.utils.config import load_config, load_yaml
 from src.utils.serialization import canonical_json
@@ -131,8 +131,8 @@ def test_version_three_quotes_binary_labels_and_handles_plural_regression_target
 
 
 def test_frozen_question_materialization_matches_cached_request(isolated_output, tmp_path):
-    from src.jev.cache import ResponseCache
-    from src.jev.features import load_block, materialize_cached_block, save_block
+    from src.benchmark.stores.cache import ResponseCache
+    from src.benchmark.stores.features import load_block, materialize_cached_block, save_block
 
     frame = pd.DataFrame(
         {

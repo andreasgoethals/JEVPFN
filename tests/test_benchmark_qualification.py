@@ -6,16 +6,16 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.cluster.predictor_contracts import CONTRACT_VERSION, required_fixture_cases
-from src.evaluation import qualification as q
-from src.evaluation.features import assemble_feature_set, missing_column
-from src.evaluation.models import MAIN_MODELS, TEXT_MODELS
+from src.benchmark.utility import qualification as q
+from src.benchmark.utility.features import assemble_feature_set, missing_column
+from src.benchmark.utility.predictor_contracts import CONTRACT_VERSION, required_fixture_cases
+from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
 from src.utils.serialization import file_sha256, write_json
 
 
 @pytest.fixture
 def reports(monkeypatch):
-    from src.evaluation import design
+    from src.benchmark.utility import design
 
     load = design.load_yaml
     catalog = load("extractors")
@@ -142,7 +142,7 @@ def write_approval(tmp_path, bodies, **scope):
 
 
 def test_real_profile_plan_covers_inner_oof_for_each_applicable_recipe():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     def group(arm):
         return arm["phase"], arm["model"], arm.get("pca_scope")
@@ -158,7 +158,7 @@ def test_real_profile_plan_covers_inner_oof_for_each_applicable_recipe():
 
 
 def test_full_fold_profiles_cover_every_task_and_largest_class_vocabulary():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     semantics = q.load_yaml("dataset_semantics")["datasets"]
     arms = [a for a in benchmark_plan()
@@ -187,8 +187,8 @@ def test_full_fold_profile_reads_saved_binary_outer_and_oof_predictions(
 
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation.protocol import evaluate_cv, shared_splits
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
     from src.utils import paths
 
     dataset = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")
@@ -335,8 +335,8 @@ def test_raw_copies_recodings_and_duplicate_rows_are_reported_separately():
 
 
 def test_benchmark_publication_copies_only_selected_evaluation_store(tmp_path):
-    from src.cluster.scratch_stage import _publish
-    from src.evaluation.store import connect
+    from src.benchmark.utility.predictions import connect
+    from src.platform.scratch_stage import _publish
 
     work, durable = tmp_path / "scratch" / "JEVPFN", tmp_path / "project" / "JEVPFN"
     results = work / "output_JEVPFN" / "B" / "B1" / "results"
@@ -373,7 +373,7 @@ def test_0b_requires_real_partition_coverage(reports, corrupt):
 
 
 def test_widest_kumo_override_arm_is_a_declared_full_fold_profile():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     arms = [a for a in benchmark_plan() if a["phase"] in q.PROFILED_PHASES]
     wide = q.kumo_override_arm(arms)
@@ -430,7 +430,7 @@ def test_kumo_override_profile_requires_real_b200_memory_and_time(change):
 
 
 def test_signed_open_provider_scope_excludes_paid_arms_and_binds_selectors(reports, tmp_path, monkeypatch):
-    from src.evaluation import acceptance
+    from src.benchmark.utility import acceptance
 
     arm, bodies = reports
     arm["provider"] = "strands"
@@ -453,7 +453,7 @@ def test_signed_open_provider_scope_excludes_paid_arms_and_binds_selectors(repor
 
 
 def _versioned_release(reports, monkeypatch, cohort, provider):
-    from src.evaluation import acceptance, design
+    from src.benchmark.utility import acceptance, design
 
     main = {
         "candidate_extractors": ["jev", "strands"], "initial_decision_providers": ["strands"],
@@ -484,7 +484,7 @@ def _versioned_release(reports, monkeypatch, cohort, provider):
 def test_versioned_0b_accepts_only_the_tested_members_and_versions(
     reports, tmp_path, monkeypatch, cohort, alias, provider,
 ):
-    from src.evaluation import design
+    from src.benchmark.utility import design
 
     _, arm, bodies, signed = _versioned_release(reports, monkeypatch, cohort, provider)
     signed["decision_cohort"] = alias
@@ -525,7 +525,7 @@ def test_versioned_0b_accepts_only_the_tested_members_and_versions(
 def test_a_growing_alias_still_qualifies_exactly_its_original_release(
     reports, tmp_path, monkeypatch, alias, frozen, provider,
 ):
-    from src.evaluation import campaign
+    from src.benchmark.utility import campaign
 
     main, arm, bodies, signed = _versioned_release(reports, monkeypatch, alias, provider)
     accepted = write_approval(tmp_path, bodies, **signed)
@@ -560,7 +560,7 @@ def test_a_growing_alias_still_qualifies_exactly_its_original_release(
 
 
 def test_provider_receipts_precede_cohort_defaults_and_baselines_use_full_releases(monkeypatch):
-    from src.evaluation import design
+    from src.benchmark.utility import design
 
     monkeypatch.setattr(design, "decision_scopes", lambda: {
         "open_weight": ("strands",), "all": ("jev", "strands", "new"),
@@ -578,7 +578,7 @@ def test_provider_receipts_precede_cohort_defaults_and_baselines_use_full_releas
 
 
 def test_later_phase_coverage():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     arms = benchmark_plan(cohort="open_weight")
     core = q.profile_plan(arms)
@@ -634,7 +634,7 @@ def test_profile_resources_reject_nan_and_absent_measurements():
 def test_interrupted_fixture_resumes_and_its_durable_predictions_reproduce(isolated_output, monkeypatch):
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster import predictor_contracts as pc
+    from src.benchmark.utility import predictor_contracts as pc
     from src.utils import paths
 
     data = next(iter(pc.fixtures()))
@@ -642,8 +642,8 @@ def test_interrupted_fixture_resumes_and_its_durable_predictions_reproduce(isola
     monkeypatch.setattr(pc, "fixtures", lambda model=None: iter([data]))
     monkeypatch.setattr(pc, "feature_cases", lambda *args: iter([case]))
     monkeypatch.setattr(pc, "estimator_factory", lambda *args, **kwargs: DummyClassifier)
-    monkeypatch.setattr("src.cluster.containers.active_identity", lambda: {"container_id": "test"})
-    monkeypatch.setattr("src.cluster.evidence.current_identity", lambda: {"source": "test"})
+    monkeypatch.setattr("src.platform.containers.active_identity", lambda: {"container_id": "test"})
+    monkeypatch.setattr("src.platform.evidence.current_identity", lambda: {"source": "test"})
     monkeypatch.setenv("SLURM_JOB_ID", "local-fixture")
     monkeypatch.setattr(paths, "durable_project_override", paths.staging_override)
     report = pc.run("linear", execute=True)
@@ -664,9 +664,9 @@ def test_real_b4_profile_binds_sample_size_parent_and_whole_test_fold(isolated_o
 
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation.data_efficiency import subsample_specification
-    from src.evaluation.protocol import evaluate_cv, shared_splits
+    from src.benchmark.utility.data_efficiency import subsample_specification
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
     from src.utils import paths
 
     data = next(iter(fixtures()))
@@ -701,9 +701,9 @@ def test_both_prepared_probe_layouts_are_read_for_the_exact_five_folds(isolated_
 
     import numpy as np
 
-    from src.cluster.predictor_contracts import fixtures
-    from src.evaluation import label_probe as probe
-    from src.evaluation.protocol import shared_splits
+    from src.benchmark.utility import label_probe as probe
+    from src.benchmark.utility.predictor_contracts import fixtures
+    from src.benchmark.utility.protocol import shared_splits
     from src.utils.serialization import text_value
 
     data = next(iter(fixtures()))
@@ -782,7 +782,7 @@ def test_tabstar_wide_fixture_can_stratify_each_outer_training_holdout():
 
     from sklearn.model_selection import StratifiedKFold, train_test_split
 
-    from src.cluster.predictor_contracts import fixtures
+    from src.benchmark.utility.predictor_contracts import fixtures
 
     wide = next(d for d in fixtures("tabstar") if len(d.metadata.classes) == 30)
     standard = next(d for d in fixtures("linear") if len(d.metadata.classes) == 30)

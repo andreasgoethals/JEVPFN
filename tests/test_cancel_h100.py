@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster import cancel_h100
+from src.platform import cancel_h100
 
 
 def fixture(monkeypatch):

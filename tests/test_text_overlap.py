@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.metadata import extract_metadata
-from src.evaluation.text_overlap import cohort_scores, fold_overlap, text_identities
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.utility.text_overlap import cohort_scores, fold_overlap, text_identities
 
 
 def dataset():

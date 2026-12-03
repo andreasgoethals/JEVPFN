@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation.decision_comparison import (
+from src.benchmark.behaviour.decision_comparison import (
     Comparison,
     GroupFeatures,
     analyze_group,
@@ -18,9 +18,9 @@ from src.evaluation.decision_comparison import (
     payload_hashes,
     save_comparison,
 )
-from src.jev.cache import ResponseCache
-from src.jev.features import FeatureBlock, save_block
-from src.jev.requests import IntendedRequest
+from src.benchmark.questions.requests import IntendedRequest
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import FeatureBlock, save_block
 from src.utils import paths
 from src.utils.config import load_config
 from src.utils.serialization import canonical_json, digest
@@ -246,7 +246,7 @@ def test_semantic_hashes_come_from_verified_raw_requests(tmp_path):
 
 
 def test_empty_real_cache_is_read_only_and_report_has_no_fake_results(tmp_path, monkeypatch):
-    from src.evaluation import portable_features
+    from src.benchmark.stores import portable_features
 
     cfg = load_config("A1")
     monkeypatch.setattr(
@@ -267,7 +267,7 @@ def test_empty_real_cache_is_read_only_and_report_has_no_fake_results(tmp_path, 
 
 
 def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatch):
-    import src.evaluation.decision_comparison as comparison
+    import src.benchmark.behaviour.decision_comparison as comparison
 
     cfg = load_config("A1")
     cfg["dataset_selection"]["exclude"] = []
@@ -303,7 +303,7 @@ def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatc
     result = compare_saved_features(cfg, progress=None)
     assert result.table("pairs").agreement.eq(1).all()
     assert result.table("coverage").missing_text_rows.eq(1).all()
-    from src.evaluation import comparison_shards as shards
+    from src.A import comparison_shards as shards
 
     entry = {"id": "fixture", "name": "Fixture"}
     with monkeypatch.context() as scope:
@@ -348,8 +348,8 @@ def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatc
     assert not compare_saved_features(cfg, progress=None).table("pairs").empty
 
     # A completed remote feature remains comparable without downloading raw responses.
-    from src.evaluation.portable_features import portable_path
-    from src.jev.merge import ARTIFACT_SQL
+    from src.benchmark.stores.merge import ARTIFACT_SQL
+    from src.benchmark.stores.portable_features import portable_path
 
     portable = portable_path("fixture")
     portable.parent.mkdir(parents=True, exist_ok=True)
@@ -375,7 +375,7 @@ def test_real_sqlite_contract_and_ambiguous_versions(isolated_output, monkeypatc
 def test_missing_or_stale_context_screen_is_explicit(tmp_path, monkeypatch):
     import json
 
-    from src.jev.context import saved_screen_tables
+    from src.benchmark.questions.context import saved_screen_tables
 
     monkeypatch.setattr(paths, "manifests_dir", lambda _: tmp_path)
     summary, scenarios, origins = saved_screen_tables()
@@ -388,7 +388,7 @@ def test_missing_or_stale_context_screen_is_explicit(tmp_path, monkeypatch):
 def test_exact_ties_are_undecided_not_votes_for_class_order():
     import numpy as np
 
-    from src.evaluation.decision_comparison import TIED, _choices
+    from src.benchmark.behaviour.decision_comparison import TIED, _choices
 
     binary = np.array([[0.5, 0.5], [0.4, 0.6], [0.6, 0.4]])
     assert _choices(binary, "binary_classification", 0).tolist() == [TIED, 1, 0]
@@ -397,7 +397,7 @@ def test_exact_ties_are_undecided_not_votes_for_class_order():
 
 
 def test_a1_merge_requires_all_shards_and_preserves_catalog_row_order(tmp_path, monkeypatch):
-    from src.evaluation import comparison_shards as shards
+    from src.A import comparison_shards as shards
 
     entries = [{"id": name} for name in ("b", "a")]
     target = tmp_path / "final.zip"

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation.models import FoldInput, _backend
+from src.benchmark.utility.predictors import FoldInput, _backend
 from src.utils.serialization import file_sha256
 
 

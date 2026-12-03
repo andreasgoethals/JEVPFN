@@ -10,10 +10,10 @@ from test_cache_merge import cache, request, response
 from test_scratch_stage import marker
 from test_scratch_stage import roots as roots_fixture
 
-from src.cluster import job_graph
-from src.cluster import scratch_capacity as cap
-from src.cluster import scratch_stage as stage
-from src.cluster.workspace_graph import add_releases
+from src.platform import job_graph
+from src.platform import scratch_capacity as cap
+from src.platform import scratch_stage as stage
+from src.platform.workspace_graph import add_releases
 from src.utils import paths
 from src.utils.config import load_yaml
 
@@ -72,7 +72,7 @@ def test_failed_publication_never_removes_inputs(roots):
 
 
 def test_release_can_resume_after_publication_lock_timeout(roots, monkeypatch):
-    from src.cluster import scheduling
+    from src.platform import scheduling
 
     durable, work = roots
     copied_assets(durable, work)
@@ -163,7 +163,7 @@ def test_missing_authoritative_inputs_prevent_release(roots):
 
 
 def test_release_uses_verified_unmasked_control_image_not_its_executing_bin(roots, monkeypatch):
-    from src.cluster import control_runtime as control
+    from src.platform import control_runtime as control
     from src.utils.serialization import write_json
 
     durable, work = roots
@@ -222,7 +222,7 @@ def test_queued_consumers_are_protected_and_other_runtime_does_not_block(
 
 @pytest.mark.parametrize("failing_command", ["squeue", "scontrol"])
 def test_release_defers_when_slurm_cannot_verify_idle(roots, monkeypatch, failing_command):
-    from src.cluster import scheduling
+    from src.platform import scheduling
 
     durable, work = roots
     copied_assets(durable, work)
@@ -273,7 +273,7 @@ def test_byte_budget_is_not_confused_with_filesystem_free_space(roots, monkeypat
 
 
 def test_predictors_do_not_copy_any_decision_token_database(roots, monkeypatch):
-    from src.cluster import containers
+    from src.platform import containers
 
     durable, _ = roots
     monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[2])
@@ -381,7 +381,7 @@ def test_publication_failure_blocks_new_staging_and_preserves_other_branches():
 
 
 def test_cloudflare_release_waits_for_all_encoder_consumers():
-    from src.cluster.experiment_zero import steps
+    from src.platform.experiment_zero import steps
 
     graph = steps("vsc")
     release = next(s for s in graph if s["name"] == "cloudflare_release")
@@ -461,7 +461,7 @@ def test_only_identical_redundant_publication_snapshots_can_retire(roots):
 
 
 def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
-    from src.cluster import scratch_capacity as capacity
+    from src.platform import scratch_capacity as capacity
 
     calls = []
 
@@ -481,7 +481,7 @@ def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
 
 
 def test_nested_unpublished_store_blocks_retirement(tmp_path):
-    from src.cluster.scratch_capacity import retire_published_mutable
+    from src.platform.scratch_capacity import retire_published_mutable
 
     work = tmp_path / "JEVPFN"
     nested = work / "data/jev_cache/merge_backups/backup.sqlite3"

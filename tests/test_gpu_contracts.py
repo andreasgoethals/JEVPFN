@@ -7,12 +7,12 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.cluster import gpu_contracts as gc
-from src.cluster.token_audit import audit_provider
-from src.jev.inputs import prepare_dataset_inputs
-from src.jev.provider import QUESTION_ID, semantic_question
-from src.jev.question_bank import build_question_bank, save_question_bank
-from src.jev.requests import require_nonempty_text
+from src.benchmark.extraction.token_audit import audit_provider
+from src.benchmark.questions.provider import QUESTION_ID, semantic_question
+from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+from src.benchmark.questions.requests import require_nonempty_text
+from src.benchmark.stores.inputs import prepare_dataset_inputs
+from src.platform import gpu_contracts as gc
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import digest, file_sha256
@@ -177,7 +177,7 @@ def test_login_input_check_checks_coverage_without_gpu(monkeypatch, capsys, all_
         ),
     )
     monkeypatch.setattr(
-        "src.cluster.token_audit.selected_inputs",
+        "src.benchmark.extraction.token_audit.selected_inputs",
         lambda: [{"dataset_id": "fixture" if all_datasets else "another"}],
     )
     loader = Mock()
@@ -202,7 +202,7 @@ def test_checkpoint_load_failure_leaves_diagnostic_manifest(isolated_output, mon
         gc, "token_evidence", lambda *a: ({"datasets": [], "audit_id": "test"}, None)
     )
     monkeypatch.setattr(gc, "real_sample", lambda *a: [])
-    monkeypatch.setattr("src.cluster.token_audit.selected_inputs", lambda: [])
+    monkeypatch.setattr("src.benchmark.extraction.token_audit.selected_inputs", lambda: [])
     monkeypatch.setattr(gc, "SelfHostedClient", Mock(side_effect=RuntimeError("CUDA mismatch")))
     with pytest.raises(RuntimeError, match="CUDA mismatch"):
         gc.run("intern", execute=True)
@@ -222,14 +222,14 @@ def test_success_report_exposes_acceptance_identity(isolated_output, monkeypatch
     monkeypatch.setattr(
         gc, "token_evidence", lambda *a: ({"datasets": [], "audit_id": "audit"}, None)
     )
-    monkeypatch.setattr("src.cluster.token_audit.selected_inputs", lambda: [])
+    monkeypatch.setattr("src.benchmark.extraction.token_audit.selected_inputs", lambda: [])
     monkeypatch.setattr(gc, "real_sample", lambda *a: [])
     monkeypatch.setattr(gc, "synthetic_datasets", lambda: [])
     monkeypatch.setattr(gc, "exercise_boundaries", lambda *a: {})
     monkeypatch.setattr(gc, "exercise_semantics", lambda *a: {"passed": True})
     monkeypatch.setattr(gc, "exercise_robustness", lambda *a: {"structurally_valid": True})
     monkeypatch.setattr(
-        "src.cluster.semantic_contracts.exercise_real_robustness",
+        "src.benchmark.extraction.semantic_contracts.exercise_real_robustness",
         lambda *a: {"structurally_valid": True},
     )
     monkeypatch.setattr(gc, "exercise_batch_parity", lambda *a, **kw: {"passed": True})

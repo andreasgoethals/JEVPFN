@@ -4,10 +4,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.cluster.semantic_contracts import real_robustness_probes, robustness_summary
-from src.jev.cache import ResponseCache
-from src.jev.requests import IntendedRequest
-from src.jev.self_hosted import cached_batches
+from src.benchmark.extraction.self_hosted import cached_batches
+from src.benchmark.extraction.semantic_contracts import real_robustness_probes, robustness_summary
+from src.benchmark.questions.requests import IntendedRequest
+from src.benchmark.stores.cache import ResponseCache
 from src.utils.serialization import canonical_json, digest
 
 
@@ -64,7 +64,7 @@ def test_bad_batch_is_isolated_and_valid_neighbour_reused(tmp_path):
 
 
 def test_real_diagnostics_use_frozen_inputs_and_align_reversed_options(monkeypatch):
-    from src.jev import inputs as module
+    from src.benchmark.stores import inputs as module
 
     records = []
     for kind in ("binary_probability", "choice", "ordered_choice"):

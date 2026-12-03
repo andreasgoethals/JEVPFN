@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.jev import smoke
+from src.benchmark.extraction import smoke
 from src.utils import paths
 
 
@@ -268,7 +268,7 @@ def test_divergent_output_ledger_cannot_silently_replace_durable_spending(local)
 
 
 def test_rounded_score_is_revalidated_offline_without_rebilling(local, monkeypatch):
-    from src.jev.provider import score_consistency
+    from src.benchmark.questions.provider import score_consistency
 
     class Rounded(Client):
         def system_one(self, state, questions):

@@ -9,9 +9,9 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from src.data.loaders import download_dataset, load_catalog, load_dataset
-from src.data.metadata import extract_metadata
-from src.data.official_types import official_text_columns
+from src.benchmark.data.loaders import download_dataset, load_catalog, load_dataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.data.official_types import official_text_columns
 from src.utils import paths
 
 
@@ -99,7 +99,7 @@ def test_versioned_download_verifies_hashes_and_resumes(tmp_path, monkeypatch):
 
 
 def test_response_cache_survives_disposable_cleanup_roots(isolated_output):
-    from src.utils.clean_run import roots
+    from src.platform.clean_run import roots
 
     cache = paths.jev_cache_path()
     assert cache.name == "jev_cache"  # A directory, never an obsolete global response file.
@@ -113,12 +113,12 @@ def test_response_cache_survives_disposable_cleanup_roots(isolated_output):
 
 
 def test_audit_build_lock_excludes_other_process_and_releases_after_exception(tmp_path):
-    from src.data.audit import audit_lock
+    from src.benchmark.data.audit import audit_lock
 
     code = """
 import sys
 from pathlib import Path
-from src.data.audit import audit_lock
+from src.benchmark.data.audit import audit_lock
 try:
     with audit_lock(Path(sys.argv[1]), timeout=.2):
         print('acquired')
@@ -138,12 +138,12 @@ except TimeoutError:
 
 
 def test_audit_lock_is_released_when_owner_process_crashes(tmp_path):
-    from src.data.audit import audit_lock
+    from src.benchmark.data.audit import audit_lock
 
     code = """
 import os,sys
 from pathlib import Path
-from src.data.audit import audit_lock
+from src.benchmark.data.audit import audit_lock
 with audit_lock(Path(sys.argv[1])):
     os._exit(23)
 """

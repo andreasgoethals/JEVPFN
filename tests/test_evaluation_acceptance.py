@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from src.evaluation import acceptance
+from src.benchmark.utility import acceptance
 from src.utils.acceptance import reviewed_acceptance
 from src.utils.serialization import file_sha256, write_json
 
@@ -64,7 +64,7 @@ def test_untested_recipes_invalidate_0b_identity(configuration, change):
 
 
 def test_optional_paid_selectors_preserve_open_review_and_shared_predictor_contracts(configuration):
-    from src.evaluation.design import decision_providers
+    from src.benchmark.utility.design import decision_providers
 
     shared = acceptance.evaluation_identity()
     open_providers, paid = decision_providers("open_weight"), decision_providers("paid")
@@ -84,17 +84,18 @@ def test_versions_and_frozen_sources_not_first_party_edits_change_0b_identity(co
     from src.utils import provenance
 
     root = tmp_path / "workspace"
-    vendor = root / "src/evaluation/vendor"
+    vendor = root / "src/models/encoders/vendor"
     vendor.mkdir(parents=True)
     (root / "src/jev").mkdir()
-    (root / "src/data/upstream").mkdir(parents=True)
+    (root / "src/benchmark/data/upstream").mkdir(parents=True)
     (vendor / "SOURCE.json").write_text('{"commit": "pinned"}\n', encoding="utf-8")
     frozen = vendor / "tar_model.py"
     frozen.write_text("pass\n", encoding="utf-8")
     questions = root / "config/A/A2_question_versions.csv"
     questions.parent.mkdir(parents=True)
     questions.write_text("dataset,original\nexample,Sentence?\n", encoding="utf-8")
-    source = root / "src/evaluation/protocol.py"
+    source = root / "src/benchmark/utility/protocol.py"
+    source.parent.mkdir(parents=True)
     source.write_text("pass\n", encoding="utf-8")
     (root / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
     declared = dict.fromkeys(acceptance.PIPELINE_VERSIONS, 1)
@@ -105,8 +106,8 @@ def test_versions_and_frozen_sources_not_first_party_edits_change_0b_identity(co
     assert acceptance.evaluation_identity() == before
     # First-party code is identified by declared versions only: edits, new modules and a
     # module copied elsewhere change nothing until the owning version is bumped.
-    for name in ("src/jev/new_paid_adapter.py", "src/evaluation/group_b.py", "src/evaluation/models.py",
-                 "src/jev/templates.py", "src/elsewhere/protocol.py"):
+    for name in ("src/jev/new_paid_adapter.py", "src/benchmark/utility/gains.py", "src/benchmark/utility/predictors.py",
+                 "src/benchmark/questions/templates.py", "src/elsewhere/protocol.py"):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text("# different implementation\n", encoding="utf-8")
     assert acceptance.evaluation_identity() == before
@@ -146,7 +147,7 @@ def test_checksums_alone_do_not_authorize_a_different_pipeline(tmp_path):
 
 
 def test_version_bumps_not_source_edits_invalidate_exports_and_fit_qualification(monkeypatch):
-    from src.evaluation import benchmark_export
+    from src.stages import group_b_export as benchmark_export
     from src.utils import provenance
 
     def identities():
@@ -201,14 +202,14 @@ def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):
 def test_direct_production_cli_requires_a_freeze_before_checking_evidence(monkeypatch):
     import sys
 
-    from src.cluster import freeze
-    from src.evaluation import campaign
+    from src.benchmark.utility import campaign
+    from src.platform import freeze
 
     arm = {"phase": "B1", "dataset_id": "fixture", "model": "linear",
            "feature_set": "non_text", "provider": None}
     monkeypatch.setattr(campaign, "benchmark_plan", lambda **kwargs: [arm])
     monkeypatch.setattr(campaign, "load_yaml", lambda name: {"candidates": {}, "enabled": True})
-    monkeypatch.setattr("src.evaluation.qualification.benchmark_evidence",
+    monkeypatch.setattr("src.benchmark.utility.qualification.benchmark_evidence",
                         lambda *args: pytest.fail("Qualification must follow the production freeze"))
     monkeypatch.setattr(sys, "argv", ["campaign", "--dataset", "fixture", "--execute"])
     assert not freeze.receipt_path().exists()
@@ -217,8 +218,8 @@ def test_direct_production_cli_requires_a_freeze_before_checking_evidence(monkey
 
 
 def test_campaign_refuses_stale_0b_before_loading_models(tmp_path, monkeypatch):
-    from src.cluster import freeze
-    from src.evaluation import campaign
+    from src.benchmark.utility import campaign
+    from src.platform import freeze
 
     report = tmp_path / "report.json"
     write_json(report, {"status": "passed"})

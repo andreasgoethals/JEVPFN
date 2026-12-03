@@ -10,4 +10,4 @@ export JEVPFN_STAGING_ROOT="${JEVPFN_STAGING_ROOT:-${JEVPFN_DURABLE_ROOT:?Select
 export JEVPFN_RUNTIME_PROFILE=blackwell-cu130
 export JEVPFN_CONDA_ENV=JEVPFN
 source scripts/activate_conda.sh
-exec "${JEVPFN_PYTHON:?}" -u -m src.cluster.setup_extractors --all "$@"
+exec "${JEVPFN_PYTHON:?}" -u -m src.platform.setup_extractors --all "$@"

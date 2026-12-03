@@ -7,7 +7,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import benchmark_export, group_b, group_b_views, row_benefit
+from src.B import group_b_views
+from src.benchmark.utility import gains as group_b
+from src.benchmark.utility import row_benefit
+from src.stages import group_b_export as benchmark_export
 
 DATASETS = [f"d{i}" for i in range(10)]
 MODELS = [f"m{i}" for i in range(6)]
@@ -67,7 +70,7 @@ def test_primary_and_exploratory_families_are_adjusted_separately_without_log10_
     first = out[out.role.eq("primary")]
     assert set(first.property) == set(primary) and first.outcome.eq("headroom_share").all()
     assert first.task_family.eq("all").all()
-    from src.evaluation.moderator_statistics import benjamini_hochberg
+    from src.benchmark.utility.moderator_statistics import benjamini_hochberg
 
     for role, rows in out.groupby("role"):
         assert np.allclose(rows.q_value_bh, benjamini_hochberg(rows.p_value), equal_nan=True), role
@@ -121,7 +124,7 @@ def test_dataset_model_associations_report_within_pooled_and_unavailable_diagnos
 
 
 def test_meaning_swap_scores_keep_only_completed_current_roster_runs(monkeypatch, tmp_path):
-    from src.evaluation import meaning_swap
+    from src.benchmark.behaviour import meaning_swap
 
     monkeypatch.setattr(benchmark_export.paths, "results_dir", lambda *a, **k: tmp_path / "absent")
     table, status = benchmark_export.meaning_swap_scores(["m0"])

@@ -10,13 +10,13 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.cluster import token_audit
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.inputs import iter_prepared_inputs, prepare_dataset_inputs
-from src.jev.question_bank import build_question_bank, save_question_bank
-from src.jev.registry import ExactCounter
-from src.jev.self_hosted import token_evidence
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction import token_audit
+from src.benchmark.extraction.self_hosted import token_evidence
+from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+from src.benchmark.stores.inputs import iter_prepared_inputs, prepare_dataset_inputs
+from src.models.decision.runtimes.registry import ExactCounter
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.locking import file_lock
@@ -24,7 +24,7 @@ from src.utils.serialization import file_sha256, write_json
 
 
 def test_parallel_preparation_keeps_exact_cache_bytes_and_commits_with_counts(inputs, monkeypatch):
-    from src.cluster import token_preparation as tp
+    from src.benchmark.extraction import token_preparation as tp
     from src.utils.serialization import digest
 
     class Counter:
@@ -331,7 +331,7 @@ def test_notebook_includes_a_separately_signed_token_audit(inputs, monkeypatch):
     dataset = inputs[0]["dataset_id"]
     assert scope["dataset_ids"] == [dataset]
     assert scope["evidence_files"]["glide"] == [str(folder / "accepted_glide.json"), str(extra)]
-    from src.evaluation.comparison_report import model_profile
+    from src.A.comparison_report import model_profile
 
     write_json(paths.outputs_dir() / "compute_ledger.json", {"jobs": [
         {"stage": "decision_feature_creation", "decision_model": "glide", "state": "COMPLETED",

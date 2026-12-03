@@ -6,13 +6,13 @@ import json
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation.features import assemble_feature_set, load_feature_selection
-from src.jev.cache import ResponseCache
-from src.jev.features import feature_inventory, materialize_cached_block, save_block
-from src.jev.identity import bind_provider
-from src.jev.requests import build_requests
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.questions.identity import bind_provider
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import feature_inventory, materialize_cached_block, save_block
+from src.benchmark.utility.features import assemble_feature_set, load_feature_selection
 from src.utils import paths
 from src.utils.config import load_config, load_yaml
 from src.utils.serialization import digest
@@ -76,8 +76,8 @@ def test_two_providers_coexist_and_are_selected_explicitly(tmp_path, isolated_ou
 
 
 def test_republished_features_require_the_reviewed_identity_per_mode():
-    from src.evaluation.features import match_artifact_pins
-    from src.evaluation.qualification import decision_artifact_pins
+    from src.benchmark.utility.features import match_artifact_pins
+    from src.benchmark.utility.qualification import decision_artifact_pins
 
     table = pd.DataFrame({"representation": ["joint", "joint", "per_column"],
                           "artifact_id": ["old", "accepted", "column"]})

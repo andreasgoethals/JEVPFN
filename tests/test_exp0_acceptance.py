@@ -8,8 +8,8 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from src.cluster import preflight
-from src.evaluation import acceptance, qualification
+from src.benchmark.utility import acceptance, qualification
+from src.platform import preflight
 from src.utils import paths
 
 
@@ -80,7 +80,7 @@ def test_exp0_before_and_after_features_have_distinct_requirements(local_preflig
 
 
 def test_preflight_records_the_versions_for_the_selected_extension(local_preflight, monkeypatch):
-    from src.evaluation import design
+    from src.benchmark.utility import design
 
     local_preflight.update(candidate_extractors=["jev", "strands"], initial_decision_providers=["strands"],
                            decision_extensions={"with_jev": {"parent": "open_weight", "add": ["jev"]}})
@@ -105,7 +105,7 @@ def test_corrupt_tar_partition_does_not_hide_other_dataset_results(local_preflig
         if dataset == "broken":
             raise TypeError("malformed archive receipt")
         return {"dataset_id": dataset, "status": "passed"}
-    monkeypatch.setattr("src.evaluation.tar.validate_dataset", validate)
+    monkeypatch.setattr("src.models.encoders.tar.validate_dataset", validate)
     report = preflight.run_preflight(local=True, stage="B0")
     assert report["status"] == "failed"
     assert "TAR broken: TypeError" in report["failures"]

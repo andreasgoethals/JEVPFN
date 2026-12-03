@@ -112,12 +112,26 @@ def changed_since(commits, paths_=SOURCE_PATHS):
     return sorted(changed)
 
 
+#: Frozen third-party trees: declared identity name -> current location. The names are the
+#: trees' locations until 3 December 2026; keeping them as names makes the checksums (part of
+#: the B0 evaluation identity) independent of where the trees live.
+FROZEN_TREES = {
+    "src/evaluation/vendor": "src/models/encoders/vendor",
+    "src/data/upstream": "src/benchmark/data/upstream",
+}
+
+
 def frozen_sources() -> dict[str, str]:
     """Content checksums of frozen third-party code (vendored TAR, data-source snapshots)."""
     root = paths.REPO_ROOT
-    vendor = root / "src/evaluation/vendor"
-    files = [*vendor.rglob("*.py"), vendor / "SOURCE.json", *(root / "src/data/upstream").rglob("*.py")]
-    return {p.relative_to(root).as_posix(): source_hash(p) for p in sorted(files) if p.is_file()}
+    found = {}
+    for name, location in FROZEN_TREES.items():
+        tree = root / location
+        files = [*tree.rglob("*.py"), *([tree / "SOURCE.json"] if name.endswith("vendor") else [])]
+        for p in sorted(files):
+            if p.is_file():
+                found[f"{name}/{p.relative_to(tree).as_posix()}"] = source_hash(p)
+    return dict(sorted(found.items()))
 
 
 def environment() -> dict:

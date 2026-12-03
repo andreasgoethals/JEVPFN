@@ -4,9 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.jev.provider import QUESTION_ID, response_features
-from src.jev.requests import IntendedRequest
-from src.jev.self_hosted import SelfHostedClient
+from src.benchmark.extraction.self_hosted import SelfHostedClient
+from src.benchmark.questions.provider import QUESTION_ID, response_features
+from src.benchmark.questions.requests import IntendedRequest
 from src.utils.serialization import canonical_json
 
 

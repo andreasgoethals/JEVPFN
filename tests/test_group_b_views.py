@@ -19,12 +19,14 @@ import pytest  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 import group_b_fixture as fx  # noqa: E402
 
-from src.evaluation import benchmark_export, data_efficiency, group_b  # noqa: E402
-from src.evaluation import group_b_views as views  # noqa: E402
-from src.visualize import group_b as figures  # noqa: E402
-from src.visualize import group_b_synthesis as synthesis  # noqa: E402
-from src.visualize import representation_views, style  # noqa: E402
-from src.visualize import when_text_helps as b3  # noqa: E402
+from src.B import group_b_views as views  # noqa: E402
+from src.benchmark.utility import data_efficiency
+from src.benchmark.utility import gains as group_b
+from src.reporting import group_b as figures  # noqa: E402
+from src.reporting import group_b_synthesis as synthesis  # noqa: E402
+from src.reporting import representation_views, style  # noqa: E402
+from src.reporting import when_text_helps as b3  # noqa: E402
+from src.stages import group_b_export as benchmark_export  # noqa: E402
 
 ROSTER = fx.roster()
 
@@ -294,8 +296,8 @@ def test_normalized_score_views_and_figures(exports):
 
 
 def test_glance_adds_the_normalized_scope_when_fold_tables_exist(exports):
-    from src.evaluation.synthesis_overview import NO_TEXT, glance_table
-    from src.visualize.overview import study_at_a_glance
+    from src.reporting.overview import study_at_a_glance
+    from src.stages.synthesis_overview import NO_TEXT, glance_table
 
     table = glance_table({"B1": exports["B1"], "B2": exports["B2"], "B3": exports["B3"]}, n_boot=50)
     normalized = table[table.scope.eq("normalized")]
@@ -308,7 +310,7 @@ def test_glance_adds_the_normalized_scope_when_fold_tables_exist(exports):
 
 
 def test_glance_rejects_incompatible_fold_sources(exports):
-    from src.evaluation.synthesis_overview import glance_table
+    from src.stages.synthesis_overview import glance_table
 
     b2 = dict(exports["B2"])
     b2["folds"] = b2["folds"].assign(split_id="other-split")
@@ -317,8 +319,8 @@ def test_glance_rejects_incompatible_fold_sources(exports):
 
 
 def test_confirmatory_family_runs_on_the_declared_contrasts(exports):
-    from src.evaluation import learner_scores
-    from src.visualize.overview import confirmatory_forest
+    from src.reporting.overview import confirmatory_forest
+    from src.stages import learner_scores
 
     frames = {"B1_decision_features": exports["B1"], "B2_frozen_embeddings": exports["B2"],
               "B3_label_trained": exports["B3"]}

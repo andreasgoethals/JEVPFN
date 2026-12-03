@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster import fresh_start, maintenance
+from src.platform import fresh_start, maintenance
 from src.utils import paths
 
 

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.cluster import freeze
+from src.platform import freeze
 from src.utils import paths
 
 
@@ -58,7 +58,7 @@ def test_model_runtime_receipts_cannot_change_after_freezing(isolated_output):
 def test_reviewed_stage_completion_retains_receipt_before_configuration_changes(
     isolated_output, monkeypatch
 ):
-    from src.cluster import maintenance
+    from src.platform import maintenance
 
     monkeypatch.setattr(maintenance, "require_idle_vsc", lambda: None)
     original = freeze.record()
@@ -76,7 +76,7 @@ def test_reviewed_stage_completion_retains_receipt_before_configuration_changes(
 
 
 def test_stage_completion_cannot_hide_changed_runtime_receipts(isolated_output, monkeypatch):
-    from src.cluster import maintenance
+    from src.platform import maintenance
 
     monkeypatch.setattr(maintenance, "require_idle_vsc", lambda: None)
     freeze.record()

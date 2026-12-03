@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from src.evaluation.models import predictor_settings_identity
+from src.benchmark.utility.predictors import predictor_settings_identity
 
 
 def test_predictor_identity_excludes_only_output_routing():
@@ -18,7 +18,7 @@ def test_predictor_identity_excludes_only_output_routing():
 
 
 def test_tabstar_campaign_pairs_across_output_phases(isolated_output, monkeypatch):
-    from src.evaluation import campaign
+    from src.benchmark.utility import campaign
     from tests.test_frozen_text import fixture_data
 
     data = fixture_data()
@@ -49,10 +49,10 @@ def test_tabstar_campaign_pairs_across_output_phases(isolated_output, monkeypatc
         return cfg
 
     monkeypatch.setattr(campaign, "load_yaml", config)
-    monkeypatch.setattr("src.cluster.freeze.check_if_present", lambda: {"frozen": True})
-    monkeypatch.setattr("src.evaluation.qualification.benchmark_evidence", lambda *a: ())
-    monkeypatch.setattr("src.evaluation.qualification.verify_inputs", lambda *a, **kw: None)
-    monkeypatch.setattr("src.evaluation.qualification.save_profile", lambda *a, **kwargs: None)
+    monkeypatch.setattr("src.platform.freeze.check_if_present", lambda: {"frozen": True})
+    monkeypatch.setattr("src.benchmark.utility.qualification.benchmark_evidence", lambda *a: ())
+    monkeypatch.setattr("src.benchmark.utility.qualification.verify_inputs", lambda *a, **kw: None)
+    monkeypatch.setattr("src.benchmark.utility.qualification.save_profile", lambda *a, **kwargs: None)
     monkeypatch.setattr(campaign, "benchmark_plan", lambda **kw: [base])
     monkeypatch.setattr(campaign, "load_catalog", lambda: {"datasets": [{"id": "fixture"}]})
     monkeypatch.setattr(campaign, "load_dataset", lambda *a, **kw: data)
@@ -85,7 +85,7 @@ def test_chunk_processor_keeps_special_tokens_and_every_content_id(processor):
     from tokenizers import Tokenizer, models, pre_tokenizers, processors
     from transformers import PreTrainedTokenizerFast
 
-    from src.data.text_embeddings import model_input_chunks, tokenizer_contract
+    from src.benchmark.extraction.text_embeddings import model_input_chunks, tokenizer_contract
 
     vocab = {
         word: i

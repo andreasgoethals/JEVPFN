@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster import input_transfer as transfer
-from src.cluster.gpu_contracts import synthetic_datasets
-from src.jev.inputs import prepare_dataset_inputs
-from src.jev.question_bank import build_question_bank, save_question_bank
+from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+from src.benchmark.stores.inputs import prepare_dataset_inputs
+from src.platform import input_transfer as transfer
+from src.platform.gpu_contracts import synthetic_datasets
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import file_sha256

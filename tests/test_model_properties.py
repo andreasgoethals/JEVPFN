@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import model_properties as mp
-from src.evaluation import moderators as m
+from src.benchmark.behaviour import model_properties as mp
+from src.stages import moderators as m
 from src.utils.config import load_yaml
 
 

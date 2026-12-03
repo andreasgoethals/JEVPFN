@@ -8,12 +8,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import notebook_study as study
-from src.evaluation.endpoints import HEADLINES
+from src.benchmark.utility.endpoints import HEADLINES
+from src.reporting import style
+from src.reporting.study import burden_figures, coverage_figures
+from src.stages import notebook_study as study
 from src.utils import paths
 from src.utils.config import load_yaml
-from src.visualize import style
-from src.visualize.study import burden_figures, coverage_figures
 
 
 def fixture_folds():
@@ -40,7 +40,7 @@ def test_headline_configuration_matches_user_and_multabench():
 
 
 def test_r2_differences_are_not_rescaled_or_dropped_for_negative_references():
-    from src.visualize.paired import _dataset_effects
+    from src.reporting.paired import _dataset_effects
     frame = pd.DataFrame([dict(dataset_id=d, outer_fold=k, metric="r2", difference=.1,
                                reference_value=r) for d, r in [("negative", -.5), ("zero", 0)]
                           for k in range(5)])
@@ -139,7 +139,7 @@ def test_burden_table_preserves_null_recipe_fields_and_complete_measurements():
 
 
 def test_historical_mean_folds_cannot_complete_primary_probability_plan():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
     arm = next(a for a in benchmark_plan() if a.get("view") == "probabilities")
     rows = pd.DataFrame([{**arm, "model_id":arm["model"], "arm_id":"legacy", "view":"main",
                           "task_type":"regression", "metric":"r2", "value":0.5,

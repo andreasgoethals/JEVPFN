@@ -21,4 +21,4 @@ export JEVPFN_PHASE=A2 JEVPFN_STORAGE_MODE=a2_replay JEVPFN_PROVIDER="$provider"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.cluster.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.evaluation.robustness --provider "$provider" --dataset "$dataset" --acceptance "$review"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.benchmark.behaviour.robustness --provider "$provider" --dataset "$dataset" --acceptance "$review"

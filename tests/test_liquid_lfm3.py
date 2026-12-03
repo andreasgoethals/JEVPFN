@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster.setup_extractors import plan
-from src.jev import catalog, registry
-from src.jev.liquid_lfm3 import Counter, asset_urls, publisher_lead
+from src.benchmark import catalog
+from src.models.decision.runtimes import registry
+from src.models.decision.runtimes.liquid_lfm3 import Counter, asset_urls, publisher_lead
+from src.platform.setup_extractors import plan
 from src.utils import paths
 from src.utils.config import load_yaml
 

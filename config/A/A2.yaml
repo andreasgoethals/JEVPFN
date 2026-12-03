@@ -116,7 +116,7 @@ sections:
   meaning_swap:
     version: 1  # This section's own run-identity version.
     # Added 2 December 2026 at the owner's request. Answer-meaning reversal on the frozen
-    # A2 wording sample (src/evaluation/meaning_swap.py). A section keeps the top-level A2
+    # A2 wording sample (src/benchmark/behaviour/meaning_swap.py). A section keeps the top-level A2
     # configuration identity, its four studies and the published export unchanged.
     question: Do decision probabilities follow a reversal of the answer meanings?
     status: implemented_requires_owner_review_and_native_pilots

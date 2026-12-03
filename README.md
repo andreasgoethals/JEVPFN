@@ -51,21 +51,21 @@ does not fail on the cluster because of the environment. Rerun it after any othe
 Prepare the pinned data and questions, audit the inputs, and run the notebooks.
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.data.prepare
-.\.venv\Scripts\python.exe -m src.jev.preparation
-.\.venv\Scripts\python.exe -m src.jev.question_audit
-.\.venv\Scripts\python.exe -m src.utils.run_notebooks
+.\.venv\Scripts\python.exe -m src.benchmark.data.prepare
+.\.venv\Scripts\python.exe -m src.benchmark.questions.preparation
+.\.venv\Scripts\python.exe -m src.benchmark.questions.question_audit
+.\.venv\Scripts\python.exe -m src.reporting.run_notebooks
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
 Check `$LASTEXITCODE` after each command and stop on failure. These commands do not launch
 paid API calls or VSC inference. Preparation reuses verified downloads.
-`src.jev.preparation --rebuild` regenerates the question stores transactionally while
+`src.benchmark.questions.preparation --rebuild` regenerates the question stores transactionally while
 preserving paid responses and features. The [CPU runtime specification](config/general/0/control_runtime.yaml) records the shared dependencies.
 
 ## Results and storage
 
-Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/visualize/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
+Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/reporting/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
 
 | Artifact | Location relative to the appropriate storage root |
 |---|---|
@@ -74,7 +74,7 @@ Each notebook opens with its research question and an index of sections and figu
 | Operational logs and receipts | `output_JEVPFN/<group>/<folder>/{logs,manifests}/` |
 | Retained scientific records and compact exports | `output_JEVPFN/<group>/<folder>/results/` |
 
-VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](src/cluster/transfer.py)
+VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](src/platform/transfer.py)
 
 ## Sources and citation
 

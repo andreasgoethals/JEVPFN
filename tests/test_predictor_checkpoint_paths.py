@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.evaluation import checkpoint_paths, models
+from src.benchmark.utility import predictors as models
+from src.models.predictors import checkpoint_paths
 from src.utils import paths
 from src.utils.serialization import file_sha256
 

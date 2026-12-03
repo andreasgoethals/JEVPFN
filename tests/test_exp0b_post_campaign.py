@@ -11,15 +11,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.cluster import preflight
-from src.cluster.predictor_contracts import required_fixture_cases
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation import group_b, inference, robustness_export, study_reports
-from src.evaluation import qualification as q
-from src.jev.cache import ResponseCache
-from src.jev.features import materialize_cached_block, save_block
-from src.jev.requests import build_requests
+from src.A import robustness_export, study_reports
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import materialize_cached_block, save_block
+from src.benchmark.utility import gains as group_b
+from src.benchmark.utility import inference
+from src.benchmark.utility import qualification as q
+from src.benchmark.utility.predictor_contracts import required_fixture_cases
+from src.platform import preflight
 from src.utils import paths
 from src.utils.config import load_config
 from src.utils.serialization import canonical_json, digest
@@ -51,7 +53,7 @@ def _publish_store(dataset, request_configuration=None):
         settings = None
         response = {"model": "jev-1.14.0", "answers": {"semantic": {"type": "noul", "noul": 0.25}}}
         if request_configuration is not None:
-            from src.evaluation.design import decision_versions
+            from src.benchmark.utility.design import decision_versions
 
             registered, = decision_versions(["strands"])
             settings = {key: registered[key] for key in ("provider", "model", "version")}
@@ -103,8 +105,8 @@ def test_store_of_another_dataset_version_is_rejected(decision_store, monkeypatc
 
 
 def test_preflight_rejects_a_real_store_from_another_registered_release(decision_store, monkeypatch):
-    from src.evaluation import design
-    from src.evaluation.features import load_feature_selection
+    from src.benchmark.utility import design
+    from src.benchmark.utility.features import load_feature_selection
 
     registered, = design.decision_versions(["jev"])
     monkeypatch.setattr(design, "decision_versions", lambda providers: [registered | {"version": "new"}])
@@ -119,7 +121,7 @@ def test_preflight_rejects_a_real_store_from_another_registered_release(decision
     ({}, None), ({"runtime_revision": "published", "checkpoint_sha256": "sealed_checkpoint"}, "published")
 ], indirect=["decision_store"])
 def test_0b_checks_observed_runtime_pins_and_preserves_historical_absence(decision_store, monkeypatch, recorded):
-    from src.evaluation import design
+    from src.benchmark.utility import design
 
     registered, = design.decision_versions(["strands"])
     registered["runtime_revision"] = "published"

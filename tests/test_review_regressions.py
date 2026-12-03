@@ -9,24 +9,24 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.cluster.gpu_contracts import synthetic_datasets
-from src.cluster.semantic_contracts import exercise_semantics
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation import protocol
-from src.evaluation.models import FoldInput
-from src.jev.cache import ResponseCache
-from src.jev.open_runtimes import probability_answer
-from src.jev.provider import semantic_question
-from src.jev.requests import build_requests
-from src.jev.self_hosted import cached_evaluate, locked_datasets
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.self_hosted import cached_evaluate, locked_datasets
+from src.benchmark.extraction.semantic_contracts import exercise_semantics
+from src.benchmark.questions.provider import semantic_question
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.utility import protocol
+from src.benchmark.utility.predictors import FoldInput
+from src.models.decision.runtimes.open import probability_answer
+from src.platform.gpu_contracts import synthetic_datasets
 from src.utils import paths
 from src.utils.config import load_config
 from src.utils.serialization import digest
 
 
 def test_cleanup_preserves_durable_outputs(isolated_output):
-    from src.utils.clean_run import main, roots
+    from src.platform.clean_run import main, roots
 
     protected = []
     for root in roots():
@@ -49,7 +49,7 @@ def test_cleanup_preserves_durable_outputs(isolated_output):
 
 
 def test_predictors_cannot_start_on_a_vsc_login_node(isolated_output):
-    from src.evaluation.models import estimator_factory
+    from src.benchmark.utility.predictors import estimator_factory
 
     with pytest.raises(RuntimeError, match="compute allocation"):
         estimator_factory("linear", next(synthetic_datasets()).metadata, {}, allow_model_runs=True)
@@ -204,13 +204,13 @@ def test_cv_resumes_only_completed_folds_and_detects_corruption(isolated_output,
     assert len(calls) == (20 if binary else 5)
     body = json.loads(records[0].read_text())
     assert body["resources"]["peak_rss_bytes"] > 0
-    from src.evaluation.results import collect
+    from src.benchmark.utility.results import collect
 
     summary, rows, means, _ = collect(("0",))
     assert summary["complete_arms"] == 1 and not means.empty
     assert set(rows.outer_fold) == set(range(5))
     assert any(name.startswith("text.unseen_joint.") for name in rows.metric)
-    from src.evaluation.store import connect
+    from src.benchmark.utility.predictions import connect
 
     with connect(records[0].database) as db:
         db.execute("UPDATE records SET predictions=? WHERE id=?", (b"corrupt", records[0].key))
@@ -221,7 +221,7 @@ def test_cv_resumes_only_completed_folds_and_detects_corruption(isolated_output,
 
 
 def test_provenance_urls_are_not_sent_but_urls_in_actual_text_are_preserved():
-    from src.jev.question_bank import build_question_bank, payload_from_text
+    from src.benchmark.questions.question_bank import build_question_bank, payload_from_text
     from src.utils.config import load_yaml
 
     dataset = next(synthetic_datasets())
@@ -242,7 +242,11 @@ def test_provenance_urls_are_not_sent_but_urls_in_actual_text_are_preserved():
 
 
 def test_request_rejection_has_bounded_exponential_backoff(isolated_output):
-    from src.jev.extraction import DatasetExtractor, ExtractionLimits, RejectedRetryable
+    from src.benchmark.extraction.extraction import (
+        DatasetExtractor,
+        ExtractionLimits,
+        RejectedRetryable,
+    )
 
     dataset = next(synthetic_datasets())
     request = build_requests(dataset.features, dataset.metadata, 0, load_config())[0]
@@ -275,7 +279,7 @@ def test_installed_typesafe_sdk_mock_transport_keeps_pins_and_no_hidden_retries(
 ):
     sdk = pytest.importorskip("typesafe_sdk")
     httpx = pytest.importorskip("httpx2")
-    from src.jev.extraction import RejectedRetryable, TypeSafeTransport
+    from src.benchmark.extraction.extraction import RejectedRetryable, TypeSafeTransport
 
     calls = []
     raw = {
@@ -361,7 +365,7 @@ def test_runtime_changes_create_distinct_feature_artifacts_and_reads_do_not_grow
 ):
     from dataclasses import replace
 
-    from src.jev.features import materialize_cached_block
+    from src.benchmark.stores.features import materialize_cached_block
     from src.utils.serialization import canonical_json
 
     dataset = next(synthetic_datasets())
@@ -398,9 +402,9 @@ def test_runtime_changes_create_distinct_feature_artifacts_and_reads_do_not_grow
 
 
 def test_hosted_driver_resumes_prepared_unique_inputs_without_network(isolated_output, monkeypatch):
-    from src.jev import hosted
-    from src.jev.inputs import prepare_dataset_inputs
-    from src.jev.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.extraction import hosted
+    from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.stores.inputs import prepare_dataset_inputs
     from src.utils.config import load_yaml
     from src.utils.serialization import file_sha256
 

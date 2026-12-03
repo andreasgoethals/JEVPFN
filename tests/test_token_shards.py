@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import pytest
 from test_token_audit import inputs as _inputs
 
-from src.cluster import token_audit as audit
-from src.cluster import token_shards as shards
+from src.benchmark.extraction import token_audit as audit
+from src.benchmark.extraction import token_shards as shards
 from src.utils import paths
 from src.utils.serialization import file_sha256, write_json
 
@@ -132,7 +132,7 @@ def test_all_datasets_partitioned_once_without_gaps():
 
 
 def test_parallel_plan_keeps_merge_as_gpu_prerequisite():
-    from src.cluster.setup_extractors import plan
+    from src.platform.setup_extractors import plan
 
     steps = {s["name"]: s for s in plan(["liquid"], reuse=["liquid"])}
     assert len(steps["liquid_tokens"]["dependencies"]) == 10

@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.cluster.preflight import validate_decision_group
-from src.evaluation.qualification import verify_arm_recipe
-from src.jev import feature_retirement
+from src.benchmark.stores import feature_retirement
+from src.benchmark.utility.qualification import verify_arm_recipe
+from src.platform.preflight import validate_decision_group
 
 
 def test_regression_probability_block_preserves_missing_groups():
@@ -75,11 +75,11 @@ def test_same_published_features_survive_retry_and_both_merge_orders(monkeypatch
 def test_saved_fold_modes_reach_paired_tables_without_colliding(isolated_output, monkeypatch, tmp_path):
     from sklearn.dummy import DummyRegressor
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation import results
-    from src.evaluation.notebook_study import headline_summary
-    from src.evaluation.protocol import evaluate_cv, shared_splits
-    from src.evaluation.representation_views import MODES, decision_vs_embedding
+    from src.B.representation_views import MODES, decision_vs_embedding
+    from src.benchmark.utility import results
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
+    from src.stages.notebook_study import headline_summary
 
     dataset = next(d for d in fixtures() if d.metadata.task_type == "regression")
     spec = shared_splits(dataset, seed=42)

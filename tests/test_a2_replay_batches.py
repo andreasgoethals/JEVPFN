@@ -10,17 +10,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.evaluation import (
-    field_presentation,
-    qualification,
-    replay_batches,
-    robustness,
-    robustness_export,
+from src.A import robustness_export
+from src.benchmark.behaviour import field_presentation, replay_batches, robustness
+from src.benchmark.extraction.self_hosted import SelfHostedClient
+from src.benchmark.questions.provider import QUESTION_ID
+from src.benchmark.questions.requests import IntendedRequest
+from src.benchmark.stores.inputs import (
+    iter_prepared_inputs,
+    prepare_dataset_inputs,
+    prepared_request,
 )
-from src.jev.inputs import iter_prepared_inputs, prepare_dataset_inputs, prepared_request
-from src.jev.provider import QUESTION_ID
-from src.jev.requests import IntendedRequest
-from src.jev.self_hosted import SelfHostedClient
+from src.benchmark.utility import qualification
 from src.utils.serialization import canonical_json, digest
 from tests.test_prepared_inputs import preparation as preparation
 
@@ -344,7 +344,7 @@ def test_real_replay_entry_point_binds_batch_to_archive_and_resume(preparation, 
 
 
 def test_recovered_context_requires_verified_companion_and_frozen_producer(preparation, tmp_path, monkeypatch):
-    from src.evaluation.replay_evidence import Archive
+    from src.benchmark.behaviour.replay_evidence import Archive
     from src.utils.serialization import write_json
 
     dataset, questions = preparation

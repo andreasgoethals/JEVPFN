@@ -19,7 +19,7 @@ dependencies = [
     "numpy>=1.26,<3.0",
     "pandas>=2.1,<3.0",
     "pyyaml>=6.0",            # YAML experiment configurations.
-    "matplotlib>=3.8",        # src/visualize/
+    "matplotlib>=3.8",        # src/reporting/
     "tqdm>=4.66",
     "pyarrow==25.0.1",        # Versioned, reusable feature tables (Parquet).
     "psutil>=6,<8",           # Per-fold process memory sampling.
@@ -91,11 +91,11 @@ Template = "https://github.com/andreasgoethals/0.-Template"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["src*"]
-exclude = ["tfm-library*", "vsc-library*", "dm-library*", "notebooks*", "data*", "output*", "checkpoints*", "docs*", "src.data.upstream*"]
+exclude = ["tfm-library*", "vsc-library*", "dm-library*", "notebooks*", "data*", "output*", "checkpoints*", "docs*", "src.benchmark.data.upstream*"]
 
 [tool.setuptools.package-data]
-"src.evaluation.vendor" = ["LICENSE", "SOURCE.json"]
-"src.jev.upstream.mammoth" = ["LICENSE", "PROVENANCE.json", "serve.patch"]
+"src.models.encoders.vendor" = ["LICENSE", "SOURCE.json"]
+"src.models.decision.runtimes.upstream.mammoth" = ["LICENSE", "PROVENANCE.json", "serve.patch"]
 
 [tool.ruff]
 line-length = 100
@@ -103,7 +103,7 @@ target-version = "py312"
 extend-exclude = [
     # Read-only submodule. Never lint, never format, never touch.
     "tfm-library", "vsc-library", "dm-library",
-    "src/data/upstream", "src/evaluation/vendor", "src/jev/upstream",
+    "src/benchmark/data/upstream", "src/models/encoders/vendor", "src/models/decision/runtimes/upstream",
     # Generated output and notebook JSON are not source.
     "output", "output_JEVPFN",
     "notebooks",

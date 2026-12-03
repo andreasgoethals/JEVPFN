@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import robustness as robust
-from src.evaluation.geometry import encoder_distances
-from src.evaluation.geometry_study import neighbours, relation
-from src.evaluation.row_benefit import paired_cohorts, row_losses
-from src.jev.inputs import prepare_dataset_inputs
+from src.benchmark.behaviour import robustness as robust
+from src.benchmark.behaviour.geometry import encoder_distances
+from src.benchmark.behaviour.geometry_study import neighbours, relation
+from src.benchmark.stores.inputs import prepare_dataset_inputs
+from src.benchmark.utility.row_benefit import paired_cohorts, row_losses
 from tests.test_prepared_inputs import preparation as preparation
 
 
@@ -65,7 +65,7 @@ def test_replay_is_fresh_and_resume_keeps_only_completed_trials(request, monkeyp
     assert n == 1 + sum(count for (v, s), count in counts.items() if s == "measured")
     assert robust.run(ds, "strands", pilot=True, acceptance=None, client=client) == report
     assert len(calls) == n
-    from src.evaluation.robustness_export import request_links
+    from src.A.robustness_export import request_links
 
     links = request_links(saved["path"], result["design"]["source"], result["sample"])
     assert set(links.input_no) == set(map(int, result["sample"]))
@@ -138,9 +138,9 @@ def test_paired_losses_use_source_rows_and_training_only_scales():
 def test_five_fold_prediction_store_to_rq2e_summary(isolated_output, monkeypatch):
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation import row_benefit as b
-    from src.evaluation.protocol import evaluate_cv, shared_splits
+    from src.benchmark.utility import row_benefit as b
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
 
     ds = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")
     _, features, _ = next(feature_cases(ds, "linear"))
@@ -179,9 +179,10 @@ def test_geometry_joins_raw_encoder_vectors_to_decision_rows(tmp_path, monkeypat
     import sqlite3
     from contextlib import closing
 
-    from src.evaluation import design, geometry_export
-    from src.evaluation import geometry_study as gs
-    from src.evaluation.benchmark_export import cohort_key
+    from src.A import geometry_export
+    from src.benchmark.behaviour import geometry_study as gs
+    from src.benchmark.utility import design
+    from src.benchmark.utility.cohorts import cohort_key
     from src.utils.serialization import digest
 
     dataset = SimpleNamespace(
@@ -257,7 +258,7 @@ def test_geometry_joins_raw_encoder_vectors_to_decision_rows(tmp_path, monkeypat
         probabilities=np.stack([prob, 1 - prob], axis=1),
     )
     monkeypatch.setattr(gs, "normalize_group", lambda *a: group)
-    from src.jev import inputs
+    from src.benchmark.stores import inputs
     monkeypatch.setattr(inputs, "prepared_row", lambda _, pos: [
         {"representation": "per_column", "text_columns": ["note"], "payload_sha256": dataset.frame.note.iloc[pos]}
     ])
@@ -296,9 +297,9 @@ def test_geometry_joins_raw_encoder_vectors_to_decision_rows(tmp_path, monkeypat
 def test_owner_jev_replay_bypasses_other_variants_but_reuses_paid_attempts(
     tmp_path, isolated_output, monkeypatch
 ):
-    from src.evaluation.hosted_robustness import VARIANTS, HostedReplay
-    from src.jev.requests import IntendedRequest
-    from src.jev.spending import JEV_CEILING_USD, campaign_committed
+    from src.benchmark.behaviour.hosted_robustness import VARIANTS, HostedReplay
+    from src.benchmark.extraction.spending import JEV_CEILING_USD, campaign_committed
+    from src.benchmark.questions.requests import IntendedRequest
     from src.utils import paths
     from src.utils.config import load_yaml
     from src.utils.serialization import canonical_json, digest, file_sha256, write_json
@@ -402,7 +403,7 @@ def test_owner_jev_replay_bypasses_other_variants_but_reuses_paid_attempts(
     replays = a.directory.parent.parent
     charged = 4 * 100 * cfg["cost"]["input_price_per_million"] / 1e6
     assert campaign_committed(cache_folder, replay_folder=replays) == pytest.approx(charged)
-    from src.evaluation.study_audit import jev_budget, jev_spend
+    from src.stages.study_audit import jev_budget, jev_spend
 
     assert jev_budget(jev_spend(cache_folder, replay_folder=replays))["recorded_charges_usd"] == pytest.approx(charged)
     write_json(cache_folder / "_control/jev_smoke/state.json",

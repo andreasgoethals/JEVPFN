@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster import experiment_zero, freeze, job_graph, setup_extractors
+from src.platform import experiment_zero, freeze, job_graph, setup_extractors
 from src.utils import paths
 from src.utils.config import load_yaml
 

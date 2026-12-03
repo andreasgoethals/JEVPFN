@@ -15,7 +15,7 @@ import pytest
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
-from src.cluster.preflight import runtime_parity
+from src.platform.preflight import runtime_parity
 from src.utils import paths
 from src.utils.config import load_yaml
 

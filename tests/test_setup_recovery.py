@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster import setup_recovery as recovery
+from src.platform import setup_recovery as recovery
 from src.utils.serialization import digest, write_json
 
 

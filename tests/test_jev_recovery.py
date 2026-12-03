@@ -6,20 +6,24 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from src.data.metadata import extract_metadata
-from src.jev.cache import ResponseCache
-from src.jev.extraction import DatasetExtractor, ExtractionLimits, RejectedRetryable
-from src.jev.merge import merge_cache, validate_cache
-from src.jev.recovery import inspect, resolve
-from src.jev.requests import build_requests
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.extraction import (
+    DatasetExtractor,
+    ExtractionLimits,
+    RejectedRetryable,
+)
+from src.benchmark.extraction.recovery import inspect, resolve
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.merge import merge_cache, validate_cache
 from src.utils import paths
 from src.utils.config import load_config
 from src.utils.serialization import file_sha256, write_json
 
 
 def test_paid_rounded_multiclass_response_recovers_without_redispatch(extraction, monkeypatch):
-    from src.jev import extraction as module
-    from src.jev.provider import response_features
+    from src.benchmark.extraction import extraction as module
+    from src.benchmark.questions.provider import response_features
     from src.utils.serialization import canonical_json
 
     extractor, client, request = extraction
@@ -84,7 +88,7 @@ class Client:
 
 
 def test_mismatched_server_release_is_charged_recorded_and_never_reused(extraction, monkeypatch):
-    from src.evaluation import jev_provenance
+    from src.benchmark.behaviour import jev_provenance
 
     extractor, client, request = extraction
     original = client.evaluate
@@ -171,7 +175,7 @@ def approval(extractor, tmp_path, action, **values):
 
 
 def test_credit_stop_requires_review_then_new_session_can_resume(extraction, tmp_path):
-    from src.jev.extraction import AccountCreditError
+    from src.benchmark.extraction.extraction import AccountCreditError
 
     extractor, client, request = extraction
     normal = client.evaluate
@@ -216,7 +220,7 @@ def test_three_unbilled_rejections_require_review_then_can_resume(extraction, tm
 
 
 def test_decoder_repair_recovers_paid_response_without_another_call(extraction, monkeypatch):
-    import src.jev.extraction as module
+    import src.benchmark.extraction.extraction as module
 
     extractor, client, request = extraction
     correct = module.response_features
@@ -237,9 +241,9 @@ def test_decoder_repair_recovers_paid_response_without_another_call(extraction, 
 
 @pytest.mark.parametrize("charge", [0, 0.00003])
 def test_ambiguous_billing_settlement_and_explicit_later_retry(extraction, tmp_path, charge):
-    from src.jev.merge import snapshot
-    from src.jev.prefix_pilot import ledger_total
-    from src.jev.spending import register_policy
+    from src.benchmark.extraction.prefix_pilot import ledger_total
+    from src.benchmark.extraction.spending import register_policy
+    from src.benchmark.stores.merge import snapshot
 
     extractor, client, request = extraction
     client.mode = "timeout"
@@ -274,9 +278,9 @@ def test_ambiguous_billing_settlement_and_explicit_later_retry(extraction, tmp_p
 
 
 def test_backup_after_review_cannot_erase_a_later_ambiguous_dispatch(extraction, tmp_path):
-    from src.evaluation.study_audit import jev_spend
-    from src.jev.merge import snapshot
-    from src.jev.prefix_pilot import ledger_total
+    from src.benchmark.extraction.prefix_pilot import ledger_total
+    from src.benchmark.stores.merge import snapshot
+    from src.stages.study_audit import jev_spend
 
     first, client, request = extraction
     client.mode = "timeout"
@@ -300,9 +304,9 @@ def test_backup_after_review_cannot_erase_a_later_ambiguous_dispatch(extraction,
 
 @pytest.mark.parametrize("charge", [0, 0.00003])
 def test_billing_review_in_archive_frees_only_its_hold_for_other_datasets(extraction, tmp_path, charge):
-    from src.evaluation.study_audit import jev_spend
-    from src.jev.prefix_pilot import ledger_total
-    from src.jev.spending import campaign_committed, register_policy
+    from src.benchmark.extraction.prefix_pilot import ledger_total
+    from src.benchmark.extraction.spending import campaign_committed, register_policy
+    from src.stages.study_audit import jev_spend
 
     original, client, request = extraction
     archive = paths.dataset_cache_path("fixture")
@@ -324,10 +328,10 @@ def test_billing_review_in_archive_frees_only_its_hold_for_other_datasets(extrac
 
 @pytest.mark.parametrize("over_token_bound", [False, True])
 def test_distinct_billed_sessions_survive_merge_of_independent_restores(extraction, over_token_bound):
-    from src.evaluation.study_audit import jev_spend
-    from src.jev.merge import snapshot
-    from src.jev.prefix_pilot import ledger_total
-    from src.jev.spending import register_policy
+    from src.benchmark.extraction.prefix_pilot import ledger_total
+    from src.benchmark.extraction.spending import register_policy
+    from src.benchmark.stores.merge import snapshot
+    from src.stages.study_audit import jev_spend
 
     original, client, request = extraction
     restored = snapshot(original.cache.path, paths.dataset_cache_path("fixture"))
@@ -358,9 +362,13 @@ def test_distinct_billed_sessions_survive_merge_of_independent_restores(extracti
 
 
 def test_reservation_counts_separate_reviewed_charges_and_diagnostic_holds(extraction, tmp_path):
-    from src.jev.merge import snapshot
-    from src.jev.prefix_pilot import ledger_total
-    from src.jev.spending import campaign_committed, policy_settings, register_policy
+    from src.benchmark.extraction.prefix_pilot import ledger_total
+    from src.benchmark.extraction.spending import (
+        campaign_committed,
+        policy_settings,
+        register_policy,
+    )
+    from src.benchmark.stores.merge import snapshot
 
     first, client, request = extraction
     destination = paths.dataset_cache_path("fixture")

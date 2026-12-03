@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from scipy.stats import friedmanchisquare
 
-from src.evaluation import inference
+from src.benchmark.utility import inference
 
 
 def scores(matrix):

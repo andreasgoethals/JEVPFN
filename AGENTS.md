@@ -63,7 +63,7 @@ Start with the [README](README.md) and [study configuration](config/). When work
   and examples; keep project-specific choices in `docs/VSC.md`.
 - Record library pins when evidence depends on them. Cite implementation snapshots by
   symbol. Shared corrections belong in the canonical libraries under `0. Literature`.
-- Frozen data-source snapshots in `src/data/upstream/` are inspected, not executed.
+- Frozen data-source snapshots in `src/benchmark/data/upstream/` are inspected, not executed.
 
 ## VSC access and campaign continuity
 
@@ -130,7 +130,7 @@ named configurations (`B1/models`). Earlier names live only in the checksummed
 `config/layout_aliases.yaml`, consulted for recorded paths, migration and re-keying; never
 reintroduce them elsewhere or edit an alias version. Add folders and notebooks only through the
 registry, and record paper placement under its `paper:` mapping, never in folder names. Move
-existing output trees only with `src.utils.layout_migration` at a verified idle handover.
+existing output trees only with `src.platform.layout_migration` at a verified idle handover.
 Do not create empty phase folders or duplicate question files. Permanent questions and
 response/features use per-dataset SQLite stores. PowerShell must work on Windows
 PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
@@ -139,7 +139,7 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
 
 - All notebooks run locally. Put functions/classes in source modules, not notebook cells.
   End each notebook with the complete printed report in section order.
-- `src/visualize/style.py` owns colors/sizes. Use `FigureSaver`, PDF and inline display;
+- `src/reporting/style.py` owns colors/sizes. Use `FigureSaver`, PDF and inline display;
   inspect figures at final A4 widths and split dense views into readable panels.
   Captions describe the figure without repeating the title.
 - Save figures to the one `output_JEVPFN/figures/<notebook group>/<name>/` (grouping:
@@ -147,8 +147,8 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
   `output_JEVPFN/All_Results.md` and other notebook records to `[<group>/]<folder>/<kind>/notebook/`;
   no per-folder copies. Previous-layout
   records go to the git-ignored `archive/` beside the output root (`paths.archive_dir`).
-- Run `python -m pytest -q` before finishing. If notebooks or `src/visualize/` change,
-  also run `python -m src.utils.run_notebooks` and inspect every affected figure.
+- Run `python -m pytest -q` before finishing. If notebooks or `src/reporting/` change,
+  also run `python -m src.reporting.run_notebooks` and inspect every affected figure.
   Check lint and relevant shell syntax. Separate local checks from real VSC acceptance.
 - Keep the README an orientation page; `docs/EXPERIMENTS.md` owns the scientific design,
   VSC the operational procedure, and AGENTS_MEMORY dated evidence. Link rather than repeat.

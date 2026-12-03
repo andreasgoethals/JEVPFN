@@ -21,11 +21,13 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from src.evaluation import benchmark_export, complementarity, group_b
-from src.evaluation.benchmark_export import RECIPE_COLUMNS
-from src.evaluation.campaign import PROBE_VIEWS
-from src.evaluation.endpoints import HEADLINES
-from src.evaluation.models import MAIN_MODELS, TEXT_MODELS
+from src.benchmark.utility import complementarity
+from src.benchmark.utility import gains as group_b
+from src.benchmark.utility.campaign import PROBE_VIEWS
+from src.benchmark.utility.cohorts import RECIPE_COLUMNS
+from src.benchmark.utility.endpoints import HEADLINES
+from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
+from src.stages import group_b_export as benchmark_export
 
 SEED = 20261123
 ENCODERS = ("e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b")
@@ -37,8 +39,8 @@ CATEGORY_COLUMNS = ("phase", "dataset_id", "task_type", "model_id", "feature_set
 @lru_cache(maxsize=1)
 def datasets() -> pd.DataFrame:
     """The 18 selected datasets with task, text columns, non-text columns and classes."""
-    from src.data.loaders import load_catalog
-    from src.data.selection import selected_entries
+    from src.benchmark.data.loaders import load_catalog
+    from src.benchmark.data.selection import selected_entries
     from src.utils.config import load_yaml
 
     semantics = load_yaml("dataset_semantics")["datasets"]
@@ -210,7 +212,7 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
 def size_folds(*, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
     """B4 records: baseline, 17 decision 'both' arms, 3 frozen encoders and the classifier per
     training size and draw (main: 18 datasets at 128-2,048; extended: 7 datasets to 16,384)."""
-    from src.evaluation import data_efficiency
+    from src.benchmark.utility import data_efficiency
 
     cfg = data_efficiency.config()
     gen = _Generator(seed)
@@ -396,7 +398,7 @@ def export(study: str, folder) -> tuple[dict, dict]:
     """Write one study's tables as a real export ZIP in `folder` and read it back verified."""
     from pathlib import Path
 
-    from src.evaluation import study_export
+    from src.benchmark.utility import study_export
 
     built = {name: benchmark_export._parquet_safe(frame) for name, frame in tables(study).items()}
     target = Path(folder) / benchmark_export.STUDIES[study]["file"]

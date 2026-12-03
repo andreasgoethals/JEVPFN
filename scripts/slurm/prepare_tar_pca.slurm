@@ -17,4 +17,4 @@ export JEVPFN_PHASE=B3
 export JEVPFN_CONDA_ENV=JEVPFN
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select allocated GPFS PROJECT}"
 source scripts/slurm/_activate_env.sh
-"${JEVPFN_PYTHON:?}" -m src.evaluation.tar --dataset "${1:?Pass dataset ID}" --fold "${SLURM_ARRAY_TASK_ID:?}" --pca --execute
+"${JEVPFN_PYTHON:?}" -m src.models.encoders.tar --dataset "${1:?Pass dataset ID}" --fold "${SLURM_ARRAY_TASK_ID:?}" --pca --execute

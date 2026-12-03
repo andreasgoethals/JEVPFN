@@ -503,8 +503,8 @@ sections:
     - matching_row_splits_and_declared_compute_budgets
     - offline_vsc_import_and_tiny_model_smoke_after_approval
     live_runtime_verified: false
-    adapter_module: src.evaluation.models
-    campaign_module: src.evaluation.campaign
+    adapter_module: src.benchmark.utility.predictors
+    campaign_module: src.benchmark.utility.campaign
   protocol:
     version: 1  # This section's own run-identity version.
     # Injectable evaluation runner exists; model/checkpoint selection and execution remain disabled.
@@ -566,7 +566,7 @@ sections:
         unsupported_distribution_metrics: [crps, negative_log_likelihood]  # No common distribution contract yet; never fabricate from point predictions.
         target_scale: declared_per_dataset_no_automatic_inverse_transform
       metric_conventions:
-        implementation: src.evaluation.metrics
+        implementation: src.benchmark.utility.metrics
         version: prediction-metrics-v2
         headline_metric_selection: approved_2026_10_27_multabench_auc_and_r2
         headline_metric_does_not_block_metric_recording: true
@@ -585,8 +585,8 @@ sections:
         class_order: explicit_fixed_vocabulary
         save_reliability_bins_and_per_class_support: true
       recording:
-        implementation: src.evaluation.records
-        runner: src.evaluation.protocol.evaluate_cv
+        implementation: src.benchmark.utility.records
+        runner: src.benchmark.utility.protocol.evaluate_cv
         save_predictions: true  # Row ID, target, full probabilities or point/quantile predictions.
         prediction_roles: [outer_test, inner_oof_binary_threshold]
         prediction_storage: project
@@ -606,7 +606,7 @@ sections:
         unavailable_resource_measurement: null_not_zero
         adapter_metadata: [package_versions, checkpoint_hash, device, hardware, thread_count, prediction_batch_size, cold_or_warm, cache_hit, effective_context_rows, n_features, feature_artifact_id, code_hash, config_hash]
         feature_creation_cost: recorded_once_separately_not_charged_to_every_cv_fold
-      field_attribution:  # B4 supplement; src.evaluation.attribution. Approved 18 Nov 2026.
+      field_attribution:  # B4 supplement; src.benchmark.utility.attribution. Approved 18 Nov 2026.
         # Disabled 20 Nov 2026 (Group B): permutation importance is replaced by B3 text-column
         # refits (config/B/text_column_refits.yaml); no shuffling, no SHAP.
         enabled: false

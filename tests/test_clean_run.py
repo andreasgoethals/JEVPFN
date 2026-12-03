@@ -1,8 +1,8 @@
-"""`src/utils/clean_run.py` â€” the wipe."""
+"""`src/platform/clean_run.py` â€” the wipe."""
 
 from __future__ import annotations
 
-from src.utils import clean_run
+from src.platform import clean_run
 
 
 def test_lists_by_default_and_deletes_only_when_asked(isolated_output, capsys) -> None:
@@ -114,8 +114,8 @@ def test_cleanup_removes_notebook_transcripts_but_preserves_personal_notes(isola
 def test_report_only_cleanup_updates_new_figure_manifest(isolated_output):
     import json
 
+    from src.reporting.figures import manifest_path
     from src.utils import paths
-    from src.visualize.figures import manifest_path
     folder = paths.figures_dir("exploration/check")
     folder.mkdir(parents=True)
     (folder / "01_plot.pdf").write_text("pdf")

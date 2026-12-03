@@ -10,7 +10,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 import yaml
 
-from src.utils import layout_migration, paths, structure
+from src.platform import layout_migration
+from src.utils import paths, structure
 from src.utils.config import load_yaml
 from src.utils.serialization import digest, file_sha256
 
@@ -347,7 +348,7 @@ def test_recorded_paths_of_earlier_layouts_resolve_after_migration(tmp_path):
 
 
 def test_rekey_rewrites_only_the_tar_source_hash(tmp_path):
-    from src.evaluation import tar
+    from src.models.encoders import tar
 
     folder = tmp_path / "fold_0"
     folder.mkdir()
@@ -358,7 +359,7 @@ def test_rekey_rewrites_only_the_tar_source_hash(tmp_path):
     assert not preview["applied"] and json.loads((folder / "manifest.json").read_text()) == body
     result = tar.rekey_manifest(folder, "old", apply=True)
     saved = json.loads((folder / "manifest.json").read_text())
-    assert result["applied"] and saved["recipe"]["adapter_source"] == file_sha256(Path(tar.__file__))
+    assert result["applied"] and saved["recipe"]["adapter_source"] == tar.ADAPTER_SOURCE
     assert saved["files"] == body["files"] and saved["artifact_id"] == result["new_artifact_id"]
     assert saved["artifact_id"] == digest({k: v for k, v in saved.items() if k != "artifact_id"})
     with pytest.raises(ValueError, match="unknown adapter source"):

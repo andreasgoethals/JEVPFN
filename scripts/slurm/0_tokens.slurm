@@ -1,5 +1,5 @@
 #!/bin/bash -l
-# Submit from $VSC_DATA/JEVPFN after src.cluster.setup and tokenizer staging.
+# Submit from $VSC_DATA/JEVPFN after src.platform.setup and tokenizer staging.
 #SBATCH --job-name=jevpfn-exp0-tokens
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
@@ -30,13 +30,13 @@ elif [[ "${2:-}" == glide || "${2:-}" == mammoth || "${2:-}" == drex_max || "${2
     source scripts/activate_runtime.sh
 fi
 if [[ "${3:-}" == prepare ]]; then
-    python -m src.cluster.token_shards --provider "${2:?}" --prepare
+    python -m src.benchmark.extraction.token_shards --provider "${2:?}" --prepare
 elif [[ "${3:-}" == merge ]]; then
-    python -m src.cluster.token_shards --provider "${2:?}" --shards "${4:?}" --merge
+    python -m src.benchmark.extraction.token_shards --provider "${2:?}" --shards "${4:?}" --merge
 elif [[ -n "${3:-}" ]]; then
-    python -m src.cluster.token_shards --provider "${2:?}" --index "$3" --shards "${4:?}"
+    python -m src.benchmark.extraction.token_shards --provider "${2:?}" --index "$3" --shards "${4:?}"
 elif [[ -n "${2:-}" ]]; then
-    python -m src.cluster.token_audit --provider "$2" --independent
+    python -m src.benchmark.extraction.token_audit --provider "$2" --independent
 else
-    python -m src.cluster.token_audit
+    python -m src.benchmark.extraction.token_audit
 fi

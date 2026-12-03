@@ -14,8 +14,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster import setup_extractors
-from src.jev import checkpoint_hashes, registry
+from src.benchmark.extraction import checkpoint_hashes
+from src.models.decision.runtimes import registry
+from src.platform import setup_extractors
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import digest
@@ -85,7 +86,7 @@ def test_cpu_graph_before_gpu_with_bounded_builds():
 
 
 def _submission_fixture(monkeypatch, tmp_path):
-    from src.cluster import containers
+    from src.platform import containers
 
     monkeypatch.setattr(paths, "manifests_dir", lambda *a: tmp_path / "manifests")
     monkeypatch.setattr(paths, "logs_dir", lambda *a: tmp_path / "logs")
@@ -227,7 +228,7 @@ def test_submission_error_is_visible_and_keeps_ambiguous_receipt(
 
 
 def test_restart_retains_history_reuses_sealed_assets_and_rechecks_source(monkeypatch, tmp_path):
-    from src.cluster import experiment_zero
+    from src.platform import experiment_zero
 
     receipt = _submission_fixture(monkeypatch, tmp_path)
     submits = []
@@ -395,8 +396,8 @@ def test_real_publisher_renderers_30_classes_unicode_and_empty_text(real_counter
     assert digest(real_counter.prepare(payload)) == digest(prepared)
     import math
 
-    from src.jev.extended_runtimes import ExtendedRuntime
-    from src.jev.registry import pure_functions
+    from src.models.decision.runtimes.extended import ExtendedRuntime
+    from src.models.decision.runtimes.registry import pure_functions
 
     runtime = object.__new__(ExtendedRuntime)
     runtime.provider, runtime.counter = real_counter.provider, real_counter

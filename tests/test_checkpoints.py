@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.jev import checkpoints
+from src.benchmark.extraction import checkpoints
 from src.jev.tokenization import PINS
 from src.utils import paths
 
@@ -52,8 +52,8 @@ def test_staging_redirects_download_caches_and_detects_changed_weights(
 
 
 def test_publisher_import_does_not_mutate_pinned_checkpoint(isolated_output, monkeypatch):
-    from src.jev.open_runtimes import _module
-    from src.jev.self_hosted import inference_environment
+    from src.benchmark.extraction.self_hosted import inference_environment
+    from src.models.decision.runtimes.open import _module
 
     monkeypatch.setattr(sys, "dont_write_bytecode", False)
     folder = paths.checkpoints_dir("decision_models", "intern")

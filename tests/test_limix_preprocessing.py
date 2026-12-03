@@ -7,7 +7,7 @@ import pytest
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
-from src.evaluation.limix_preprocessing import (
+from src.models.predictors.limix_preprocessing import (
     TrainOnlyLimiX,
     _categorical_fit_transform,
     _filter_fit_transform,

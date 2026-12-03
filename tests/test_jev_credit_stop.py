@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster.gpu_contracts import synthetic_datasets
-from src.jev.cache import ResponseCache
-from src.jev.extraction import (
+from src.benchmark.extraction.extraction import (
     AccountCreditError,
     DatasetExtractor,
     ExtractionLimits,
     RateGate,
     TypeSafeTransport,
 )
-from src.jev.requests import build_requests
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.platform.gpu_contracts import synthetic_datasets
 from src.utils.config import load_config
 
 
@@ -167,9 +167,9 @@ def test_unknown_api_failure_retains_status_without_response_message(workload):
 
 
 def test_hosted_receipt_explains_credit_stop_and_preserves_safe_restart(isolated_output, monkeypatch):
-    from src.jev import hosted
-    from src.jev.inputs import prepare_dataset_inputs
-    from src.jev.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.extraction import hosted
+    from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.stores.inputs import prepare_dataset_inputs
     from src.utils import paths
     from src.utils.config import load_yaml
 
@@ -239,7 +239,7 @@ def test_faster_gate_caps_rps_and_shares_backoff_without_changing_money_bound(wo
     {"token_rate_policy": "unbounded"},
 ])
 def test_faster_gate_requires_explicit_verified_limits(changes, workload):
-    from src.jev.hosted import rate_gate
+    from src.benchmark.extraction.hosted import rate_gate
 
     _, _, limits = workload
     review = dict(token_rate_policy="provider_enforced", account_limits_verified=True,
@@ -252,9 +252,9 @@ def test_faster_gate_requires_explicit_verified_limits(changes, workload):
 
 
 def test_allocated_budget_stops_can_continue_without_materializing_partial_datasets(isolated_output, monkeypatch):
-    from src.jev import hosted
-    from src.jev.inputs import prepare_dataset_inputs
-    from src.jev.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.extraction import hosted
+    from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+    from src.benchmark.stores.inputs import prepare_dataset_inputs
     from src.utils import paths
     from src.utils.config import load_yaml
 
@@ -285,7 +285,7 @@ def test_allocated_budget_stops_can_continue_without_materializing_partial_datas
     def forbidden(*_):
         raise AssertionError("No request fits these budgets; no paid call or materialization is allowed")
 
-    monkeypatch.setattr("src.jev.self_hosted._materialize", forbidden)
+    monkeypatch.setattr("src.benchmark.extraction.self_hosted._materialize", forbidden)
     report = hosted.run(cfg, execute=True, full=True,
                         transport_factory=lambda *a, **kw: SimpleNamespace(evaluate=forbidden))
     assert report["status"] == "stopped_requires_budget"

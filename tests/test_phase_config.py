@@ -84,8 +84,8 @@ def test_shared_experiment_proposals_preserve_validation_boundary_and_catalog():
 
 
 def test_experiment_selection_excludes_zomato_but_audit_keeps_it():
-    from src.data.loaders import load_catalog
-    from src.data.selection import selected_entries
+    from src.benchmark.data.loaders import load_catalog
+    from src.benchmark.data.selection import selected_entries
 
     catalog = load_catalog()
     assert len(catalog["datasets"]) == 20

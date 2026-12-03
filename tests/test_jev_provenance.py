@@ -3,7 +3,7 @@
 import json
 import sqlite3
 
-from src.evaluation import jev_provenance as prov
+from src.benchmark.behaviour import jev_provenance as prov
 
 
 def _store(path, rows):

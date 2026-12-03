@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.evaluation import field_presentation as field
-from src.evaluation import replay_evidence as evidence
-from src.evaluation import robustness as replay
-from src.jev.inputs import prepared_request
-from src.jev.registry import ExtendedCounter
+from src.benchmark.behaviour import field_presentation as field
+from src.benchmark.behaviour import replay_evidence as evidence
+from src.benchmark.behaviour import robustness as replay
+from src.benchmark.stores.inputs import prepared_request
+from src.models.decision.runtimes.registry import ExtendedCounter
 from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
 
@@ -46,7 +46,7 @@ def test_archive_comparison_requires_the_actual_selected_request_and_token_seque
         old = {"ids": [3, 5]}
         db.execute("INSERT INTO prepared_tokens VALUES (?,?,?)",
                    (record["payload_sha256"], digest(old), zlib.compress(canonical_json(old).encode())))
-    from src.evaluation import qualification
+    from src.benchmark.utility import qualification
 
     monkeypatch.setattr(qualification, "decision_selector", lambda *args: pin)
     monkeypatch.setattr(evidence.paths, "dataset_cache_path", lambda _: store)

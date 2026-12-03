@@ -9,18 +9,27 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.inputs import input_origins, iter_prepared_inputs, prepare_dataset_inputs, prepared_row
-from src.jev.question_bank import apply_frozen_question, build_question_bank, save_question_bank
-from src.jev.requests import build_requests
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.questions.question_bank import (
+    apply_frozen_question,
+    build_question_bank,
+    save_question_bank,
+)
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.inputs import (
+    input_origins,
+    iter_prepared_inputs,
+    prepare_dataset_inputs,
+    prepared_row,
+)
 from src.utils.config import load_config, load_yaml
 from src.utils.serialization import digest
 
 
 def test_explicit_active_version_preserves_old_inputs_and_repeat_hash(preparation):
-    from src.jev.inputs import activate_input_set
-    from src.jev.question_bank import load_question_bank
+    from src.benchmark.questions.question_bank import load_question_bank
+    from src.benchmark.stores.inputs import activate_input_set
     from src.utils.serialization import file_sha256
 
     dataset, bank = preparation
@@ -110,7 +119,7 @@ def test_rerun_reuses_completed_set_and_label_changes_cannot_change_inputs(prepa
 
 
 def test_interruption_rolls_back_and_tampering_is_rejected(preparation, monkeypatch):
-    import src.jev.inputs as module
+    import src.benchmark.stores.inputs as module
 
     dataset, bank = preparation
     original = module._flush

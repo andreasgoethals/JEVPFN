@@ -92,7 +92,7 @@ pretraining_overlap: unknown_unless_documented_evidence_establishes_otherwise
 # over all 18 datasets use `type: pooled_normalised_gain` or `pooled_proper_score_skill` with
 # application, group, learner, versus, datasets and direction; they run only through
 # `inference.pooled_confirmatory_tests` (Holm over every declared contrast), on scores from
-# `src/evaluation/learner_scores.py` (`run_confirmatory_family`).
+# `src/stages/learner_scores.py` (`run_confirmatory_family`).
 proposal:
   status: approved
   headline_estimand: headroom_normalised_gain_over_same_predictor_non_text
@@ -109,8 +109,8 @@ proposal:
   ranking_stability: kendall_tau_b_between_predictors
   task_types: descriptive_only_never_separate_inference
   when_text_helps_axes: [availability, length, novelty, baseline_entropy, prediction_shift, field_type]
-# Statistical framework (23-11-2026), implemented in src/evaluation/inference.py
-# (`compare_learners`, `confirmatory_tests`) and src/evaluation/fold_wins.py (`fold_win_rate`,
+# Statistical framework (23-11-2026), implemented in src/benchmark/utility/inference.py
+# (`compare_learners`, `confirmatory_tests`) and src/B/fold_wins.py (`fold_win_rate`,
 # `pama`). Sources: Demsar 2006; Iman & Davenport 1980; Holm 1979; Wilcoxon 1945; Friedman 1937;
 # Nemenyi 1963; Benavoli et al. 2014, 2017; Gneiting & Raftery 2007; Fernandez-Delgado et al. 2014.
 # Owner decision 23-11-2026: no Finner or Shaffer corrections and no mean-rank z post-hoc

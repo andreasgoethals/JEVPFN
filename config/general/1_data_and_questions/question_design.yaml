@@ -2,7 +2,7 @@
 enabled: false
 candidate_version: direct-evidence-review-v3
 accepted_version: directional-v2
-implementation: src.jev.design
+implementation: src.benchmark.questions.design
 semantics_catalog: dataset_semantics
 documented_version: documented-task-v3
 inspection_variant: documented

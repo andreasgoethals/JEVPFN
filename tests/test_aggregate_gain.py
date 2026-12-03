@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import aggregate
+from src.benchmark.utility import aggregate
 
 TEXT = {"BIN_A": 2, "BIN_B": 3, "BIN_ONE": 1, "REG_A": 2}
 

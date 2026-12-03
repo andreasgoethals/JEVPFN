@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.evaluation import comparison_report
-from src.evaluation import response_bias as rb
+from src.A import comparison_report
+from src.A import response_bias as rb
 from src.utils import paths
 from src.utils.serialization import digest
 
@@ -225,7 +225,8 @@ def test_a1_analysis_identity_does_not_hash_this_module():
 
 
 def _real_inputs():
-    from src.evaluation import robustness_export, study_export
+    from src.A import robustness_export
+    from src.benchmark.utility import study_export
 
     cfg = comparison_report.report_config()
     a1, a1_meta = comparison_report.read_tables(cfg)

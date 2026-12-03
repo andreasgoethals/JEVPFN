@@ -12,14 +12,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import aggregate
-from src.evaluation import complementarity as comp
-from src.evaluation import moderator_statistics as ms
-from src.evaluation import moderators as m
-from src.evaluation import row_benefit as rb
-from src.utils import paper_figures
-from src.visualize import style
-from src.visualize import when_text_helps as views
+from src.benchmark.utility import aggregate
+from src.benchmark.utility import complementarity as comp
+from src.benchmark.utility import moderator_statistics as ms
+from src.benchmark.utility import row_benefit as rb
+from src.reporting import paper_figures, style
+from src.reporting import when_text_helps as views
+from src.stages import moderators as m
 
 PROVIDERS = ["a", "b", "c", "d", "e", "f"]
 
@@ -120,8 +119,8 @@ def test_moderator_outcomes_keep_raw_auc_and_r2_separate():
 
 
 def test_unseen_and_free_text_shares_are_label_free():
-    from src.data.loaders import LoadedDataset
-    from src.data.metadata import extract_metadata
+    from src.benchmark.data.loaders import LoadedDataset
+    from src.benchmark.data.metadata import extract_metadata
 
     frame = pd.DataFrame({
         "number": [1.0, 2, 3, 4, 5],
@@ -280,10 +279,11 @@ def test_data_map_grid_counts_and_sums():
 def test_saved_predictions_to_complementarity_export(isolated_output, monkeypatch):
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation import benchmark_export, group_b
-    from src.evaluation.design import decision_versions
-    from src.evaluation.protocol import evaluate_cv, shared_splits
+    from src.benchmark.utility import gains as group_b
+    from src.benchmark.utility.design import decision_versions
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
+    from src.stages import group_b_export as benchmark_export
     from src.utils.config import load_yaml
 
     ds = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")

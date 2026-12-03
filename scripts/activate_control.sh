@@ -7,7 +7,7 @@ jevpfn_activate_control() {
     local active="${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}/JEVPFN/containers/control.active.json"
     local verification=()
     if [[ -f "$active" ]]; then verification=(--active "$active"); fi
-    /usr/bin/python3 -I src/cluster/control_runtime.py verify "$image" "${verification[@]}" >/dev/null || return
+    /usr/bin/python3 -I src/platform/control_runtime.py verify "$image" "${verification[@]}" >/dev/null || return
     if declare -F deactivate >/dev/null; then deactivate || return; fi
     unset VIRTUAL_ENV PYTHONHOME PYTHONPATH
     for control_variable in ${!CONDA_@} ${!_CONDA_@}; do unset "$control_variable"; done

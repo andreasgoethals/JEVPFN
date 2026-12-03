@@ -9,11 +9,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.provider import api_preview
-from src.jev.requests import build_requests
-from src.jev.review import review_dataset
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.review import review_dataset
+from src.benchmark.questions.provider import api_preview
+from src.benchmark.questions.requests import build_requests
 from src.utils.config import load_config
 from src.utils.serialization import canonical_json
 
@@ -48,7 +48,10 @@ def test_budget_matches_real_wire_and_cache_identity(texts, task, labels, frozen
     cfg = load_config("feature_creation")
     entry, apply = None, lambda request: request
     if frozen:
-        from src.jev.question_bank import build_question_bank, compile_frozen_question
+        from src.benchmark.questions.question_bank import (
+            build_question_bank,
+            compile_frozen_question,
+        )
         from src.utils.config import load_yaml
 
         design = load_yaml("question_design")
@@ -71,7 +74,7 @@ def test_budget_matches_real_wire_and_cache_identity(texts, task, labels, frozen
         question_entry=entry,
         question_variant="proposed_direct" if frozen else "accepted",
     )
-    from src.jev.feasibility import comparison_feasibility
+    from src.benchmark.questions.feasibility import comparison_feasibility
     from src.utils.config import load_yaml
     table = comparison_feasibility(pd.DataFrame(records), load_yaml("extractors"), cfg)
     assert len(table) == 17 and table.unique_requests_above_context_screen.notna().all()

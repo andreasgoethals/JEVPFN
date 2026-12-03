@@ -5,11 +5,11 @@ import types
 
 import pytest
 
-from src.cluster.setup_extractors import plan
-from src.jev import catalog
-from src.jev import frontier_decisions as native
-from src.jev.provider import probability_distribution, semantic_question
-from src.jev.registry import source_module
+from src.benchmark import catalog
+from src.benchmark.questions.provider import probability_distribution, semantic_question
+from src.models.decision.runtimes import frontier as native
+from src.models.decision.runtimes.registry import source_module
+from src.platform.setup_extractors import plan
 from src.utils import paths
 from src.utils.config import load_yaml
 from tests.test_glide import payload

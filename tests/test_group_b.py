@@ -10,11 +10,12 @@ import pytest
 
 matplotlib.use("Agg")
 
-from src.data.loaders import LoadedDataset  # noqa: E402
-from src.data.metadata import extract_metadata  # noqa: E402
-from src.evaluation import data_efficiency, group_b, label_probe  # noqa: E402
-from src.evaluation.features import without_text_column_block  # noqa: E402
-from src.evaluation.models import (  # noqa: E402
+from src.benchmark.data.loaders import LoadedDataset  # noqa: E402
+from src.benchmark.data.metadata import extract_metadata  # noqa: E402
+from src.benchmark.utility import data_efficiency, label_probe  # noqa: E402
+from src.benchmark.utility import gains as group_b
+from src.benchmark.utility.features import without_text_column_block  # noqa: E402
+from src.benchmark.utility.predictors import (  # noqa: E402
     CATEGORY_DTYPE_MODELS,
     MAIN_MODELS,
     STRING_CATEGORY_MODELS,
@@ -23,7 +24,7 @@ from src.evaluation.models import (  # noqa: E402
     PredictorAdapter,
     _backend,
 )
-from src.evaluation.protocol import validate_splits  # noqa: E402
+from src.benchmark.utility.protocol import validate_splits  # noqa: E402
 
 
 @pytest.fixture
@@ -94,7 +95,7 @@ def test_backend_receives_intended_types(mixed, model_id):
 
 
 def test_tabpfn_declares_categorical_indices_and_lightgbm_is_cpu(monkeypatch, tmp_path):
-    from src.evaluation import models
+    from src.benchmark.utility import predictors as models
     from src.utils.serialization import file_sha256
 
     checkpoint = tmp_path / "w.ckpt"
@@ -140,7 +141,7 @@ def test_tabpfn_declares_categorical_indices_and_lightgbm_is_cpu(monkeypatch, tm
     # Positional names avoid LightGBM's JSON-character restriction; dtypes are unchanged.
     assert calls["lightgbm_columns"] == ["f00000", "f00001"]
     assert calls["lightgbm_dtypes"][1] == "category"
-    from src.cluster.benchmark_jobs import CPU_ONLY_MODELS
+    from src.platform.benchmark_jobs import CPU_ONLY_MODELS
     from src.utils.config import load_yaml
 
     assert "lightgbm" in CPU_ONLY_MODELS
@@ -378,8 +379,8 @@ def test_b4_subsamples_are_nested_stratified_and_keep_test_rows():
 
 
 def test_b4_fixed_dataset_sets_draws_and_grid():
-    from src.data.loaders import load_catalog
-    from src.data.selection import selected_entries
+    from src.benchmark.data.loaders import load_catalog
+    from src.benchmark.data.selection import selected_entries
     from src.utils.config import load_yaml
 
     entries = selected_entries(load_catalog(), load_yaml("B1"))
@@ -398,7 +399,7 @@ def test_b4_fixed_dataset_sets_draws_and_grid():
 def test_group_b_plan_counts():
     from collections import Counter
 
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     plan = benchmark_plan(cohort="with_jev")
     counts = Counter(a["phase"] for a in plan)
@@ -437,8 +438,8 @@ def test_text_column_refit_drops_only_that_column_block():
 
 
 def test_structured_only_is_non_text_without_presence_flags(mixed):
-    from src.evaluation.features import assemble_feature_set
-    from src.evaluation.widths import feature_width
+    from src.benchmark.utility.features import assemble_feature_set
+    from src.benchmark.utility.widths import feature_width
 
     structured = assemble_feature_set(mixed, [], "structured_only")
     baseline = assemble_feature_set(mixed, [], "non_text")
@@ -455,9 +456,9 @@ def test_structured_only_is_non_text_without_presence_flags(mixed):
 
 
 def test_tar_plus_decision_joins_tar_onto_the_decision_both_matrix(mixed, monkeypatch):
-    from src.evaluation import tar
-    from src.evaluation.features import assemble_feature_set, combine_representations
-    from src.evaluation.widths import feature_width
+    from src.benchmark.utility.features import assemble_feature_set, combine_representations
+    from src.benchmark.utility.widths import feature_width
+    from src.models.encoders import tar
 
     base = assemble_feature_set(mixed, [], "non_text")
     decision = base.assign(per_column__text_only__text_000__p_positive=0.4, joint__p_positive=0.6)
@@ -486,8 +487,8 @@ def test_tar_plus_decision_joins_tar_onto_the_decision_both_matrix(mixed, monkey
 
 
 def test_planner_emits_structured_only_and_tar_plus_decision_arms():
-    from src.evaluation.campaign import B3_DECISION_TAR, benchmark_plan
-    from src.evaluation.design import decision_providers
+    from src.benchmark.utility.campaign import B3_DECISION_TAR, benchmark_plan
+    from src.benchmark.utility.design import decision_providers
 
     plan = benchmark_plan(cohort="open_weight")
     providers = decision_providers("open_weight")
@@ -631,8 +632,9 @@ def test_pilot_rows_are_fixed_label_free_and_independent_of_content():
 
 
 def test_exported_redundancy_is_identical_when_downstream_targets_change(monkeypatch):
-    from src.data import loaders, selection
-    from src.evaluation import benchmark_export, row_benefit
+    from src.benchmark.data import loaders, selection
+    from src.benchmark.utility import row_benefit
+    from src.stages import group_b_export as benchmark_export
 
     rng = np.random.default_rng(9)
     frame = pd.DataFrame(rng.normal(size=(60, 3)), columns=["one", "two", "three"])
@@ -677,7 +679,8 @@ def test_redundancy_is_label_free_and_detects_predictable_outputs():
 def test_b3_row_cohorts_accept_only_matching_fold_recipes(tmp_path, monkeypatch):
     import json
 
-    from src.evaluation import benchmark_export, row_benefit
+    from src.benchmark.utility import row_benefit
+    from src.stages import group_b_export as benchmark_export
 
     scope = benchmark_export.cohort_record("open_weight")
     providers = scope["decision_roster"]
@@ -721,7 +724,9 @@ def test_b3_row_cohorts_accept_only_matching_fold_recipes(tmp_path, monkeypatch)
 def test_b3_group_a_inputs_distinguish_superseded_and_corrupt_archives(tmp_path, monkeypatch):
     from zipfile import ZipFile
 
-    from src.evaluation import benchmark_export, comparison_report, robustness_export, study_export
+    from src.A import comparison_report, robustness_export
+    from src.benchmark.utility import study_export
+    from src.stages import group_b_export as benchmark_export
     from src.utils.config import load_yaml
 
     target = tmp_path / "a2.zip"
@@ -831,9 +836,9 @@ def test_b3_stability_gives_wording_one_vote_per_dataset_before_averaging_datase
     assert summary.stability_excess_tv.item() == pytest.approx((0.3 + 0.5) / 2)
 
 def test_group_b_figures_render_at_a4_width():
-    from src.evaluation import group_b_views
-    from src.visualize import group_b as figures
-    from src.visualize import style
+    from src.B import group_b_views
+    from src.reporting import group_b as figures
+    from src.reporting import style
 
     gains = group_b.dataset_gains(group_b.fold_gains(_folds()))
     medians = group_b.median_over_decision_models(gains, roster=["m1", "m2"])
@@ -850,7 +855,8 @@ def test_group_b_figures_render_at_a4_width():
 
 
 def test_exports_wait_when_absent(tmp_path):
-    from src.evaluation import benchmark_export, study_export
+    from src.benchmark.utility import study_export
+    from src.stages import group_b_export as benchmark_export
 
     frames, receipt = benchmark_export.read("B4", target=tmp_path / "absent.zip")
     assert frames == {} and receipt["status"] == study_export.AWAITING
@@ -860,7 +866,7 @@ def test_exports_wait_when_absent(tmp_path):
 
 
 def test_permutation_attribution_is_disabled_and_row_cohorts_are_pre_treatment():
-    from src.evaluation import row_benefit
+    from src.benchmark.utility import row_benefit
     from src.utils.config import load_yaml
 
     assert load_yaml("B1/protocol")["evaluation"]["field_attribution"]["enabled"] is False
@@ -874,7 +880,7 @@ def test_permutation_attribution_is_disabled_and_row_cohorts_are_pre_treatment()
 
 
 def test_regression_metadata_for_probe_arm_widths():
-    from src.evaluation.widths import feature_width
+    from src.benchmark.utility.widths import feature_width
 
     meta = SimpleNamespace(text_columns=range(3), non_text_columns=range(2), classes=(),
                            task_type="regression")
@@ -887,7 +893,7 @@ def test_regression_metadata_for_probe_arm_widths():
 
 
 def test_qualified_artifacts_cover_group_b_arms():
-    from src.evaluation.qualification import expected_artifacts
+    from src.benchmark.utility.qualification import expected_artifacts
 
     decisions = {("d", "jev"): {"artifact_ids": {"per_column": "pc", "joint": "jt"},
                                 "artifact_checksums": {"pc": "1", "jt": "2"}}}
@@ -916,7 +922,7 @@ def test_qualified_artifacts_cover_group_b_arms():
 def test_headline_accepts_categorical_export_fold_tables():
     """collect_folds (and the Parquet round trip) store labels as `category`; the analyses
     must neither fail on mismatched categories nor create unobserved combinations."""
-    from src.evaluation.benchmark_export import RECIPE_COLUMNS
+    from src.benchmark.utility.cohorts import RECIPE_COLUMNS
 
     rows = []
     for d in range(4):
@@ -985,7 +991,7 @@ def test_summarize_by_family_never_mixes_auc_and_r2_gains():
     """Raw gains are summarised per task family; binary and multiclass pool as classification."""
     import pandas as pd
 
-    from src.evaluation import group_b
+    from src.benchmark.utility import gains as group_b
 
     gains = pd.DataFrame({
         "dataset_id": ["a", "b", "c", "d"], "model_id": "catboost", "representation": "decision/both/m",

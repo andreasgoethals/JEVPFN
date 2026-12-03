@@ -7,11 +7,12 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation.features import assemble_feature_set
-from src.jev.cache import ResponseCache
-from src.jev.features import (
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.questions.provider import api_preview, response_features
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import (
     _validate_block,
     assemble_features,
     block_identity,
@@ -19,8 +20,7 @@ from src.jev.features import (
     materialize_cached_block,
     save_block,
 )
-from src.jev.provider import api_preview, response_features
-from src.jev.requests import build_requests
+from src.benchmark.utility.features import assemble_feature_set
 from src.utils import paths
 from src.utils.config import load_config
 
@@ -142,7 +142,7 @@ def test_complete_multiclass_vector(dataset, cfg):
 
 
 def test_observed_jev_rounding_is_normalized_without_changing_raw_response(dataset, cfg):
-    from src.jev.provider import probability_distribution
+    from src.benchmark.questions.provider import probability_distribution
 
     dataset.metadata = replace(
         dataset.metadata, task_type="multiclass_classification", classes=(1, 2, 3, 4)
@@ -179,7 +179,7 @@ def test_observed_jev_rounding_is_normalized_without_changing_raw_response(datas
     ],
 )
 def test_rounding_projection_is_bounded_and_independent_of_answer_order(values):
-    from src.jev.provider import probability_distribution
+    from src.benchmark.questions.provider import probability_distribution
 
     normalized, _ = probability_distribution(values, "jev")
     reverse, _ = probability_distribution(values[::-1], "jev")
@@ -200,7 +200,7 @@ def test_rounding_projection_is_bounded_and_independent_of_answer_order(values):
     ],
 )
 def test_rounding_does_not_repair_malformed_or_other_provider_vectors(values, provider):
-    from src.jev.provider import probability_distribution
+    from src.benchmark.questions.provider import probability_distribution
 
     with pytest.raises(ValueError):
         probability_distribution(values, provider)

@@ -4,14 +4,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.alternatives import preview
-from src.jev.cache import ResponseCache
-from src.jev.context import require_context
-from src.jev.extraction import DatasetExtractor, ExtractionLimits
-from src.jev.features import materialize_cached_block
-from src.jev.requests import IntendedRequest, build_requests
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.alternatives import preview
+from src.benchmark.extraction.extraction import DatasetExtractor, ExtractionLimits
+from src.benchmark.questions.context import require_context
+from src.benchmark.questions.requests import IntendedRequest, build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import materialize_cached_block
 from src.utils.config import load_config
 from src.utils.serialization import canonical_json
 

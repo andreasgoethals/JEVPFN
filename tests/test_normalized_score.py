@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import group_b
+from src.benchmark.utility import gains as group_b
 
 
 def scores(values, *, task="binary_classification", dataset="D", folds=(0,), model="m"):

@@ -3,7 +3,11 @@
 import numpy as np
 import pytest
 
-from src.evaluation.geometry import decision_distances, distance_agreement, encoder_distances
+from src.benchmark.behaviour.geometry import (
+    decision_distances,
+    distance_agreement,
+    encoder_distances,
+)
 
 
 def test_pairs_have_same_order_and_known_distances():

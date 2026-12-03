@@ -5,10 +5,10 @@ import json
 import pandas as pd
 import pytest
 
-from src.data.metadata import extract_metadata
-from src.jev.alternatives import PERPLEXITY_SOURCE, preview
-from src.jev.provider import api_preview
-from src.jev.requests import build_requests
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.alternatives import PERPLEXITY_SOURCE, preview
+from src.benchmark.questions.provider import api_preview
+from src.benchmark.questions.requests import build_requests
 from src.utils.config import load_config
 
 
@@ -50,7 +50,7 @@ def test_direct_strands_preview_requires_strict_window_and_serialization(request
 
 
 def test_all_previews_are_inspectable_json_and_explicitly_unverified(request_by_task):
-    from src.jev.catalog import SELF_HOSTED
+    from src.benchmark.catalog import SELF_HOSTED
 
     before = request_by_task.to_json()
     for provider in ("jev", *SELF_HOSTED):

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from test_cache_merge import cache, feature, request, response
 
-from src.cluster.closed_publication import union_closed_stores
+from src.platform.closed_publication import union_closed_stores
 from src.utils.serialization import file_sha256
 
 
@@ -76,7 +76,7 @@ def test_new_consumer_blocks_replacement_without_losing_either_store(tmp_path):
 
 
 def test_validated_exact_superset_is_not_rewritten_or_remerged(tmp_path, monkeypatch):
-    from src.cluster import closed_publication
+    from src.platform import closed_publication
 
     destination = cache(tmp_path / "destination.sqlite3")
     incoming = tmp_path / "incoming.sqlite3"
@@ -122,7 +122,7 @@ def test_disjoint_unions_can_use_spawned_cpu_processes(tmp_path):
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
 
-    from src.cluster.closed_publication import single_thread_worker
+    from src.platform.closed_publication import single_thread_worker
 
     node = tmp_path / "node"
     node.mkdir()

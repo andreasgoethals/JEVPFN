@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -52,13 +53,25 @@ def _env_path(name: str) -> Path | None:
 
 
 # ---------------------------------------------------------------------------
-# Which world are we in?
+# Which world are we in? The hardware platform answers (src/platform/ by default).
 # ---------------------------------------------------------------------------
+
+#: Environment variable naming the hardware platform package (`src.benchmark.platform` hooks).
+PLATFORM_ENV = "DECISIONLIFT_PLATFORM"
+DEFAULT_PLATFORM = "src.platform"
+
+
+def platform_module():
+    """The hardware platform package. Resolved by name, so no static import couples the two."""
+    name = os.environ.get(PLATFORM_ENV) or DEFAULT_PLATFORM
+    if name not in sys.modules:
+        __import__(name)  # Not importlib.import_module: tests may replace that with a fake.
+    return sys.modules[name]
 
 
 def on_vsc() -> bool:
-    """True on a VSC node. `$VSC_DATA` is set by the site and by nothing else."""
-    return bool(os.environ.get("VSC_DATA"))
+    """True on a cluster node of the selected platform (VSC: `$VSC_DATA` is set)."""
+    return bool(platform_module().on_cluster())
 
 
 def staging_override() -> Path | None:
@@ -82,9 +95,7 @@ def staging_override() -> Path | None:
 
 def durable_project_override() -> Path | None:
     """Persistent allocation override, independent of a native scratch working set."""
-    from src.cluster.storage_config import configured_root
-
-    return configured_root()
+    return platform_module().configured_root()
 
 
 def native_gpfs_project(root: Path | None) -> bool:
@@ -114,12 +125,12 @@ def staging_root() -> Path:
 
 def data_root() -> Path:
     """Personal data — the small, backed-up tier. The repo lives here on the cluster."""
-    return _env_path("VSC_DATA") or REPO_ROOT
+    return platform_module().data_root() or REPO_ROOT
 
 
 def scratch_root() -> Path:
     """Working scratch. Purged after 30 days without access — never a result."""
-    return _env_path("VSC_SCRATCH") or REPO_ROOT
+    return platform_module().scratch_root() or REPO_ROOT
 
 
 def _under(root: Path, *parts: str) -> Path:

@@ -28,8 +28,8 @@ source scripts/activate_conda.sh
 "$JEVPFN_PYTHON" - <<'PY'
 import json, os, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
-from src.cluster.freeze import source_snapshot
-from src.cluster.scratch_stage import _publish, _provider_cache
+from src.platform.freeze import source_snapshot
+from src.platform.scratch_stage import _publish, _provider_cache
 from src.utils import paths
 from src.utils.serialization import write_json
 
@@ -37,11 +37,11 @@ from src.utils.serialization import write_json
 sys.path.insert(0, str(paths.REPO_ROOT / "tests"))
 from test_cache_merge import cache, request, response
 unchanged = [
-    'src/jev/self_hosted.py', 'src/jev/extended_runtimes.py', 'src/jev/catalog.py',
-    'src/jev/checkpoints.py', 'src/jev/tokenization.py', 'src/jev/decision_tokenization.py',
-    'src/jev/registry.py', 'src/jev/provider.py', 'src/jev/requests.py', 'src/jev/inputs.py',
-    'src/jev/question_bank.py', 'src/jev/merge.py',
-    'src/data/text_embeddings.py',
+    'src/benchmark/extraction/self_hosted.py', 'src/models/decision/runtimes/extended.py', 'src/benchmark/catalog.py',
+    'src/benchmark/extraction/checkpoints.py', 'src/jev/tokenization.py', 'src/jev/decision_tokenization.py',
+    'src/models/decision/runtimes/registry.py', 'src/benchmark/questions/provider.py', 'src/benchmark/questions/requests.py', 'src/benchmark/stores/inputs.py',
+    'src/benchmark/questions/question_bank.py', 'src/benchmark/stores/merge.py',
+    'src/benchmark/extraction/text_embeddings.py',
 ]
 reference = os.environ.get("JEVPFN_RECOVERY_COMPARE_REF")
 if reference:
@@ -53,8 +53,8 @@ if reference:
         assert old.replace(b'\r\n', b'\n') == Path(name).read_bytes().replace(b'\r\n', b'\n'), name
     # The only feature-module change closes read-only SQLite handles explicitly.
     import ast
-    before = ast.parse(subprocess.check_output(['git', 'show', reference + ':src/jev/features.py']))
-    after = ast.parse(Path('src/jev/features.py').read_text())
+    before = ast.parse(subprocess.check_output(['git', 'show', reference + ':src/benchmark/stores/features.py']))
+    after = ast.parse(Path('src/benchmark/stores/features.py').read_text())
     def construction(tree):
         return [ast.dump(node, include_attributes=False) for node in tree.body
                 if not isinstance(node, (ast.Import, ast.ImportFrom))

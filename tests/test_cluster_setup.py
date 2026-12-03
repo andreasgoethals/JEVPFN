@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster import setup
+from src.platform import setup
 from src.utils import paths
 
 

@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.data.text_reuse import text_reuse_profile
-from src.jev.requests import build_requests
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.data.text_reuse import text_reuse_profile
+from src.benchmark.questions.requests import build_requests
 from src.utils.config import load_config
 
 

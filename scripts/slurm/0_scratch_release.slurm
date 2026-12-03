@@ -21,4 +21,4 @@ export JEVPFN_CONDA_ENV=JEVPFN
 source scripts/activate_conda.sh
 selection=(--runtime "${1:?Pass a runtime or all}")
 if [[ "$1" == all ]]; then selection=(--all); fi
-"${JEVPFN_PYTHON:?}" -m src.cluster.scratch_capacity "${selection[@]}" "${@:2}"
+"${JEVPFN_PYTHON:?}" -m src.platform.scratch_capacity "${selection[@]}" "${@:2}"

@@ -4,7 +4,7 @@ enabled: false  # Full experiment acceptance remains disabled; bounded checks ar
 predictor_execution_enabled: true  # Bounded fixtures still require --execute and a staged runtime.
 full_fold_profile_enabled: true  # B0 qualification only, one registered outer fold per selected arm.
 execution_site: vsc_compute_node
-local_preparation_command: python -m src.cluster.preflight --local --verify-data --tests
+local_preparation_command: python -m src.platform.preflight --local --verify-data --tests
 feature_config: feature_creation
 cluster:
   account: lp_verbekelab  # Same account as CreditPFN; verify current association on VSC.
@@ -16,10 +16,10 @@ requires: []  # Infrastructure and tokenizer checks must run BEFORE features exi
 stages:
   before_extraction:
     requires: [frozen_prepared_inputs]
-    token_command: python -m src.cluster.token_audit
-    storage_command: python -m src.cluster.storage_contracts --execute
-    gpu_contract_command: python -m src.cluster.gpu_contracts --provider PROVIDER --execute
-    embedding_contract_command: python -m src.cluster.embedding_contracts --encoder ENCODER --execute
+    token_command: python -m src.benchmark.extraction.token_audit
+    storage_command: python -m src.platform.storage_contracts --execute
+    gpu_contract_command: python -m src.platform.gpu_contracts --provider PROVIDER --execute
+    embedding_contract_command: python -m src.platform.embedding_contracts --encoder ENCODER --execute
     acceptance_ids: [provider_task_contracts, context_and_request_robustness, extraction_recovery_and_budget, allocation_and_native_storage, runtime_and_checkpoint_identity]
   B0:
     requires: [complete_selected_provider_features, complete_all_three_encoder_features, complete_frozen_PCA, complete_90_outer_fold_TAR_bundles_and_PCA, both_supervised_probe_views_every_outer_fold_and_encoder]

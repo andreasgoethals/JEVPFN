@@ -7,11 +7,11 @@ from urllib.parse import unquote
 
 import yaml
 
-from src.cluster.token_audit import HOSTED_UNAVAILABLE
-from src.evaluation.metrics import METRICS_VERSION
-from src.evaluation.models import MAIN_MODELS, TEXT_MODELS
-from src.jev.catalog import PINS, SELF_HOSTED
-from src.jev.context import CONTEXT_LIMITS
+from src.benchmark.catalog import PINS, SELF_HOSTED
+from src.benchmark.extraction.token_audit import HOSTED_UNAVAILABLE
+from src.benchmark.questions.context import CONTEXT_LIMITS
+from src.benchmark.utility.metrics import METRICS_VERSION
+from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
 from src.utils import paths
 from src.utils.config import load_yaml
 
@@ -40,7 +40,7 @@ def test_active_rosters_and_provider_pins_agree():
 
 
 def test_execution_catalog_and_metric_version_match_implementation():
-    from src.evaluation.features import (
+    from src.benchmark.utility.features import (
         B1_FEATURE_SETS,
         EMBEDDING_FEATURE_SETS,
         NATIVE_FEATURE_SETS,

@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from src.cluster.native_qualification import verified_links
+from src.platform.native_qualification import verified_links
 from src.utils.serialization import file_sha256
 
 

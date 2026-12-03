@@ -1,7 +1,7 @@
 # Retained from the template and adapted to the layout registry and automatic concurrency.
 # These pin the documented contracts — notebooks discovered in registry order from
 # `notebooks/<group>/`, and `All_Results.md` sorted alphabetically with each block verbatim.
-"""`src/utils/run_notebooks.py` — the runner and the two summary documents.
+"""`src/reporting/run_notebooks.py` — the runner and the two summary documents.
 
 The end-to-end test executes a real one-cell notebook in a subprocess. It is marked `slow`
 because it is, and it is here anyway: the runner's whole job is that a notebook produces
@@ -14,7 +14,7 @@ import json
 
 import pytest
 
-from src.utils import run_notebooks as rn
+from src.reporting import run_notebooks as rn
 
 
 def test_automatic_workers_use_cpu_and_slurm_limits(monkeypatch):
@@ -209,7 +209,7 @@ def test_end_to_end_a_notebook_saves_its_own_figure(isolated_output, monkeypatch
             "import sys\n"
             f"sys.path.insert(0, r{str(REPO_ROOT)!r})\n"
             "import matplotlib.pyplot as plt\n"
-            "from src.visualize import figures, style\n"
+            "from src.reporting import figures, style\n"
             "style.apply()\n"
             "save = figures.FigureSaver('general/3_study_audit')\n"
             "fig, ax = plt.subplots(figsize=style.figsize(style.WIDTH_HALF))\n"
@@ -267,7 +267,7 @@ def test_cell_failure_saves_partial_outputs_and_error(isolated_output, monkeypat
 def test_portable_outputs_preserve_figures_numbers_and_source(tmp_path):
     import nbformat
 
-    from src.utils.execute_notebook import portable_outputs
+    from src.reporting.execute_notebook import portable_outputs
 
     notebook = nbformat.v4.new_notebook()
     cell = nbformat.v4.new_code_cell("print(result_path)")

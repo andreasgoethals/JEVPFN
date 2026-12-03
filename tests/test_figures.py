@@ -1,5 +1,5 @@
 # Retained template contracts: PDF output, per-notebook clearing and bounded paths.
-"""`src/visualize/figures.py` — the saver.
+"""`src/reporting/figures.py` — the saver.
 
 Every test redirects `output/` into `tmp_path` via `isolated_output`, so the suite never
 writes a real figure into the repository.
@@ -12,7 +12,7 @@ import json
 import matplotlib.pyplot as plt
 import pytest
 
-from src.visualize import figures
+from src.reporting import figures
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 from test_cache_merge import cache, request, response
 
-from src.cluster import scratch_stage as stage
+from src.platform import scratch_stage as stage
 from src.utils import paths
 from src.utils.serialization import file_sha256
 
@@ -223,7 +223,7 @@ def test_delta_reads_artifacts_while_no_writer_holds_the_delta(roots, monkeypatc
     """Campaign jobs failed with 'database is locked' reading artifacts mid-write (24-11-2026)."""
     from test_cache_merge import feature
 
-    from src.jev import features
+    from src.benchmark.stores import features
 
     durable, work = roots
     marker(durable, work)
@@ -296,7 +296,7 @@ def test_publication_readback_detects_valid_sqlite_with_changed_content(roots, m
 def test_provider_warm_cache_keeps_only_matching_responses_origins_and_features(roots):
     from test_cache_merge import feature
 
-    from src.cluster.scratch_capacity import provider_cache_bound
+    from src.platform.scratch_capacity import provider_cache_bound
 
     durable, work = roots
     marker(durable, work)
@@ -537,7 +537,7 @@ def test_incremental_warm_reads_only_durable_rows_added_since_the_previous_warm(
 
 
 def test_provider_size_reserves_utf8_bytes_and_covers_filtered_sqlite(roots):
-    from src.cluster.scratch_capacity import provider_cache_bound
+    from src.platform.scratch_capacity import provider_cache_bound
 
     durable, work = roots
     bounds = []
@@ -558,7 +558,7 @@ def test_provider_capacity_waits_for_publisher_before_opening_database(roots, mo
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from src.cluster import scratch_capacity
+    from src.platform import scratch_capacity
     from src.utils.locking import file_lock
 
     durable, _ = roots
@@ -847,8 +847,8 @@ def test_derived_workspace_link_is_rejected_before_marker_or_lock_writes(roots):
 
 
 def test_cpu_staging_includes_tokenizers_and_adapter_base(roots, monkeypatch):
-    from src.cluster import containers
-    from src.jev import checkpoints
+    from src.benchmark.extraction import checkpoints
+    from src.platform import containers
 
     durable, _ = roots
     source = durable / "data/decision_inputs/fixture.sqlite3"
@@ -880,8 +880,8 @@ def test_cpu_staging_includes_tokenizers_and_adapter_base(roots, monkeypatch):
 def test_restage_unions_active_dataset_db_on_native_root_and_preserves_its_queue(
     roots, monkeypatch
 ):
-    from src.cluster import containers
-    from src.jev import checkpoints
+    from src.benchmark.extraction import checkpoints
+    from src.platform import containers
 
     durable, work = roots
     source = durable / "data/decision_inputs/fixture.sqlite3"
@@ -928,11 +928,11 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
     import numpy as np
     import pandas as pd
 
-    from src.cluster import containers
-    from src.data.loaders import LoadedDataset
-    from src.data.metadata import extract_metadata
-    from src.evaluation.protocol import evaluate_cv, shared_splits
-    from src.evaluation.store import database, read_predictions, recipes
+    from src.benchmark.data.loaders import LoadedDataset
+    from src.benchmark.data.metadata import extract_metadata
+    from src.benchmark.utility.predictions import database, read_predictions, recipes
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
+    from src.platform import containers
 
     durable, _ = roots
     monkeypatch.setattr(stage, "roots", lambda runtime: (durable, roots[1].parent.parent / runtime / "JEVPFN"))
@@ -1084,8 +1084,8 @@ def test_unchanged_union_avoids_rewriting_durable_database(roots):
     assert stage._closed_db_identity(target) == before
 
 def test_scoped_stage_filters_completed_stores_before_capacity_check(roots, monkeypatch):
-    from src.cluster import containers, scratch_capacity
-    from src.jev import checkpoints
+    from src.benchmark.extraction import checkpoints
+    from src.platform import containers, scratch_capacity
     durable, work = roots
     for dataset in ('fixture', 'finished'):
         source = durable / 'data/decision_inputs' / (dataset + '.sqlite3')
@@ -1129,7 +1129,7 @@ def test_new_benchmark_phases_are_restored_into_fresh_workspaces():
     """B3 refits, B4 and B5 fold stores are resume inputs like the original arms."""
     import inspect
 
-    from src.cluster import scratch_stage
+    from src.platform import scratch_stage
 
     source = inspect.getsource(scratch_stage.stage)
     for phase in ("B4", "B5"):

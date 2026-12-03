@@ -6,7 +6,7 @@ import shutil
 
 import pytest
 
-from src.cluster import containers, runtime_profiles, scratch_stage
+from src.platform import containers, runtime_profiles, scratch_stage
 from src.utils import paths
 from src.utils.serialization import digest, write_json
 

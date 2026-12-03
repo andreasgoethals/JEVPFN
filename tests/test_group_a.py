@@ -14,9 +14,9 @@ import pytest
 from scipy.stats import wasserstein_distance
 from sklearn.metrics import roc_auc_score
 
-from src.evaluation import comparison_report, geometry_export, robustness_export, study_export
-from src.evaluation import zero_shot as z
-from src.evaluation.decision_comparison import (
+from src.A import comparison_report, geometry_export, robustness_export
+from src.A import zero_shot as z
+from src.benchmark.behaviour.decision_comparison import (
     TIED,
     Comparison,
     GroupFeatures,
@@ -27,7 +27,8 @@ from src.evaluation.decision_comparison import (
     output_shape,
     top_answers,
 )
-from src.evaluation.model_properties import compute_per_thousand, profile_table
+from src.benchmark.behaviour.model_properties import compute_per_thousand, profile_table
+from src.benchmark.utility import study_export
 from src.utils.config import load_config
 
 NOTEBOOKS = Path(__file__).resolve().parents[1] / "notebooks"
@@ -52,7 +53,7 @@ CONTEXT = {"dataset_id": "fixture", "dataset": "Fixture", "representation": "joi
 
 
 def test_a0_separates_generations_and_withholds_ambiguous_dataset_counts(tmp_path):
-    from src.evaluation.group_a import replay_pilot_coverage, replay_pilot_table
+    from src.A.group_a import replay_pilot_coverage, replay_pilot_table
     from src.utils.serialization import digest
 
     settings = {"provider": "fixture"}
@@ -75,7 +76,7 @@ def test_a0_separates_generations_and_withholds_ambiguous_dataset_counts(tmp_pat
 
 
 def test_a0_batch_diagnostic_counts_only_linked_requests(tmp_path, monkeypatch):
-    from src.evaluation import group_a
+    from src.A import group_a
     from src.utils.serialization import digest
 
     plan = {"provider": "tester", "datasets": {"test": {"settings": "old", "targets": {
@@ -202,8 +203,8 @@ def test_analyze_group_records_pairs_loo_consensus_and_level_histogram():
 
 
 def test_output_figures_render_at_print_width():
-    from src.visualize import outputs as plots
-    from src.visualize import style
+    from src.reporting import outputs as plots
+    from src.reporting import style
 
     style.apply()
     rng = np.random.default_rng(1)
@@ -214,7 +215,7 @@ def test_output_figures_render_at_print_width():
         analyze_group(groups, {**CONTEXT, "dataset_id": dataset, "dataset": dataset},
                       options(("jev", "liquid", "strands")), result)
     shape, pairs, loo = result.table("output_shape"), result.table("pairs"), result.table("loo_consensus")
-    from src.evaluation import group_a
+    from src.A import group_a
 
     preference = group_a.answer_preference(result.table("distributions"), shape)
     matrices = group_a.agreement_matrices(pairs)
@@ -296,8 +297,8 @@ def test_standalone_analysis_moved_from_b1_to_a1():
     assert "zero_shot" not in exp04 and "direct_score" not in exp04
     assert "direct_score_figures" in exp01 and "joint" in exp01
     assert not hasattr(z, "structured_references") and not hasattr(z, "prediction_matrix")
-    from src.visualize import style
-    from src.visualize import zero_shot as plots
+    from src.reporting import style
+    from src.reporting import zero_shot as plots
 
     style.apply()
     scores = pd.DataFrame([
@@ -307,7 +308,7 @@ def test_standalone_analysis_moved_from_b1_to_a1():
                                  "count": 3, "mean_confidence": .95, "accuracy": .8}])
     figures = list(plots.direct_score_figures(scores, reliability))
     assert [n for _, n, _ in figures] == ["standalone_quality_map", "calibration_map", "standalone_reliability"]
-    from src.evaluation.group_a import overconfidence_by_dataset
+    from src.A.group_a import overconfidence_by_dataset
 
     two_bins = pd.concat([reliability, reliability.assign(bin=5, lower=.5, upper=.6, count=1, mean_confidence=.55,
                                                           accuracy=1.0)])
@@ -349,7 +350,7 @@ def test_compute_per_thousand_is_compute_only_and_never_invented():
 
 
 def test_partial_extraction_keeps_measured_inference_with_no_whole_workload_rate():
-    from src.evaluation.study_audit import extraction_workload
+    from src.stages.study_audit import extraction_workload
 
     datasets = [f"d{i}" for i in range(18)]
     audit = {"dataset_ids": datasets, "self_hosted": [{"provider": "glide", "unique_inputs": 18_000}]}
@@ -471,8 +472,8 @@ def test_averaged_presentation_quality_uses_joint_rows_and_labels_only_for_scori
 
 
 def test_robustness_export_collect_reads_completed_stores_only(tmp_path, monkeypatch):
-    from src.evaluation.design import decision_versions
-    from src.evaluation.robustness import effect
+    from src.benchmark.behaviour.robustness import effect
+    from src.benchmark.utility.design import decision_versions
     from src.utils.serialization import digest
 
     pin, = decision_versions(["kev"])
@@ -592,7 +593,7 @@ def test_robustness_release_selection_preserves_older_and_unidentified_campaigns
 
 
 def test_robustness_analysis_identity_is_scoped_to_selected_provider_pins(monkeypatch):
-    from src.evaluation.design import decision_versions
+    from src.benchmark.utility.design import decision_versions
     from src.utils.config import load_yaml
 
     main, cfg, reporting = load_yaml("B1"), load_yaml("A2"), load_yaml("A2/reporting")
@@ -649,7 +650,7 @@ def test_ranked_probability_score_is_zero_for_a_certain_correct_level_and_proper
 
 
 def test_averaging_contrasts_label_the_jensen_gap_guaranteed_and_the_original_contrast_not():
-    from src.evaluation import study_reports
+    from src.A import study_reports
 
     rng = np.random.default_rng(7)
     rows = []
@@ -682,7 +683,7 @@ def test_averaging_contrasts_label_the_jensen_gap_guaranteed_and_the_original_co
 
 
 def test_pooled_proper_score_skill_puts_classification_and_regression_on_one_scale():
-    from src.evaluation import study_reports
+    from src.A import study_reports
 
     def rows(dataset, metric, original, average, mean_single):
         return [{"dataset": dataset, "provider": "kev", "factor": "wording", "metric": metric,
@@ -716,8 +717,8 @@ def test_regression_averaging_quality_reports_ranked_probability_score():
 
 
 def test_feature_selector_uses_dataset_specific_production_settings(monkeypatch):
-    from src.evaluation import design
-    from src.evaluation.qualification import decision_selector
+    from src.benchmark.utility import design
+    from src.benchmark.utility.qualification import decision_selector
 
     provider = "glide"
     release = {"provider": provider, "model": "publisher/model", "version": "revision"}

@@ -16,4 +16,4 @@ export JEVPFN_STAGING_ROOT="${1:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-$
 export JEVPFN_CONDA_ENV=JEVPFN
 source scripts/activate_conda.sh
 unset HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
-"${JEVPFN_PYTHON:?}" -m src.cluster.predictor_assets --execute
+"${JEVPFN_PYTHON:?}" -m src.platform.predictor_assets --execute

@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.cluster import freeze
-from src.cluster.scheduling import require_cpu_staging
-from src.data import text_embeddings as embeddings
+from src.benchmark.extraction import text_embeddings as embeddings
+from src.platform import freeze
+from src.platform.scheduling import require_cpu_staging
 
 
 @pytest.fixture

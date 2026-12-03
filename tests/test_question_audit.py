@@ -9,11 +9,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.inputs import activate_input_set, prepare_dataset_inputs
-from src.jev.question_audit import audit_dataset
-from src.jev.question_bank import build_question_bank, save_question_bank
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.questions.question_audit import audit_dataset
+from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
+from src.benchmark.stores.inputs import activate_input_set, prepare_dataset_inputs
 from src.utils.config import load_yaml
 from src.utils.serialization import file_sha256
 
@@ -115,7 +115,7 @@ def test_audit_rejects_changed_raw_text_even_if_input_database_itself_is_valid(p
 
 
 def test_failed_start_replaces_prior_success_receipt(isolated_output):
-    from src.jev.question_audit import run
+    from src.benchmark.questions.question_audit import run
     from src.utils import paths
     from src.utils.serialization import write_json
 
@@ -129,7 +129,7 @@ def test_failed_start_replaces_prior_success_receipt(isolated_output):
 
 
 def test_interrupted_rebuild_rolls_back_existing_input_set(prepared, monkeypatch):
-    from src.jev import inputs
+    from src.benchmark.stores import inputs
     dataset, _, _ = prepared
     bank = build_question_bank([dataset.metadata], load_yaml("question_design"))
     before = audit(prepared)

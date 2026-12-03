@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.cluster import accept_features as acceptance
+from src.platform import accept_features as acceptance
 from src.utils import paths
 from src.utils.acceptance import reviewed_acceptance
 from src.utils.serialization import digest, write_json
@@ -11,8 +11,8 @@ from src.utils.serialization import digest, write_json
 
 @pytest.fixture
 def evidence(isolated_output, monkeypatch):
-    from src.cluster import storage_contracts
-    from src.cluster.evidence import current_identity
+    from src.platform import storage_contracts
+    from src.platform.evidence import current_identity
 
     monkeypatch.setattr(storage_contracts, "storage_backend", lambda _: "lustre")
 
@@ -177,12 +177,12 @@ def test_stale_cpu_code_identity_cannot_approve(evidence):
 
 
 def test_explicit_completed_campaign_disambiguates_successful_reruns(evidence, monkeypatch):
-    from src.cluster.experiment_zero import steps
-    from src.cluster.freeze import runtime_pins
+    from src.platform.experiment_zero import steps
+    from src.platform.freeze import runtime_pins
 
     root, before, _ = evidence
     frozen = {"frozen": True, "source_sha256": "frozen-fixture"}
-    monkeypatch.setattr("src.cluster.freeze.check_if_present", lambda: frozen)
+    monkeypatch.setattr("src.platform.freeze.check_if_present", lambda: frozen)
     plan = steps("vsc")
     identity = digest({"source": frozen, "runtime_pins": runtime_pins(), "steps": plan})
     jobs = {s["name"]: str(i + 100) for i, s in enumerate(plan)}
@@ -221,7 +221,7 @@ def test_b200_requires_both_active_and_durable_storage_checks(evidence):
 
 
 def test_gpfs_durable_and_scratch_evidence_remain_distinct(evidence, monkeypatch):
-    from src.cluster import storage_contracts
+    from src.platform import storage_contracts
 
     _, before, _ = evidence
     monkeypatch.setattr(storage_contracts, "storage_backend", lambda _: "gpfs")

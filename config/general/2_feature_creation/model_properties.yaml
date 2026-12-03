@@ -232,8 +232,8 @@ providers:
     parameters_billion: {value: 27, verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     parameters_note: {value: 'Nominal 27B; exact stored count not stated', verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     base_model: {value: null, verified: false, source: null}
-    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/jev/frontier_decisions.py:Runtime (requires attention noncausal); src/jev/upstream/mammoth/qev/readout.py (block-bidirectional full-attention layers)'}
-    readout_type: {value: 'lm_label_tokens', verified: true, source: 'src/jev/frontier_decisions.py:Runtime (requires readout slot_lm); src/jev/upstream/mammoth/qev/readout.py (slot_lm: softmax over LM-head logits of slot letters)'}
+    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/models/decision/runtimes/frontier.py:Runtime (requires attention noncausal); src/models/decision/runtimes/upstream/mammoth/qev/readout.py (block-bidirectional full-attention layers)'}
+    readout_type: {value: 'lm_label_tokens', verified: true, source: 'src/models/decision/runtimes/frontier.py:Runtime (requires readout slot_lm); src/models/decision/runtimes/upstream/mammoth/qev/readout.py (slot_lm: softmax over LM-head logits of slot letters)'}
     hidden_size: {value: null, verified: false, source: null}
     num_layers: {value: null, verified: false, source: null}
     context_tokens: {value: 16384, verified: true, source: 'config/general/2_feature_creation/extractors.yaml'}
@@ -248,7 +248,7 @@ providers:
     parameters_billion: {value: 27, verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     parameters_note: {value: 'Nominal 27B; exact stored count not stated', verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     base_model: {value: null, verified: false, source: null}
-    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/jev/frontier_decisions.py (requires decision_config.json attention_mode noncausal_full_attention)'}
+    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/models/decision/runtimes/frontier.py (requires decision_config.json attention_mode noncausal_full_attention)'}
     readout_type: {value: null, verified: false, source: null}
     hidden_size: {value: null, verified: false, source: null}
     num_layers: {value: null, verified: false, source: null}
@@ -280,7 +280,7 @@ providers:
     parameters_billion: {value: 31, verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     parameters_note: {value: 'Nominal 31B; exact stored count not stated', verified: true, source: 'config/general/2_feature_creation/approved_additions.yaml'}
     base_model: {value: null, verified: false, source: null}
-    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/jev/arena_decisions.py (requires head.pt global_attention bidirectional)'}
+    architecture_family: {value: 'bidirectional_encoder', verified: true, source: 'src/models/decision/runtimes/arena.py (requires head.pt global_attention bidirectional)'}
     readout_type: {value: null, verified: false, source: null}
     hidden_size: {value: null, verified: false, source: null}
     num_layers: {value: null, verified: false, source: null}

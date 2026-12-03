@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.cluster import preflight
+from src.platform import preflight
 
 
 def test_experiment_zero_requires_compute_allocation(monkeypatch):

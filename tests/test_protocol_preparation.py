@@ -8,20 +8,20 @@ import pandas as pd
 import pytest
 from sklearn.metrics import f1_score
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation.protocol import evaluate_cv, select_f1_threshold, shared_splits
-from src.jev.alternatives import preview
-from src.jev.cache import ResponseCache
-from src.jev.extraction import (
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.alternatives import preview
+from src.benchmark.extraction.extraction import (
     DatasetExtractor,
     ExtractionLimits,
     RejectedRetryable,
     TypeSafeTransport,
     campaign_limits,
 )
-from src.jev.features import FeatureBlock, feature_view
-from src.jev.requests import build_requests
+from src.benchmark.questions.requests import build_requests
+from src.benchmark.stores.cache import ResponseCache
+from src.benchmark.stores.features import FeatureBlock, feature_view
+from src.benchmark.utility.protocol import evaluate_cv, select_f1_threshold, shared_splits
 from src.utils import paths
 from src.utils.config import load_config, load_yaml
 
@@ -138,7 +138,7 @@ def test_shared_cv_and_binary_oof_refit_save_all_predictions(dataset):
     for path in records:
         record = json.loads(path.read_text())
         assert path.is_relative_to(paths.large_outputs_dir())
-        from src.evaluation.store import read_predictions
+        from src.benchmark.utility.predictions import read_predictions
 
         table = read_predictions(path)
         if record["metadata"]["prediction_role"] == "outer_test":
@@ -338,8 +338,8 @@ def test_recorded_raw_response_recovers_without_another_call(tmp_path, intended_
 
 
 def test_thirteen_offline_mappings_share_identical_questions(intended_request):
-    from src.jev.provider import semantic_question
-    from src.jev.registry import ADDED
+    from src.benchmark.questions.provider import semantic_question
+    from src.models.decision.runtimes.registry import ADDED
 
     catalog = load_yaml("extractors")
     assert set(catalog["candidates"]) == set(load_yaml("B1")["candidate_extractors"])

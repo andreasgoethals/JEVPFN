@@ -7,11 +7,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation import moderators as m
-from src.evaluation import row_benefit as rb
-from src.evaluation.decision_comparison import TIED
+from src.benchmark.behaviour.decision_comparison import TIED
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.utility import row_benefit as rb
+from src.stages import moderators as m
 
 
 def _gains(values, moderator):
@@ -199,9 +199,9 @@ def test_paired_cohorts_add_decision_axes_only_when_supplied():
 def test_saved_decision_arm_joins_decision_inputs_by_row(isolated_output, monkeypatch):
     from sklearn.dummy import DummyClassifier
 
-    from src.cluster.predictor_contracts import feature_cases, fixtures
-    from src.evaluation.design import decision_versions
-    from src.evaluation.protocol import evaluate_cv, shared_splits
+    from src.benchmark.utility.design import decision_versions
+    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
+    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
 
     ds = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")
     _, features, _ = next(feature_cases(ds, "linear"))

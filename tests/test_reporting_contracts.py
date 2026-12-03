@@ -4,17 +4,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import (
-    benchmark_export,
-    complementarity,
-    data_efficiency,
-    group_a,
-    group_b,
-    group_b_views,
-    inference,
-    learner_scores,
-)
-from src.evaluation.attribution import _representation
+from src.A import group_a
+from src.B import group_b_views
+from src.benchmark.utility import complementarity, data_efficiency, inference
+from src.benchmark.utility import gains as group_b
+from src.benchmark.utility.attribution import _representation
+from src.stages import group_b_export as benchmark_export
+from src.stages import learner_scores
 
 
 def folds(dataset="d", providers=("strands",), *, size=128, draws=1):
@@ -61,7 +57,7 @@ def test_b4_requires_finite_folds_planned_draws_and_the_declared_dataset_cohort(
 
 
 def test_empty_b3_exports_lodo_schema_and_exposes_missing_cells(monkeypatch):
-    from src.evaluation import row_benefit
+    from src.benchmark.utility import row_benefit
 
     records = folds().loc[lambda r: r.provider.isna()].assign(phase="B1")
     monkeypatch.setattr(benchmark_export, "coverage", lambda *a, **k: pd.DataFrame())
@@ -80,8 +76,8 @@ def test_empty_b3_exports_lodo_schema_and_exposes_missing_cells(monkeypatch):
 def test_b3_export_predicts_and_shuffles_headroom_share_on_the_common_dataset_cohort(monkeypatch):
     from copy import deepcopy
 
-    from src.evaluation import row_benefit
-    from src.evaluation.moderator_statistics import benjamini_hochberg
+    from src.benchmark.utility import row_benefit
+    from src.benchmark.utility.moderator_statistics import benjamini_hochberg
     from src.utils.config import load_yaml
 
     cfg = deepcopy(load_yaml("B4"))
@@ -191,7 +187,8 @@ def test_reductions_distinguish_units_and_denominators():
 
 
 def test_fixed_paid_extension_has_its_own_archive_and_never_changes_by_measured_results(monkeypatch, tmp_path):
-    from src.evaluation import comparison_report, robustness_export, study_export
+    from src.A import comparison_report, robustness_export
+    from src.benchmark.utility import study_export
 
     monkeypatch.delenv("JEVPFN_DECISION_COHORT", raising=False)
     open_models = benchmark_export.decision_roster()
@@ -219,7 +216,7 @@ def test_fixed_paid_extension_has_its_own_archive_and_never_changes_by_measured_
 def test_primary_archive_preserves_analysis_time_versions_after_a_registered_pin_changes(tmp_path, monkeypatch):
     from copy import deepcopy
 
-    from src.evaluation import design, study_export
+    from src.benchmark.utility import design, study_export
     from src.utils import paths
 
     config = design.load_yaml
@@ -251,7 +248,7 @@ def test_primary_archive_preserves_analysis_time_versions_after_a_registered_pin
     assert stopped["status"] == "stopped" and "different decision-model versions" in stopped["reason"]
 
 def test_row_benefits_use_the_same_models_and_equal_dataset_weights():
-    from src.evaluation.models import MAIN_MODELS
+    from src.benchmark.utility.predictors import MAIN_MODELS
 
     records = [{"dataset": dataset, "task": task, "model": model, "features": "non_text_plus_both",
                 "axis": "length", "cohort": "bin_1", "benefit": value, "phase": "B1",
@@ -275,7 +272,7 @@ def test_a2_canonicalized_field_order_and_descriptive_jensen_are_distinguished()
     import test_learner_scores as fx
     from matplotlib import pyplot as plt
 
-    from src.visualize import critical_difference
+    from src.reporting import critical_difference
 
     values = fx.averaging_quality()
     rows = pd.DataFrame([{"dataset": d, "provider": p, "variant": "field_order",
@@ -317,8 +314,10 @@ def test_moderator_properties_read_verified_current_and_legacy_a1_archives(tmp_p
     from copy import deepcopy
     from zipfile import ZipFile
 
-    from src.evaluation import comparison_report, moderators, study_export
-    from src.evaluation.decision_comparison import Comparison
+    from src.A import comparison_report
+    from src.benchmark.behaviour.decision_comparison import Comparison
+    from src.benchmark.utility import study_export
+    from src.stages import moderators
 
     report = Comparison()
     for site, field in (("strands", 0.6), ("kev", 0.7)):
@@ -366,7 +365,7 @@ def test_moderator_properties_read_verified_current_and_legacy_a1_archives(tmp_p
 
 
 def test_paid_comparisons_include_saved_controls_without_planning_new_control_fits(monkeypatch):
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
 
     pending_fits = benchmark_plan(cohort="paid")
     assert len(pending_fits) == 3969 and {arm["provider"] for arm in pending_fits} == {"jev"}
@@ -412,7 +411,7 @@ def test_paid_comparisons_include_saved_controls_without_planning_new_control_fi
 def test_pooled_inference_cli_reads_verified_exports_without_the_raw_fold_store(monkeypatch, capsys):
     import sys
 
-    from src.evaluation import results
+    from src.stages import paired_summary as results
 
     calls = []
     def family(*, analysis, cohort):
@@ -427,9 +426,9 @@ def test_pooled_inference_cli_reads_verified_exports_without_the_raw_fold_store(
 
 
 def test_all_21_contrasts_run_with_identical_procedure_before_and_after_paid_extension(tmp_path):
-    from src.evaluation import study_export
-    from src.evaluation.endpoints import HEADLINES
-    from src.evaluation.models import MAIN_MODELS
+    from src.benchmark.utility import study_export
+    from src.benchmark.utility.endpoints import HEADLINES
+    from src.benchmark.utility.predictors import MAIN_MODELS
 
     planned = learner_scores.planned_design("all")
     all_providers = benchmark_export.decision_roster("all")

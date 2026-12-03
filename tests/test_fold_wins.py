@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation import fold_wins
+from src.B import fold_wins
 
 
 def long(table):

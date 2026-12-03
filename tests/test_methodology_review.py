@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.text_embeddings import MODEL_NAMESPACES, encoder_config, input_rows
-from src.evaluation.features import add_text_presence
-from src.evaluation.protocol import shared_splits
+from src.benchmark.extraction.text_embeddings import MODEL_NAMESPACES, encoder_config, input_rows
+from src.benchmark.utility.features import add_text_presence
+from src.benchmark.utility.protocol import shared_splits
 from src.utils.serialization import text_value
 
 

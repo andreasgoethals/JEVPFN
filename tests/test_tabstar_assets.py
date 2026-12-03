@@ -6,8 +6,8 @@ import os
 import httpx
 import pytest
 
-from src.cluster import predictor_assets
-from src.evaluation.tabstar_assets import asset_manifest, manifest_path, verified_settings
+from src.models.predictors.tabstar_assets import asset_manifest, manifest_path, verified_settings
+from src.platform import predictor_assets
 from src.utils import paths
 from src.utils.config import load_yaml
 
@@ -133,7 +133,7 @@ def test_staging_requires_explicit_execution_unfrozen_cpu(isolated_output, monke
 
 
 def test_new_generation_has_own_container_path_and_fixed_runtime(isolated_output):
-    from src.cluster.containers import container_dir
+    from src.platform.containers import container_dir
     config = load_yaml("B1/models")["models"]["tabstar"]
     assert config["model_generation"] == "v1.1"
     assert config["runtime"]["packages"] == {"tabstar": "1.2.2", "transformers": "4.57.6"}

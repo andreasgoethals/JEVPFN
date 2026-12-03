@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from src.evaluation.qualification import profile_plan
-from src.evaluation.research_questions import (
+from src.benchmark.utility.qualification import profile_plan
+from src.benchmark.utility.research_questions import (
     align_permuted_probabilities,
     random_probe_requests,
     random_probe_rows,
@@ -24,8 +24,8 @@ def test_research_layout_uses_one_name_per_experiment():
 
 
 def test_removed_readout_is_absent_from_benchmark_and_qualification():
-    from src.evaluation.campaign import benchmark_plan
-    from src.evaluation.qualification import PHASE_CONFIGS
+    from src.benchmark.utility.campaign import benchmark_plan
+    from src.benchmark.utility.qualification import PHASE_CONFIGS
     plan = benchmark_plan()
     # Group B grid (B1-B6, incl. the 2-12-2026 structured-only and decision + TAR arms).
     assert len(plan) == 83508
@@ -79,7 +79,7 @@ def test_random_source_rows_are_uniform_reproducible_and_not_deduplicated_by_tex
 
 
 def test_primary_regression_probability_view_cannot_reuse_historical_mean_identity():
-    from src.evaluation.campaign import benchmark_plan
+    from src.benchmark.utility.campaign import benchmark_plan
     semantics = load_yaml("dataset_semantics")["datasets"]
     arms = [a for a in benchmark_plan() if a["phase"] == "B1"
             and a.get("provider") and semantics[a["dataset_id"]]["task_type"] == "regression"]
@@ -123,7 +123,7 @@ def test_approved_additions_are_pinned_but_not_silently_executable():
 
 
 def test_summary_discovery_follows_research_order():
-    from src.utils.run_notebooks import discover
+    from src.reporting.run_notebooks import discover
 
     # Layout v4 (26-11-2026): general notebooks, then the letter groups A (RQ1) and B (RQ2),
     # each opened by its gate notebook (A0, B0). Group C moved to DecisionSubtext (3-12-2026).

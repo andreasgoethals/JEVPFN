@@ -6,11 +6,12 @@ import types
 
 import pytest
 
-from src.cluster.setup_extractors import plan
-from src.jev import catalog, glide
-from src.jev.provider import QUESTION_ID, response_features, semantic_question
-from src.jev.requests import IntendedRequest
-from src.jev.self_hosted import SelfHostedClient, batch_size_for
+from src.benchmark import catalog
+from src.benchmark.extraction.self_hosted import SelfHostedClient, batch_size_for
+from src.benchmark.questions.provider import QUESTION_ID, response_features, semantic_question
+from src.benchmark.questions.requests import IntendedRequest
+from src.models.decision.runtimes import glide
+from src.platform.setup_extractors import plan
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import canonical_json, digest, file_sha256

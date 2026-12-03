@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.jev.extraction import campaign_limits
-from src.jev.setup_pilot import account_check, pilot_overlay
+from src.benchmark.extraction.extraction import campaign_limits
+from src.benchmark.extraction.setup_pilot import account_check, pilot_overlay
 from src.utils.config import _merge, load_yaml
 
 
@@ -47,7 +47,7 @@ def test_currency_must_be_verified_even_with_a_usd_ceiling():
 
 def test_account_check_never_dispatches_an_inference(isolated_output, monkeypatch):
     pytest.importorskip("typesafe_sdk")  # Hosted Jev runs locally; the VSC CPU extra omits its SDK.
-    monkeypatch.setattr("src.jev.setup_pilot.paths.on_vsc", lambda: False)
+    monkeypatch.setattr("src.benchmark.extraction.setup_pilot.paths.on_vsc", lambda: False)
     monkeypatch.setenv("TYPESAFE_API_KEY", "synthetic-test-key")
     calls = []
 
@@ -77,7 +77,7 @@ def test_interactive_account_key_is_never_printed_or_left_in_environment(
 ):
     import os
 
-    from src.jev import setup_pilot
+    from src.benchmark.extraction import setup_pilot
 
     monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
     monkeypatch.setattr("sys.argv", ["setup_pilot", "--check-account"])
@@ -110,21 +110,21 @@ def test_interactive_account_key_is_never_printed_or_left_in_environment(
     ],
 )
 def test_setup_accepts_console_numeric_formats(text, expected):
-    from src.jev.setup_pilot import positive_number
+    from src.benchmark.extraction.setup_pilot import positive_number
 
     assert positive_number(text, currency=True) == expected
 
 
 @pytest.mark.parametrize("text", ["", "NaN", "inf", "-5", "0", "0,042", "1,00", "80 RPS", "1e999"])
 def test_setup_rejects_ambiguous_or_nonpositive_numbers(text):
-    from src.jev.setup_pilot import positive_number
+    from src.benchmark.extraction.setup_pilot import positive_number
 
     with pytest.raises(ValueError):
         positive_number(text, currency=True)
 
 
 def test_prompt_retries_before_accepting_a_value(monkeypatch, capsys):
-    from src.jev.setup_pilot import prompt_number
+    from src.benchmark.extraction.setup_pilot import prompt_number
 
     answers = iter(["wrong", "$0.042"])
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
@@ -135,7 +135,7 @@ def test_prompt_retries_before_accepting_a_value(monkeypatch, capsys):
 
 
 def test_setup_integer_bounds_cannot_be_fractional():
-    from src.jev.setup_pilot import positive_number
+    from src.benchmark.extraction.setup_pilot import positive_number
 
     assert positive_number("64,000", integer=True) == 64000
     with pytest.raises(ValueError):
@@ -147,8 +147,8 @@ def test_configure_uses_public_rejection_contract_and_recorded_account_limits(
 ):
     import yaml
 
-    from src.jev import setup_pilot
-    from src.jev.hosted import ReviewedContextEnvelope
+    from src.benchmark.extraction import setup_pilot
+    from src.benchmark.extraction.hosted import ReviewedContextEnvelope
 
     target = tmp_path / "jev.local.yaml"
     monkeypatch.setattr("sys.argv", ["setup_pilot", "--configure"])
@@ -171,12 +171,12 @@ def test_configure_uses_public_rejection_contract_and_recorded_account_limits(
     assert live["context_envelope"]["mode"] == "provider_enforced"
     validator = ReviewedContextEnvelope(cfg)
     monkeypatch.setattr(
-        "src.jev.hosted.api_preview", lambda _: {"model": cfg["jev"]["model"], "state": "hello"}
+        "src.benchmark.extraction.hosted.api_preview", lambda _: {"model": cfg["jev"]["model"], "state": "hello"}
     )
     validator(None)
     # Small HTTP body is not falsely reported as a locally counted token guarantee.
     assert live["context_envelope"]["per_question_context_tokens"] == 32000
-    monkeypatch.setattr("src.jev.hosted.canonical_json", lambda _: "x" * (32 * 1024 * 1024 + 1))
+    monkeypatch.setattr("src.benchmark.extraction.hosted.canonical_json", lambda _: "x" * (32 * 1024 * 1024 + 1))
     with pytest.raises(ValueError, match="body-size"):
         validator(None)
     live["context_envelope"]["max_request_utf8_bytes"] = 64000
@@ -185,7 +185,7 @@ def test_configure_uses_public_rejection_contract_and_recorded_account_limits(
 
 
 def test_setup_interruption_writes_no_partial_configuration(tmp_path, monkeypatch):
-    from src.jev import setup_pilot
+    from src.benchmark.extraction import setup_pilot
 
     target = tmp_path / "jev.local.yaml"
     monkeypatch.setattr("sys.argv", ["setup_pilot", "--configure"])

@@ -20,7 +20,7 @@ cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
 jevpfn_failed=0
 python -m src.utils.check_libraries || jevpfn_failed=1
-python -m src.jev.question_audit --phase 0 || jevpfn_failed=1
-python -m src.cluster.preflight --verify-data --tests || jevpfn_failed=1
+python -m src.benchmark.questions.question_audit --phase 0 || jevpfn_failed=1
+python -m src.platform.preflight --verify-data --tests || jevpfn_failed=1
 echo 'CPU preflight finished; this is not acceptance of the full experiment 0.'
 exit "$jevpfn_failed"

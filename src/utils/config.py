@@ -42,6 +42,28 @@ def load_yaml(name: str, *, _seen: tuple[str, ...] = ()) -> dict:
     return _merge(load_yaml(parent, _seen=(*_seen, key)), child)
 
 
+def identity_view(value):
+    """The form of a configuration that enters stored identities.
+
+    A mapping entry may declare `identity_key`: the name it had when its records were made.
+    Identities digest the entry under that name, without the field, so renaming a readable
+    key (A2 `replay` was `B1_replay`) leaves every recorded identity valid.
+    """
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            item = identity_view(item)
+            if isinstance(item, dict) and "identity_key" in item:
+                key = item.pop("identity_key")
+            if key in out:
+                raise ValueError(f"Two configuration entries share the identity key {key!r}")
+            out[key] = item
+        return out
+    if isinstance(value, list):
+        return [identity_view(item) for item in value]
+    return value
+
+
 def _merge(parent: dict, child: dict) -> dict:
     result = copy.deepcopy(parent)
     for key, value in child.items():

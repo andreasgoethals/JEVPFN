@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.evaluation.campaign import benchmark_plan, run_arm
-from src.evaluation.features import original_features
-from src.evaluation.models import (
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.utility.campaign import benchmark_plan, run_arm
+from src.benchmark.utility.features import original_features
+from src.benchmark.utility.predictors import (
     MAIN_MODELS,
     TEXT_MODELS,
     FoldInput,
@@ -167,7 +167,7 @@ def test_plan_four_families_seven_engines_three_original_text_baselines():
 
 
 def test_constructor_contracts_and_full_context(monkeypatch, tmp_path):
-    from src.evaluation import models
+    from src.benchmark.utility import predictors as models
     from src.utils.serialization import file_sha256
 
     checkpoint = tmp_path / "weights.pt"
@@ -245,8 +245,8 @@ def test_limix_rejects_context_retrieval_and_runtime_requires_pins(tmp_path):
 
 
 def test_limix_backend_uses_torch_device_and_training_only_adapter(monkeypatch, tmp_path):
-    from src.evaluation import models
-    from src.evaluation.limix_preprocessing import TrainOnlyLimiX
+    from src.benchmark.utility import predictors as models
+    from src.models.predictors.limix_preprocessing import TrainOnlyLimiX
     from src.utils.serialization import file_sha256
 
     checkpoint = tmp_path / "weights.pt"

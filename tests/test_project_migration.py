@@ -5,8 +5,8 @@ import sqlite3
 
 import pytest
 
-from src.cluster import project_migration as migration
-from src.cluster import storage_config
+from src.platform import project_migration as migration
+from src.platform import storage_config
 
 
 def test_inventory_and_relocated_internal_links_preserve_identity(tmp_path):

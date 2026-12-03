@@ -7,13 +7,17 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.data.loaders import LoadedDataset
-from src.data.metadata import extract_metadata
-from src.jev.design import proposed_request, reviewed_definition
-from src.jev.dimensions import numeric_feature_dimensions
-from src.jev.pilot import dataset_pilot_requests, prepare_pilot, save_pilot_manifest
-from src.jev.requests import build_requests
-from src.jev.review import context_screen_examples, review_dataset
+from src.benchmark.data.dimensions import numeric_feature_dimensions
+from src.benchmark.data.loaders import LoadedDataset
+from src.benchmark.data.metadata import extract_metadata
+from src.benchmark.extraction.pilot import (
+    dataset_pilot_requests,
+    prepare_pilot,
+    save_pilot_manifest,
+)
+from src.benchmark.extraction.review import context_screen_examples, review_dataset
+from src.benchmark.questions.design import proposed_request, reviewed_definition
+from src.benchmark.questions.requests import build_requests
 from src.utils import paths
 from src.utils.config import load_config, load_yaml
 
@@ -116,7 +120,7 @@ def test_context_screen_counts_distinct_text_groups_not_rows_or_classes():
 
 def test_offline_pilot_has_distinct_provider_identities_and_no_raw_text(monkeypatch):
     dataset = fixture_dataset()
-    monkeypatch.setattr("src.jev.pilot.load_dataset", lambda *a, **k: dataset)
+    monkeypatch.setattr("src.benchmark.extraction.pilot.load_dataset", lambda *a, **k: dataset)
     cfg, pilot_cfg = load_config("feature_creation"), load_yaml("decision_pilot")
     pilot_cfg["question_variants"] = [
         "accepted",

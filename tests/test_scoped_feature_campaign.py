@@ -7,9 +7,9 @@ from contextlib import contextmanager
 
 import pytest
 
-from src.cluster import feature_campaign as campaign
-from src.cluster.job_graph import validate
-from src.jev.catalog import SELF_HOSTED
+from src.benchmark.catalog import SELF_HOSTED
+from src.platform import feature_campaign as campaign
+from src.platform.job_graph import validate
 from src.utils.config import load_yaml
 
 

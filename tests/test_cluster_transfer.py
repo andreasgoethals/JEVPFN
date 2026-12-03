@@ -6,7 +6,7 @@ import zipfile
 import pytest
 from test_cache_merge import cache, request, response
 
-from src.cluster.transfer import export_bundle, import_bundle
+from src.platform.transfer import export_bundle, import_bundle
 from src.utils import paths
 from src.utils.serialization import file_sha256
 
@@ -139,12 +139,12 @@ def test_remote_freeze_is_history_and_cannot_activate_or_replace_local_freeze(
 
 
 def test_token_summary_rebases_and_retains_other_provider(tmp_path, monkeypatch):
-    from src.cluster.transfer import _combine_token_reports
+    from src.platform.transfer import _combine_token_reports
     from src.utils.config import load_yaml
     from src.utils.serialization import write_json
 
     catalog = load_yaml("extractors")
-    monkeypatch.setattr("src.cluster.transfer.load_yaml", lambda _: catalog)
+    monkeypatch.setattr("src.platform.transfer.load_yaml", lambda _: catalog)
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     local, incoming = tmp_path / "local.json", tmp_path / "incoming.json"
     record = {"provider": "liquid", "audit_id": "fixed", "counts_database": "/remote/file.sqlite3"}
@@ -163,8 +163,8 @@ def test_token_summary_rebases_and_retains_other_provider(tmp_path, monkeypatch)
 
 
 def test_interrupted_import_resumes_completed_datasets(tmp_path, monkeypatch):
-    from src.cluster import transfer
-    from src.jev.cache import ResponseCache
+    from src.benchmark.stores.cache import ResponseCache
+    from src.platform import transfer
 
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path / "remote")
     cache(paths.dataset_cache_path("fixture"))

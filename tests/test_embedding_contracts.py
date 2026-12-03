@@ -1,14 +1,14 @@
 import numpy as np
 import pytest
 
-from src.cluster.embedding_contracts import exercise, run
+from src.platform.embedding_contracts import exercise, run
 from src.utils.config import load_yaml
 
 
 def test_encoder_report_binds_source_runtime_job_and_failure(isolated_output, monkeypatch):
     import json
 
-    from src.cluster import embedding_contracts, evidence, freeze
+    from src.platform import embedding_contracts, evidence, freeze
     from src.utils import paths
 
     identity = {

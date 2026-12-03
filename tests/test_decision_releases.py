@@ -5,7 +5,8 @@ from copy import deepcopy
 
 import pytest
 
-from src.evaluation import benchmark_export, campaign, design
+from src.benchmark.utility import campaign, design
+from src.stages import group_b_export as benchmark_export
 from src.utils.config import load_yaml
 from src.utils.serialization import digest
 

@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.evaluation.metrics import classification_metrics, regression_metrics
-from src.evaluation.records import PhaseTimer, save_evaluation
+from src.benchmark.utility.metrics import classification_metrics, regression_metrics
+from src.benchmark.utility.records import PhaseTimer, save_evaluation
 
 
 def test_binary_probability_metrics_are_independent_of_threshold_and_column_order():
@@ -111,7 +111,7 @@ def test_quantile_metrics_are_conditional_and_crossing_is_rejected():
 
 
 def test_timing_synchronizes_cuda_and_records_failed_attempts(monkeypatch):
-    from src.evaluation import records
+    from src.benchmark.utility import records
 
     wall = iter([1.0, 3.0, 4.0, 7.0])
     cpu = iter([1.0, 2.0, 3.0, 4.0])
@@ -168,7 +168,7 @@ def test_result_record_preserves_predictions_timings_and_undefined_values(isolat
     assert "fit" not in data["timing"]["stages"]  # No fabricated zero fit time.
     assert data["resources"]["peak_rss_bytes"] is None
     assert path.is_relative_to(isolated_output / "staging")
-    from src.evaluation.store import read_predictions
+    from src.benchmark.utility.predictions import read_predictions
 
     pd.testing.assert_frame_equal(read_predictions(path), predictions)
     manifest = paths.manifests_dir("B1") / "evaluations" / "test.json"

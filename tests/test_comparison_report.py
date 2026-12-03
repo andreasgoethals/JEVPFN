@@ -3,8 +3,8 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from src.evaluation import comparison_report as reports
-from src.evaluation.decision_comparison import Comparison
+from src.A import comparison_report as reports
+from src.benchmark.behaviour.decision_comparison import Comparison
 
 
 def test_local_report_is_snapshot_only_and_detects_tampering(tmp_path, monkeypatch):
@@ -113,7 +113,7 @@ def test_historical_roster_requires_exact_original_settings(tmp_path):
 def test_a1_identity_uses_only_the_selected_model_versions(tmp_path, monkeypatch):
     from copy import deepcopy
 
-    from src.evaluation import design
+    from src.benchmark.utility import design
     from src.utils.serialization import digest
 
     configuration = design.load_yaml
