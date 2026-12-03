@@ -173,3 +173,16 @@ def test_legacy_identities_are_imported_only_by_tests():
     users = [p for p in (paths.REPO_ROOT / "src").rglob("*.py")
              if "legacy_identity" in p.read_text(encoding="utf-8") and p.name != "legacy_identity.py"]
     assert users == []
+
+
+def test_legacy_sources_name_the_historical_paths_of_the_tag():
+    """The removed identity is path-keyed: its source lists must be the pre-restructure paths."""
+    tag = subprocess.run([GIT, "rev-parse", "--verify", "-q", "pre-decisionlift^{commit}"], cwd=paths.REPO_ROOT,
+                         capture_output=True, text=True, check=False) if GIT else None
+    if tag is None or tag.returncode:
+        pytest.skip("The pre-decisionlift tag is not available in this checkout")
+    for name, files in legacy_identity.OLD_SOURCES.items():
+        for file in files:
+            found = subprocess.run([GIT, "cat-file", "-e", f"pre-decisionlift:{file}"], cwd=paths.REPO_ROOT,
+                                   capture_output=True, check=False)
+            assert found.returncode == 0, (name, file)
