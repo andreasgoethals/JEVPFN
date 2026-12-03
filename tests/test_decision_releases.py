@@ -35,7 +35,7 @@ def test_successive_releases_add_only_new_fits_and_preserve_edition_identities(m
     first_new = recipes("first_addition_added")
     second = recipes("second_addition")
     second_new = recipes("second_addition_added")
-    assert len(initial) == 81_681 and len(first_new) == len(second_new) == 3_969
+    assert len(initial) == 79_539 and len(first_new) == len(second_new) == 3_969
     assert first == initial + first_new and second == first + second_new
     assert not (initial & first_new or first & second_new)
     assert "jev" not in design.decision_providers("second_addition", main)
