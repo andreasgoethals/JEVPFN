@@ -226,14 +226,11 @@ def test_a1_analysis_identity_does_not_hash_this_module():
 
 def _real_inputs():
     from src.A import robustness_export
-    from src.benchmark.utility import study_export
 
     cfg = comparison_report.report_config()
     a1, a1_meta = comparison_report.read_tables(cfg)
-    # Checksums and receipt only: the published A2 export predates the 3 December 2026
-    # version-based identity and is re-keyed by the planned migration.
-    a2, a2_meta = study_export.read_export(robustness_export.export_path(), schema=robustness_export.SCHEMA,
-                                           tables=robustness_export.TABLES)
+    # Identity-checked: the published exports were re-keyed to declared versions (R4, 03-12-2026).
+    a2, a2_meta = robustness_export.read_export()
     if a1_meta["status"] != "verified_snapshot" or a2_meta["status"] != "verified_export":
         pytest.skip("Local A1/A2 exports are absent or superseded")
     joint = paths.results_dir("outputs", a1_meta["joint_rows"]["name"], phase="A1")
