@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.utils.config import load_yaml
 from src.utils.serialization import text_value
 
 MISSINGNESS_VERSION = "shared_text_missing_v2"
@@ -39,38 +40,33 @@ SELECTOR_FIELDS = {
     "settings_sha256",
 }
 
-MAIN_FEATURE_SETS = (
-    "non_text",
-    "non_text_plus_joint",
-    "non_text_plus_per_column",
-    "non_text_plus_both",
-    "non_text_plus_frozen_e5",
-)
+#: The feature-set registry (config/B/B1.yaml, section `feature_sets`): every name below is
+#: data, in the declared order, so adding a set never edits this module.
+_FEATURE_SETS = load_yaml("B1/feature_sets")
+_GROUPS = {name: tuple(members) for name, members in _FEATURE_SETS["groups"].items()}
+_ROLES = dict(_FEATURE_SETS["roles"])
 
-EMBEDDING_BASELINE = "non_text_plus_frozen_e5"
+MAIN_FEATURE_SETS = _GROUPS["main"]
+EMBEDDING_BASELINE = _ROLES["embedding_baseline"]
 #: B1 (owner-approved 2 December 2026): non-text columns without the text-presence flags.
-STRUCTURED_ONLY = "structured_only"
-PROVIDER_INDEPENDENT_SETS = ("non_text", EMBEDDING_BASELINE, STRUCTURED_ONLY)
-DECISION_FEATURE_SETS = MAIN_FEATURE_SETS[:4]
+STRUCTURED_ONLY = _ROLES["structured_only"]
+PROVIDER_INDEPENDENT_SETS = _GROUPS["provider_independent"]
+DECISION_FEATURE_SETS = _GROUPS["decision"]
 B1_FEATURE_SETS = (*DECISION_FEATURE_SETS, STRUCTURED_ONLY)
-EMBEDDING_FEATURE_SETS = MAIN_FEATURE_SETS[4:]
-NATIVE_FEATURE_SETS = (
-    "original_features",
-)
-#: Group B additions (approved 20 November 2026).
+EMBEDDING_FEATURE_SETS = _GROUPS["embedding"]
+NATIVE_FEATURE_SETS = _GROUPS["native"]
 #: B2: one decision model's "both" block plus frozen E5-small per-column PCA32.
-DECISION_PLUS_EMBEDDING = "non_text_plus_both_plus_frozen_e5"
+DECISION_PLUS_EMBEDDING = _ROLES["decision_plus_embedding"]
 #: B3: label-trained L2-logistic classifier on frozen embeddings (cross-fitted).
-SUPERVISED_PROBE = "non_text_plus_supervised_probe"
+SUPERVISED_PROBE = _ROLES["supervised_probe"]
 #: B6: the per-column decision arm refitted without one text column's decision block.
-PER_COLUMN_WITHOUT_ONE = "non_text_plus_per_column_without_one_text"
-TAR = "non_text_plus_tar"
+PER_COLUMN_WITHOUT_ONE = _ROLES["per_column_without_one"]
+TAR = _ROLES["tar"]
 #: B3 (owner-approved 2 December 2026): one decision model's "both" block plus TAR
 #: E5-small per-column PCA32.
-TAR_PLUS_DECISION = "non_text_plus_tar_plus_both"
-TAR_FEATURE_SETS = (TAR, TAR_PLUS_DECISION)
-GROUP_B_FEATURE_SETS = (DECISION_PLUS_EMBEDDING, SUPERVISED_PROBE, PER_COLUMN_WITHOUT_ONE,
-                        STRUCTURED_ONLY, TAR_PLUS_DECISION)
+TAR_PLUS_DECISION = _ROLES["tar_plus_decision"]
+TAR_FEATURE_SETS = _GROUPS["tar"]
+GROUP_B_FEATURE_SETS = _GROUPS["group_b"]
 
 
 def uses_embeddings(name):

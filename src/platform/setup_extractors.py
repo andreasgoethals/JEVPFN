@@ -16,6 +16,7 @@ import sys
 import time
 from datetime import UTC, datetime
 
+from src.benchmark import registry
 from src.benchmark.catalog import ADDED, SELF_HOSTED
 from src.benchmark.extraction.token_shards import plan as token_plan
 from src.platform.freeze import check_if_present, source_snapshot
@@ -27,7 +28,8 @@ from src.utils.config import load_yaml
 from src.utils.locking import file_lock
 from src.utils.serialization import digest, write_json
 
-LARGE = {"perplexity", "sii", "kev", "decision3", "glide", "mammoth", "drex_max", "knowline", "sieve"}
+#: Large checkpoints (14 CPU cores per GPU job), declared by each decision-model plug-in.
+LARGE = {n for n, m in registry.decision_models("open_weight").items() if m.resources.large}
 
 
 def plan(providers, *, reuse=()):

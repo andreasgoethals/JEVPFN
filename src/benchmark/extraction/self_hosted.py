@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import copy
 import importlib.metadata
-import inspect
 import json
 import os
 import sqlite3
@@ -20,26 +19,21 @@ from collections import deque
 from contextlib import closing
 from datetime import UTC, datetime
 from itertools import islice
-from pathlib import Path
 from uuid import uuid4
 
+from src.benchmark import registry
 from src.benchmark.catalog import ADDED, PINS, SELF_HOSTED, ExactCounter
 from src.benchmark.extraction.checkpoints import verify_checkpoint
-from src.benchmark.questions.provider import QUESTION_ID, response_features, semantic_question
+from src.benchmark.questions.provider import response_features, semantic_question
 from src.benchmark.questions.templates import TEMPLATE_VERSION
 from src.benchmark.stores.cache import ResponseCache
 from src.benchmark.stores.inputs import _read_set, iter_prepared_inputs, prepared_request
-from src.models.decision.runtimes import arena as arena_runtime
-from src.models.decision.runtimes import extended as extended_runtime
-from src.models.decision.runtimes import frontier as frontier_runtime
-from src.models.decision.runtimes import glide as glide_runtime
-from src.models.decision.runtimes import open as open_runtime
 from src.utils import paths
 from src.utils.acceptance import reviewed_acceptance
 from src.utils.config import load_config, load_yaml
 from src.utils.events import append_event
 from src.utils.locking import file_lock
-from src.utils.serialization import canonical_json, digest, file_sha256, write_json
+from src.utils.serialization import digest, file_sha256, write_json
 
 #: Declared identity of this inference adapter: the LF content hash it had when its responses
 #: were recorded (layout v4). Moving or re-importing the module does not change it.
@@ -101,8 +95,6 @@ class SelfHostedClient:
                 },
             },
         }
-        if provider == "liquid_lfm3":
-            self.settings["request_configuration"]["score_readout"] = "mean"
         from src.benchmark.platform import active_identity
 
         image = active_identity()
@@ -118,82 +110,14 @@ class SelfHostedClient:
         self.settings["request_configuration"]["torch_cuda"] = torch.version.cuda
         self.settings["request_configuration"]["inference_adapter_sha256"] = INFERENCE_ADAPTER_SHA256
         started = time.perf_counter()
-        if provider in {"knowline", "sieve"}:
-            from src.models.decision.runtimes.arena import Runtime
-
-            self.model = Runtime(provider, folder, self.counter)
-            self.settings["request_configuration"]["additional_runtime_sha256"] = arena_runtime.IMPLEMENTATION_SHA256
-        elif provider in {"mammoth", "drex_max"}:
-            from src.models.decision.runtimes.frontier import Runtime
-
-            self.model = Runtime(provider, folder, self.counter)
-            self.settings["request_configuration"]["additional_runtime_sha256"] = frontier_runtime.IMPLEMENTATION_SHA256
-        elif provider == "glide":
-            from src.models.decision.runtimes.glide import MIDLOOP, Runtime
-
-            self.model = Runtime(folder, self.counter)
-            self.settings["request_configuration"].update(
-                additional_runtime_sha256=glide_runtime.IMPLEMENTATION_SHA256,
-                native_midloop=MIDLOOP,
-                score_readout="mean_from_native_probabilities_preserving_modal_response",
-            )
-        elif provider in ADDED:
-            from src.models.decision.runtimes.extended import ExtendedRuntime
-
-            self.model = ExtendedRuntime(provider, folder, self.counter)
-            self.settings["request_configuration"]["additional_runtime_sha256"] = extended_runtime.IMPLEMENTATION_SHA256
-        elif provider in {"liquid", "liquid_lfm3"}:
-            from transformers import AutoModel
-
-            self.model = (
-                AutoModel.from_pretrained(
-                    str(folder), local_files_only=True, trust_remote_code=True, dtype=torch.bfloat16
-                )
-                .to("cuda")
-                .eval()
-            )
-        elif provider == "perplexity":
-            source = folder / "source" / "src"
-            sys.path.insert(0, str(source))
-            from autojev.model import DecisionModel, answer
-
-            if (
-                Path(inspect.getfile(DecisionModel)).resolve()
-                != (source / "autojev" / "model.py").resolve()
-            ):
-                raise ValueError("A different Perplexity runtime is already imported")
-            if file_sha256(source / "autojev" / "model.py") != file_sha256(
-                paths.tokenizer_dir(provider) / "publisher_model.py"
-            ):
-                raise ValueError("Perplexity runtime differs from the audited renderer")
-            self.model, self.decode = DecisionModel(folder, device="cuda"), answer
-        elif provider in {"cloudflare", "intern"}:
-            from src.models.decision.runtimes.open import load_runtime
-
-            self.model = load_runtime(provider, folder, self.counter.limit)
-            self.settings["request_configuration"]["additional_runtime_sha256"] = open_runtime.IMPLEMENTATION_SHA256
-        else:
-            from strands_decider import infer, prompting
-            from strands_decider.modeling import StrandsDeciderModel
-            from strands_decider.schema import SystemOneRequest
-
-            for module, name in ((infer, "infer.py"), (prompting, "prompting.py")):
-                if file_sha256(Path(inspect.getfile(module))) != file_sha256(
-                    paths.tokenizer_dir(provider) / name
-                ):
-                    raise ValueError(
-                        "Installed Strands runtime differs from the pinned audited source"
-                    )
-            self.model = infer.SystemOneEngine(
-                StrandsDeciderModel.load(str(folder)),
-                infer.EngineConfig(
-                    device="cuda",
-                    strict_window=True,
-                    max_batch=1,
-                    model_name=self.candidate["model"],
-                ),
-            )
-            self.request_class = SystemOneRequest
+        # One plug-in per model (src/models/decision/); it adds its runtime identity fields.
+        loaded = registry.decision_model(provider).load(folder, self.counter, self.candidate, torch)
+        self.model = loaded.model
+        self.settings["request_configuration"].update(loaded.settings)
+        if loaded.decode is not None:
+            self.decode = loaded.decode
+        if loaded.request_class is not None:
+            self.request_class = loaded.request_class
         torch.cuda.synchronize()
         self.load_seconds = time.perf_counter() - started
 
@@ -206,30 +130,7 @@ class SelfHostedClient:
             raise ValueError("Context overflow; no truncation or row removal")
         question = semantic_question(payload["question"])
         with self.torch.inference_mode():
-            if self.provider in ADDED:
-                raw = self.model.predict_payload(payload)
-            elif self.provider in {"liquid", "liquid_lfm3"}:
-                raw = self.model.system_one(
-                    state=canonical_json(payload["state"]), questions={QUESTION_ID: question},
-                    **({"score_readout": "mean"} if self.provider == "liquid_lfm3" else {}),
-                )
-            elif self.provider == "strands":
-                raw = self.model.evaluate(
-                    self.request_class(state=payload["state"], questions={QUESTION_ID: question})
-                ).model_dump(mode="json")
-            elif self.provider in {"cloudflare", "intern", "glide", "mammoth", "drex_max", "knowline", "sieve"}:
-                raw = self.model.predict(
-                    {"state": payload["state"], "questions": {QUESTION_ID: question}}
-                )
-            else:
-                row = {"state": canonical_json(payload["state"]), "question": question}
-                runtime_count = self.model.prepare([row]).input_tokens
-                probabilities = self.model.predict([row], batch_size=1)[0]
-                raw = {
-                    "answers": {QUESTION_ID: self.decode(question, probabilities)},
-                    "usage": {"input_tokens": runtime_count, "output_tokens": 0},
-                    "raw_probabilities": probabilities,
-                }
+            raw = registry.decision_model(self.provider).predict(self, payload, question)
         self.torch.cuda.synchronize()
         if raw["usage"]["input_tokens"] != count:
             raise ValueError("Actual inference token count differs from the offline audit; stop")
@@ -246,7 +147,8 @@ class SelfHostedClient:
         return response
 
     def evaluate_many(self, requests):
-        if len(requests) <= 1 or self.provider not in {"cloudflare", "perplexity", "glide"}:
+        model = registry.decision_models().get(self.provider)
+        if len(requests) <= 1 or model is None or model.resources.max_batch <= 1:
             return [self.evaluate(r) for r in requests]
         if len(requests) > self.settings["request_configuration"]["batch_size"]:
             raise ValueError("Batch exceeds pinned runtime configuration")
@@ -262,29 +164,7 @@ class SelfHostedClient:
             counts.append(count)
             questions.append(semantic_question(payload["question"]))
         with self.torch.inference_mode():
-            if self.provider in {"cloudflare", "glide"}:
-                raw = self.model.predict_many(
-                    [
-                        {"state": p["state"], "questions": {QUESTION_ID: q}}
-                        for p, q in zip(payloads, questions)
-                    ]
-                )
-            else:
-                rows = [
-                    {"state": canonical_json(p["state"]), "question": q}
-                    for p, q in zip(payloads, questions)
-                ]
-                if self.model.prepare(rows).input_tokens != sum(counts):
-                    raise ValueError("Batch inference token count differs from audit")
-                vectors = self.model.predict(rows, batch_size=len(rows))
-                raw = [
-                    {
-                        "answers": {QUESTION_ID: self.decode(q, v)},
-                        "usage": {"input_tokens": n, "output_tokens": 0},
-                        "raw_probabilities": v,
-                    }
-                    for q, n, v in zip(questions, counts, vectors, strict=True)
-                ]
+            raw = registry.decision_model(self.provider).predict_many(self, payloads, questions, counts)
         self.torch.cuda.synchronize()
         result = []
         for request, count, item in zip(requests, counts, raw, strict=True):
@@ -309,7 +189,8 @@ def batch_size_for(provider):
     size = cfg.get("provider_batch_sizes", {}).get(provider, cfg["batch_size"])
     if type(size) is not int or not 1 <= size <= 8:
         raise ValueError("Bounded inference batch size must be between 1 and 8")
-    if size > 1 and provider not in {"cloudflare", "perplexity", "glide"}:
+    model = registry.decision_models().get(provider)
+    if size > 1 and (model is None or size > model.resources.max_batch):
         raise ValueError("This provider has no verified multi-input batch adapter")
     return size
 

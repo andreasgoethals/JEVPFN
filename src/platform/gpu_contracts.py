@@ -20,7 +20,7 @@ from uuid import uuid4
 
 import pandas as pd
 
-from src.benchmark.catalog import SELF_HOSTED, ExactCounter
+from src.benchmark.catalog import ADDED, SELF_HOSTED, ExactCounter
 from src.benchmark.data.loaders import LoadedDataset
 from src.benchmark.data.metadata import extract_metadata
 from src.benchmark.extraction.self_hosted import (
@@ -371,7 +371,7 @@ def run(provider, *, execute=False):
         directory.mkdir(parents=True, exist_ok=True)
         print(f"Loading pinned {provider} on the allocated GPU (offline)", flush=True)
         client = SelfHostedClient(provider, allow_model_runs=True)
-        if provider in {"h2o", "sii", "kev", "decision3", "nimble"}:
+        if provider in ADDED:
             client.counter.attach_cache(sqlite3.connect(counts.resolve().as_uri() + "?mode=ro", uri=True))
         metered = MeasuredClient(client, cfg["max_live_requests"])
         report.update(
@@ -385,7 +385,7 @@ def run(provider, *, execute=False):
                 "memory_bytes": client.torch.cuda.get_device_properties(0).total_memory,
             },
         )
-        if provider in {"h2o", "sii", "kev", "decision3", "nimble"}:
+        if provider in ADDED:
             report["publisher_release_check"] = client.model.release_check
             report["publisher_startup_anchor_forwards"] = 6 if provider == "h2o" else 0
         write_json(manifest, report)

@@ -23,7 +23,7 @@ from src.utils.config import load_yaml
 from src.utils.locking import file_lock
 from src.utils.serialization import digest, file_sha256, scalar, write_json
 
-ENCODER = "e5_small_v2_tar"
+ENCODER_ID = "e5_small_v2_tar"  # Label-trained (TAR), not a frozen-encoder plug-in.
 PCA_SEED = 42  # Pinned multabench.constants.SEED; outer partitions keep the project seed.
 VENDOR = Path(__file__).parent / "vendor"
 #: Declared adapter identity: the LF content hash this adapter had when its bundles were
@@ -309,7 +309,7 @@ def validate_dataset(dataset):
                     raise ValueError("Missing TAR training-only PCA parameters")
                 keys.append(key)
         artifacts.append(body["artifact_id"])
-    return {"dataset_id": dataset.metadata.dataset_id, "encoder_id": ENCODER,
+    return {"dataset_id": dataset.metadata.dataset_id, "encoder_id": ENCODER_ID,
             "artifact_ids": artifacts, "prepared_pca_keys": keys, "status": "passed"}
 
 

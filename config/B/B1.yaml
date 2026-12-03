@@ -206,6 +206,39 @@ feature_selectors:
 # Further named configurations of B1 (load_yaml('B1/models'), load_yaml('B1/protocol')):
 # the predictor catalogue and the evaluation protocol shared by every Group B experiment.
 sections:
+  # Group B feature sets: the ONE registry of arm inputs (src.benchmark.utility.features).
+  # Names are the `feature_set` keys of prediction stores and exports: never rename one.
+  # Adding a set is adding an entry here plus its construction; derived tuples keep this order.
+  # A section: not part of `load_yaml('B1')`, so no B1 identity reads it.
+  feature_sets:
+    groups:
+      # B1: decision blocks with the non-text baseline; B2 adds the frozen-encoder baseline.
+      main: [non_text, non_text_plus_joint, non_text_plus_per_column, non_text_plus_both,
+             non_text_plus_frozen_e5]
+      # The first four `main` sets carry a decision block.
+      decision: [non_text, non_text_plus_joint, non_text_plus_per_column, non_text_plus_both]
+      embedding: [non_text_plus_frozen_e5]
+      # B4: raw-text systems read the original columns end-to-end.
+      native: [original_features]
+      tar: [non_text_plus_tar, non_text_plus_tar_plus_both]
+      # Group B additions (approved 20 November and 2 December 2026).
+      group_b: [non_text_plus_both_plus_frozen_e5, non_text_plus_supervised_probe,
+                non_text_plus_per_column_without_one_text, structured_only, non_text_plus_tar_plus_both]
+      provider_independent: [non_text, non_text_plus_frozen_e5, structured_only]
+    roles:
+      embedding_baseline: non_text_plus_frozen_e5
+      # B1 (owner-approved 2 December 2026): non-text columns without the text-presence flags.
+      structured_only: structured_only
+      # B2: one decision model's "both" block plus frozen E5-small per-column PCA32.
+      decision_plus_embedding: non_text_plus_both_plus_frozen_e5
+      # B3: label-trained L2-logistic classifier on frozen embeddings (cross-fitted).
+      supervised_probe: non_text_plus_supervised_probe
+      # B6: the per-column decision arm refitted without one text column's decision block.
+      per_column_without_one: non_text_plus_per_column_without_one_text
+      tar: non_text_plus_tar
+      # B3 (owner-approved 2 December 2026): one decision model's "both" block plus TAR
+      # E5-small per-column PCA32.
+      tar_plus_decision: non_text_plus_tar_plus_both
   models:
     enabled: false
     adapters_implemented: true

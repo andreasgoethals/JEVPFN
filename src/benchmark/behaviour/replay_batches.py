@@ -8,13 +8,15 @@ from copy import copy
 from dataclasses import dataclass
 from functools import partial
 
+from src.benchmark import registry
 from src.benchmark.questions.requests import IntendedRequest
 from src.benchmark.stores.inputs import iter_prepared_inputs, prepared_request
 from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import canonical_json, digest
 
-PROVIDERS = {"cloudflare", "glide", "perplexity"}
+#: Decision models with a verified multi-input batch adapter (declared by each plug-in).
+PROVIDERS = {n for n, m in registry.decision_models().items() if m.resources.max_batch > 1}
 _JOURNAL_SUFFIX = r"(?:__vsc_[0-9a-f]{12})?\.sqlite3"
 # Both the publisher release and the extraction configuration pinned this value at launch.
 GLIDE_TOKEN_BUDGET = 16384

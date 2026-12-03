@@ -211,12 +211,12 @@ def response_features(request: IntendedRequest, response: dict) -> dict[str, flo
         # unknown rounding gets no envelope, so the strict sum/score checks apply.
         wire = api_preview(request)
     else:
-        from src.benchmark.catalog import SELF_HOSTED
+        from src.benchmark import registry
 
         payload = json.loads(request.payload_json)
         require_nonempty_text(payload)
         if (
-            provider not in SELF_HOSTED
+            provider not in registry.decision_models("open_weight")  # Every discovered plug-in.
             or settings.get("api_mapping_version") != f"{provider}-self-hosted-v1"
         ):
             raise ValueError("Provider response decoder is not implemented for this mapping")

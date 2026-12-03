@@ -16,6 +16,7 @@ import subprocess
 import time
 from contextlib import nullcontext
 
+from src.benchmark import registry
 from src.benchmark.catalog import SELF_HOSTED
 from src.benchmark.data.loaders import load_catalog
 from src.benchmark.data.selection import selected_entries
@@ -88,7 +89,7 @@ def plan(providers=None):
             )
         )
         for dataset in ids:
-            large = provider in {"perplexity", "sii", "kev", "decision3", "glide", "mammoth", "drex_max", "knowline", "sieve"}
+            large = registry.decision_model(provider).resources.large
             steps.append(
                 dict(
                     name=provider + "_" + dataset,

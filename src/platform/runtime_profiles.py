@@ -12,20 +12,21 @@ import subprocess
 from urllib.parse import unquote
 from urllib.request import urlopen
 
+from src.benchmark import registry
+
 LEGACY = "legacy-cu126"
 BLACKWELL = "blackwell-cu130"
 PROFILES = (LEGACY, BLACKWELL)
+#: The torchvision release paired with each reviewed PyTorch release of a decision model.
+TORCHVISION = {"2.14.0": "0.29.0", "2.12.1": "0.27.1"}
 
 
 def check_wheels(provider, profile=None):
     """Resolve exact wheel presence before an image build, without downloading wheels."""
     profile = selected(profile)
     suffix = "cu130" if profile == BLACKWELL else "cu126"
-    versions = (
-        {"torch": "2.14.0", "torchvision": "0.29.0"}
-        if provider in {"perplexity", "glide", "mammoth", "drex_max", "knowline", "sieve"}
-        else {"torch": "2.12.1", "torchvision": "0.27.1"}
-    )
+    torch = registry.decision_model(provider).resources.torch
+    versions = {"torch": torch, "torchvision": TORCHVISION[torch]}
     for package, version in versions.items():
         url = f"https://download.pytorch.org/whl/{suffix}/{package}/"
         with urlopen(url, timeout=30) as response:

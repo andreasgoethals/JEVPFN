@@ -23,6 +23,7 @@ from uuid import uuid4
 import numpy as np
 
 from src.benchmark.catalog import (
+    ADDED,
     HOSTED_UNAVAILABLE,
     SELF_HOSTED,
     ExactCounter,
@@ -252,7 +253,6 @@ def audit_provider(
             seed_existing(db, original, recipe, inputs, *shard)
         count_many = counter.count_many
         if preparation_workers > 1:
-            from src.benchmark.catalog import ADDED
             from src.benchmark.extraction.token_preparation import PreparedTokenPool
 
             if provider not in ADDED or not hasattr(counter, "cache_db"):
@@ -370,7 +370,7 @@ def audit_provider(
             progress(
                 f"{provider} / {dataset_id}: complete; max={summary['max_tokens']:,}; {len(overflows):,} overflowing inputs / {len(affected_rows):,} rows"
             )
-        if provider in {"h2o", "sii", "kev", "decision3", "nimble"}:
+        if provider in ADDED:
             from src.models.decision.runtimes.registry import require_prepared_coverage
 
             require_prepared_coverage(db)

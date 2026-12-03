@@ -14,30 +14,29 @@ import json
 import os
 import warnings
 from pathlib import Path
-from uuid import uuid4
 
 import numpy as np
 import pandas as pd
 
+from src.benchmark import registry as _registry
 from src.models.predictors.checkpoint_paths import (
     checkpoint_path,
-    model_checkpoint_argument,
     verified_sha256,
 )
 from src.utils import paths
 from src.utils.serialization import canonical_json, digest, scalar
 
-MAIN_MODELS = (
-    "catboost", "tabpfn_3_5", "tabicl_v2", "limix_2", "kumo_tabular", "linear", "lightgbm",
-)
+# Derived from the predictor plug-ins (src/models/predictors/), in their declared order.
+_PLUGINS = _registry.predictors()
+MAIN_MODELS = tuple(n for n, p in _PLUGINS.items() if p.family == "main")
 #: Predictors that receive categorical columns as pandas `category` dtype (training-fold
 #: vocabulary; unseen and missing values are NaN), as their publishers document.
-CATEGORY_DTYPE_MODELS = ("tabpfn_3_5", "tabicl_v2", "lightgbm")
+CATEGORY_DTYPE_MODELS = tuple(n for n, p in _PLUGINS.items() if p.categories == "dtype")
 #: Predictors that receive categories as typed-JSON strings (missing = the string "null").
-STRING_CATEGORY_MODELS = ("linear", "catboost")
-TEXT_MODELS = ("tabstar", "contexttab", "ag_mm")
+STRING_CATEGORY_MODELS = tuple(n for n, p in _PLUGINS.items() if p.categories == "strings")
+TEXT_MODELS = tuple(n for n, p in _PLUGINS.items() if p.family == "text")
 #: Predictors that never request a GPU.
-CPU_ONLY_MODELS = ("catboost", "linear", "lightgbm")
+CPU_ONLY_MODELS = tuple(n for n, p in _PLUGINS.items() if p.cpu_only)
 #: Kumo's default recipe ``SelectColumns(500, method="first")`` per estimator.
 KUMO_RECIPE_COLUMNS = 500
 
@@ -196,152 +195,9 @@ def _limix_config(path):
 
 def _backend(model_id, task, settings, encoder, n_train):
     """Verified public interfaces; optional modules are imported only inside this function."""
-    classification = task != "regression"
-    suffix = "Classifier" if classification else "Regressor"
-    seed, device = settings["seed"], settings["device"]
-    params = copy.deepcopy(settings.get("parameters", {}))
-    if model_id == "linear":
-        from sklearn.compose import ColumnTransformer
-        from sklearn.impute import SimpleImputer
-        from sklearn.linear_model import LinearRegression, LogisticRegression
-        from sklearn.pipeline import make_pipeline
-        from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    from src.benchmark import registry
 
-        numeric = encoder.numeric_ or (
-            [] if encoder.categorical_ else ["__constant_no_non_text_features__"]
-        )
-        preprocessor = ColumnTransformer(
-            [
-                (
-                    "numeric",
-                    make_pipeline(SimpleImputer(keep_empty_features=True), StandardScaler()),
-                    numeric,
-                ),
-                ("categorical", OneHotEncoder(handle_unknown="ignore"), encoder.categorical_),
-            ]
-        )
-        estimator = (
-            LogisticRegression(random_state=seed, **params)
-            if classification
-            else LinearRegression(**params)
-        )
-        return make_pipeline(preprocessor, estimator)
-    if model_id == "catboost":
-        cls = getattr(importlib.import_module("catboost"), "CatBoost" + suffix)
-        return cls(
-            random_seed=seed,
-            task_type="CPU",
-            thread_count=settings["threads"],
-            cat_features=encoder.categorical_,
-            verbose=False,
-            allow_writing_files=False,
-            **params,
-        )
-    if model_id == "tabpfn_3_5":
-        cls = getattr(importlib.import_module("tabpfn"), "TabPFN" + suffix)
-        version = importlib.import_module("tabpfn.constants").ModelVersion.V3_5
-        # Publisher docs: declare categorical positions; `category` dtype also counts as declared.
-        params.setdefault(
-            "categorical_features_indices",
-            [encoder.columns_.index(c) for c in encoder.categorical_],
-        )
-        return cls.create_default_for_version(
-            version,
-            model_path=_checkpoint(settings, task),
-            device=device,
-            random_state=seed,
-            n_preprocessing_jobs=settings["threads"],
-            inference_config={"TRANSFORM_TEXT": False},
-            **params,
-        )
-    if model_id == "tabicl_v2":
-        cls = getattr(importlib.import_module("tabicl"), "TabICL" + suffix)
-        if classification:
-            params.setdefault("support_many_classes", True)
-        return cls(
-            model_path=_checkpoint(settings, task),
-            allow_auto_download=False,
-            device=device,
-            random_state=seed,
-            n_jobs=settings["threads"],
-            **params,
-        )
-    if model_id == "limix_2":
-        from src.models.predictors.limix_preprocessing import TrainOnlyLimiX
-
-        predictor = importlib.import_module("inference.predictor").LimiXPredictor
-        pin = settings.get("inference_configs", {}).get(task)
-        if not isinstance(pin, dict) or not pin.get("path") or not pin.get("sha256"):
-            raise ValueError("Select and hash the publisher's V2 no-retrieval inference config")
-        config_path = checkpoint_path(pin["path"])
-        if not config_path.is_file() or verified_sha256(config_path) != pin["sha256"]:
-            raise ValueError("LimiX inference config differs from its reviewed SHA256")
-        params.setdefault("preprocess_num_jobs", settings["threads"])
-        return TrainOnlyLimiX(
-            predictor(
-                device=importlib.import_module("torch").device(device),
-                model_path=_checkpoint(settings, task),
-                inference_config=_limix_config(config_path),
-                seed=seed,
-                categorical_features_indices=[
-                    encoder.columns_.index(c) for c in encoder.categorical_
-                ],
-                use_data_cache=False,
-                **params,
-            )
-        )
-    if model_id == "kumo_tabular":
-        return KumoBackend(task, settings, encoder.categorical_)
-    if model_id == "lightgbm":
-        return LightGBMBackend(task, settings, params)
-    if model_id == "tabstar":
-        if settings.get("repositories"):
-            from src.models.predictors.tabstar_assets import verified_settings
-
-            repository, assets = verified_settings(settings, task)
-            settings = {**settings, "pretrain_dataset_or_path": repository, "assets": assets}
-        _verify_assets(settings)
-        cls = getattr(importlib.import_module("tabstar.tabstarv1p1_model"), "TabSTARv1p1" + suffix)
-        if not settings.get("pretrain_dataset_or_path"):
-            raise ValueError("TabSTAR needs its reviewed staged checkpoint identity")
-        return cls(
-            device=device,
-            random_state=seed,
-            keep_model=False,  # Loaded adapters survive; transient epoch checkpoints are removed.
-            pretrain_dataset_or_path=(settings["pretrain_dataset_or_path"]
-                if settings.get("repositories") else
-                model_checkpoint_argument(settings["pretrain_dataset_or_path"])),
-            output_dir=str(
-                paths.results_dir(
-                    "tabstar_training",
-                    uuid4().hex,
-                    phase=settings.get("output_phase", "B4"),
-                )
-            ),
-            **params,
-        )
-    if model_id == "contexttab":
-        _verify_assets(settings)
-        cls = getattr(importlib.import_module("sap_rpt_oss"), "SAP_RPT_OSS_" + suffix)
-        if not settings.get("checkpoint_filename"):
-            raise ValueError("ConTextTab needs its staged checkpoint filename")
-        # The default bagging=8/max_context_size=8192 silently samples. Override both.
-        # Large full contexts are an unvalidated resource requirement, never a row cap.
-        model = cls(
-            checkpoint=model_checkpoint_argument(settings["checkpoint_filename"]),
-            bagging=1,
-            max_context_size=n_train,
-            **params,
-        )
-        model.seed = seed
-        model.tokenizer.random_seed = seed
-        return model
-    if model_id == "ag_mm":
-        _verify_assets(settings)
-        from src.models.predictors.ag_mm_backend import AutoMMBackend
-
-        return AutoMMBackend(task, settings, encoder)
-    raise ValueError(f"Unknown predictor: {model_id}")
+    return registry.predictor(model_id).build(task, settings, encoder, n_train)
 
 
 class LightGBMBackend:

@@ -21,9 +21,23 @@ from src.utils.locking import file_lock
 from src.utils.provenance import run_identity, version_label
 from src.utils.serialization import canonical_json, digest, file_sha256, write_json
 
-#: A2 factors: the variants of each factor in A2 stores and exports.
-A2_FACTORS = {"wording": ("paraphrase_1", "paraphrase_2", "paraphrase_3"),
-              "field_order": ("field_order",), "option_order": ("option_order",)}
+
+def a2_studies() -> dict:
+    """The A2 study registry (config/A/A2.yaml `studies`), in declared order."""
+    return load_yaml("A2")["studies"]
+
+
+def _variants(name, study):
+    """Reviewed paraphrases are `paraphrase_<k>`; a transformation is its own variant."""
+    if study.get("reviewed_alternatives"):
+        return tuple(f"paraphrase_{k}" for k in range(1, study["reviewed_alternatives"] + 1))
+    return (name,)
+
+
+#: A2 factors (the variants of each factor in A2 stores and exports): every study that changes the presentation (reviewed alternatives or
+#: a transformation); the replay study is the baseline, not a factor.
+A2_FACTORS = {name: _variants(name, study) for name, study in a2_studies().items()
+              if study.get("reviewed_alternatives") or study.get("transformation")}
 A2_VARIANT_FACTOR = {variant: factor for factor, variants in A2_FACTORS.items() for variant in variants}
 
 

@@ -613,9 +613,9 @@ def feature_evidence(report):
             raise ValueError("B0 requires exact artifact IDs and complete frozen PCA partition counts")
         if not valid_ids(item.get("prepared_probe_keys"), 10):
             raise ValueError("B0 requires both supervised probe views for all five outer folds")
-    from src.models.encoders.tar import ENCODER
+    from src.models.encoders.tar import ENCODER_ID
     tar = _complete(report.get("tar_artifacts", []), ("dataset_id", "encoder_id"),
-                    {(d, ENCODER) for d in datasets}, "TAR fold feature")
+                    {(d, ENCODER_ID) for d in datasets}, "TAR fold feature")
     for key, item in tar.items():
         if (not valid_ids(item.get("artifact_ids"), 5)
                 or not valid_ids(item.get("prepared_pca_keys"), outer_pca_keys(key[0]))):
