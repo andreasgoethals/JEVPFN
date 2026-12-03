@@ -102,6 +102,13 @@ def test_the_frozen_tokenizers_import_through_their_declared_aliases():
     assert decision_tokenization.legacy is tokenization
     for name, target in FROZEN_IMPORTS.items():
         assert importlib.import_module(name) is importlib.import_module(target)
+    # The old parent package is a shim: binding `preflight` on it must never shadow the real
+    # `src.platform.preflight` (that once recursed through the storage-policy hook).
+    real = importlib.import_module("src.platform.preflight")
+    importlib.import_module("src.cluster.preflight")
+    platform_package = importlib.import_module("src.platform")
+    assert platform_package.preflight is real
+    assert importlib.import_module("src.cluster") is not platform_package
 
 
 @pytest.mark.parametrize("relative", [r for r, _ in _modules()])
