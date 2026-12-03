@@ -133,11 +133,14 @@ def cd_diagram(omnibus: dict, table: pd.DataFrame, *, labels=None, title: str | 
 
     # Leave room for the widest label as actually rendered (never let a label leave the page).
     renderer = fig.canvas.get_renderer()
-    probe = [fig.text(0, 0, f"{n} (0.00)", fontsize=style.CD_FONT, fontweight="bold") for n in names.values()]
+    rank_labels = {learner: f"{names[learner]} ({rank:.2f})" for learner, rank in ranks.items()}
+    probe = [fig.text(0, 0, label, fontsize=style.CD_FONT, fontweight="bold")
+             for label in rank_labels.values()]
     widest = max(t.get_window_extent(renderer).width for t in probe) / fig.dpi
     for t in probe:
         t.remove()
-    margin = max(0.12, (widest + 0.22) / width)
+    # Allow for the leader-line offset and small font-width differences in the PDF.
+    margin = max(0.12, 0.018 + (widest + 0.16) / width)
     if margin > 0.42:
         raise ValueError("Learner labels are too long for a full-width CD diagram; pass shorter labels")
     lo, hi = margin, 1 - margin
@@ -185,8 +188,7 @@ def cd_diagram(omnibus: dict, table: pd.DataFrame, *, labels=None, title: str | 
         for row, learner in enumerate(members):
             rank, y = ranks[learner], start + row * style.CD_ROW_STEP
             ax.plot([x(rank), x(rank), edge], [axis_y, y, y], **ink)
-            text = f"{names[learner]} ({rank:.2f})"
-            ax.text(edge - 0.006 if align == "right" else edge + 0.006, y, text, ha=align, va="center",
+            ax.text(edge - 0.006 if align == "right" else edge + 0.006, y, rank_labels[learner], ha=align, va="center",
                     fontsize=style.CD_FONT, color=style.TEXT_COLOR,
                     fontweight="bold" if learner == control else "normal")
             if control is not None and not table.empty:

@@ -14,6 +14,33 @@ from src.visualize import style
 NOTEBOOKS = Path(__file__).resolve().parents[1] / "notebooks" / "A"
 
 
+def test_paired_cards_distinguish_repeatability_from_reproducing_the_archive():
+    from copy import deepcopy
+
+    from src.visualize.decision_diagnostics import paired_card_summary
+
+    case = {"number": 7, "source": [0.6, 0.4], "ordinary": [0.61, 0.39],
+            "observed": {"model_inputs": {"tokens": "sha"}}}
+    runs = [
+        {"schema": "jevpfn.strands_same_gpu_diagnostic.v1", "gpu_uuid": card, "seed": seed,
+         "job_id": "1", "plan_sha256": "p", "settings": "s", "archive_settings": "a",
+         "source_hashes": {"model": "h"}, "parameter_counts": {"head": "w"},
+         "hooks_preserve_readout": True, "requests": {"key": deepcopy(case)}}
+        for card in ("gpu1", "gpu2") for seed in (2, 3)
+    ]
+    summary = paired_card_summary(runs, 0.001)
+    assert summary["identical on all four runs"] == 1
+    assert summary["within archive tolerance on all runs"] == 0
+    assert summary["largest archive gap (pp)"] == 1.0
+    runs[0]["requests"]["key"]["ordinary"] = [0.6, 0.4]
+    assert paired_card_summary(runs, 0.001)["identical on all four runs"] == 0
+    with pytest.raises(ValueError, match="physical GPU and seed"):
+        paired_card_summary([*runs[:3], runs[2]], 0.001)
+    runs[0]["requests"]["key"]["source"] = [0.5, 0.5]
+    with pytest.raises(ValueError, match="archived answers"):
+        paired_card_summary(runs, 0.001)
+
+
 @pytest.fixture(scope="module")
 def properties():
     return model_properties.profile_table()

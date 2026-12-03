@@ -174,7 +174,7 @@ def _margin(ax, rows, names):
                     fontsize=6.5, color=style.TEXT_COLOR)
     ax.set_xlim(0, 1.7)
     ax.set_xticks([0, 1], ["0", "1"], fontsize=6.5)
-    ax.set_title("P(worse|≈|better)\nHolm p", loc="left", fontsize=6.5)
+    ax.set_title("Posterior\nHolm p", loc="left", fontsize=6.5)
     for spine in ("top", "right", "left"):
         ax.spines[spine].set_visible(False)
     ax.tick_params(axis="y", length=0)

@@ -112,3 +112,39 @@ def probability_gap(left, right):
     if a.shape != b.shape or a.ndim != 1 or not a.size or not np.isfinite([a, b]).all():
         raise ValueError("Invalid paired Strands probability vectors")
     return float(np.max(np.abs(a - b)))
+
+
+def paired_card_summary(runs, tolerance):
+    """Compare the same archived requests across a complete two-card, two-seed diagnostic."""
+    cards = {r["gpu_uuid"] for r in runs}
+    seeds = {r["seed"] for r in runs}
+    pairs = {(r["gpu_uuid"], r["seed"]) for r in runs}
+    if len(runs) != 4 or len(cards) != 2 or len(seeds) != 2 or len(pairs) != 4:
+        raise ValueError("Expected one Strands run per physical GPU and seed")
+    reference = runs[0]
+    same = ("job_id", "plan_sha256", "settings", "archive_settings", "source_hashes")
+    for r in runs:
+        if (r["schema"] != "jevpfn.strands_same_gpu_diagnostic.v1"
+                or any(r[k] != reference[k] for k in same)
+                or not r["hooks_preserve_readout"] or not r["requests"]
+                or r["requests"].keys() != reference["requests"].keys()):
+            raise ValueError("Strands runs use different requests or inference settings")
+    stable = within = 0
+    largest = 0.0
+    for key, original in reference["requests"].items():
+        cases = [r["requests"][key] for r in runs]
+        if any(c["number"] != original["number"] or c["source"] != original["source"]
+               or c["observed"]["model_inputs"] != original["observed"]["model_inputs"] for c in cases):
+            raise ValueError("Strands runs have different archived answers or model inputs")
+        gaps = [probability_gap(c["ordinary"], original["source"]) for c in cases]
+        stable += all(probability_gap(c["ordinary"], original["ordinary"]) == 0 for c in cases)
+        within += max(gaps) <= tolerance
+        largest = max(largest, max(gaps))
+    return {
+        "requests": len(reference["requests"]),
+        "fresh runs": len(runs),
+        "identical on all four runs": stable,
+        "within archive tolerance on all runs": within,
+        "largest archive gap (pp)": round(100 * largest, 4),
+        "same weight hashes on all runs": all(r["parameter_counts"] == reference["parameter_counts"] for r in runs),
+    }
