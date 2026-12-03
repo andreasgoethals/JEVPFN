@@ -11,7 +11,6 @@ import pandas as pd
 import pytest
 
 from src.evaluation import data_efficiency, group_b, label_probe
-from src.evaluation import strands_adaptation as sa
 
 HEAD = dict(task_type="binary_classification", checkpoint_id="c", split_id="s")
 
@@ -202,7 +201,7 @@ def test_b2_contrasts_wait_when_only_frozen_arms_exist():
 # --------------------------------------------------------------- claim 4: B0 identity
 
 
-def test_group_b_and_c_scientific_configs_enter_the_0b_identity(monkeypatch):
+def test_group_b_scientific_configs_enter_the_0b_identity(monkeypatch):
     from src.evaluation import acceptance
 
     original = acceptance.load_yaml
@@ -215,12 +214,9 @@ def test_group_b_and_c_scientific_configs_enter_the_0b_identity(monkeypatch):
 
     monkeypatch.setattr(acceptance, "load_yaml", load)
     before = acceptance.evaluation_identity()
-    load("C2")["training_enabled"] = True  # execution switch: identity unchanged
-    load("C2")["status"] = "pilot_reviewed"
+    load("B5")["enabled"] = True  # execution switch: identity unchanged
+    load("B5")["status"] = "pilot_reviewed"
     assert acceptance.evaluation_identity() == before
-    load("C2")["regression_bins"] = 3
-    assert acceptance.evaluation_identity() != before
-    load("C2")["regression_bins"] = 9
     load("B5")["training_sizes"] = [128]
     assert acceptance.evaluation_identity() != before
 
@@ -236,46 +232,6 @@ def test_lodo_shuffle_p_is_undefined_when_the_observed_rank_correlation_is():
                                      features=["p1"])
     assert np.isnan(result["spearman_rho"]) and np.isnan(result["shuffle_p_rho"])
     assert result["status"] == "rank_correlation_undefined"
-
-
-# --------------------------------------------------------------- claim 6: C2 fold bundle
-
-
-def test_fold_assembly_requires_finite_probabilities_on_rows_with_text():
-    n, train, test = 40, np.arange(30), np.arange(30, 40)
-    parts = sa.crossfit_parts(train, dataset_id="D", split_id="s", fold=0, seed=1)
-    seen = [sa.fit_partition(train, parts, k)[0] for k in range(3)]
-    nonempty = np.ones(n, dtype=bool)
-    empty = [np.full((n, 2), np.nan) for _ in range(3)]
-    with pytest.raises(ValueError, match="finite"):
-        sa.assemble_fold(n, train, test, parts, empty, seen, nonempty=nonempty)
-    good = []
-    for k in range(3):
-        values = np.full((n, 2), np.nan)
-        values[train[parts == k]] = [0.3, 0.7]
-        values[test] = [0.4, 0.6]
-        good.append(values)
-    out = sa.assemble_fold(n, train, test, parts, good, seen, nonempty=nonempty)
-    assert np.isfinite(out).all()
-    unnormalised = [v * 2 for v in good]
-    with pytest.raises(ValueError, match="normalised"):
-        sa.assemble_fold(n, train, test, parts, unnormalised, seen, nonempty=nonempty)
-    no_text = nonempty.copy()
-    no_text[5] = False  # a row without joint text must stay missing
-    with pytest.raises(ValueError, match="missing"):
-        sa.assemble_fold(n, train, test, parts, good, seen, nonempty=no_text)
-
-
-def test_republishing_a_sealed_fold_keeps_its_artifact_identity(tmp_path):
-    (tmp_path / "probabilities.npy").write_bytes(b"x")
-    recipe = {"schema": "s", "fold": 0}
-    reports = [{"part": 0, "best_validation_loss": 0.1, "seconds": 1.0, "peak_gpu_bytes": 1, "history": []}]
-    first = sa.seal_bundle(tmp_path, recipe, ["probabilities.npy"], reports)
-    manifest = (tmp_path / "manifest.json").read_bytes()
-    assert sa.sealed_bundle(tmp_path, recipe) == first
-    assert sa.seal_bundle(tmp_path, recipe, ["probabilities.npy"], reports) == first
-    assert (tmp_path / "manifest.json").read_bytes() == manifest
-    assert sa.sealed_bundle(tmp_path, {**recipe, "fold": 1}) is None
 
 
 # ---------------------------------------------------------------------- claim 7: B4
@@ -338,14 +294,12 @@ def test_paid_extension_adds_only_new_arms_to_the_open_benchmark():
 # ----------------------------------------------------------- claim 8: reader identities
 
 
-@pytest.mark.parametrize("module,study", [("benchmark_export", "B1"), ("group_c", "C1")])
-def test_group_b_and_c_readers_reject_exports_of_another_configuration(tmp_path, module, study):
-    import importlib
-
+def test_group_b_reader_rejects_exports_of_another_configuration(tmp_path):
+    from src.evaluation import benchmark_export as reader
     from src.evaluation import study_export
 
-    reader = importlib.import_module(f"src.evaluation.{module}")
-    tables = reader.tables_for(study) if module == "benchmark_export" else reader.TABLES[study]
+    study = "B1"
+    tables = reader.tables_for(study)
     target = study_export.write_export(tmp_path / "x.zip", {t: pd.DataFrame({"a": [1]}) for t in tables},
                                        schema=reader.SCHEMA, identity="older-configuration", origin="test")
     with pytest.raises(ValueError, match="configuration differs"):

@@ -24,12 +24,9 @@ PHASE_CONFIGS = {
     "B4": "B4/text_column_refits",  # text-column refits
     "B5": "B5",  # training-size curves
     "B6": "B6",
-    "C1": "C1",  # Strands hidden states
-    "C2": "C2",  # Strands learning from labels
 }
 # Full-size shape, task and class extremes; other phases use targeted real-path profiles.
 PROFILED_PHASES = ("B1", "B2", "B3", "B6")
-GROUP_C_PHASES = ("C1", "C2")
 #: Declared B0 case (23 Nov 2026): the widest Kumo arm above the default 500-column recipe
 #: (Rotten Tomatoes decision + E5, 557 columns) runs a full-fold profile on a real B200 with
 #: every column per estimator, recording peak GPU memory and fold time.
@@ -102,7 +99,7 @@ def execution_runtime():
 
 
 def profile_plan(arms=None, *, cohort="all"):
-    """Core B0 covers Group B. Explicit C1/C2 arms are profiled after their assets exist."""
+    """B0 profiles every Group B workload."""
     from src.evaluation.campaign import benchmark_plan
     from src.evaluation.design import decision_providers
 
@@ -111,8 +108,7 @@ def profile_plan(arms=None, *, cohort="all"):
     semantics = load_yaml("dataset_semantics")["datasets"]
     encoders = load_yaml("feature_creation/embedding_models")["models"]
     groups, later = {}, {}
-    candidates = ([a for a in benchmark_plan(cohort=cohort) if a["phase"] not in GROUP_C_PHASES]
-                  if arms is None else arms)
+    candidates = benchmark_plan(cohort=cohort) if arms is None else arms
     for arm in candidates:
         if arm["width_status"] == "unsupported_width":
             continue
@@ -194,12 +190,7 @@ def profile_plan(arms=None, *, cohort="all"):
 
 def _phase_profiles(phase, model, arms, rows, semantics):
     """Exercise each distinct later workload, including B4's real sparse and 30-class samples."""
-    from src.evaluation.features import (
-        HIDDEN,
-        JOINT_PLUS_HIDDEN,
-        PER_COLUMN_PLUS_HIDDEN,
-        SUPERVISED_PROBE,
-    )
+    from src.evaluation.features import SUPERVISED_PROBE
 
     def small(a):
         return rows[a["dataset_id"]], a["dataset_id"]
@@ -248,26 +239,6 @@ def _phase_profiles(phase, model, arms, rows, semantics):
                 families.setdefault((a["feature_set"], a.get("encoder")), a)
             cases.extend(families.values())
         return cases
-    if phase == "C1":
-        cases = []
-        for feature, view in ((HIDDEN, "per_column"), (HIDDEN, "joint"),
-                              (PER_COLUMN_PLUS_HIDDEN, "per_column"), (JOINT_PLUS_HIDDEN, "joint")):
-            matching = [a for a in arms if a["feature_set"] == feature and a["hidden_view"] == view]
-            if matching:
-                cases.append(min(matching, key=small))
-        if model == "kumo_tabular":
-            cases.append(max(arms, key=lambda a: a["predictor_columns"]))
-        hidden = [a for a in arms if a["feature_set"] == HIDDEN]
-        if model == "linear":
-            for view, pos, layer in sorted({(a["hidden_view"], a["hidden_position"], a["hidden_layer"])
-                                            for a in hidden}):
-                cases.append(min((a for a in hidden if (a["hidden_view"], a["hidden_position"],
-                                                        a["hidden_layer"]) == (view, pos, layer)), key=small))
-        return cases + task_witnesses(hidden)
-    if phase == "C2":
-        cases = [min((a for a in arms if a["adaptation_cell"] == cell), key=small)
-                 for cell in sorted({a["adaptation_cell"] for a in arms})]
-        return cases + task_witnesses([a for a in arms if a["adaptation_cell"] == "head_only"])
     return []
 
 
@@ -279,9 +250,7 @@ def profile_fold_number(arm):
 
 
 def _needs_inner(arm, task_type):
-    return task_type == "binary_classification" and arm["phase"] not in {
-        "B3", "B5", "C2"
-    }
+    return task_type == "binary_classification" and arm["phase"] not in {"B3", "B5"}
 
 
 def source_leakage_diagnostics(dataset, splits):
@@ -335,27 +304,17 @@ def verify_arm_recipe(metadata, arm, artifact_ids, runtime):
         raise ValueError("Published B0 predictions differ: missing fold recipe")
     embedding = recipe.get("embedding") or {}
     probe = recipe.get("probe") or {}
-    hidden = recipe.get("hidden") or {}
-    adapted = recipe.get("adaptation") or {}
     sample = recipe.get("subsample") or {}
-    pca = hidden if hidden else embedding
     expected = (arm["model"], arm["dataset_id"], arm["feature_set"], arm.get("provider"),
                 arm.get("encoder"), arm.get("pca_scope"), arm.get("pca_components"),
                 arm.get("view", "main"), arm.get("probe_view"), arm.get("probe_view"),
-                arm.get("hidden_view"), arm.get("hidden_position"), arm.get("hidden_layer"),
-                arm.get("adaptation_cell"), arm.get("dropped_text_column"),
-                arm.get("training_size"), arm.get("draw"))
+                arm.get("dropped_text_column"), arm.get("training_size"), arm.get("draw"))
     actual = (metadata["model_id"], metadata["dataset_id"], metadata["feature_set"],
-              recipe.get("provider"), embedding.get("encoder_id"), pca.get("pca_scope"),
-              pca.get("pca_components" if hidden else "pca_components_per_column"),
+              recipe.get("provider"), embedding.get("encoder_id"), embedding.get("pca_scope"),
+              embedding.get("pca_components_per_column"),
               recipe.get("view", "main"), probe.get("view"), embedding.get("probe_view"),
-              hidden.get("view"), hidden.get("position"), hidden.get("layer"),
-              adapted.get("cell"), recipe.get("dropped_text_column"),
-              sample.get("training_size"), sample.get("draw"))
+              recipe.get("dropped_text_column"), sample.get("training_size"), sample.get("draw"))
     if (expected != actual or (probe and probe.get("encoder_id") != arm.get("encoder"))
-            or (arm.get("phase") == "C1" and hidden.get("provider") != "strands")
-            or (arm.get("phase") == "C2" and (adapted.get("provider"), adapted.get("question"),
-                                               adapted.get("crossfit_parts")) != ("strands", "joint", 3))
             or sorted(metadata["feature_artifact_ids"]) != sorted(artifact_ids)
             or metadata["estimator_settings"].get("execution_runtime") != runtime):
         raise ValueError("Published B0 predictions differ from the planned fold recipe, runtime or input artifacts")
@@ -831,17 +790,11 @@ def benchmark_evidence(filename, arm, *, verify_publication=False, required_coho
         historical_main = {**main, "candidate_extractors": [*providers, *(p for p in main["candidate_extractors"]
                                                                          if p not in members)]}
         historical_arms = [a for a in benchmark_plan(main=historical_main, cohort=original)
-                           if a["phase"] not in GROUP_C_PHASES and (not a.get("provider") or a["provider"] in members)]
+                           if not a.get("provider") or a["provider"] in members]
         required = profile_plan(arms=historical_arms)
     else:
         required = profile_plan(cohort=cohort)
-    if arm.get("phase") in GROUP_C_PHASES:
-        # C1/C2 have their own enabling configuration and acceptance file. The scientific
-        # assets for these profiles need only exist when that phase is actually released.
-        from src.evaluation.campaign import benchmark_plan
-        required += profile_plan([a for a in benchmark_plan(cohort=cohort) if a["phase"] == arm["phase"]])
     wide = kumo_override_arm(required)
-    group_c_inputs = {}
     previous_dataset, raw, parent, samples = None, None, None, {}
     for planned in sorted(required, key=lambda a: a["dataset_id"]):
         report = profiles.get(digest(planned))
@@ -860,26 +813,6 @@ def benchmark_evidence(filename, arm, *, verify_publication=False, required_coho
         roles = {"outer_test"}
         if _needs_inner(planned, dataset["task_type"]):
             roles.add("inner_oof_binary_threshold")
-        if report and planned["phase"] in GROUP_C_PHASES:
-            # Base receipts have no Group C artifacts. Bind each later profile to its sealed
-            # hidden store or five trained bundles, checked again on durable publication.
-            supplied = report.get("feature_artifact_ids") or []
-            additional = [item for item in supplied if item not in expected_ids]
-            n_assets = 5 if planned["phase"] == "C2" else 1
-            if len(set(additional)) != n_assets or not all(isinstance(i, str) and i for i in additional):
-                raise ValueError("B0 Group C profile lacks its producer artifacts")
-            if verify_publication:
-                key = (planned["dataset_id"], planned.get("adaptation_cell"))
-                if key not in group_c_inputs:
-                    if planned["phase"] == "C1":
-                        from src.jev.strands_hidden import read_manifest
-                        group_c_inputs[key] = [read_manifest(key[0])["artifact_id"]]
-                    else:
-                        from src.evaluation import group_c
-                        group_c_inputs[key] = group_c.expected_artifacts(planned, raw, parent)
-                if sorted(additional) != sorted(group_c_inputs[key]):
-                    raise ValueError("B0 Group C producer identity differs from the published store")
-            expected_ids = [*expected_ids, *additional]
         sampled = planned["phase"] == "B5"
         if (
             not report or not report.get("cluster")
@@ -952,12 +885,6 @@ def verify_inputs(evidence, dataset, features, arm, runtime, *, specification):
     if specification["split_id"] != qualified["split_id"]:
         raise ValueError("Split differs from the qualified B0 partition")
     ids, checksums = expected_artifacts((data, decisions, embeddings), arm)
-    from src.evaluation.features import GROUP_C_FEATURE_SETS
-
-    if arm["feature_set"] in GROUP_C_FEATURE_SETS:  # verified C1 store / C2 fold bundles
-        from src.evaluation.group_c import expected_artifacts as group_c_artifacts
-
-        ids = [*ids, *group_c_artifacts(arm, dataset, specification)]
     if (
         sorted(features.attrs["feature_artifact_ids"]) != sorted(ids)
         or features.attrs["decision_artifact_checksums"] != checksums
@@ -993,17 +920,9 @@ def main():
     parser.add_argument("--acceptance", type=Path)
     scopes = decision_scopes()
     parser.add_argument("--cohort", choices=scopes, default="open_weight")
-    parser.add_argument("--phase", choices=("core", *GROUP_C_PHASES), default="core",
-                        help="Verify core Group B or a later C1/C2 release with its producer assets")
     args = parser.parse_args()
     arms = profile_plan(cohort=args.cohort)
     release_arms = arms
-    if args.phase in GROUP_C_PHASES:
-        from src.evaluation.campaign import benchmark_plan
-        release_arms = profile_plan([a for a in benchmark_plan(cohort=args.cohort) if a["phase"] == args.phase])
-        if not release_arms:
-            parser.error("This cohort contains no predictor arms for the requested Group C phase")
-        arms += release_arms
     if args.acceptance:
         if not release_arms:
             parser.error("This cohort contains no predictor arms to qualify")

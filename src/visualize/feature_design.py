@@ -175,8 +175,7 @@ def input_design_figure():
         "decision + E5 arm adds E5-small per-column PCA32 to the both view. The label-trained "
         "classifier replaces each decision block by a cross-fitted logistic regression on frozen "
         "vectors with the same width (per column shown; a joint variant exists); TAR fine-tunes "
-        "E5-small on each outer-training fold's labels. Native-text systems (B6) and the Strands "
-        "arms of Group C are not shown. Flags mark missing text and are shared by every arm. "
+        "E5-small on each outer-training fold's labels. Native-text systems (B6) are not shown. Flags mark missing text and are shared by every arm. "
         "Identical requests are answered once and reused across rows; with a single text column "
         "the joint block equals the per-column block and is included once.",
     )

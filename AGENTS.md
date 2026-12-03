@@ -26,12 +26,13 @@ Start with the [README](README.md) and [study configuration](config/). When work
 
 ## Scientific constraints
 
-- The approved scope is A1 outputs/context, A2 controlled robustness, A3 geometry, B1–B6
-  predictive utility and C1–C2 Strands, with general preparation and the qualification gates
-  0 (before feature creation), A0, B0 and C0 (each before its group).
+- The approved scope is A1 outputs/context, A2 controlled robustness, A3 geometry and B1–B6
+  predictive utility, with general preparation and the qualification gates 0 (before feature
+  creation), A0 and B0 (each before its group). Group C (Strands hidden states and adaptation)
+  moved to the separate DecisionSubtext repository on 3 December 2026.
   Production extraction requires a signed native Experiment 0 review for each added provider.
   Compute full-store A1 reports on native Mindwell CPU and render their compact tables locally.
-  The 20 November Strands 2B adaptation design is approved. C0 qualifies the pinned Strands v1 training recipes on B200. Production C2 requires reviewed C0 evidence. Do not add grouped sensitivity,
+  Do not add grouped sensitivity,
   lexical baselines or selected-winner combinations. Microsoft remains excluded.
 - Decision requests are deterministic and label-free: no generated questions, non-text
   row values, true row targets, class frequencies, target statistics or model feedback.
@@ -119,10 +120,10 @@ Reusable Python belongs in `src/`. `config/structure.yaml` is the one layout reg
 owner-approved 26 November 2026). Every experiment and gate has exactly ONE name, used literally
 as its phase ID, config file, output folder and notebook (`B3`: `config/B/B3.yaml`,
 `output_JEVPFN/B/B3/`, `notebooks/B/B3.ipynb`); the owner authorized renaming the earlier phase
-IDs. Four top-level groups in study order: `general` (`0`, `1_data_and_questions`,
-`2_feature_creation`, `3_study_audit`, `4_synthesis`), `A` (A0–A3), `B` (B0–B6) and `C` (C0–C2),
+IDs. Three top-level groups in study order: `general` (`0`, `1_data_and_questions`,
+`2_feature_creation`, `3_study_audit`, `4_synthesis`), `A` (A0–A3) and `B` (B0–B6),
 each letter group with one `<letter>_synthesis`. The gates are 0 (before feature creation),
-A0, B0 and C0; 0B no longer exists. Notebooks live only in `notebooks/{general,A,B,C,paper}/`:
+A0 and B0; 0B no longer exists. Notebooks live only in `notebooks/{general,A,B,paper}/`:
 one per experiment or gate with its statistics inside. General stages keep descriptive phase IDs and a config folder
 `config/general/<folder>/`; an experiment has one config file whose `sections:` hold further
 named configurations (`B1/models`). Earlier names live only in the checksummed

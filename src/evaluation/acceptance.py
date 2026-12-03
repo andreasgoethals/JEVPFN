@@ -11,8 +11,7 @@ from src.utils import paths
 from src.utils.config import load_yaml
 from src.utils.serialization import digest
 
-GROUP_B_C_CONFIGS = ("B4/text_column_refits", "B5",
-                     "C1", "C2")
+GROUP_B_CONFIGS = ("B4/text_column_refits", "B5")
 PROVIDER_FIELDS = frozenset({"candidate_extractors", "initial_decision_providers", "decision_extensions",
                              "feature_selectors", "dataset_feature_artifacts"})
 EXECUTION_FIELDS = frozenset({"enabled", "prepare_enabled", "training_enabled", "pilot_enabled",
@@ -26,11 +25,11 @@ PIPELINE_MODULES = {
                 "preflight", "runtime_profiles", "scheduling", "scratch_stage"),
     "data": ("loaders", "metadata", "official_types", "selection", "text_embeddings"),
     "evaluation": ("acceptance", "ag_mm", "attribution", "campaign", "checkpoint_paths", "data_efficiency",
-                   "design", "embedding_control", "features", "group_c", "label_probe", "limix_preprocessing",
+                   "design", "embedding_control", "features", "label_probe", "limix_preprocessing",
                    "metrics", "models", "pca_cache", "prepare_pca", "protocol", "qualification", "records",
-                   "store", "strands_adaptation", "tabstar_assets", "tar", "text_overlap", "widths"),
+                   "store", "tabstar_assets", "tar", "text_overlap", "widths"),
     "jev": ("cache", "checkpoint_hashes", "checkpoints", "features", "feature_retirement", "inputs",
-            "provider", "question_bank", "requests", "strands_hidden", "templates"),
+            "provider", "question_bank", "requests", "templates"),
     "utils": ("acceptance", "config", "files", "locking", "paths", "provenance", "serialization", "structure"),
 }
 
@@ -82,30 +81,22 @@ def evaluation_identity():
 
         "downstream_contracts": {
             name: {k:v for k,v in load_yaml(name).items() if k not in EXECUTION_FIELDS | PROVIDER_FIELDS}
-            for name in ("A0", "A2", "A3", "B0", "C0")
+            for name in ("A0", "A2", "A3", "B0")
         },
         "tar": {k: v for k, v in load_yaml("B3").items()
                 if k not in EXECUTION_FIELDS | PROVIDER_FIELDS},
         "native_models": load_yaml("B6")["candidate_models"],
-        # B4/B5 and Group C scientific settings (e.g. C2 regression bins); execution
-        # switches and status labels stay outside, as for the other phases.
-        "group_b_c": {
+        # B4/B5 scientific settings; execution switches and status labels stay outside,
+        # as for the other phases.
+        "group_b": {
             name: {k: v for k, v in load_yaml(name).items() if k not in EXECUTION_FIELDS | PROVIDER_FIELDS}
-            for name in GROUP_B_C_CONFIGS
+            for name in GROUP_B_CONFIGS
         },
         "encoder_definitions": {
             name: {key: value for key, value in cfg.items() if key != "enabled"}
             for name, cfg in load_yaml("feature_creation/embedding_models")["models"].items()
         },
     }
-    hidden_pilots = body["downstream_contracts"]["C0"]["hidden_pilots"]
-    body["downstream_contracts"]["C0"]["hidden_pilots"] = {
-        key: value for key, value in hidden_pilots.items() if key != "enabled"
-    }
-    # C1 can start after the core B0 review. Keep its extraction recipe bound
-    # when the owner turns on the separate producer.
-    c1 = body["group_b_c"]["C1"]
-    c1["extraction"] = {key: value for key, value in c1["extraction"].items() if key != "enabled"}
     return digest(body)
 
 
@@ -115,7 +106,7 @@ def decision_input_identity(providers):
 
     scoped = {}
     for phase in ("B1", "B2", "B3",
-                  "B6", *GROUP_B_C_CONFIGS):
+                  "B6", *GROUP_B_CONFIGS):
         config = load_yaml(phase)
         selectors = config.get("feature_selectors", {})
         pins = config.get("dataset_feature_artifacts", {})

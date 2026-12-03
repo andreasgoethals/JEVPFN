@@ -981,11 +981,10 @@ def stage(runtime, *, datasets=None):
             # Completed fold records and their predictions are resume inputs too.
             # A fresh native workspace must see durable attempts before fitting;
             # otherwise it would refit them and conflict when publishing back.
-            # B4 text-column refits, B5 training-size curves, C1 and C2 write their own
+            # B4 text-column refits and B5 training-size curves write their own
             # fold stores and must be restored too (22-11-2026).
             evaluation_phases = ("0", "B0", "B1", "B2", "B3",
-                                 "B6", "synthesis", "regression_readout", "B4",
-                                 "B5", "C1", "C2")
+                                 "B6", "synthesis", "regression_readout", "B4", "B5")
             for folder in sorted(
                 durable / "output_JEVPFN" / paths.result_relative(p, "evaluation") / "evaluation"
                 for p in evaluation_phases

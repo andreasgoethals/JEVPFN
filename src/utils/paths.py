@@ -179,7 +179,7 @@ def routed_folder(phase: str, *parts: str) -> str:
 
 
 def research_group(phase: str) -> str:
-    """Group of an internal phase: `general`, `A`, `B` or `C`."""
+    """Group of an internal phase: `general`, `A` or `B`."""
     return layout().home_entry(phase_name(phase)).group
 
 
@@ -261,12 +261,12 @@ def results_dir(*parts: str, phase: str | None = None) -> Path:
     selected = phase_name(phase)
     if selected in {"exploration", "feature_creation"}:
         return notebook_cache_dir(selected, "results", *parts)
-    if selected in {"A0", "A1", "A2", "A3", "B4", "C0", "C1", "C2"} and on_vsc():
+    if selected in {"A0", "A1", "A2", "A3", "B4"} and on_vsc():
         durable = durable_project_override()
         if durable is None:
             raise ValueError("Research study results require an allocated durable PROJECT root")
-        # The B4/C predictors write folds in the same working set as the other benchmark
-        # arms. Their analysis exports and producer assets are shared directly from PROJECT.
+        # The B4 predictors write folds in the same working set as the other benchmark
+        # arms. Their analysis exports are shared directly from PROJECT.
         if layout().home_entry(selected).group == "A" or not parts or parts[0] not in {
                 "evaluation", "splits", "cv_locks"}:
             return _under(durable, OUTPUT_DIR_NAME, str(result_relative(selected, *parts)), *parts)
@@ -283,20 +283,6 @@ def tar_results_dir(*parts: str) -> Path:
     return results_dir(*parts, phase="B3")
 
 
-def group_c_dir(phase: str, *parts: str) -> Path:
-    """Group C stores (C1 Strands hidden states, C2 adapted probabilities) on native GPFS PROJECT.
-
-    Large immutable vectors and fold bundles are shared from PROJECT exactly like TAR bundles;
-    there is no DATA fallback on VSC.
-    """
-    if phase_name(phase) not in {"C0", "C1", "C2"}:
-        raise ValueError("Group C stores belong to C0, C1 or C2")
-    if on_vsc():
-        root = durable_project_override()
-        if root is None or not root.as_posix().startswith("/gpfs") or "/project/" not in root.as_posix():
-            raise ValueError("Group C stores require an allocated native GPFS PROJECT root")
-        return _under(root, OUTPUT_DIR_NAME, str(result_relative(phase, *parts)), *parts)
-    return results_dir(*parts, phase=phase)
 
 
 def notebook_outputs_dir() -> Path:

@@ -71,16 +71,6 @@ TAR_PLUS_DECISION = "non_text_plus_tar_plus_both"
 TAR_FEATURE_SETS = (TAR, TAR_PLUS_DECISION)
 GROUP_B_FEATURE_SETS = (DECISION_PLUS_EMBEDDING, SUPERVISED_PROBE, PER_COLUMN_WITHOUT_ONE,
                         STRUCTURED_ONLY, TAR_PLUS_DECISION)
-#: Group C additions (approved 20 November 2026), Strands only.
-#: C1a: one Strands hidden-state position/layer, PCA fitted on outer-training rows only.
-HIDDEN = "non_text_plus_hidden"
-#: C1b: the <answer>-last vector together with Strands' own probabilities of the same view.
-PER_COLUMN_PLUS_HIDDEN = "non_text_plus_per_column_plus_hidden"
-JOINT_PLUS_HIDDEN = "non_text_plus_joint_plus_hidden"
-#: C2: cross-fitted, label-trained Strands probabilities for the joint question.
-ADAPTED = "non_text_plus_adapted_joint"
-HIDDEN_FEATURE_SETS = (HIDDEN, PER_COLUMN_PLUS_HIDDEN, JOINT_PLUS_HIDDEN)
-GROUP_C_FEATURE_SETS = (*HIDDEN_FEATURE_SETS, ADAPTED)
 
 
 def uses_embeddings(name):
@@ -98,10 +88,6 @@ def decision_feature_set(name):
             TAR_PLUS_DECISION: "non_text_plus_both",
             SUPERVISED_PROBE: "non_text",
             PER_COLUMN_WITHOUT_ONE: "non_text_plus_per_column",
-            HIDDEN: "non_text",
-            PER_COLUMN_PLUS_HIDDEN: "non_text_plus_per_column",
-            JOINT_PLUS_HIDDEN: "non_text_plus_joint",
-            ADAPTED: "non_text",
         }
     ).get(name, name)
 

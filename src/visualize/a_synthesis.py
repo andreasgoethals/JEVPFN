@@ -160,7 +160,7 @@ def model_fingerprint(measures: pd.DataFrame):
         "the value (leading zero dropped). Colour: for columns with a better side (↑ higher, ↓ lower is better) "
         "the model's rank among measured models on a brown (worst) to green (best) scale; for descriptive columns "
         "its value rank in purple (darker = higher). Hatched: not measured or not stated. Left strip: "
-        "architecture family. Outlined row: Strands 2B, the model studied in Group C."
+        "architecture family. Outlined row: Strands 2B."
     )
 
 

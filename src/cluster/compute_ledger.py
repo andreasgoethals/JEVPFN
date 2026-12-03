@@ -40,25 +40,17 @@ STAGES = (
     ("jevpfn-migration", "infrastructure"),
     ("jevpfn-input-install", "infrastructure"),
     ("jevpfn-stage-tabstar", "infrastructure"),
-    # Added 23-11-2026: Group B/C jobs previously fell through to "other".
+    # Added 23-11-2026: Group B jobs previously fell through to "other".
     ("jevpfn-prepare-probe", "label_trained_classifier"),
-    ("jevpfn-c1-hidden", "strands_hidden_states"),
-    ("jevpfn-c0-pilot", "strands_qualification"),
-    ("jevpfn-c0-hidden", "strands_qualification"),
-    ("jevpfn-c2-adaptation", "strands_adaptation"),
-    ("jevpfn-c2-finalize", "strands_adaptation"),
-    ("jevpfn-c0-adapt", "strands_qualification"),
     ("jevpfn-group-b-export", "result_export"),
-    ("jevpfn-group-c-export", "result_export"),
 )
 #: The study each stage serves, for per-experiment compute in the study audit.
 STAGE_STUDY = {
     "decision_feature_creation": "Feature creation", "frozen_embedding_creation": "Feature creation",
     "qualification": "0 and B0 qualification", "infrastructure": "Infrastructure",
     "fold_pca": "B2 frozen embeddings", "tar": "B3 TAR",
-    "label_trained_classifier": "B3 label-trained classifier", "benchmark": "Group B/C benchmark fits",
-    "label_free_studies": "Group A", "strands_hidden_states": "C1 hidden states",
-    "strands_qualification": "C0 Strands qualification", "strands_adaptation": "C2 adaptation", "result_export": "Result exports", "other": "Other",
+    "label_trained_classifier": "B3 label-trained classifier", "benchmark": "Group B benchmark fits",
+    "label_free_studies": "Group A", "result_export": "Result exports", "other": "Other",
 }
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY",
             "PREEMPTED", "BOOT_FAIL", "DEADLINE"}
@@ -97,18 +89,6 @@ def parse_sacct(text: str) -> list[dict]:
         record = dict(zip(FIELDS[:-1], parts[: len(FIELDS) - 1], strict=True))
         record["SubmitLine"] = "|".join(parts[len(FIELDS) - 1:])
         stage = stage_of(record["JobName"])
-        if stage in {"strands_adaptation", "strands_hidden_states"}:
-            try:
-                tokens = shlex.split(record["SubmitLine"])
-            except ValueError:
-                tokens = []
-            for index, token in enumerate(tokens):
-                script, args = Path(token).name, tokens[index + 1:]
-                if ((script in {"C2_adaptation.slurm", "C2_finalize.slurm"} and args
-                     and args[0] in {"pilot", "wine-stress"})
-                        or (script == "C1_strands_hidden.slurm" and len(args) >= 4 and args[3] == "pilot")):
-                    stage = "strands_qualification"
-                    break
         state = record["State"].split(" ")[0]
         if stage is None or state not in TERMINAL or not record["ElapsedRaw"].isdigit():
             continue

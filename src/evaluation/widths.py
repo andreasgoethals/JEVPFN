@@ -6,8 +6,6 @@ excluded (`KumoBackend`); B200 memory and time are a B0 full-fold profile check.
 """
 
 from src.evaluation.features import (
-    ADAPTED,
-    HIDDEN_FEATURE_SETS,
     PER_COLUMN_WITHOUT_ONE,
     STRUCTURED_ONLY,
     SUPERVISED_PROBE,
@@ -57,11 +55,6 @@ def feature_width(metadata, arm):
             metadata.task_type, len(metadata.classes)
         )
         width += per_input * (texts if arm["probe_view"] == "per_column" else 1)
-    elif arm["feature_set"] in HIDDEN_FEATURE_SETS:  # Group C1: PCA of one hidden-state group
-        width += arm["pca_components"] * (texts if arm["hidden_view"] == "per_column" else 1)
-    elif arm["feature_set"] == ADAPTED:  # Group C2: B1's joint width
-        width += {"binary_classification": 1, "regression": 9}.get(
-            metadata.task_type, len(metadata.classes))
     elif uses_embeddings(arm["feature_set"]):
         width += arm["pca_components"] * (texts if arm["pca_scope"] == "per_column" else 1)
     return max(width, 1)

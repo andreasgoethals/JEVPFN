@@ -1,7 +1,7 @@
 """Per-dataset learner scores for the statistical framework (`config/general/4_synthesis/analysis.yaml`).
 
-Turns the compact study exports (A1 `comparison.zip`, A2 `robustness.zip`, B1–B6 Group B and
-C1-C2 Group C ZIPs) into the ``(dataset_id, learner, score)`` frames that
+Turns the compact study exports (A1 `comparison.zip`, A2 `robustness.zip` and the B1–B6 Group B
+ZIPs) into the ``(dataset_id, learner, score)`` frames that
 `inference.compare_learners` expects, one frame per comparison group of each
 ``framework.application`` entry. `run_application` runs the comparison only when
 ``framework.status == "approved"`` (owner approval of 24-11-2026); otherwise it returns an
@@ -11,7 +11,7 @@ declared pooled contrasts of ``contrasts`` (Holm over all of them) once their ex
 Units and scores (fixed before results):
 
 * Datasets are the unit; folds only form each dataset's five-fold mean.
-* B and C families: headroom-normalised gain of an arm over the SAME predictor's non-text
+* B families: headroom-normalised gain of an arm over the SAME predictor's non-text
   baseline, ``(augmented - baseline) / (1 - baseline)`` on the five-fold means of the fixed
   headline metric (binary ROC-AUC, multiclass macro OvR ROC-AUC, regression R2). All arms of a
   dataset and predictor share one denominator, so per-dataset ranks equal raw-metric ranks and
@@ -26,8 +26,8 @@ Units and scores (fixed before results):
   the results. A missing, incomplete (fewer than five finite folds) or undefined cell stops
   that group's inference with the cells named; nothing is dropped. Arms the plan marks
   ``unsupported_width`` are excluded by design before results, and listed.
-* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B3, B5, B6, C1,
-  C2) each group also carries its (dataset, outer fold, learner) headline metric. Within one
+* Fold level (descriptive, `fold_wins`): for applications with fold tables (B1, B2, B3, B5, B6)
+  each group also carries its (dataset, outer fold, learner) headline metric. Within one
   (dataset, fold) cell all arms of a predictor share the baseline, so ordering the raw headline
   metric equals ordering the fold-level normalised gain. Roster medians are taken per fold; B5
   averages a fold over its planned draws. Win rates (vs the group's control, or all pairs) and
@@ -354,22 +354,6 @@ def b6_groups(frames, design: Design) -> list[Group]:
                   folds=folds)]
 
 
-def _c_groups(frames, design, phase, extra_learners, control):
-    gains = gains_over_baseline(arm_means(frames["folds"]))
-    learners = [*extra_learners, *_planned(design, phase)]
-    return _per_predictor(design, gains, learners, control, fold_scores=fold_values(frames["folds"]))
-
-
-def c1_groups(frames, design: Design) -> list[Group]:
-    return _c_groups(frames, design, "C1", [BASELINE], BASELINE)
-
-
-def c2_groups(frames, design: Design) -> list[Group]:
-    from src.evaluation.group_c import PROVIDER
-
-    return _c_groups(frames, design, "C2", [f"decision/joint/{PROVIDER}"], None)
-
-
 def b4_groups(frames, design: Design) -> list[Group]:
     """Per-dataset regret of the three LODO rules and of always/never using the features.
 
@@ -498,14 +482,12 @@ APPLICATIONS = {
     "B4_when_text_helps": Application("B4", ("lodo_predictions",), b4_groups, REGRET, False),
     "B5_data_efficiency": Application("B5", ("folds",), b5_groups, NORMALISED_GAIN, True),
     "B6_native_text_systems": Application("B6", ("folds",), b6_groups, HEADLINE, True),
-    "C1_strands_states": Application("C1", ("folds",), c1_groups, NORMALISED_GAIN, True),
-    "C2_strands_adaptation": Application("C2", ("folds",), c2_groups, NORMALISED_GAIN, True),
 }
 
 
 def read_frames(source: str, *, cohort=None):
     """(frames, receipt) of one verified export; empty frames while it is awaited."""
-    from src.evaluation import benchmark_export, group_c, robustness_export
+    from src.evaluation import benchmark_export, robustness_export
 
     if source == "A1":
         from src.evaluation import comparison_report
@@ -513,8 +495,6 @@ def read_frames(source: str, *, cohort=None):
         return comparison_report.read_tables(comparison_report.report_config(cohort), cohort=cohort)
     if source == "A2":
         return robustness_export.read_export(cohort=cohort)
-    if source in group_c.STUDIES:
-        return group_c.read(source)
     return benchmark_export.read(source, cohort=cohort)
 
 
@@ -625,11 +605,6 @@ def run_application(name: str, frames: dict | None = None, *, analysis: dict | N
             pairwise=not descriptive, comparisons=comparisons)
         table["holm_family"] = f"{name}/{group.group}"
         table["holm_family_size"] = len(table)
-        if name == "C2_strands_adaptation":
-            from src.evaluation.group_c import c2_contrasts
-
-            named = {frozenset((c["a"], c["b"])) for c in c2_contrasts() if "context" not in c}
-            table["named_recipe_contrast"] = [frozenset((a, b)) in named for a, b in zip(table.learner, table.versus)]
         out["groups"].append(record | {"status": "compared", "omnibus": omnibus, "table": table})
     return out
 

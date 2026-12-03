@@ -49,8 +49,7 @@ def fold_rows(dataset, task, model, feature_set, value, *, provider=None, folds=
                  checkpoint_id="ck", feature_set=feature_set, provider=provider, view="main",
                  encoder=extra.get("encoder"), pca_scope=extra.get("pca_scope"),
                  pca_components=extra.get("pca_components"), probe_view=None, dropped_text_column=None,
-                 training_size=None, draw=None, hidden_view=None, hidden_position=None, hidden_layer=None,
-                 adaptation_cell=None, split_id=f"split-{dataset}", outer_fold=fold, recipe_id="r",
+                 training_size=None, draw=None, split_id=f"split-{dataset}", outer_fold=fold, recipe_id="r",
                  metric=metric, value=value + 0.001 * (fold - 2)) for fold in range(folds)]
 
 
@@ -539,8 +538,7 @@ def test_planned_design_reads_the_configuration_only():
     assert len(real.datasets) == 18 and len(real.roster) == 16 and "jev" not in real.roster
     assert len(learner_scores.planned_design("with_jev").roster) == 17
     assert sum(t == "regression" for t in real.datasets.values()) == 9
-    assert set(real.plan.phase) >= {"B1", "B2", "B3", "B6",
-                                    "C1", "C2", "B5"}
+    assert set(real.plan.phase) >= {"B1", "B2", "B3", "B6", "B5"}
     # Field order is declared from the catalog before results: two or more text columns.
     assert len(real.a2_datasets["field_order"]) == 16
     assert not {"BIN_TEXT_JIGSAW_TOXICITY", "MUL_TEXT_PRODUCT_SENTIMENT"} & set(real.a2_datasets["field_order"])

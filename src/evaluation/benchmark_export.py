@@ -68,8 +68,7 @@ EXTRA_TABLES = {
 B5_METRICS = ("roc_auc", "roc_auc_ovr_macro", "r2", "log_loss", "rmse")
 RECIPE_COLUMNS = ["phase", "dataset_id", "task_type", "model_id", "checkpoint_id", "feature_set",
                   "provider", "view", "encoder", "pca_scope", "pca_components", "probe_view",
-                  "dropped_text_column", "training_size", "draw", "hidden_view", "hidden_position",
-                  "hidden_layer", "adaptation_cell", "split_id", "outer_fold"]
+                  "dropped_text_column", "training_size", "draw", "split_id", "outer_fold"]
 
 
 def tables_for(study):
@@ -131,8 +130,6 @@ def recipe_fields(recipe: dict) -> dict:
     embedding = rep.get("embedding") or {}
     probe = rep.get("probe") or {}
     subsample = rep.get("subsample") or {}
-    hidden = rep.get("hidden") or {}  # Group C1
-    adaptation = rep.get("adaptation") or {}  # Group C2
     return {
         "dataset_id": recipe["dataset_id"], "task_type": recipe["task_type"],
         "model_id": recipe["model_id"], "checkpoint_id": recipe["checkpoint_id"],
@@ -142,8 +139,6 @@ def recipe_fields(recipe: dict) -> dict:
         "pca_components": embedding.get("pca_components_per_column"),
         "probe_view": probe.get("view"), "dropped_text_column": rep.get("dropped_text_column"),
         "training_size": subsample.get("training_size"), "draw": subsample.get("draw"),
-        "hidden_view": hidden.get("view"), "hidden_position": hidden.get("position"),
-        "hidden_layer": hidden.get("layer"), "adaptation_cell": adaptation.get("cell"),
         "split_id": recipe["split_id"], "outer_fold": recipe["outer_fold"],
     }
 
@@ -155,14 +150,12 @@ def arm_recipe_id(recipe: dict) -> str:
 
 def cohort_recipes(recipes, scope, main):
     """Select shared controls and decisions produced by this release's registered versions."""
-    from src.evaluation.features import ADAPTED, HIDDEN_FEATURE_SETS, decision_feature_set
+    from src.evaluation.features import decision_feature_set
 
     selectors = {}
-    producers = {}
     for version in scope["decision_model_versions"]:
         provider = version["provider"]
         registered = {k: version[k] for k in ("provider", "model", "version")}
-        producers[provider] = version
         explicit = main.get("feature_selectors", {}).get(provider) or {}
         if any(k in explicit and explicit[k] != v for k, v in registered.items()):
             raise ValueError(f"The {provider} feature selector differs from the registered model or version")
@@ -170,12 +163,6 @@ def cohort_recipes(recipes, scope, main):
     pins = main.get("dataset_feature_artifacts", {})
     for recipe in recipes:
         rep = recipe.get("representation_recipe") or {}
-        if recipe["feature_set"] in (*HIDDEN_FEATURE_SETS, ADAPTED):
-            component = "adaptation" if recipe["feature_set"] == ADAPTED else "hidden"
-            recorded = (rep.get(component) or {}).get("decision_model")
-            if (not isinstance(recorded, dict) or not isinstance(recorded.get("provider"), str)
-                    or producers.get(recorded["provider"]) != recorded):
-                continue
         provider = rep.get("provider")
         mode = group_b.MODE_LABELS.get(decision_feature_set(recipe["feature_set"]))
         if mode is None:
@@ -278,8 +265,7 @@ def collect_folds(phases, *, metrics=None, cohort=None, providers=None, workers=
         raise ValueError("One arm has several complete recipes; select one before exporting: "
                          f"{list(recipes[recipes.gt(1)].index[:3])}")
     for column in ("phase", "dataset_id", "task_type", "model_id", "feature_set", "provider",
-                   "encoder", "pca_scope", "probe_view", "metric", "view", "checkpoint_id", "split_id",
-                   "hidden_view", "hidden_position", "adaptation_cell", "recipe_id", "data_identity", "pairing_identity"):
+                   "encoder", "pca_scope", "probe_view", "metric", "view", "checkpoint_id", "split_id", "recipe_id", "data_identity", "pairing_identity"):
         frame[column] = frame[column].astype("category")
     return frame.reset_index(drop=True)
 

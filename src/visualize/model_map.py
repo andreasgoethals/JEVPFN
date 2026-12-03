@@ -2,7 +2,7 @@
 geometry and size across the decision models, plus confidence against calibration error.
 
 One point per decision model, coloured by architecture family (`style.decision_color`; darker =
-larger). Strands 2B, the model Group C trains, is ringed in `style.STRANDS_HIGHLIGHT`. Each
+larger). Strands 2B is ringed in `style.STRANDS_HIGHLIGHT`. Each
 panel prints the Spearman rho over the models in it with a model-bootstrap 95% interval; the
 16 models are a selected cohort, so this is descriptive. ``table`` is
 `a_synthesis.model_measures` (or the older `group_a.model_map_table`, which lacks some panels).
@@ -132,7 +132,7 @@ def decision_model_map(table):
                 a.tick_params(labelleft=True)
     families = style.family_handles(list(table.provider), marker="o", size=5)
     families.append(plt.Line2D([], [], ls="none", marker="o", ms=7, mfc="none", mec=style.STRANDS_HIGHLIGHT,
-                               mew=1.3, label="Strands 2B (Group C)"))
+                               mew=1.3, label="Strands 2B"))
     fig.legend(handles=families, loc="outside lower center", ncol=3, fontsize=7, columnspacing=1.0,
                handletextpad=0.3)
     y_main = usable[0][1]

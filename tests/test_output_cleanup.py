@@ -54,9 +54,7 @@ def test_earlier_layout_output_is_never_selected_by_phase(output):
 
 def test_current_general_figure_owner_and_durable_assets(output):
     root = paths.large_outputs_dir()
-    originals = ["C/C1/results/strands_hidden/fold.npy",
-                 "C/C2/results/adaptation/weights.pt",
-                 "B/B3/results/tar/vectors.npy", "general/0/results/token_audit/tokens.db"]
+    originals = ["B/B3/results/tar/vectors.npy", "general/0/results/token_audit/tokens.db"]
     for relative in originals:
         file = root / relative
         file.parent.mkdir(parents=True, exist_ok=True)

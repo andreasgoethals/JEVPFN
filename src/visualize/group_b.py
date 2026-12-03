@@ -22,7 +22,7 @@ from src.evaluation.group_b import TIE_TOLERANCE
 from src.visualize import layout, style
 
 PREDICTORS = style.MAIN_PREDICTORS
-# Kept for Group C figures (group_c imports them); Group B now draws predictors in one ink.
+# Per-predictor colours of the descriptive predictor panels; most Group B figures use one ink.
 PREDICTOR_COLORS = dict(zip(PREDICTORS, ("#4E79A7", "#F28E2B", "#59A14F", "#B07AA1", "#9C755F",
                                          "#76B7B2", "#E15759")))
 MARKERS = style.PREDICTOR_MARKERS
@@ -100,7 +100,7 @@ def marker_of(representation):
 
 
 def _legend(fig, models):
-    """Coloured predictor legend used by Group C figures (unchanged for them)."""
+    """Coloured predictor legend (one colour and marker per predictor)."""
     handles = [Line2D([], [], ls="none", marker=MARKERS.get(m, "o"), ms=4,
                       color=PREDICTOR_COLORS.get(m, "black"), label=style.PREDICTOR_LABELS.get(m, m))
                for m in models]

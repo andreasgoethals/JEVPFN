@@ -31,7 +31,7 @@ SEED = 20261123
 ENCODERS = ("e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b")
 CATEGORY_COLUMNS = ("phase", "dataset_id", "task_type", "model_id", "feature_set", "provider",
                     "encoder", "pca_scope", "probe_view", "metric", "view", "checkpoint_id",
-                    "split_id", "hidden_view", "hidden_position", "adaptation_cell", "recipe_id")
+                    "split_id", "recipe_id")
 
 
 @lru_cache(maxsize=1)

@@ -17,17 +17,16 @@ from src.utils.serialization import digest, file_sha256
 FOLDERS = ("general/0", "general/1_data_and_questions", "general/2_feature_creation",
            "general/3_study_audit", "general/4_synthesis",
            "A/A0", "A/A1", "A/A2", "A/A3", "A/A_synthesis",
-           "B/B0", "B/B1", "B/B2", "B/B3", "B/B4", "B/B5", "B/B6", "B/B_synthesis",
-           "C/C0", "C/C1", "C/C2", "C/C_synthesis")
-EXPERIMENTS = ("A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "B4", "B5", "B6", "C0", "C1", "C2")
+           "B/B0", "B/B1", "B/B2", "B/B3", "B/B4", "B/B5", "B/B6", "B/B_synthesis")
+EXPERIMENTS = ("A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "B4", "B5", "B6")
 
 
 def test_registry_order_folders_notebooks_and_paper_mapping():
     reg = structure.registry()
     assert reg.folders == FOLDERS
-    assert reg.top_level == ("general", "A", "B", "C")
+    assert reg.top_level == ("general", "A", "B")
     assert tuple(n.id for n in reg.notebooks) == FOLDERS
-    assert reg.notebook_groups == ("general", "A", "B", "C", "paper")
+    assert reg.notebook_groups == ("general", "A", "B", "paper")
     assert {v["placement"] for v in structure.paper_mapping().values()} == {"undecided"}
     assert set(structure.paper_mapping()) == set(reg.paper) == {e.id for e in reg.entries}
     for entry in reg.entries:  # Folder names never encode paper placement.
@@ -85,7 +84,6 @@ def test_alias_map_is_checksummed_in_the_registry(tmp_path):
     ("B1/protocol", "B/B1.yaml", "protocol"),
     ("B4/text_column_refits", "B/B4.yaml", "text_column_refits"),
     ("A2", "A/A2.yaml", None),
-    ("C2", "C/C2.yaml", None),
     ("0/debug", "general/0/debug.yaml", None),
     ("feature_creation/extractors", "general/2_feature_creation/extractors.yaml", None),
     ("synthesis/analysis", "general/4_synthesis/analysis.yaml", None),
@@ -131,7 +129,7 @@ def test_config_tree_and_notebooks_follow_registry():
 
 def test_notebook_only_entries_own_records_but_no_phase():
     reg = structure.registry()
-    for name in ("A_synthesis", "B_synthesis", "C_synthesis", "study_audit"):
+    for name in ("A_synthesis", "B_synthesis", "study_audit"):
         entry = reg.entry(name)
         assert entry.notebook_only and not entry.phases and not entry.config
     assert paths.notebook_folder("general/3_study_audit") == "general/3_study_audit"
@@ -142,7 +140,7 @@ def test_figure_groups_follow_notebooks():
     assert structure.figure_group("B/B3") == "B/B3"
     assert structure.figure_group("B3") == "B/B3"
     assert structure.figure_group("general/0") == "general/0"
-    assert structure.figure_folder("C/C2") == "C/C2"
+    assert structure.figure_folder("B/B2") == "B/B2"
     assert paths.figures_dir("B/B4").parts[-3:] == ("figures", "B", "B4")
 
 
@@ -210,7 +208,7 @@ def test_registry_validation_refuses_ambiguous_layouts():
     def with_entries(*entries):
         return dataclasses.replace(reg, entries=tuple(entries))
 
-    clash = dataclasses.replace(reg.entry("A1"), id="clash", group="C", folder="B1")
+    clash = dataclasses.replace(reg.entry("A1"), id="clash", group="B", folder="B1")
     with pytest.raises(ValueError, match="unique"):
         structure.validate(with_entries(*reg.entries, clash))
     with pytest.raises(ValueError, match="groups"):
@@ -223,7 +221,7 @@ def test_registry_validation_refuses_ambiguous_layouts():
         structure.validate(with_entries(*(dataclasses.replace(e, config=True)
                                           if e.id == "A_synthesis" else e for e in reg.entries)))
     with pytest.raises(ValueError, match="Notebook groups"):
-        structure.validate(dataclasses.replace(reg, notebook_groups=("general", "A", "B")))
+        structure.validate(dataclasses.replace(reg, notebook_groups=("general", "A")))
 
 
 def _write(root: Path, relative: str, content: bytes = b"x") -> None:

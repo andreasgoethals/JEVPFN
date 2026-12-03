@@ -24,10 +24,9 @@ def configuration(monkeypatch):
         "A3",
         "A0",
         "B0",
-        "C0",
         "datasets",
         "dataset_semantics",
-        *acceptance.GROUP_B_C_CONFIGS,
+        *acceptance.GROUP_B_CONFIGS,
     ]
     configs = {name: copy.deepcopy(original(name)) for name in names}
     monkeypatch.setattr(acceptance, "load_yaml", lambda name: configs[name])
@@ -41,16 +40,10 @@ def test_execution_switch_and_acceptance_path_do_not_change_0b_identity(configur
         cfg["gate_acceptance"] = "/new/reviewed.json"
     for cfg in configuration["feature_creation/embedding_models"]["models"].values():
         cfg["enabled"] = True
-    configuration["C2"]["pilot_acceptance"] = "owner-reviewed-b200-pilot.json"
-    configuration["C2"]["pilot_enabled"] = True
-    configuration["C2"]["training_enabled"] = True
-    configuration["C1"]["extraction"]["enabled"] = True
-    configuration["C0"]["hidden_pilots"]["enabled"] = True
     assert acceptance.evaluation_identity() == before
 
 
-@pytest.mark.parametrize("change", ["checkpoint", "seed", "pca", "classes", "encoder",
-                                    "c1_extraction_layer", "c1_pca_grid", "c0_hidden_sample"])
+@pytest.mark.parametrize("change", ["checkpoint", "seed", "pca", "classes", "encoder"])
 def test_untested_recipes_invalidate_0b_identity(configuration, change):
     before = acceptance.evaluation_identity()
     if change == "checkpoint":
@@ -63,12 +56,6 @@ def test_untested_recipes_invalidate_0b_identity(configuration, change):
         configuration["B2"]["pca_grid"]["joint"] = [7]
     elif change == "classes":
         configuration["B1/protocol"]["evaluation"]["binary"]["positive_class"] = "first"
-    elif change == "c1_extraction_layer":
-        configuration["C1"]["extraction"]["layers"]["middle"] = 11
-    elif change == "c1_pca_grid":
-        configuration["C1"]["arms"]["views"]["joint"]["pca_components"] = 32
-    elif change == "c0_hidden_sample":
-        configuration["C0"]["hidden_pilots"]["requests_per_view"] = 4
     else:
         configuration["feature_creation/embedding_models"]["models"]["e5_small_v2"]["revision"] = (
             "other"
@@ -83,7 +70,7 @@ def test_optional_paid_selectors_preserve_open_review_and_shared_predictor_contr
     open_providers, paid = decision_providers("open_weight"), decision_providers("paid")
     open_identity = acceptance.decision_input_identity(open_providers)
     paid_identity = acceptance.decision_input_identity(paid)
-    for name in ("B1", *acceptance.GROUP_B_C_CONFIGS):
+    for name in ("B1", *acceptance.GROUP_B_CONFIGS):
         configuration[name].setdefault("feature_selectors", {})["jev"] = {"version": "new"}
         configuration[name].setdefault("dataset_feature_artifacts", {})["data"] = {"jev": {"joint": "new"}}
     assert acceptance.evaluation_identity() == shared
@@ -146,12 +133,11 @@ def test_checksums_alone_do_not_authorize_a_different_pipeline(tmp_path):
 
 
 def test_group_b_analysis_edits_invalidate_exports_and_preserve_fit_qualification(monkeypatch):
-    from src.evaluation import benchmark_export, group_c
+    from src.evaluation import benchmark_export
     from src.utils import provenance
 
     def identities():
-        return (acceptance.evaluation_identity(), benchmark_export.analysis_identity("B1"),
-                group_c.analysis_identity("C1"), group_c.analysis_identity("C2"))
+        return (acceptance.evaluation_identity(), benchmark_export.analysis_identity("B1"))
 
     before = identities()
     hash_source = provenance.source_hash
@@ -164,18 +150,6 @@ def test_group_b_analysis_edits_invalidate_exports_and_preserve_fit_qualificatio
     after = identities()
     assert before[0] == after[0]
     assert all(old != new for old, new in zip(before[1:], after[1:]))
-
-
-def test_importing_group_c_fit_recipes_does_not_require_group_b_reporting():
-    import subprocess
-    import sys
-
-    subprocess.run([sys.executable, "-B", "-c",
-                    "import sys\n"
-                    "sys.modules['src.evaluation.group_b'] = None\n"
-                    "from src.evaluation.group_c import arms\n"
-                    "assert len(arms([{'id': 'example'}], ['linear'])) == 17"],
-                   cwd=acceptance.paths.REPO_ROOT, check=True)
 
 
 def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):

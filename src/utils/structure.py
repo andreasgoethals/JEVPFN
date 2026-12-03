@@ -2,10 +2,11 @@
 
 Every experiment has exactly one name, used literally as its phase ID, config file, output
 folder and notebook name (`B3`: phase `B3`, `config/B/B3.yaml`, `output_JEVPFN/B/B3/`,
-`notebooks/B/B3.ipynb`). Four top-level groups, in study order:
+`notebooks/B/B3.ipynb`). Three top-level groups, in study order (Group C moved to the
+separate DecisionSubtext repository on 3 December 2026):
 
     general/{0, 1_data_and_questions, 2_feature_creation, 3_study_audit, 4_synthesis}/
-    A/{A0, A1, A2, A3, A_synthesis}/   B/{B0, ..., B6, B_synthesis}/   C/{C0, C1, C2, C_synthesis}/
+    A/{A0, A1, A2, A3, A_synthesis}/   B/{B0, ..., B6, B_synthesis}/
 
     <group>/<folder>/{logs,manifests,results}/[notebook/]   per registry entry
     figures/<group>/<folder>/   one folder per notebook: PDFs and `_figures.json`
@@ -45,13 +46,12 @@ PHASES = (
     "synthesis",
     "A0", "A1", "A2", "A3",
     "B0", "B1", "B2", "B3", "B4", "B5", "B6",
-    "C0", "C1", "C2",
     "regression_readout",
 )
 
 #: Top-level groups in study order (output `<group>/<folder>/`, notebooks `notebooks/<group>/`).
 GENERAL = "general"
-GROUPS = ("A", "B", "C")
+GROUPS = ("A", "B")
 ALL_GROUPS = (GENERAL, *GROUPS)
 
 #: Previous-layout records live in `archive/`, a sibling of the output root (git-ignored at
@@ -169,12 +169,12 @@ class Registry:
     # -- lookups -----------------------------------------------------------------------
     @property
     def folders(self) -> tuple[str, ...]:
-        """Physical entry paths in registry order (`general/0`, ..., `C/C_synthesis`)."""
+        """Physical entry paths in registry order (`general/0`, ..., `B/B_synthesis`)."""
         return tuple(e.path for e in self.entries)
 
     @property
     def top_level(self) -> tuple[str, ...]:
-        """Top-level output directories holding registry folders (general, A, B, C)."""
+        """Top-level output directories holding registry folders (general, A, B)."""
         return tuple(dict.fromkeys(e.group for e in self.entries))
 
     @property

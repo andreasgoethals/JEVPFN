@@ -70,14 +70,6 @@ def representation(row) -> str:
         return f"without_text/{provider}/{int(row.get('dropped_text_column'))}"
     if fs == "original_features":
         return f"native/{row.get('model_id')}"
-    # Group C (Strands only): C1 hidden states, C1b hidden + probabilities, C2 adapted.
-    if fs == "non_text_plus_hidden":
-        return f"hidden/{row.get('hidden_view')}/{row.get('hidden_position')}/L{int(row.get('hidden_layer'))}"
-    if fs in ("non_text_plus_per_column_plus_hidden", "non_text_plus_joint_plus_hidden"):
-        return (f"hidden+decision/{row.get('hidden_view')}/{row.get('hidden_position')}/"
-                f"L{int(row.get('hidden_layer'))}/{provider}")
-    if fs == "non_text_plus_adapted_joint":
-        return f"adapted/joint/{row.get('adaptation_cell')}"
     raise ValueError(f"Unknown feature set {fs}")
 
 

@@ -19,8 +19,6 @@ def test_primary_grid_and_widths():
         "B6": 54,
         "B4": 9282,
         "B5": 61446,
-        "C1": 1764,  # C1: (12 + 2) arms x 7 predictors x 18 datasets
-        "C2": 378,  # C2: 3 trained cells x 7 predictors x 18 datasets
     }
     assert all(a["provider"] is None for a in plan
                if (a["phase"] in ("B3", "B6") and a["feature_set"] != "non_text_plus_tar_plus_both")
@@ -28,8 +26,8 @@ def test_primary_grid_and_widths():
     assert all(a["width_status"] == "within_known_width_limit" for a in plan)
     widened = [a for a in plan if a.get("kumo_max_columns_override")]
     assert {(a["model"], a["dataset_id"]) for a in widened} == {
-        ("kumo_tabular", "REG_TEXT_ROTTEN_TOMATOES")}  # incl. C1b per-column + hidden (548 columns)
-    assert len(widened) == 35  # 17 decision + frozen, 17 TAR + both, 1 C1b
+        ("kumo_tabular", "REG_TEXT_ROTTEN_TOMATOES")}
+    assert len(widened) == 34  # 17 decision + frozen, 17 TAR + both
     table = pca_width_table()
     assert table.per_column_32.max() == 431
     assert table.joint_64.max() == 108

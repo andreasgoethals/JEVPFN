@@ -27,7 +27,7 @@ STATUS_LABELS = {
     "roster_gap": "decision models missing", "missing": "incomplete", "excluded": "not planned (by design)",
 }
 FAMILY_ORDER = ("no text", "decision", "decision+frozen", "frozen", "classifier", "TAR", "column refit",
-                "native", "hidden", "hidden+decision", "adapted")
+                "native")
 
 
 def _status_image(codes, palette):
@@ -271,9 +271,7 @@ def runtime_figure(fits):
     family_colors = {"no text": style.NON_TEXT_COLOR, "decision": style.MODE_COLORS["both"],
                      "decision+frozen": style.MODE_COLORS["per_column"],
                      "frozen": style.EMBEDDING_COLORS["e5_small_v2"], "classifier": style.PROBE_COLOR,
-                     "TAR": style.TAR_COLOR, "column refit": style.MODE_COLORS["joint"],
-                     "hidden": style.STRANDS_COLORS["hidden"], "hidden+decision": style.STRANDS_COLORS["head"],
-                     "adapted": style.STRANDS_COLORS["lora_head"]}
+                     "TAR": style.TAR_COLOR, "column refit": style.MODE_COLORS["joint"]}
     cols = 4
     rows = int(np.ceil(len(predictors) / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(style.WIDTH_FULL, min(style.MAX_HEIGHT, 1.75 * rows + 0.8)),

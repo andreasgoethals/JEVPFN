@@ -400,8 +400,7 @@ def test_group_b_plan_counts():
 
     from src.evaluation.campaign import benchmark_plan
 
-    # Group C phases (C1, C2) are counted in test_group_c.
-    plan = [a for a in benchmark_plan(cohort="with_jev") if a["phase"] not in ("C1", "C2")]
+    plan = benchmark_plan(cohort="with_jev")
     counts = Counter(a["phase"] for a in plan)
     # B1: (2 + 17 x 3) x 7 x 18 (non_text, structured_only); B2: 3 encoders x 2 PCA + 17
     # decision+frozen; B3: TAR 2 + 6 probes + 17 TAR+both; B4: 17 models x 78 text columns

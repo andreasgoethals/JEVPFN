@@ -1,7 +1,9 @@
 # Physical and human-facing layout of config/, notebooks/ and output_JEVPFN/.
 # Schema v4, owner-approved 26 November 2026: every experiment has exactly ONE name, used
-# literally as its phase ID, config file, output folder and notebook name. Four top-level
-# groups, in study order: general -> A -> B -> C.
+# literally as its phase ID, config file, output folder and notebook name. Three top-level
+# groups, in study order: general -> A -> B.
+# 3 December 2026: Group C moved to DecisionSubtext (C0-C2 entries and the C notebook group
+# removed; their aliases stay in the checksummed map for recorded paths only).
 #
 #   general  0 (qualification before feature creation) -> 1_data_and_questions ->
 #            2_feature_creation -> 3_study_audit -> 4_synthesis
@@ -9,7 +11,6 @@
 #   B        B0 (gate) -> B1 decision features -> B2 frozen embeddings -> B3 TAR and
 #            label-trained classifiers -> B4 when decision features help -> B5 amount of
 #            labelled data -> B6 native-text systems -> B_synthesis
-#   C        C0 (gate) -> C1 Strands hidden states -> C2 learning from labels -> C_synthesis
 #
 # Each entry: output `output_JEVPFN/<group>/<folder>/{logs,manifests,results}/`, notebook
 # `notebooks/<group>/<folder>.ipynb` (ID `<group>/<folder>`), figures
@@ -25,10 +26,10 @@
 # `layout_aliases.yaml` named below; nothing else in the code knows an old name.
 # Paper placement is decided separately under `paper:` and never encoded in a folder.
 schema: jevpfn.structure.v4
-approved: 26-11-2026
+approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext
 aliases: {file: layout_aliases.yaml, sha256: 7e6430629d3ebc5a380058b44a801f9c61e6edc81f61d8d6a64b190903b748a7}
-groups: [general, A, B, C]
-notebook_groups: [general, A, B, C, paper]
+groups: [general, A, B]
+notebook_groups: [general, A, B, paper]
 entries:
 # -- general ---------------------------------------------------------------------------
 - id: '0'
@@ -160,34 +161,6 @@ entries:
   title: Group B synthesis
   notebook_only: true
   notebook: {phase: B4}
-# -- Group C: Strands from the inside and from labels ----------------------------------
-- id: C0
-  group: C
-  folder: C0
-  title: 'C0: Strands qualification'
-  phases: [C0]
-  notebook: {phase: C0}
-  config: true
-- id: C1
-  group: C
-  folder: C1
-  title: 'C1: inside the decision model (Strands hidden states, label-free)'
-  phases: [C1]
-  notebook: {phase: C1}
-  config: true
-- id: C2
-  group: C
-  folder: C2
-  title: 'C2: learning from labels (Strands head-only, LoRA, LoRA + head)'
-  phases: [C2]
-  notebook: {phase: C2}
-  config: true
-- id: C_synthesis
-  group: C
-  folder: C_synthesis
-  title: Group C synthesis
-  notebook_only: true
-  notebook: {phase: C2}
 
 # Paper placement: main | appendix | undecided. Decided later, never by folder name.
 paper:
@@ -209,7 +182,3 @@ paper:
   B5: {placement: undecided}
   B6: {placement: undecided}
   B_synthesis: {placement: undecided}
-  C0: {placement: undecided}
-  C1: {placement: undecided}
-  C2: {placement: undecided}
-  C_synthesis: {placement: undecided}

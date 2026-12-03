@@ -5,15 +5,12 @@ import pytest
 
 from src.evaluation.qualification import profile_plan
 from src.evaluation.research_questions import (
-    adaptation_plan,
-    adaptation_prediction_plan,
     align_permuted_probabilities,
     random_probe_requests,
     random_probe_rows,
     regression_width_table,
     stable_probe_sample,
     training_defined_bins,
-    validate_adaptation_partition,
 )
 from src.utils import paths
 from src.utils.config import load_yaml
@@ -24,18 +21,15 @@ def test_research_layout_uses_one_name_per_experiment():
     assert paths.notebook_phase("B2/01_frozen_embeddings") == "B2"
     assert paths.notebook_phase("feature_creation/04_decision_feature_comparison") == "feature_creation"
     assert paths.phase_folder("B1") == "B/B1"
-    assert load_yaml("C2")["enabled"] is False
 
 
 def test_removed_readout_is_absent_from_benchmark_and_qualification():
     from src.evaluation.campaign import benchmark_plan
     from src.evaluation.qualification import PHASE_CONFIGS
     plan = benchmark_plan()
-    # Group B grid (B1-B6, incl. the 2-12-2026 structured-only and decision + TAR arms) + Group C.
-    assert len(plan) == 83508 + 2142
-    assert {a["phase"] for a in plan} == set(PHASE_CONFIGS) == {
-        "B1", "B2", "B3", "B6", "B4", "B5",
-        "C1", "C2"}
+    # Group B grid (B1-B6, incl. the 2-12-2026 structured-only and decision + TAR arms).
+    assert len(plan) == 83508
+    assert {a["phase"] for a in plan} == set(PHASE_CONFIGS) == {"B1", "B2", "B3", "B6", "B4", "B5"}
     assert all(a["phase"] != "regression_readout" for a in profile_plan())
     widths = regression_width_table().set_index("dataset_id")
     row = widths.loc["REG_TEXT_ROTTEN_TOMATOES"]
@@ -100,21 +94,6 @@ def test_cohort_cutpoints_ignore_test_distribution():
     assert bins[-1] == -1
 
 
-def test_adaptation_shares_fields_and_predictors_but_never_outer_folds():
-    # Group C2 (20-11-2026): dataset x outer fold x cross-fit part x trained cell.
-    plan = adaptation_plan()
-    assert len(plan) == 18 * 5 * 3 * 3
-    assert len({(a['dataset_id'], a['fold'], a['part'], a['cell']) for a in plan}) == 810
-    predictions = adaptation_prediction_plan()
-    # Shares the benchmark's predictor roster: seven since LightGBM joined (20-11-2026).
-    assert len(predictions) == 18 * 3 * 7
-    assert len({a['model'] for a in predictions}) == 7
-    assert all(a['binary_threshold'] == 0.5 for a in predictions)
-    assert not any(a["execution_enabled"] for a in plan)
-    assert not any(a["execution_enabled"] for a in predictions)
-    assert validate_adaptation_partition([1, 2], [3], [4], [5])
-
-
 def test_request_sampling_deduplicates_calls_and_separates_study_streams():
     keys = [f'request:{i}' for i in range(1000)]
     a = random_probe_requests(keys, dataset_id='x')
@@ -125,23 +104,6 @@ def test_request_sampling_deduplicates_calls_and_separates_study_streams():
     assert set(random_probe_requests(applicable, dataset_id='x')) == set(applicable)
     with pytest.raises(ValueError):
         random_probe_requests([''], dataset_id='x')
-
-
-@pytest.mark.parametrize("left,right", [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])
-def test_adaptation_rejects_overlap_between_every_pair_of_roles(left, right):
-    groups = [[1], [2], [3], [4]]
-    groups[right].append(groups[left][0])
-    with pytest.raises(ValueError, match="disjoint"):
-        validate_adaptation_partition(*groups)
-
-
-@pytest.mark.parametrize("role", range(4))
-@pytest.mark.parametrize("invalid", [[], [9, 9]])
-def test_adaptation_rejects_empty_or_duplicate_roles(role, invalid):
-    groups = [[1], [2], [3], [4]]
-    groups[role] = invalid
-    with pytest.raises(ValueError, match="nonempty and unique"):
-        validate_adaptation_partition(*groups)
 
 
 def test_approved_additions_are_pinned_but_not_silently_executable():
@@ -163,17 +125,17 @@ def test_approved_additions_are_pinned_but_not_silently_executable():
 def test_summary_discovery_follows_research_order():
     from src.utils.run_notebooks import discover
 
-    # Layout v4 (26-11-2026): general notebooks, then the letter groups A (RQ1), B (RQ2) and C,
-    # each opened by its gate notebook (A0, B0, C0).
+    # Layout v4 (26-11-2026): general notebooks, then the letter groups A (RQ1) and B (RQ2),
+    # each opened by its gate notebook (A0, B0). Group C moved to DecisionSubtext (3-12-2026).
     names = discover()
-    order = {"general": 0, "A": 1, "B": 2, "C": 3}
+    order = {"general": 0, "A": 1, "B": 2}
     groups = [n.split("/")[0] for n in names]
     assert [order[g] for g in groups] == sorted(order[g] for g in groups)
     assert paths.research_group(paths.notebook_phase("B/B5")) == "B"
-    for group in "ABC":
+    for group in "AB":
         assert {paths.research_group(paths.notebook_phase(n)) for n in names if n.startswith(group + "/")} == {group}
         assert names[[n.split("/")[0] for n in names].index(group)] == f"{group}/{group}0"
-    for group in "ABC":  # Each group ends with its synthesis notebook.
+    for group in "AB":  # Each group ends with its synthesis notebook.
         assert [n for n in names if n.startswith(f"{group}/")][-1] == f"{group}/{group}_synthesis"
 
 

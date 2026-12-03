@@ -15,7 +15,6 @@ ARM_COLORS = {
     "Frozen E5-small, per-column PCA32": style.EMBEDDING_COLORS["e5_small_v2"],
     "Label-trained classifier (E5-small)": style.PROBE_COLOR,
     "TAR E5-small, per-column PCA32": style.TAR_COLOR,
-    "Strands LoRA + head (C2)": style.STRANDS_COLORS["lora_head"],
 }
 SCOPES = (("pooled", "Headroom-normalised gain\n(across tasks)"),
           ("normalized", "Normalised score, 0–1\n(across tasks)"),
@@ -181,9 +180,6 @@ STAGES = (
     ("RQ2 · Group B", "B5", "Amount of labelled training data", "B/B5"),
     ("RQ2 · Group B", "B6", "Native-text reference systems", "B/B6"),
     ("RQ2 · Group B", "21", "Confirmatory family: 21 primary contrasts", "general/4_synthesis"),
-    ("RQ3 · Group C", "C0", "Gate: Strands hidden-state and training pilots", "C/C0"),
-    ("RQ3 · Group C", "C1", "Strands hidden states", "C/C1"),
-    ("RQ3 · Group C", "C2", "Strands learning from labels", "C/C2"),
 )
 
 
@@ -239,7 +235,7 @@ def study_status(exports=None):
 
     Every status is read from the same local receipts the owning notebooks read: Experiment 0
     acceptance files, feature stores, A0 pilot records, result exports, B0 predictor contracts and
-    profiles, C0 pilot receipts and the confirmatory-family state.
+    profiles and the confirmatory-family state.
     """
     import pandas as pd
 
@@ -301,8 +297,7 @@ def study_status(exports=None):
         missing = [m.split("_")[0] for m in result.get("missing") or []]
         return "waiting", "waiting for " + ", ".join(missing) if missing else str(result["status"])
 
-    readers = {"0": runtime, "FC": features, "A0": a0, "B0": b0,
-               "C0": study_audit.strands_pilot_summary, "21": confirmatory}
+    readers = {"0": runtime, "FC": features, "A0": a0, "B0": b0, "21": confirmatory}
     rows = []
     for group, stage, role, notebook in STAGES:
         status, evidence = _read(readers[stage]) if stage in readers else _export(exports, stage)
@@ -359,7 +354,7 @@ def study_status_figure(status):
     counts = data.status.value_counts()
     return fig, "study_status", (
         f"Status of the {len(data)} stages of the study, grouped by research question (RQ1 Group A, "
-        "RQ2 Group B, RQ3 Group C) after the preparation stages. Each chip gives the stage and its "
+        "RQ2 Group B) after the preparation stages. Each chip gives the stage and its "
         "status, read from the receipts the owning notebook reads: Experiment 0 acceptance files, "
         "feature stores, qualification pilot records, predictor contracts and profiles, verified "
         "result exports and the state of the confirmatory family; the right column states that "

@@ -297,7 +297,7 @@ def test_glance_adds_the_normalized_scope_when_fold_tables_exist(exports):
     from src.evaluation.synthesis_overview import NO_TEXT, glance_table
     from src.visualize.overview import study_at_a_glance
 
-    table = glance_table({"B1": exports["B1"], "B2": exports["B2"], "B3": exports["B3"], "C2": {}}, n_boot=50)
+    table = glance_table({"B1": exports["B1"], "B2": exports["B2"], "B3": exports["B3"]}, n_boot=50)
     normalized = table[table.scope.eq("normalized")]
     assert NO_TEXT in set(normalized.arm) and normalized.datasets.eq(18).all()
     assert normalized.estimate.between(0, 1).all()

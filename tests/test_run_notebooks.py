@@ -73,18 +73,17 @@ def test_synthesis_reads_figures_from_the_current_run(isolated_output, monkeypat
 
 
 def test_discovery_follows_registry_order(tmp_path, monkeypatch) -> None:
-    """Registry order (general, then A, B, C) is the order CAPTIONS.md uses, so it has to be
+    """Registry order (general, then A, B) is the order CAPTIONS.md uses, so it has to be
     stable — and discovered rather than listed, because a hard-coded list stops covering a
     notebook someone added."""
     monkeypatch.setattr(rn, "notebooks_dir", lambda: tmp_path)
-    for name in ("C/C2", "B/B5", "general/4_synthesis",
+    for name in ("B/B5", "general/4_synthesis",
                  "A/A_synthesis", "general/1_data_and_questions", "B/B1"):
         make_notebook(tmp_path / f"{name}.ipynb", ["print(1)"])
     (tmp_path / "paper").mkdir()
     (tmp_path / "paper" / ".gitkeep").write_text("")
     assert rn.discover() == ("general/1_data_and_questions", "general/4_synthesis", "A/A_synthesis",
-                             "B/B1", "B/B5",
-                             "C/C2")
+                             "B/B1", "B/B5")
 
 
 def test_discovery_can_be_overridden_for_a_partial_rerun(tmp_path, monkeypatch) -> None:

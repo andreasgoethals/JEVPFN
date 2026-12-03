@@ -74,7 +74,7 @@ def fixture_timings():
 
 def fixture_ledger():
     names = {"jevpfn-features": 120, "jevpfn-embeddings": 54, "jevpfn-benchmark": 400, "jevpfn-tar": 90,
-             "jevpfn-prepare-pca": 90, "jevpfn-c1-hidden": 18, "jevpfn-c2-adaptation": 270,
+             "jevpfn-prepare-pca": 90,
              "jevpfn-prepare-probe": 54, "jevpfn-exp0-contracts": 30, "jevpfn-group-b-export": 5}
     states = ["COMPLETED"] * 8 + ["FAILED", "TIMEOUT", "CANCELLED"]
     jobs, k = [], 0
@@ -118,10 +118,10 @@ def fixture_plan(phases=("B1", "B2", "B3")):
 
 
 def fixture_gains():
-    """Group B/C export tables with dataset x predictor gains for the glance arms."""
+    """Group B export tables with dataset x predictor gains for the glance arms."""
     datasets, tasks, models = roster()
     rng = np.random.default_rng(1)
-    frames = {"B1": {}, "B2": {}, "B3": {}, "C2": {}}
+    frames = {"B1": {}, "B2": {}, "B3": {}}
     from src.evaluation.synthesis_overview import GLANCE_ARMS
 
     for k, (_, study, table, representation) in enumerate(GLANCE_ARMS):
@@ -308,13 +308,11 @@ def test_arm_completeness_separates_roster_gaps_missing_and_excluded():
     plt.close(fig)
 
 
-def test_ledger_views_classify_group_b_and_c_jobs_and_draw():
+def test_ledger_views_classify_group_b_jobs_and_draw():
     from src.cluster.compute_ledger import stage_of
 
-    assert stage_of("jevpfn-c1-hidden") == "strands_hidden_states"
-    assert stage_of("jevpfn-c2-adaptation") == "strands_adaptation"
     assert stage_of("jevpfn-prepare-probe") == "label_trained_classifier"
-    assert stage_of("jevpfn-group-c-export") == "result_export"
+    assert stage_of("jevpfn-group-b-export") == "result_export"
     jobs, by_study = study_audit.ledger_tables(fixture_ledger())
     assert "Other" not in set(by_study.study)
     assert (by_study.successful_gpu_hours <= by_study.gpu_hours + 1e-12).all()
@@ -404,3 +402,15 @@ def test_feature_design_wording_is_current():
     fig, _, caption = regression_scale_figure({str(i): f"Level {i}: text" for i in range(-4, 5)})
     plt.close(fig)
     assert "probability-weighted mean" not in caption
+
+
+def test_overview_retains_passed_contracts_of_the_frozen_b0_revision():
+    from src.visualize.overview import _b0_status
+
+    contracts = pd.DataFrame({"contract_passed": [False], "current_evaluation_identity": [False],
+                              "contract_status": ["predictor_contracts_passed_requires_full_fold_profile"]})
+    profiles = pd.DataFrame({"passed": [0], "required": [4]})
+    assert _b0_status(contracts, profiles) == ("partial", "Current 0/1 contracts, 0/4 profiles · 1 prior contract")
+    contracts["current_evaluation_identity"] = None
+    contracts["contract_status"] = "not found locally"
+    assert _b0_status(contracts, profiles)[0] == "waiting"

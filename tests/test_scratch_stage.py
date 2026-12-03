@@ -918,8 +918,7 @@ def test_restage_unions_active_dataset_db_on_native_root_and_preserves_its_queue
 
 
 @pytest.mark.parametrize(
-    "phase", ["0", "B1", "B2", "B3", "B6",
-              "B4", "B5", "C1", "C2"]
+    "phase", ["0", "B1", "B2", "B3", "B6", "B4", "B5"]
 )
 def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results(
     roots, monkeypatch, tmp_path, phase
@@ -989,9 +988,8 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
         assert reused[0].database.is_relative_to(work)
         assert paths.results_dir("splits", phase=phase).is_relative_to(work)
         assert paths.results_dir("cv_locks", phase=phase).is_relative_to(work)
-        if phase in {"B4", "C1", "C2"}:
-            export = "group_b" if phase == "B4" else "group_c"
-            assert paths.results_dir(export, phase=phase).is_relative_to(durable)
+        if phase == "B4":
+            assert paths.results_dir("group_b", phase=phase).is_relative_to(durable)
         assert [r.key for r in reused] == [r.key for r in original]
         meta = json.loads(reused[0].read_text())["metadata"]
         assert (meta["data_identity"], meta["split_id"], meta["checkpoint_id"], meta["prediction_role"]) == (
@@ -1128,11 +1126,11 @@ def test_scoped_workspace_rejects_unstaged_dataset_before_child(roots, monkeypat
 
 
 def test_new_benchmark_phases_are_restored_into_fresh_workspaces():
-    """B3 refits, B4, C1 and C2 fold stores are resume inputs like the original arms."""
+    """B3 refits, B4 and B5 fold stores are resume inputs like the original arms."""
     import inspect
 
     from src.cluster import scratch_stage
 
     source = inspect.getsource(scratch_stage.stage)
-    for phase in ("B4", "B5", "C1", "C2"):
+    for phase in ("B4", "B5"):
         assert f'"{phase}"' in source

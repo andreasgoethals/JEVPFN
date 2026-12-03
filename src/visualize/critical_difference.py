@@ -43,10 +43,6 @@ def _compact(name: str) -> str | None:
     if parts[0] == "decision+frozen" and len(parts) == 3:
         who = "median" if parts[2] == "median" else style.DECISION_SHORT.get(parts[2], parts[2])
         return f"Decision + E5-small, {who}"
-    if parts[0] == "hidden" and len(parts) == 4:
-        return f"Hidden {words[1]}, {words[2]}, {parts[3]}"
-    if parts[0] == "hidden+decision" and len(parts) == 5:
-        return f"Hidden + probabilities {words[1]}, {words[2]}, {parts[3]}"
     return None
 
 

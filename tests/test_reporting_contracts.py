@@ -11,7 +11,6 @@ from src.evaluation import (
     group_a,
     group_b,
     group_b_views,
-    group_c_views,
     inference,
     learner_scores,
 )
@@ -176,18 +175,13 @@ def test_complementarity_differentiates_real_arms_and_does_not_break_ties_by_row
     assert complementarity.chance_jaccard(4, 2) == pytest.approx((1 + 4 / 3) / 6)
 
 
-def test_reductions_distinguish_units_denominators_and_partial_c_exports():
+def test_reductions_distinguish_units_and_denominators():
     g = pd.DataFrame([{"dataset_id": "one", "task_type": "binary_classification", "representation": "x",
                        "model_id": "linear", "raw_gain": 0.1, "headroom_share": 0.2}])
     other = g.assign(dataset_id="two", task_type="regression", raw_gain=0.8, headroom_share=0.4)
     summary = group_b.summarize(pd.concat([g, other]), n_boot=10).iloc[0]
     assert np.isnan(summary.mean_raw_gain) and np.isnan(summary.raw_ci_low)
     assert summary.mean_headroom_share == pytest.approx(0.3)
-    scope = group_c_views.combined_gains({"dataset_gains": pd.concat([g, other])}, {"dataset_gains": g.copy()})
-    assert set(scope.dataset_id) == {"one", "two"}
-    assert group_c_views.predictor_average(scope).empty
-    with pytest.raises(ValueError, match="disagree"):
-        group_c_views.combined_gains({"dataset_gains": g}, {"dataset_gains": g.assign(raw_gain=1.0)})
     effects = pd.DataFrame([{"dataset": "d", "provider": "p", "mode": "joint", "variant": "paraphrase_" + str(i),
                              "mean_tv": 0.1, "excess_tv": 0.05, "flip_rate": 0.0, "matched_requests": 4}
                             for i in (1, 2, 3)])

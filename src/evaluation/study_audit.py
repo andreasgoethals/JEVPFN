@@ -23,7 +23,7 @@ from src.utils.config import load_yaml
 WAITING = "waiting for export"
 
 #: Benchmark phase -> study label used in audit tables (one name per experiment).
-PHASE_STUDY = {phase: phase for phase in ("B1", "B2", "B3", "B4", "B5", "B6", "C1", "C2")}
+PHASE_STUDY = {phase: phase for phase in ("B1", "B2", "B3", "B4", "B5", "B6")}
 #: Feature set -> arm family (one column group per family in the completeness matrix).
 FEATURE_FAMILY = {
     "non_text": "no text", "structured_only": "structured only",
@@ -34,89 +34,11 @@ FEATURE_FAMILY = {
     "non_text_plus_supervised_probe": "classifier",
     "non_text_plus_per_column_without_one_text": "column refit",
     "original_features": "native",
-    "non_text_plus_hidden": "hidden", "non_text_plus_per_column_plus_hidden": "hidden+decision",
-    "non_text_plus_joint_plus_hidden": "hidden+decision",
-    "non_text_plus_adapted_joint": "adapted",
 }
 ARM_KEYS = ["phase", "dataset_id", "model_id", "feature_set", "provider", "view", "encoder",
             "pca_scope", "pca_components", "probe_view", "dropped_text_column", "training_size",
-            "draw", "hidden_view", "hidden_position", "hidden_layer", "adaptation_cell"]
+            "draw"]
 STATUSES = ("complete", "missing", "roster_gap", "excluded", "waiting")
-
-
-def strands_hidden_qualification():
-    from src.jev import strands_hidden
-    from src.utils.serialization import file_sha256
-
-    spec = load_yaml("C0")["hidden_pilots"]
-    source = file_sha256(Path(strands_hidden.__file__))
-    folder = paths.manifests_dir("C0") / "hidden_pilot"
-    rows = []
-    for dataset in spec["datasets"]:
-        item = {"dataset": dataset, "local receipt": "pending", "checked requests": None,
-                "max probability gap": None, "current code": None}
-        path = folder / f"{dataset}.json"
-        if path.is_file():
-            report = json.loads(path.read_text(encoding="utf-8"))
-            if report.get("dataset_id") != dataset:
-                raise ValueError(f"C0 receipt identifies a different hidden-state pilot: {path}")
-            item.update({"local receipt": report["status"], "checked requests": report.get("stored"),
-                         "max probability gap": report.get("max_engine_difference"),
-                         "current code": report.get("code_sha256") == source})
-        rows.append(item)
-    return pd.DataFrame(rows)
-
-
-def strands_pilot_summary():
-    """Local receipt coverage. Signed native admission independently checks the actual stores."""
-    from src.evaluation import strands_adaptation as adaptation
-
-    training = strands_qualification()
-    hidden = strands_hidden_qualification()
-    stress_path = paths.manifests_dir("C0") / "adaptation_pilot" / "wine_stress.json"
-    stress, earlier = "pending", 0
-    if stress_path.is_file():
-        report = json.loads(stress_path.read_text(encoding="utf-8"))
-        spec = adaptation.wine_stress()
-        if any(report.get(k) != v for k, v in spec.items() if k != "execution"):
-            raise ValueError("C0 receipt identifies a different Wine stress test")
-        stress = report["status"]
-        earlier = int(stress == "passed" and report.get("code_sha256") != adaptation.training_code_id())
-    for frame in (training, hidden):
-        earlier += int((frame["local receipt"].eq("passed") & frame["current code"].ne(True)).sum())
-    train_status, hidden_status = training["local receipt"], hidden["local receipt"]
-    passed, captured = int(train_status.eq("passed").sum()), int(hidden_status.eq("passed").sum())
-    status = ("verified" if passed == len(training) and captured == len(hidden) and stress == "passed" and not earlier
-              else "partial" if train_status.ne("pending").any() or hidden_status.ne("pending").any() or stress != "pending"
-              else "waiting")
-    evidence = f"Training {passed}/{len(training)}, hidden {captured}/{len(hidden)}, Wine {stress}"
-    return status, evidence + (f" · {earlier} prior passes" if earlier else "")
-
-
-def strands_qualification():
-    """C0 plan and locally recorded measurements. Production checks the signed review on VSC."""
-    from src.evaluation import strands_adaptation as adaptation
-
-    folder = paths.manifests_dir("C0") / "adaptation_pilot"
-    source = adaptation.training_code_id()
-    rows = []
-    for task in adaptation.TASK_TYPES:
-        dataset = adaptation.smallest_dataset(task)
-        for cell in adaptation.CELLS:
-            row = {"task": task, "dataset": dataset, "training configuration": cell,
-                   "local receipt": "pending", "current code": None, "training examples/s": None, "peak GPU GiB": None}
-            path = folder / f"{dataset}_{cell}.json"
-            if path.is_file():
-                report = json.loads(path.read_text(encoding="utf-8"))
-                if (report["task_type"], report["dataset_id"], report["cell"]) != (task, dataset, cell):
-                    raise ValueError(f"C0 receipt identifies a different pilot: {path}")
-                row["local receipt"] = report["status"]
-                row["current code"] = report.get("code_sha256") == source
-                row["training examples/s"] = report.get("examples_per_second")
-                if report.get("peak_gpu_bytes") is not None:
-                    row["peak GPU GiB"] = report["peak_gpu_bytes"] / 2**30
-            rows.append(row)
-    return pd.DataFrame(rows)
 
 
 def _roster():
@@ -405,10 +327,7 @@ def ledger_tables(ledger: dict | None):
     if jobs.empty:
         return jobs, pd.DataFrame()
     # Re-derive the stage so jobs from before a STAGES addition are classified the same way.
-    # Legacy job names can cover both the pilot and production. Native accounting
-    # also inspects the submission arguments before discarding the command line.
-    pilot = jobs.get("stage", pd.Series(index=jobs.index, dtype=object)).eq("strands_qualification")
-    jobs["stage"] = jobs.job_name.map(stage_of).mask(pilot, "strands_qualification")
+    jobs["stage"] = jobs.job_name.map(stage_of)
     jobs["study"] = jobs.stage.map(STAGE_STUDY).fillna("Other")
     jobs["successful"] = jobs.state.eq("COMPLETED")
     by_study = jobs.groupby("study").apply(lambda g: pd.Series({
@@ -436,7 +355,6 @@ def export_status() -> pd.DataFrame:
         benchmark_export,
         comparison_report,
         geometry_export,
-        group_c,
         robustness_export,
     )
 
@@ -445,8 +363,6 @@ def export_status() -> pd.DataFrame:
         ("A2", "A/A2", robustness_export.read_export),
         ("A3", "A/A3", geometry_export.read_export),
         *[(s, f"B/{s}", (lambda s=s: benchmark_export.read(s))) for s in ("B1", "B2", "B3", "B4", "B5", "B6")],
-        ("C1", "C/C1", lambda: group_c.read("C1")),
-        ("C2", "C/C2", lambda: group_c.read("C2")),
     ]
     rows, frames = [], {}
     for study, notebook, read in readers:

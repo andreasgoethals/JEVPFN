@@ -577,11 +577,11 @@ def test_provider_receipts_precede_cohort_defaults_and_baselines_use_full_releas
     assert q.acceptance_for(mapping, "unregistered") is None
 
 
-def test_later_phase_coverage_and_independent_c_release():
+def test_later_phase_coverage():
     from src.evaluation.campaign import benchmark_plan
 
     arms = benchmark_plan(cohort="open_weight")
-    core = q.profile_plan([a for a in arms if a["phase"] not in q.GROUP_C_PHASES])
+    core = q.profile_plan(arms)
     probes = {(a["encoder"], a.get("probe_view")) for a in core if a["phase"] == "B3" and a.get("probe_view")}
     assert len(probes) == 6 and all(view in {"per_column", "joint"} for _, view in probes)
     b4 = [a for a in core if a["phase"] == "B5"]
@@ -602,15 +602,7 @@ def test_later_phase_coverage_and_independent_c_release():
                    if (a["dataset_id"], a["provider"]) == (witness["dataset_id"], witness["provider"])}
         for witness in fields
     )
-    assert all(a["phase"] not in q.GROUP_C_PHASES and a.get("provider") != "jev" for a in core)
-    for phase in q.GROUP_C_PHASES:
-        later = q.profile_plan([a for a in arms if a["phase"] == phase])
-        assert {a["model"] for a in later} == set(MAIN_MODELS)
-        assert {"BIN", "MUL", "REG"} == {a["dataset_id"].split("_")[0] for a in later}
-        if phase == "C1":
-            assert len({(a["hidden_view"], a["hidden_position"], a["hidden_layer"]) for a in later}) == 12
-        else:
-            assert {a["adaptation_cell"] for a in later} == {"head_only", "lora_head", "lora_only"}
+    assert all(a.get("provider") != "jev" for a in core)
 
 
 def test_same_width_later_arms_bind_their_actual_fold_recipe():
@@ -623,9 +615,6 @@ def test_same_width_later_arms_bind_their_actual_fold_recipe():
                                                      probe={"view": "joint", "encoder_id": "e"}), dict(probe_view="per_column")),
         (dict(dropped_text_column=1), dict(dropped_text_column=1), dict(dropped_text_column=0)),
         (dict(training_size=128, draw=0), dict(subsample={"training_size": 128, "draw": 0}), dict(draw=1)),
-        (dict(adaptation_cell="head_only"), dict(adaptation={"cell": "head_only"}), dict(adaptation_cell="lora_head")),
-        (dict(hidden_view="joint", hidden_position="state_end", hidden_layer=12),
-         dict(hidden={"view": "joint", "position": "state_end", "layer": 12}), dict(hidden_layer=24)),
     ]:
         q.verify_arm_recipe(metadata | {"representation_recipe": recipe}, base | expected, [], runtime)
         with pytest.raises(ValueError, match="planned fold recipe"):

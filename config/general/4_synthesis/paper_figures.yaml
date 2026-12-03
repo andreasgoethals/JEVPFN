@@ -50,29 +50,3 @@ figures:
   figures: [study_at_a_glance]
   placement: undecided
   status: available_when_results_exist
-- id: c1_representations_panel
-  title: Inside the decision model (Strands hidden states, Group C1)
-  notebook: C/C1
-  figures: [c1_position_path, c1_contrasts, c1_vector_vs_probabilities_by_dataset, c1_gains]
-  placement: undecided
-  status: available_when_results_exist
-- id: tab_rq3_adaptation
-  title: Learning from labels with Strands (Group C2)
-  notebook: C/C2
-  kind: figure
-  figures: [c2_factorial, c2_cells, c2_context, c2_datasets]
-  placement: undecided
-  status: available_when_results_exist
-- id: fig_strands_ladder
-  title: Strands from zero-shot probabilities to label training
-  notebook: C/C_synthesis
-  figures: [strands_ladder, strands_dataset_map, strands_label_gain]
-  note: The ladder carries the B1 zero-shot cohort band only when the verified B1 export covers the same datasets.
-  placement: undecided
-  status: available_when_results_exist
-- id: fig_strands_information_map
-  title: Where Strands holds usable information (prompt position and layer, Group C1)
-  notebook: C/C_synthesis
-  figures: [strands_position_layer_map]
-  placement: undecided
-  status: available_when_results_exist

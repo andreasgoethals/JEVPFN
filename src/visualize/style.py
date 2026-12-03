@@ -187,9 +187,6 @@ PROBE_COLOR = "#D6604D"  # The label-trained classifier on E5-small (B3, B5).
 TAR_COLOR = EMBEDDING_COLORS["e5_small_v2_tar"]
 NON_TEXT_COLOR = "#8A8F96"  # The same predictor without text: the reference of every gain.
 DECISION_POOL_COLOR = "#B4BAC1"  # One grey dot per decision model; never a provider colour.
-# Group C: Strands arms as a lightness ramp of the Strands provider colour (zero-shot darkest).
-STRANDS_COLORS = {"zero_shot": "#AF4C59", "hidden": "#C97A84", "head": "#7E2F3A",
-                  "lora": "#D9A0A8", "lora_head": "#5A1F28"}
 WTL_COLORS = {"win": "#1B7837", "tie": "#C9CDD2", "loss": "#B2182B"}
 # Raw gains are never averaged across task families: AUC (binary and multiclass) and R^2.
 TASK_FAMILIES = ("classification", "regression")
@@ -262,7 +259,7 @@ DECISION_COLORS = {  # Key order is the historical registry order (fixtures rely
 DECISION_FAMILY_ORDER = ("kev", "cloudflare", "strands", "sii", "nimble", "intern", "liquid",
                          "sieve", "mammoth", "drex_max", "decision3", "perplexity", "h2o",
                          "glide", "knowline", "liquid_lfm3", "jev")
-#: Group C studies Strands 2B; elsewhere it is one cohort member. Use this colour when a figure
+#: Strands 2B is one cohort member. Use this colour when a figure
 #: must single Strands out against the rest of the cohort (others then take COHORT_GREY).
 STRANDS_HIGHLIGHT = "#C0263E"
 COHORT_GREY = "#B4BAC1"
@@ -390,17 +387,6 @@ SYNTH_DATASET_SIZE = (WIDTH_FULL, MAX_HEIGHT)
 # === end A_synthesis additions ===
 # === B additions ===
 # === end B additions ===
-# === C additions ===
-# Group C (Strands 2B) figures, src/visualize/group_c.py. Arms keep STRANDS_COLORS; TAR and the
-# label-trained classifier keep TAR_COLOR / PROBE_COLOR; the B1 zero-shot cohort is context only.
-C_COHORT_BAND = "#E3E6EA"  # Range of the B1 decision-model cohort's mean gains (joint view).
-C_COHORT_MEDIAN = "#7C858E"  # The cohort's median model (dashed).
-C_LAYER_LINES = {12: "--", 24: "-"}  # Hidden-state layer: 12 dashed and open, 24 solid and filled.
-C_PART_LINES = {0: "-", 1: "--", 2: ":"}  # C0 cross-fit parts.
-C_MAP_CMAP = EFFECT_CMAP  # Headroom-share maps: diverging at zero, positive = better than no text.
-C_MAP_FONT = 7
-C_BEST_EDGE = "#1F2328"  # Outline of the best arm in a dataset row / CI excluding zero.
-# === end C additions ===
 
 
 def apply() -> None:

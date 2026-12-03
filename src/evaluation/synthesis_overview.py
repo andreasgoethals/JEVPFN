@@ -1,4 +1,4 @@
-"""Study-at-a-glance table for `general/4_synthesis` from the verified Group B/C exports.
+"""Study-at-a-glance table for `general/4_synthesis` from the verified Group B exports.
 
 Each prespecified arm is reduced per dataset to the mean gain over the seven predictors
 (datasets are the unit), then summarised with `group_b.summarize`: the headroom-normalised
@@ -6,7 +6,7 @@ gain pools all 18 datasets; raw gains stay within a task family (ΔAUC N = 9, Δ
 When the fold tables are present, a MulTaBench-style normalised score (`group_b.normalized_scores`:
 per dataset and fold, min-max over every predictor x glance arm plus the no-text baseline; negative
 R² clipped at 0) is added as a second pooled scope; it is relative to that comparison set.
-No arm is selected by its outcome: the Strands row is the prespecified LoRA + head cell.
+No arm is selected by its outcome.
 """
 
 from __future__ import annotations
@@ -23,7 +23,6 @@ GLANCE_ARMS = (
     ("Frozen E5-small, per-column PCA32", "B2", "dataset_gains", "frozen/e5_small_v2/per_column32"),
     ("Label-trained classifier (E5-small)", "B3", "dataset_gains", "probe/e5_small_v2/per_column"),
     ("TAR E5-small, per-column PCA32", "B3", "dataset_gains", "tar/e5_small_v2_tar/per_column32"),
-    ("Strands LoRA + head (C2)", "C2", "dataset_gains", "adapted/joint/lora_head"),
 )
 COLUMNS = ["arm", "scope", "statistic", "estimate", "low", "high", "datasets", "predictors", "predictors_max"]
 #: Reference row of the normalised scope (drawn as a line, not as an arm).
@@ -94,7 +93,7 @@ def normalized_rows(frames_by_study: dict, *, arms=GLANCE_ARMS, n_boot=group_b.N
         if folds is not None and not folds.empty:
             sources[study] = folds
             labels[representation] = label
-    # Overlapping B1, B2, B3 and C2 scores must refer to the same split, predictor and recipe.
+    # Overlapping B1, B2 and B3 scores must refer to the same split, predictor and recipe.
     head = group_b_views.merged_heads(*sources.values())
     parts = [head[head.representation.isin(labels)]]
     for representation in labels:

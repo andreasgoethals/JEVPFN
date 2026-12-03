@@ -122,7 +122,7 @@ def qualification_figure(table, profiles=None):
 
     profiles = profiles if profiles is not None else pd_empty()
     order = ("no text", "decision", "decision+frozen", "frozen", "classifier", "TAR", "native",
-             "column refit", "training size", "hidden", "hidden+decision", "adapted", "Kumo override")
+             "column refit", "training size", "Kumo override")
     present = set(profiles.family) if len(profiles) else set()
     families = [f for f in order if f in present] + sorted(present.difference(order))
     models = list(table.model)

@@ -94,21 +94,6 @@ def test_grouping_preserves_exact_values_field_names_modes_and_missing(preparati
         prepared_row(saved["path"], -1)
 
 
-def test_strands_renders_nested_fields_in_the_same_order_as_feature_creation(preparation):
-    from src.jev.inputs import prepared_request
-    from src.jev.strands_hidden import dispatched_payload
-
-    dataset, bank = preparation
-    saved = prepare_dataset_inputs(dataset, bank, variant="accepted")
-    for record in iter_prepared_inputs(saved["path"]):
-        reconstructed = record["payload"]
-        # Dictionary equality alone cannot detect an order-dependent prompt change.
-        unsorted = dict(record, payload={**reconstructed, "state": dict(reversed(reconstructed["state"].items()))})
-        wire = prepared_request(unsorted, settings={}, provenance={}).payload_json
-        assert json.dumps(unsorted["payload"]["state"]) != json.dumps(json.loads(wire)["state"])
-        assert json.dumps(dispatched_payload(unsorted)) == json.dumps(json.loads(wire))
-
-
 def test_rerun_reuses_completed_set_and_label_changes_cannot_change_inputs(preparation):
     dataset, bank = preparation
     saved = prepare_dataset_inputs(dataset, bank, variant="accepted")

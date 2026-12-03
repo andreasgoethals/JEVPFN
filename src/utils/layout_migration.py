@@ -2,7 +2,7 @@
 
 Layout v4 (26-11-2026) gives every experiment one name and four top-level groups:
 `general/{0,1_data_and_questions,2_feature_creation,3_study_audit,4_synthesis}`,
-`A/{A0..A3}`, `B/{B0..B6}`, `C/{C0..C2}` (plus `<group>_synthesis`). Every earlier folder
+`A/{A0..A3}`, `B/{B0..B6}` (plus `<group>_synthesis`). Every earlier folder
 (layouts v1-v3) maps through the ONE checksummed alias table, `config/layout_aliases.yaml`
 (`01_exp0a/` -> `general/0/`, `03_exp0b/manifests/after_extraction/` -> `B/B0/manifests/`,
 `B/exp06_tar/` -> `B/B3/`, `figures/B/exp04_decision_features/` -> `figures/B/B1/`, ...);

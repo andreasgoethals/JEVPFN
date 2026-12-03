@@ -29,7 +29,7 @@ def study_grid(plan):
         rows.append({"experiment": phase, "datasets": part.dataset_id.nunique(),
                      "predictors": part.model.nunique(), "configurations": len(part),
                      "outer_fits": 5 * len(part), "binary_inner_fits":
-                     0 if phase in {"B3", "B5", "C2"} else 15 * binary})
+                     0 if phase in {"B3", "B5"} else 15 * binary})
     return pd.DataFrame(rows)
 
 

@@ -218,8 +218,6 @@ def evaluate_cv(
         "B6",
         "B4",  # text-column refits
         "B5",  # training-size curves
-        "C1",  # C1 Strands hidden states
-        "C2",  # C2 Strands learning from labels
     }:
         raise ValueError("Evaluation requires an experiment phase")
     row_ids = [f"csv:{i}" for i in range(len(dataset.frame))]

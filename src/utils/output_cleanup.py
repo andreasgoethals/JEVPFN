@@ -109,7 +109,7 @@ def plan(*, tier="auto", phases=(), kinds=(), pattern="*", older_than_days=None,
             # Shared PROJECT and laptop copies include durable, expensive inputs alongside
             # generated results. GPFS_<runtime> entries are disposable staging mirrors.
             if not label.startswith("GPFS_") and any(
-                left == "results" and right in {"strands_hidden", "adaptation", "tar", "tar_pca",
+                left == "results" and right in {"tar", "tar_pca",
                                                 "supervised_probe", "pca", "token_audit", "hosted_ledgers"}
                 for left, right in zip(relative.parts, relative.parts[1:])
             ):

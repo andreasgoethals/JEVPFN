@@ -155,5 +155,3 @@ framework:
     B4_when_text_helps: {comparison: four_lodo_input_sets_vs_always_and_never, procedure: wilcoxon_on_regret_plus_bayesian, inference: exploratory}
     B5_data_efficiency: {comparison: arms_vs_baseline_per_size, procedure: wilcoxon_holm_vs_control, inference: exploratory}
     B6_native_text_systems: {comparison: native_text_systems, procedure: friedman_cd_diagram, inference: descriptive}
-    C1_strands_states: {comparison: 14_arms_vs_non_text_control, procedure: friedman_then_wilcoxon_holm_vs_control, inference: exploratory}
-    C2_strands_adaptation: {comparison: 2x2_zero_shot_head_lora_both, procedure: friedman_then_all_pairwise_wilcoxon_holm, inference: exploratory}

@@ -47,23 +47,6 @@ def regression_width_table():
     return pd.DataFrame(rows)
 
 
-def adaptation_plan():
-    """Group C2 (approved 20 November 2026): every cross-fitted Strands training fit
-    (dataset x outer fold x part x trained cell); zero-shot reuses B1. No dispatch."""
-    from src.evaluation.strands_adaptation import training_plan
-
-    return training_plan()
-
-
-def adaptation_prediction_plan():
-    """C2 predictor configurations: every trained cell x dataset x predictor (five outer fits
-    each, fixed 0.5 binary threshold); they reuse each fold's cross-fitted probabilities."""
-    from src.evaluation.campaign import benchmark_plan
-
-    return [dict(arm, binary_threshold=0.5, execution_enabled=False)
-            for arm in benchmark_plan() if arm["phase"] == "C2"]
-
-
 def random_probe_requests(request_keys, *, dataset_id, limit=500, seed=42, study="wording"):
     """Uniform distinct semantic requests, shared across providers; never sample outcomes.
 
@@ -132,18 +115,3 @@ def training_defined_bins(training_values, query_values, *, quantiles=(0.25, 0.5
     bins = np.searchsorted(edges, query, side="right")
     bins[~np.isfinite(query)] = -1
     return bins, edges
-
-
-def validate_adaptation_partition(optimizer_rows, validation_rows, calibration_rows, test_rows):
-    """Require four distinct roles before training or fitting a temperature.
-
-    Checkpoint selection and temperature fitting must not silently share rows.
-    The caller must additionally bind these identities to the saved outer split.
-    """
-    groups = [list(x) for x in (optimizer_rows, validation_rows, calibration_rows, test_rows)]
-    if any(not x or len(x) != len(set(x)) for x in groups):
-        raise ValueError("Adaptation partitions must be nonempty and unique")
-    sets = [set(x) for x in groups]
-    if any(sets[i] & sets[j] for i in range(len(sets)) for j in range(i + 1, len(sets))):
-        raise ValueError("Optimizer, validation, calibration and test rows must be disjoint")
-    return True
