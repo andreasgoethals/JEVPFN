@@ -289,7 +289,7 @@ def numeric_backup():
     from src.benchmark.stores.merge import ARTIFACT_SQL
 
     _, _, _, destination = load_copy()
-    target = destination / "output_JEVPFN/transfers/migration_numeric_features.zip"
+    target = destination / "output/transfers/migration_numeric_features.zip"
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         raise ValueError("Numeric backup already exists; verify the saved bundle instead of replacing it")

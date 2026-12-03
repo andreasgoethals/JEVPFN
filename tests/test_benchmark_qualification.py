@@ -288,7 +288,7 @@ def test_0b_verifier_reopens_relative_evidence_across_a_layout_move(tmp_path, re
     import json
 
     arm, bodies = reports
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     current = root / "B/B0/manifests"
     review = write_approval(current, bodies)
     moved = root / "general/0/manifests/preflight.json"
@@ -297,7 +297,8 @@ def test_0b_verifier_reopens_relative_evidence_across_a_layout_move(tmp_path, re
     body = json.loads(review.read_text(encoding="utf-8"))
     body["evidence"][0]["path"] = "../preflight.json"
     write_json(review, body)
-    historic = root / "3. experiment_0/manifests/after_extraction" / review.name
+    # Recorded under the legacy root (layout v1); the file now lives in the v5 root.
+    historic = tmp_path / "output_JEVPFN" / "3. experiment_0/manifests/after_extraction" / review.name
     assert not historic.exists()
     q.benchmark_evidence(historic, arm)
 
@@ -339,7 +340,7 @@ def test_benchmark_publication_copies_only_selected_evaluation_store(tmp_path):
     from src.platform.scratch_stage import _publish
 
     work, durable = tmp_path / "scratch" / "JEVPFN", tmp_path / "project" / "JEVPFN"
-    results = work / "output_JEVPFN" / "B" / "B1" / "results"
+    results = work / "output" / "B" / "B1" / "results"
     evaluation = results / "evaluation"
     evaluation.mkdir(parents=True)
     for dataset in ("DATA1", "DATA2"):

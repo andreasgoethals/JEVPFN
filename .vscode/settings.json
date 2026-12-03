@@ -32,8 +32,8 @@
   // the worst kind of difference, because interactive is where figures are iterated on.
   "jupyter.notebookFileRoot": "${workspaceFolder}",
 
-  // Never index or search these. tfm-library/ is a 749 MB read-only submodule; output_JEVPFN/ is
-  // regenerated. Searching them buries every real result.
+  // Never index or search these. tfm-library/ is a 749 MB read-only submodule; output/ (and the
+  // legacy output_JEVPFN/) is regenerated. Searching them buries every real result.
   "files.exclude": {
     "**/__pycache__": true,
     "**/.pytest_cache": true,
@@ -41,11 +41,12 @@
   },
   "search.exclude": {
     "tfm-library": true,
+    "output": true,
     "output_JEVPFN": true,
     "data": true,
     ".venv": true
   },
-  "python.analysis.exclude": ["tfm-library", "output_JEVPFN", "data"],
+  "python.analysis.exclude": ["tfm-library", "output", "output_JEVPFN", "data"],
 
   // The submodule is READ-ONLY by rule. This makes the editor enforce what the rule asks,
   // so an accidental edit there is not even possible.

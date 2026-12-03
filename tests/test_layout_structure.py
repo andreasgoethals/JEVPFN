@@ -278,10 +278,12 @@ def test_migration_previews_by_default_then_moves_with_verified_receipt(tmp_path
         layout_migration.migrate(root)
 
     receipt = layout_migration.migrate(root, writers_stopped=True)
+    out = tmp_path / "output"  # A legacy root migrates into its sibling v5 root.
+    assert receipt["target_root"] == str(out) and not root.exists()
     assert receipt["verified"] and receipt["deleted_files"] == 0
     assert receipt["archive"] == str(tmp_path / "archive")
-    new_receipts = [p for p in (root / "manifests").glob("layout_migration_*.json")
-                    if p.relative_to(root).as_posix() not in before]
+    new_receipts = [p for p in (out / "manifests").glob("layout_migration_*.json")
+                    if p.relative_to(out).as_posix() not in before]
     assert len(new_receipts) == 1 and json.loads(new_receipts[0].read_text(encoding="utf-8")) == receipt
     after = {p.relative_to(tmp_path).as_posix(): file_sha256(p) for p in tmp_path.rglob("*")
              if p.is_file() and p != new_receipts[0]}
@@ -290,26 +292,26 @@ def test_migration_previews_by_default_then_moves_with_verified_receipt(tmp_path
         new = structure.translate_output(PurePosixPath(old)) or PurePosixPath(old)
         expected[layout_migration.destination_path(root, new).relative_to(tmp_path).as_posix()] = value
     assert after == expected
-    assert (root / "general/0/manifests/before_extraction/accepted.json").read_bytes() == b"accept"
-    assert (root / "B/B0/manifests/predictor.json").read_bytes() == b"0b"
-    assert (root / "A/A1/results/outputs/comparison.zip").is_file()
-    assert (root / "A/A3/results/geometry/D.json").is_file()
-    assert (root / "B/B2/results/pca/e5/D.sqlite3").is_file()
-    assert (root / "B/B3/results/tar/D/fold_0/manifest.json").read_bytes() == b"tar"
-    assert (root / "B/B5/results/group_b/b4.zip").read_bytes() == b"b4"
-    assert (root / "C/C2/logs/c2.log").read_bytes() == b"c2"
-    assert (root / "general/3_study_audit/results/notebook/_report.txt").read_bytes() == b"audit"
-    assert (root / "figures/general/4_synthesis/a.pdf").read_bytes() == b"%PDF-s"
-    assert (root / "figures/B/B2/a.pdf").read_bytes() == b"%PDF-b2"
+    assert (out / "general/0/manifests/before_extraction/accepted.json").read_bytes() == b"accept"
+    assert (out / "B/B0/manifests/predictor.json").read_bytes() == b"0b"
+    assert (out / "A/A1/results/outputs/comparison.zip").is_file()
+    assert (out / "A/A3/results/geometry/D.json").is_file()
+    assert (out / "B/B2/results/pca/e5/D.sqlite3").is_file()
+    assert (out / "B/B3/results/tar/D/fold_0/manifest.json").read_bytes() == b"tar"
+    assert (out / "B/B5/results/group_b/b4.zip").read_bytes() == b"b4"
+    assert (out / "C/C2/logs/c2.log").read_bytes() == b"c2"
+    assert (out / "general/3_study_audit/results/notebook/_report.txt").read_bytes() == b"audit"
+    assert (out / "figures/general/4_synthesis/a.pdf").read_bytes() == b"%PDF-s"
+    assert (out / "figures/B/B2/a.pdf").read_bytes() == b"%PDF-b2"
     archive = tmp_path / "archive/layout_20261126"
     assert (archive / "03_exp0b/results/notebook/_report.txt").read_bytes() == b"qualification"
     assert (archive / "figures/general/3_model_and_feature_qualification/_figures.json").is_file()
-    assert (root / "transfers/bundle.zip").is_file() and (root / "All_Results.md").is_file()
+    assert (out / "transfers/bundle.zip").is_file() and (out / "All_Results.md").is_file()
     for earlier in ("01_exp0a", "03_exp0b", "00_data", "02_feature_creation", "04_study_audit",
                     "05_synthesis", "A/exp01_outputs", "B/exp05_frozen_embeddings",
                     "figures/general/5_synthesis", "figures/general/3_model_and_feature_qualification"):
         assert not (root / earlier).exists(), earlier
-    assert layout_migration.plan(root)["moves"] == []  # Idempotent.
+    assert layout_migration.plan(out)["moves"] == []  # Idempotent.
 
 
 def test_migration_refuses_existing_destinations_and_sidecars(tmp_path):
@@ -342,7 +344,8 @@ def test_recorded_paths_of_earlier_layouts_resolve_after_migration(tmp_path):
     assert reviewed_acceptance(str(accepted), stage="before_extraction")["accepted"] is True
     # The numbered v1 spelling of the same file resolves too.
     numbered = root / "3. experiment_0/manifests/before_extraction/accepted_x.json"
-    assert structure.recorded_output_path(numbered) == root / "general/0/manifests/before_extraction/accepted_x.json"
+    out = tmp_path / "output"
+    assert structure.recorded_output_path(numbered) == out / "general/0/manifests/before_extraction/accepted_x.json"
     assert structure.recorded_output_path(root / "03_exp0b/manifests/after_extraction/predictor.json").read_bytes() == b"0b"
     assert structure.recorded_output_path(tmp_path / "elsewhere.json") == tmp_path / "elsewhere.json"
 
@@ -390,10 +393,14 @@ def test_literal_rewrite_is_single_pass_and_never_chains():
 def test_slurm_scripts_use_registry_folders_only():
     import re
 
+    found = 0
     for script in (paths.REPO_ROOT / "scripts").rglob("*.slurm"):
         text = script.read_text(encoding="utf-8")
-        for folder in re.findall(r"output_JEVPFN/([^\"\s]+?)/logs/", text):
+        assert "output_JEVPFN/" not in text, script.name  # The v5 root is `output/`.
+        for folder in re.findall(r"(?<![\w.-])output/([^\"\s]+?)/logs/", text):
             assert folder in FOLDERS, (script.name, folder)
+            found += 1
+    assert found
 
 
 @pytest.mark.parametrize(("old", "new"), [

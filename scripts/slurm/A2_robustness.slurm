@@ -8,8 +8,8 @@
 #SBATCH --cpus-per-task=14
 #SBATCH --gpus-per-node=1
 #SBATCH --time=12:00:00
-#SBATCH --output="output_JEVPFN/A/A2/logs/%x_%j.log"
-#SBATCH --error="output_JEVPFN/A/A2/logs/%x_%j.log"
+#SBATCH --output="output/A/A2/logs/%x_%j.log"
+#SBATCH --error="output/A/A2/logs/%x_%j.log"
 set -euo pipefail
 cd "${VSC_DATA:?}/JEVPFN"
 provider="${1:?Pass an open-weight provider}"

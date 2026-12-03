@@ -1,13 +1,19 @@
-"""Move an existing output tree into the current layout (config/structure.yaml, schema v4).
+"""Move an existing output tree into the current layout (config/structure.yaml, schema v5).
 
-Layout v4 (26-11-2026) gives every experiment one name and four top-level groups:
+Layout v5 (03-12-2026) renames the output root `output_JEVPFN` to `output` and swaps the
+Group B numbers 4 and 6 (B4 raw-text systems, B6 when and why decision features help);
 `general/{0,1_data_and_questions,2_feature_creation,3_study_audit,4_synthesis}`,
-`A/{A0..A3}`, `B/{B0..B6}` (plus `<group>_synthesis`). Every earlier folder
-(layouts v1-v3) maps through the ONE checksummed alias table, `config/layout_aliases.yaml`
-(`01_exp0a/` -> `general/0/`, `03_exp0b/manifests/after_extraction/` -> `B/B0/manifests/`,
-`B/exp06_tar/` -> `B/B3/`, `figures/B/exp04_decision_features/` -> `figures/B/B1/`, ...);
-records of the retired combined qualification notebook move to `archive/` beside the
-output root.
+`A/{A0..A3}` and `B/{B0..B6}` (plus `<group>_synthesis`) are otherwise as in v4. Every
+earlier folder maps through the ONE checksummed alias table, `config/layout_aliases.yaml`:
+v1-v3 to v4 (`01_exp0a/` -> `general/0/`, `B/exp06_tar/` -> `B/B3/`, ...), then v4 to v5
+(`B/B4/` -> `B/B6/`, `B/B6/` -> `B/B4/`, the same for `figures/B/`, with `b4_`/`b6_` file
+tokens swapped); records of the retired combined qualification notebook move to
+`archive/` beside the output root.
+
+A legacy root (`output_JEVPFN`, layouts v1-v4) migrates into its sibling `output/`: every
+file moves, translated paths to their v5 location and everything else (root manifests,
+transfers, workspaces) to the same relative path, so the B4/B6 swap never collides. A v5
+root (`output`) only receives in-place moves of paths that are not current.
 
 Preview by default; nothing changes without --apply --writers-stopped:
 
@@ -17,8 +23,9 @@ Preview by default; nothing changes without --apply --writers-stopped:
     python -m src.platform.layout_migration --tier project   # on VSC: <durable>/JEVPFN/output_JEVPFN
     python -m src.platform.layout_migration --root <.../output_JEVPFN>
 
-Directories are renamed within the one output root or into its sibling `archive/` (never
-copied); nothing is deleted except source directories that the moves left empty. Before
+Directories are renamed within the output root, into the sibling v5 root or into the sibling
+`archive/` (never copied); nothing is deleted except source directories that the moves left
+empty. Before
 moving, every file is inventoried (count, size, SHA-256); after moving, the same files are
 verified at their destinations. A destination that already exists, a link, a live SQLite
 sidecar or a locked database refuses the whole plan. Paths outside the layout (transfers,
@@ -57,22 +64,44 @@ def _linked(path: Path) -> bool:
     return path.is_symlink() or bool(getattr(path, "is_junction", lambda: False)())
 
 
+def _source_root(root: Path) -> Path:
+    """The legacy root beside a v5 root while it still exists (not yet migrated)."""
+    legacy = root.parent / structure.LEGACY_OUTPUT_ROOT
+    return legacy if legacy.is_dir() and not _linked(legacy) else root
+
+
 def tier_root(tier: str) -> Path:
-    """The output root of one tier; VSC tiers only resolve in a VSC shell."""
+    """The output root of one tier (its legacy root while that exists); VSC tiers need VSC."""
     if tier == "local":
         if paths.on_vsc():
             raise RuntimeError("--tier local is for the local computer")
-        return paths.notebook_outputs_dir()
+        return _source_root(paths.notebook_outputs_dir())
     if not paths.on_vsc():
         raise RuntimeError("DATA/PROJECT tiers resolve only in a VSC login shell; use --root to preview a copy")
     if tier == "data":
-        return paths.outputs_dir()
+        return _source_root(paths.outputs_dir())
     if tier == "project":
         durable = paths.durable_project_override()
         if durable is None:
             raise ValueError("Select the durable PROJECT root explicitly")
-        return paths._under(durable, paths.OUTPUT_DIR_NAME)
+        return _source_root(paths._under(durable, paths.OUTPUT_DIR_NAME))
     raise ValueError("Tier must be local, data or project")
+
+
+def is_legacy(root: Path) -> bool:
+    return Path(root).name == structure.LEGACY_OUTPUT_ROOT
+
+
+def target_root(root: Path) -> Path:
+    """Where translated paths land: the sibling v5 root for a legacy root, else in place."""
+    root = Path(root)
+    return root.parent / structure.OUTPUT_ROOT if is_legacy(root) else root
+
+
+def translate(root: Path, relative) -> PurePosixPath | None:
+    """v5 location; under a legacy root, a path outside the layout keeps its relative path."""
+    moved = structure.translate_output(relative, legacy=is_legacy(root))
+    return PurePosixPath(relative) if moved is None and is_legacy(root) else moved
 
 
 def _files_under(path: Path) -> list[Path]:
@@ -85,14 +114,14 @@ def _uniform(root: Path, relative: PurePosixPath, target: PurePosixPath) -> bool
     """Whether every file below `relative` moves by the same prefix substitution."""
     for file in _files_under(root / relative):
         sub = PurePosixPath(file.relative_to(root / relative).as_posix())
-        if structure.translate_output(relative / sub) != target / sub:
+        if translate(root, relative / sub) != target / sub:
             return False
     return True
 
 
 def destination_path(root: Path, target: PurePosixPath) -> Path:
-    """Physical destination: inside the output root, or inside `archive/` beside it."""
-    root = Path(root)
+    """Physical destination: inside the (v5) output root, or inside `archive/` beside it."""
+    root = target_root(root)
     destination = Path(os.path.normpath(root / target))
     archive = paths.archive_dir(root)
     ancestor = root if destination.is_relative_to(root) else archive
@@ -116,8 +145,11 @@ def _occupied(root: Path, target: PurePosixPath, planned: list[PurePosixPath]) -
 def plan(root: Path) -> dict:
     """Disjoint renames (source dir/file -> destination) plus files left unmapped."""
     root = Path(root)
-    if root.name != paths.OUTPUT_DIR_NAME:
-        raise ValueError("Select an exact output_JEVPFN folder")
+    if root.name not in {paths.OUTPUT_DIR_NAME, structure.LEGACY_OUTPUT_ROOT}:
+        raise ValueError(f"Select an exact {paths.OUTPUT_DIR_NAME} or {structure.LEGACY_OUTPUT_ROOT} folder")
+    target = target_root(root)
+    if target != root and (_linked(target) or (target.exists() and not target.is_dir())):
+        raise ValueError(f"The v5 output root must be a real directory: {target}")
     if _linked(root) or not root.is_dir():
         raise ValueError("Output root must be a real directory")
     archive = paths.archive_dir(root)
@@ -133,17 +165,17 @@ def plan(root: Path) -> dict:
         if _linked(path):
             conflicts.append(f"link: {relative}")
             return
-        target = structure.translate_output(relative)
+        target = translate(root, relative)
         if path.is_file():
             if target is None:
                 unmapped.append(relative.as_posix())
-            elif target != relative:
+            elif target != relative or is_legacy(root):
                 if _occupied(root, target, [m[1] for m in moves]):
                     conflicts.append(f"destination exists: {relative} -> {target}")
                 else:
                     moves.append((relative, target))
             return
-        if target is not None and target != relative and _uniform(root, relative, target):
+        if target is not None and (target != relative or is_legacy(root)) and _uniform(root, relative, target):
             if not any(path.iterdir()):
                 empty.append(relative)
                 return  # An empty earlier directory; removed after the moves.
@@ -157,7 +189,8 @@ def plan(root: Path) -> dict:
     for child in sorted(root.iterdir(), key=lambda p: p.name):
         visit(PurePosixPath(child.name))
     sources = {s for s, _ in moves}
-    return {"root": str(root), "archive": str(archive), "moves": moves, "unmapped": unmapped,
+    return {"root": str(root), "target_root": str(target_root(root)), "archive": str(archive),
+            "moves": moves, "unmapped": unmapped,
             "conflicts": conflicts, "sources": sources, "empty": empty}
 
 
@@ -195,6 +228,7 @@ def _git_head() -> str | None:
 def _summary(result: dict) -> dict:
     return {
         "root": result["root"],
+        "target_root": result["target_root"],
         "archive": result["archive"],
         "moves": [{"source": s.as_posix(), "destination": d.as_posix()} for s, d in result["moves"]],
         "conflicts": result["conflicts"],
@@ -229,6 +263,7 @@ def migrate(root: Path, *, writers_stopped: bool = False) -> dict:
         "status": "moving",
         "created_utc": started.isoformat(),
         "root": str(root),
+        "target_root": result["target_root"],
         "archive": result["archive"],
         "registry": str(structure.REGISTRY),
         "registry_sha256": file_sha256(structure.REGISTRY),
@@ -250,8 +285,14 @@ def migrate(root: Path, *, writers_stopped: bool = False) -> dict:
         if destination.exists() or _linked(destination):
             raise ValueError(f"Destination appeared during migration: {target}")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        os.rename(root / source, destination)  # Same output root: an atomic rename, no copy.
+        os.rename(root / source, destination)  # Same filesystem (sibling roots): a rename, no copy.
         moved.append({"source": source.as_posix(), "destination": target.as_posix()})
+    if is_legacy(root):  # The receipt moved with the legacy `manifests/`, or moves now.
+        moved_receipt = target_root(root) / "manifests" / receipt_path.name
+        if receipt_path.exists():
+            moved_receipt.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(receipt_path, moved_receipt)
+        receipt_path = moved_receipt
     receipt.update(moves=moved, status="moved_verifying")
     write_json(receipt_path, receipt)
     failures = []
@@ -267,6 +308,8 @@ def migrate(root: Path, *, writers_stopped: bool = False) -> dict:
         raise RuntimeError("Moved files failed verification; both layouts preserved for review: "
                            + ", ".join(failures[:10]))
     removed, kept = remove_empty_earlier_directories(root, [s for s, _ in moves], result["empty"])
+    if is_legacy(root) and root.is_dir() and not any(root.iterdir()) and _remove_empty(root):
+        removed.append(".")  # The emptied legacy root itself.
     receipt.update(removed_empty_directories=removed, empty_directories_left=kept,
                    completed_utc=datetime.now(UTC).isoformat(), status="complete")
     write_json(receipt_path, receipt)
@@ -307,8 +350,8 @@ def remove_empty_earlier_directories(root: Path, sources=(), empty=()) -> tuple[
             relative = PurePosixPath(directory.relative_to(root).as_posix())
             if relative.parts[0] in structure.ROOT_ENTRIES:
                 continue
-            target = structure.translate_output(relative)
-            if target is not None and target != relative:
+            target = translate(root, relative)
+            if target is not None and (target != relative or is_legacy(root)):
                 candidates.add(directory)
     removed, kept = [], []
     for directory in sorted(candidates, key=lambda p: -len(p.parts)):

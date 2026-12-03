@@ -1013,7 +1013,7 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
     stage.publish("linear")
     with stage.staging_environment(durable):
         assert len(list(recipes(phase))) == 3
-    assert len(list((work / "output_JEVPFN").glob("**/results/evaluation/*.sqlite3"))) == 1
+    assert len(list((work / "output").glob("**/results/evaluation/*.sqlite3"))) == 1
 
 
 def test_native_gpfs_predictor_stage_omits_durable_representation_inputs(roots, monkeypatch):
@@ -1025,7 +1025,7 @@ def test_native_gpfs_predictor_stage_omits_durable_representation_inputs(roots, 
     inputs = [
         "data/jev_cache/dataset.sqlite3",
         "data/text_embeddings/dataset.sqlite3",
-        "output_JEVPFN/5. experiment_2/results/pca/e5_small_v2/dataset.sqlite3",
+        "output/5. experiment_2/results/pca/e5_small_v2/dataset.sqlite3",
     ]
     for relative in inputs:
         source = durable / relative

@@ -218,9 +218,9 @@ def test_sizing_reads_only_the_current_reviewed_profile_on_its_cluster(tmp_path,
         file = tmp_path / f"report{i}.json"
         evidence_name = file.name
         if i == 0:
-            directory = tmp_path / "output_JEVPFN"
-            file = directory / "B/B0/manifests" / file.name  # Recorded in layout v3, migrated to v4.
-            evidence_name = str(directory / "03_exp0b/manifests/after_extraction" / file.name)
+            # Recorded in layout v3 under the legacy root, migrated to the v5 root.
+            file = tmp_path / "output" / "B/B0/manifests" / file.name
+            evidence_name = str(tmp_path / "output_JEVPFN" / "03_exp0b/manifests/after_extraction" / file.name)
         write_json(file, dict(status="full_fold_profile_passed", evaluation_identity=identity,
                               cluster=cluster, job_id="1", split_id="s", training_rows=8000,
                               predictor_columns=4, arm={"phase": phase, "model": "catboost", "dataset_id": "d"},

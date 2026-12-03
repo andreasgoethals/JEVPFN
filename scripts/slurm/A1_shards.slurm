@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=12
 #SBATCH --time=1-00:00:00
-#SBATCH --output="output_JEVPFN/A/A1/logs/%x_%A_%a.log"
+#SBATCH --output="output/A/A1/logs/%x_%A_%a.log"
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?}"
 source scripts/storage_environment.sh

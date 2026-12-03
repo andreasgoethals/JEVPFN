@@ -1,9 +1,11 @@
-# Physical and human-facing layout of config/, notebooks/ and output_JEVPFN/.
+# Physical and human-facing layout of config/, notebooks/ and output/.
 # Schema v4, owner-approved 26 November 2026: every experiment has exactly ONE name, used
 # literally as its phase ID, config file, output folder and notebook name. Three top-level
 # groups, in study order: general -> A -> B.
 # 3 December 2026: Group C moved to DecisionSubtext (C0-C2 entries and the C notebook group
 # removed; their aliases stay in the checksummed map for recorded paths only).
+# Schema v5, 3 December 2026 (DecisionLift): the output root output_JEVPFN/ becomes output/
+# and B4 and B6 swap (B4 raw-text systems, B6 when and why decision features help).
 #
 #   general  0 (qualification before feature creation) -> 1_data_and_questions ->
 #            2_feature_creation -> 3_study_audit -> 4_synthesis
@@ -12,9 +14,9 @@
 #            label-trained classifiers -> B4 raw-text systems -> B5 amount of labelled
 #            data -> B6 when and why decision features help -> B_synthesis
 #
-# Each entry: output `output_JEVPFN/<group>/<folder>/{logs,manifests,results}/`, notebook
+# Each entry: output `output/<group>/<folder>/{logs,manifests,results}/`, notebook
 # `notebooks/<group>/<folder>.ipynb` (ID `<group>/<folder>`), figures
-# `output_JEVPFN/figures/<group>/<folder>/`. A general stage keeps its config files in
+# `output/figures/<group>/<folder>/`. A general stage keeps its config files in
 # `config/general/<folder>/` (listed under `configs`); an experiment or gate has ONE config
 # file, `config/<group>/<folder>.yaml` (`config: true`), whose optional `sections:` hold
 # further named configurations (`B1/models`). The phase ID equals the entry ID, except the
@@ -22,11 +24,11 @@
 # `nested` gives a retired phase a sub-folder of its home (B1/regression_readout).
 # `notebook_only: true` marks an entry that owns only a notebook and its records.
 #
-# Earlier layouts (v1-v3) and identifiers are mapped ONCE, in the checksummed
+# Earlier layouts (v1-v4) and identifiers are mapped ONCE, in the checksummed
 # `layout_aliases.yaml` named below; nothing else in the code knows an old name.
 # Paper placement is decided separately under `paper:` and never encoded in a folder.
 schema: jevpfn.structure.v5
-approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext
+approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext; v5 B4/B6 swap and output root
 aliases: {file: layout_aliases.yaml, sha256: 66479c6be1a602e92412b55e7d4d4eeb5171c385d8759ca37531befa1521a43a}
 groups: [general, A, B]
 notebook_groups: [general, A, B, paper]

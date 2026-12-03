@@ -1,11 +1,11 @@
 """Every path in the project. Two VSC tiers, one resolver, relative to the repository root.
 
 THE ONLY MODULE THAT BUILDS A PATH — everything else asks this one. A path assembled at a call
-site with `"output_JEVPFN/" + name` is correct on a laptop and wrong on the cluster, and the failure
+site with `"output/" + name` is correct on a laptop and wrong on the cluster, and the failure
 shows up as a full quota or an empty results directory hours into a job.
 
         project storage  $PROJECT_ROOT/<Project>/  big files; confirm quota/backup
-    personal data    $VSC_DATA/<Project>/                   repo + output_JEVPFN/, backed up, 75 GiB
+    personal data    $VSC_DATA/<Project>/                   repo + output/, backed up, 75 GiB
     scratch          $VSC_SCRATCH/                          purged after 30 days of no ACCESS
 
 The VSC documentation lists personal DATA backups, but does not establish the backup policy
@@ -145,11 +145,11 @@ def _under(root: Path, *parts: str) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# output_JEVPFN/ — the single root for everything the code generates.
+# output/ — the single root for everything the code generates.
 # ---------------------------------------------------------------------------
 
 
-OUTPUT_DIR_NAME = "output_JEVPFN"
+OUTPUT_DIR_NAME = "output"
 #: Internal phase identities (config/structure.yaml v4): one name per experiment.
 PHASES = structure.PHASES
 

@@ -126,7 +126,7 @@ def export_bundle(*, include_token_counts=True) -> Path:
                         snapshot(source, copied)
                     else:
                         shutil.copyfile(source, copied)
-                    add(copied, f"output_JEVPFN/{relative.as_posix()}", "output")
+                    add(copied, f"{paths.OUTPUT_DIR_NAME}/{relative.as_posix()}", "output")
             manifest = {
                 "schema": "jevpfn.transfer.v1",
                 "bundle_id": bundle_id,
@@ -255,7 +255,8 @@ def import_bundle(bundle: Path) -> dict:
                         raise ValueError("Invalid cache destination")
                 elif record["kind"] == "output":
                     if (
-                        relative.parts[0] != "output_JEVPFN"
+                        # Bundles exported before layout v5 carry the legacy root name.
+                        relative.parts[0] not in {paths.OUTPUT_DIR_NAME, structure.LEGACY_OUTPUT_ROOT}
                         or len(relative.parts) < 3
                         or relative.parts[1] in {"transfers", "figures"}
                         # Notebook figures are local only (also the briefly used `<folder>/figures/`).
@@ -330,7 +331,10 @@ def import_bundle(bundle: Path) -> dict:
             else:
                 # A bundle exported in an earlier layout (config/layout_aliases.yaml, e.g.
                 # `B/exp09_data_efficiency/...`) lands in the current folders.
-                moved = structure.translate_output(PurePosixPath(*relative.parts[1:]))
+                moved = structure.translate_output(
+                    PurePosixPath(*relative.parts[1:]),
+                    legacy=relative.parts[0] == structure.LEGACY_OUTPUT_ROOT,
+                )
                 destination = paths.outputs_dir().joinpath(*(moved.parts if moved else relative.parts[1:]))
                 if relative.name == "frozen_revision.json" and relative.parts[-2] == "manifests":
                     # A remote freeze is evidence, never authority to freeze this host.

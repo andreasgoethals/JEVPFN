@@ -209,7 +209,7 @@ def _publish_stores(durable, work, *, periodic=False, dataset_id=None,
         for kind, folder, merger in (
             ("decision_stores", "data/jev_cache", merge_cache),
             ("embedding_stores", "data/text_embeddings", merge_embeddings),
-            ("outputs", "output_JEVPFN", None),
+            ("outputs", "output", None),
         ):
             if kind == "decision_stores" and not include_decision_stores:
                 continue
@@ -969,7 +969,7 @@ def stage(runtime, *, datasets=None):
             inputs += ["checkpoints/text_embeddings"]
         # Include prepared CPU artifacts (tokens and fold-specific PCA), never arbitrary outputs.
         inputs += [
-            f"output_JEVPFN/{paths.result_relative(p).as_posix()}/{name}"
+            f"output/{paths.result_relative(p).as_posix()}/{name}"
             for p, name in (
                 *([("0", "token_audit")] if runtime in containers.SELF_HOSTED else []),
                 ("B2", "pca"),
@@ -986,7 +986,7 @@ def stage(runtime, *, datasets=None):
             evaluation_phases = ("0", "B0", "B1", "B2", "B3",
                                  "B4", "synthesis", "regression_readout", "B6", "B5")
             for folder in sorted(
-                durable / "output_JEVPFN" / paths.result_relative(p, "evaluation") / "evaluation"
+                durable / "output" / paths.result_relative(p, "evaluation") / "evaluation"
                 for p in evaluation_phases
             ):
                 if not folder.is_dir():
@@ -998,8 +998,8 @@ def stage(runtime, *, datasets=None):
                 continue  # Decision extraction never consumes predictor PCA parameters.
             if shared_predictor_inputs and folder in {
                 "data/jev_cache", "data/text_embeddings",
-                f"output_JEVPFN/{paths.result_relative('B2').as_posix()}/pca",
-                f"output_JEVPFN/{paths.result_relative('B1').as_posix()}/pca",
+                f"output/{paths.result_relative('B2').as_posix()}/pca",
+                f"output/{paths.result_relative('B1').as_posix()}/pca",
             }:
                 continue  # Predictors open accepted, immutable features and PCA directly on PROJECT.
             if shared_assets and (folder.startswith("checkpoints/") or folder in {"data/raw", "data/decision_inputs"}

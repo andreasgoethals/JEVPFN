@@ -2,7 +2,7 @@
 
 A read-only map: it never moves notebooks, figures or results, and placement stays
 ``undecided`` until the owner decides. ``resolve`` reports, per planned figure, which saved
-figure files already exist under ``output_JEVPFN/figures/<notebook ID>/`` (pending otherwise).
+figure files already exist under ``output/figures/<notebook ID>/`` (pending otherwise).
 """
 
 from __future__ import annotations

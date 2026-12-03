@@ -179,7 +179,7 @@ def test_version_bumps_not_source_edits_invalidate_exports_and_fit_qualification
 def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):
     from src.utils.acceptance import evidence_path
 
-    manifests = tmp_path / "output_JEVPFN" / "general/0" / "manifests"
+    manifests = tmp_path / "output" / "general/0" / "manifests"
     review = manifests / "before_extraction" / "accepted.json"
     original = manifests / "question_audit.json"
     write_json(original, {"source": "desktop audit"})
@@ -189,7 +189,7 @@ def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):
     imported = manifests / "imported_revisions" / "evidence" / (sha + ".json")
     imported.parent.mkdir(parents=True)
     source.replace(imported)
-    item = {"path": "/data/account/JEVPFN/output_JEVPFN/general/0/manifests/question_audit.json", "sha256": sha}
+    item = {"path": "/data/account/JEVPFN/output/general/0/manifests/question_audit.json", "sha256": sha}
     write_json(review, {"accepted": True, "stage": "before_extraction", "reviewed_by": "reviewer",
                         "evidence": [item]})
     assert evidence_path(review, item) == imported

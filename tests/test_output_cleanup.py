@@ -101,9 +101,9 @@ def test_failed_gpfs_stage_output_cleaned_without_touching_assets(output, monkey
     scratch = output / "gpfs_scratch"
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
     work = scratch / "jevpfn-work/liquid/JEVPFN"
-    token = work / "output_JEVPFN/general/0/results/token_audit/partial.sqlite3"
+    token = work / "output/general/0/results/token_audit/partial.sqlite3"
     weight = work / "checkpoints/model.safetensors"
-    foreign = scratch / "jevpfn-work/another_project/JEVPFN/output_JEVPFN/log.txt"
+    foreign = scratch / "jevpfn-work/another_project/JEVPFN/output/log.txt"
     for path in (token, weight, foreign):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("keep unless explicitly selected output")
@@ -145,7 +145,7 @@ def test_partial_pdf_cleanup_preserves_only_surviving_captions(output):
 
 
 def test_figure_records_pair_figures_with_notebook_reports(tmp_path):
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     assert cleanup.figure_records(root, root / "figures/A/A1/01_a.pdf") == (
         root / "figures/A/A1/_figures.json",
         root / "A/A1/results/notebook/_report.txt")

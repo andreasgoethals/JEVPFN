@@ -14,7 +14,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 #: Real trees no test may create, modify or delete a file in (checked over the whole session).
-GUARDED_TREES = ("output_JEVPFN", "data")
+GUARDED_TREES = ("output", "output_JEVPFN", "data")
 
 # `from src...` without an editable install, so the suite runs on a fresh clone. A suite that
 # half-works depending on whether someone ran `pip install -e .` is a suite people stop trusting.
@@ -74,7 +74,7 @@ def _isolate_repository_outputs(request, tmp_path, monkeypatch, _isolate_routing
 
     Without this, any test that resolves `outputs_dir()`, `logs_dir()` or a notebook folder
     without setting its own roots writes build logs and stage manifests into the real
-    `output_JEVPFN/`. Explicit `VSC_DATA`/`VSC_SCRATCH`/staging variables still take effect.
+    `output/`. Explicit `VSC_DATA`/`VSC_SCRATCH`/staging variables still take effect.
     Tests marked `real_repository_roots` only resolve (never write) the real local roots.
     """
     from src.utils import paths

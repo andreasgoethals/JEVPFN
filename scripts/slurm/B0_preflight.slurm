@@ -7,8 +7,8 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --time=01:00:00
-#SBATCH --output="output_JEVPFN/B/B0/logs/%x_%j.log"
-#SBATCH --error="output_JEVPFN/B/B0/logs/%x_%j.log"
+#SBATCH --output="output/B/B0/logs/%x_%j.log"
+#SBATCH --error="output/B/B0/logs/%x_%j.log"
 set -euo pipefail
 source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 export JEVPFN_PHASE=B0

@@ -8,8 +8,8 @@
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=1
 #SBATCH --time=00:20:00
-#SBATCH --output="output_JEVPFN/general/0/logs/%x_%j.log"
-#SBATCH --error="output_JEVPFN/general/0/logs/%x_%j.log"
+#SBATCH --output="output/general/0/logs/%x_%j.log"
+#SBATCH --error="output/general/0/logs/%x_%j.log"
 set -euo pipefail
 source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
 cd "${VSC_DATA:?}/JEVPFN"

@@ -346,7 +346,7 @@ def test_delete_readonly_windows_files_and_directories(isolated_output, monkeypa
 
 
 def test_delete_retries_transient_windows_sharing_lock(tmp_path, monkeypatch):
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     root.mkdir()
     target = root / "locked.log"
     target.write_text("old log")
@@ -370,7 +370,7 @@ def test_delete_retries_transient_windows_sharing_lock(tmp_path, monkeypatch):
 
 
 def test_delete_persistent_windows_denial_stops_with_actionable_error(tmp_path, monkeypatch):
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     root.mkdir()
     target = root / "locked.log"
     target.write_text("old log")
@@ -397,7 +397,7 @@ def test_delete_does_not_repair_posix_permissions_or_suppress_io_errors(
     tmp_path, monkeypatch, error_type
 ):
     error_number = errno.EACCES if error_type is PermissionError else errno.EIO
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     root.mkdir()
     target = root / "evidence"
     target.write_text("keep")
@@ -422,7 +422,7 @@ def test_delete_does_not_repair_posix_permissions_or_suppress_io_errors(
 
 @pytest.mark.parametrize("unsafe", ["outside", "junction", "mount"])
 def test_delete_error_recovery_rechecks_path_boundaries(tmp_path, monkeypatch, unsafe):
-    root = tmp_path / "output_JEVPFN"
+    root = tmp_path / "output"
     root.mkdir()
     target = (tmp_path if unsafe == "outside" else root) / "protected"
     target.write_text("keep")

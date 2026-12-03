@@ -25,7 +25,7 @@ def test_off_cluster_everything_collapses_into_the_repo(monkeypatch) -> None:
     for var in ("VSC_DATA", "VSC_SCRATCH", "VSC_PROJECT_LUSTRE1", *paths.STAGING_ENV_VARS):
         monkeypatch.delenv(var, raising=False)
     assert paths.on_vsc() is False
-    assert paths.outputs_dir() == paths.REPO_ROOT / "output_JEVPFN"
+    assert paths.outputs_dir() == paths.REPO_ROOT / "output"
     # results/ is a plain subdirectory locally; the tier split is invisible off-cluster.
     assert paths.results_dir() == paths.notebook_cache_dir("exploration", "results")
     assert paths.checkpoints_dir() == paths.REPO_ROOT / "checkpoints"
@@ -38,13 +38,13 @@ def test_on_cluster_output_splits_across_two_tiers(tmp_path, monkeypatch) -> Non
     monkeypatch.setenv(paths.STAGING_ENV_VARS[0], str(tmp_path / "staging"))
 
     assert paths.on_vsc() is True
-    assert paths.outputs_dir() == tmp_path / "data" / paths.PROJECT_NAME / "output_JEVPFN"
+    assert paths.outputs_dir() == tmp_path / "data" / paths.PROJECT_NAME / "output"
     assert (
         paths.results_dir(phase="B1")
         == tmp_path
         / "staging"
         / paths.PROJECT_NAME
-        / "output_JEVPFN"
+        / "output"
         / "B"
         / "B1"
         / "results"
@@ -63,11 +63,11 @@ def test_project_name_is_inserted_only_on_shared_tiers(tmp_path, monkeypatch) ->
     """A shared tier needs a `<Project>/` component; the repo root already IS the project. Without
     this the cluster path would be `<Project>/<Project>/output`."""
     monkeypatch.setenv("VSC_DATA", str(tmp_path))
-    assert paths.outputs_dir() == tmp_path / paths.PROJECT_NAME / "output_JEVPFN"
+    assert paths.outputs_dir() == tmp_path / paths.PROJECT_NAME / "output"
 
     monkeypatch.delenv("VSC_DATA")
     monkeypatch.delenv(paths.STAGING_ENV_VARS[0], raising=False)
-    assert paths.outputs_dir() == paths.REPO_ROOT / "output_JEVPFN"
+    assert paths.outputs_dir() == paths.REPO_ROOT / "output"
 
 
 def test_staging_override_works_off_cluster(tmp_path, monkeypatch) -> None:
@@ -228,9 +228,9 @@ def test_existing_project_folder_is_not_inserted_twice(tmp_path, monkeypatch):
         paths.dataset_question_path("sample")
         == tmp_path / "project" / "JEVPFN" / "data" / "decision_inputs" / "sample.sqlite3"
     )
-    assert paths.token_audit_dir().is_relative_to(tmp_path / "project" / "JEVPFN" / "output_JEVPFN")
+    assert paths.token_audit_dir().is_relative_to(tmp_path / "project" / "JEVPFN" / "output")
     assert paths.logs_dir("0").is_relative_to(
-        tmp_path / "personal" / "JEVPFN" / "output_JEVPFN"
+        tmp_path / "personal" / "JEVPFN" / "output"
     )
 
 

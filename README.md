@@ -17,6 +17,8 @@ Use the [study registry](config/structure.yaml) to find each experiment's config
 
 The former Group C (Strands hidden states and adaptation) lives in the separate DecisionSubtext repository.
 
+The code is organised by responsibility. [`src/benchmark`](src/benchmark) holds the hardware-independent benchmark: data, questions, stores, extraction, behaviour protocols and utility evaluation. [`src/models`](src/models) holds one plug-in file per decision model, encoder and predictor; [`src/benchmark/registry.py`](src/benchmark/registry.py) discovers them through the interfaces in [`src/benchmark/interfaces.py`](src/benchmark/interfaces.py). [`src/platform`](src/platform) holds the VSC-specific execution, [`src/A`](src/A) and [`src/B`](src/B) the study analyses, [`src/stages`](src/stages) the audit, synthesis and exports, and [`src/reporting`](src/reporting) the figures and notebook reports.
+
 ## Evaluation design
 
 All representations share five outer folds. Within each predictor, the structured baseline includes the same text-availability flags as the augmented arms. PCA fits only on training rows, either retaining 32 components per text column or 64 jointly. The frozen encoders are E5-small-v2, E5-large-v2 and Qwen3-Embedding-0.6B. TAR adapts E5-small-v2 on the training part of each outer fold. TabSTAR v1.1, ConTextTab and AutoGluon Multimodal provide whole-system references.
@@ -65,14 +67,14 @@ preserving paid responses and features. The [CPU runtime specification](config/g
 
 ## Results and storage
 
-Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/reporting/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output_JEVPFN/figures/<group>/<name>/`. Captions are in `output_JEVPFN/figures/CAPTIONS.md` and collected summaries in `output_JEVPFN/All_Results.md`.
+Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/reporting/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output/figures/<group>/<name>/`. Captions are in `output/figures/CAPTIONS.md` and collected summaries in `output/All_Results.md`.
 
 | Artifact | Location relative to the appropriate storage root |
 |---|---|
 | Pinned raw data and permanent question stores | `data/raw/`, `data/decision_inputs/` |
 | Response and feature stores, portable snapshots and frozen vectors | `data/jev_cache/`, `data/decision_features/`, `data/text_embeddings/` |
-| Operational logs and receipts | `output_JEVPFN/<group>/<folder>/{logs,manifests}/` |
-| Retained scientific records and compact exports | `output_JEVPFN/<group>/<folder>/results/` |
+| Operational logs and receipts | `output/<group>/<folder>/{logs,manifests}/` |
+| Retained scientific records and compact exports | `output/<group>/<folder>/results/` |
 
 VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](src/platform/transfer.py)
 

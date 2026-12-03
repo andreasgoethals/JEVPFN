@@ -19,13 +19,13 @@ def test_output_reset_includes_registered_scratch_only_and_preserves_features(
     work = scratch / "jevpfn-work/intern/JEVPFN"
     work.mkdir(parents=True)
     (work / "_JEVPFN_WORKSPACE.json").write_text("{}")
-    output = work / "output_JEVPFN/3. experiment_0/results/probe.txt"
+    output = work / "output/3. experiment_0/results/probe.txt"
     output.parent.mkdir(parents=True)
     output.write_text("generated")
     cache = work / "data/jev_cache/paid.sqlite3"
     cache.parent.mkdir(parents=True)
     cache.write_text("permanent features")
-    other = scratch / "another-project/output_JEVPFN/keep.log"
+    other = scratch / "another-project/output/keep.log"
     other.parent.mkdir(parents=True)
     other.write_text("other project")
     assert "GPFS_intern" not in output_cleanup.selected_roots("data")

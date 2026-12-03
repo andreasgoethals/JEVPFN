@@ -156,7 +156,7 @@ def prepare_pilot(cfg, pilot_cfg, catalog, *, entries=None, question_bank=None):
 def save_pilot_manifest(manifest):
     """Large trace manifest on PROJECT; compact discovery summary/log on DATA.
 
-    Locally both resolve into output_JEVPFN, with distinct full/summary filenames.
+    Locally both resolve into output, with distinct full/summary filenames.
     """
     name = digest(manifest)
     destination = (

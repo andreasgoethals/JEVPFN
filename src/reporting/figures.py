@@ -1,8 +1,8 @@
 """Saving figures. One folder per notebook under the one `figures/` folder, one PDF per
 figure, cleared before drawing.
 
-    output_JEVPFN/figures/<notebook>/01_<name>.pdf   the figure — vector, for the paper
-    output_JEVPFN/figures/<notebook>/_figures.json   ordered captions (-> figures/CAPTIONS.md)
+    output/figures/<notebook>/01_<name>.pdf   the figure — vector, for the paper
+    output/figures/<notebook>/_figures.json   ordered captions (-> figures/CAPTIONS.md)
 
 PDF ONLY. Figures use A4 dimensions from `src/reporting/style.py`; dense audits are split
 across panels rather than shrinking labels below the print-size minimum.
@@ -176,7 +176,7 @@ def _safe_folder(notebook: str) -> Path:
 
 def _guard(path: Path, folder: Path) -> None:
     """Refuse to write outside this notebook's own folder — a `..` in a figure name would put a
-    generated file outside `output_JEVPFN/`, the one rule the layout rests on."""
+    generated file outside `output/`, the one rule the layout rests on."""
     if folder.resolve() != path.resolve().parent:
         raise ValueError(
             f"figure would be written to {path.resolve()}, outside {folder.resolve()}. "

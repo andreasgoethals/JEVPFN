@@ -717,7 +717,7 @@ def table_schemas() -> pd.DataFrame:
                 "table": "Feature-build log / DATA manifest index",
                 "key": "artifact_id",
                 "content": "UTC progress, completion/failure, row counts, hashes and artifact location; no raw text",
-                "scope": "output_JEVPFN/2. feature_creation; compact DATA records on VSC",
+                "scope": "output/2. feature_creation; compact DATA records on VSC",
             },
             {
                 "table": "Experiment feature matrix",

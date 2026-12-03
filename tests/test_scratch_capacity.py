@@ -126,7 +126,7 @@ def test_shared_release_requires_a_registered_result_folder(roots, folder, regis
     marker(durable, work)
     p = work / stage.MARKER
     p.write_text(json.dumps({**json.loads(p.read_text()), "shared_immutable_root": str(durable)}))
-    relative = Path("output_JEVPFN") / folder / "results/example.json"
+    relative = Path("output") / folder / "results/example.json"
     source = work / relative
     source.parent.mkdir(parents=True)
     source.write_text('{"complete": true}')
@@ -281,7 +281,7 @@ def test_predictors_do_not_copy_any_decision_token_database(roots, monkeypatch):
     p.parent.mkdir(parents=True)
     with sqlite3.connect(p) as db:
         db.execute("CREATE TABLE x (id)")
-    tokens = durable / "output_JEVPFN" / paths.phase_folder("0") / "results/token_audit"
+    tokens = durable / "output" / paths.phase_folder("0") / "results/token_audit"
     tokens.mkdir(parents=True)
     (tokens / "decision3_large.sqlite3").write_bytes(b"must never be copied")
     image = durable / "containers/blackwell-cu130/linear"

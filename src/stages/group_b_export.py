@@ -4,7 +4,7 @@ Follows the Group A pattern (`study_export`): fold records, predictions and row-
 on VSC PROJECT; `python -m src.stages.group_b_export --study B1` (Slurm:
 `scripts/slurm/B_export.slurm B1`) writes one ZIP of Parquet tables plus
 `manifest.json` (member SHA-256 values and a receipt; refused above 150 MB). The owner copies
-only that ZIP to the same relative path under the local `output_JEVPFN/`; each notebook reads
+only that ZIP to the same relative path under the local `output/`; each notebook reads
 nothing else and shows an explicit waiting state when it is absent.
 
 | Study | Folder and notebook | Phases read |

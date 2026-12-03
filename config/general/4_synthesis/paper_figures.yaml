@@ -1,7 +1,7 @@
 # Planned paper figures (config/general/4_synthesis/paper_figures.yaml) -> owning notebook and saved figure stem(s). Proposed 19-11-2026.
 # Placement (main | appendix | undecided) is decided later and never by folder name; nothing
 # here moves a notebook, figure or result. `figures` are saved-figure stems as written by
-# FigureSaver (files are `NN_<stem>.pdf` under output_JEVPFN/figures/<notebook ID>/; a trailing
+# FigureSaver (files are `NN_<stem>.pdf` under output/figures/<notebook ID>/; a trailing
 # `*` matches a family of stems. `status: planned` marks figures whose notebook does not
 # produce them yet. Read by src.reporting.paper_figures.
 schema: jevpfn.paper_figures.v1

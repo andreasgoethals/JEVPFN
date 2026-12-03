@@ -209,7 +209,7 @@ def waiting(study: str, shows: str) -> None:
     from src.stages.group_b_export import STUDIES
 
     file = STUDIES[study]["file"].replace(".zip", ".<cohort>-<roster digest>.zip")
-    message = (f"Waiting for the {study} export (output_JEVPFN/B/{study}/results/group_b/{file}; "
+    message = (f"Waiting for the {study} export (output/B/{study}/results/group_b/{file}; "
                f"`B_export.slurm {study}`). When it exists this section shows: {shows}. "
                "No measurement is drawn until then.")
     print(message)

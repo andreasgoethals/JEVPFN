@@ -70,7 +70,7 @@ def capacity_lease(work):
 def disposable_paths(work):
     """Only copied inputs/images: never response queues, embeddings or predictions."""
     relatives = ["data/raw", "data/decision_inputs", "checkpoints", "containers"]
-    relatives += [f"output_JEVPFN/{paths.phase_folder('0')}/results/token_audit"]
+    relatives += [f"output/{paths.phase_folder('0')}/results/token_audit"]
     return [reject_links(work / name) for name in relatives if (work / name).exists()]
 
 

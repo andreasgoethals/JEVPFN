@@ -8,8 +8,8 @@
 #SBATCH --cpus-per-task=14
 #SBATCH --gpus-per-node=1
 #SBATCH --time=06:00:00
-#SBATCH --output="output_JEVPFN/A/A2/logs/%x_%j.log"
-#SBATCH --error="output_JEVPFN/A/A2/logs/%x_%j.log"
+#SBATCH --output="output/A/A2/logs/%x_%j.log"
+#SBATCH --error="output/A/A2/logs/%x_%j.log"
 # A2/meaning_swap (2 December 2026). Pass a dataset ID, or "pilots" for the registered
 # qualifying datasets (writes A0 receipts). A full run requires this model's completed
 # A2 run on the same frozen sample and runtime plus passing meaning-swap pilots.

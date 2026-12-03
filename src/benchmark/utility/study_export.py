@@ -2,7 +2,7 @@
 
 Raw responses, features and row-level data stay on VSC PROJECT. A Mindwell CPU job builds
 the ZIP (Parquet tables + ``manifest.json`` with member SHA-256 values and a receipt); the
-owner copies only that ZIP to the same relative path under the local ``output_JEVPFN`` and
+owner copies only that ZIP to the same relative path under the local ``output`` and
 the notebook reads nothing else. An absent ZIP is an explicit waiting state.
 """
 

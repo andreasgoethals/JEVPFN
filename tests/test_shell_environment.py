@@ -749,7 +749,7 @@ def test_benchmark_job_checkout_verifies_its_release_commit(tmp_path):
     git("add", "scripts")
     git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
     rev = git("rev-parse", "HEAD")
-    release = main / "output_JEVPFN/manifests/execution_sources" / rev
+    release = main / "output/manifests/execution_sources" / rev
     release.parent.mkdir(parents=True)
     git("worktree", "add", "--detach", str(release), rev)
     helper = (ROOT / "scripts/slurm/_execution_checkout.sh").as_posix()

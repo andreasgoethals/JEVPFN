@@ -102,7 +102,8 @@ an explicit request and grants no new execution or cleanup authority.
 - Isolated mutable working stores and temporary build/compiler caches: native scratch.
   Share immutable GPFS PROJECT assets directly; avoid full working-set duplication.
 - DATA also holds compact manifests and operational logs under the matching numbered
-  `output_JEVPFN` phases. Use validated export/import, never replace populated caches wholesale.
+  `output` phases (`output_JEVPFN` before layout v5). Use validated export/import, never
+  replace populated caches wholesale.
 
 The durable allocation comes from ignored `.vsc-storage.local.json`,
 `JEVPFN_DURABLE_ROOT`, `JEVPFN_PROJECT_ROOT` or `VSC_PROJECT_ROOT`.
@@ -116,10 +117,18 @@ Retirement requires consumer checks, verified publication/recovery and scoped au
 Preserve resumable failures, referenced images and other projects. Check byte/file quotas;
 never wipe shared scratch. Historical retention exceptions are documented in the VSC runbook.
 
-Reusable Python belongs in `src/`. `config/structure.yaml` is the one layout registry (v4,
-owner-approved 26 November 2026). Every experiment and gate has exactly ONE name, used literally
+Reusable Python belongs in `src/`, in flat level-one packages whose dependency rules
+`tests/test_import_boundaries.py` enforces: `benchmark` (hardware- and study-independent; it
+reaches VSC only through the hooks of `src/benchmark/platform.py`), `platform` (VSC: Slurm,
+storage, containers, staging, ledger, admission), `models` (plug-ins: one file per decision
+model, encoder and predictor, discovered by `src.benchmark.registry`), `A` and `B` (study
+analyses that never import each other), `stages` (audit, synthesis, exports), `reporting`
+(figures, notebooks, reports) and generic `utils`; `src/jev/` holds only the frozen
+tokenizers.
+`config/structure.yaml` is the one layout registry (v5, 3 December 2026, after v4 owner-approved
+26 November 2026). Every experiment and gate has exactly ONE name, used literally
 as its phase ID, config file, output folder and notebook (`B3`: `config/B/B3.yaml`,
-`output_JEVPFN/B/B3/`, `notebooks/B/B3.ipynb`); the owner authorized renaming the earlier phase
+`output/B/B3/`, `notebooks/B/B3.ipynb`); the owner authorized renaming the earlier phase
 IDs. Three top-level groups in study order: `general` (`0`, `1_data_and_questions`,
 `2_feature_creation`, `3_study_audit`, `4_synthesis`), `A` (A0–A3) and `B` (B0–B6),
 each letter group with one `<letter>_synthesis`. The gates are 0 (before feature creation),
@@ -142,9 +151,9 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
 - `src/reporting/style.py` owns colors/sizes. Use `FigureSaver`, PDF and inline display;
   inspect figures at final A4 widths and split dense views into readable panels.
   Captions describe the figure without repeating the title.
-- Save figures to the one `output_JEVPFN/figures/<notebook group>/<name>/` (grouping:
+- Save figures to the one `output/figures/<notebook group>/<name>/` (grouping:
   `structure.figure_group`), captions to `figures/CAPTIONS.md`, the report to
-  `output_JEVPFN/All_Results.md` and other notebook records to `[<group>/]<folder>/<kind>/notebook/`;
+  `output/All_Results.md` and other notebook records to `[<group>/]<folder>/<kind>/notebook/`;
   no per-folder copies. Previous-layout
   records go to the git-ignored `archive/` beside the output root (`paths.archive_dir`).
 - Run `python -m pytest -q` before finishing. If notebooks or `src/reporting/` change,

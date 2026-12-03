@@ -8,8 +8,8 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --time=12:00:00
-#SBATCH --output="output_JEVPFN/%x_%j.log"
-#SBATCH --error="output_JEVPFN/%x_%j.log"
+#SBATCH --output="output/%x_%j.log"
+#SBATCH --error="output/%x_%j.log"
 set -euo pipefail
 STUDY="${1:?Pass B1, B2, B3, B4, B5 or B6}"
 shift
