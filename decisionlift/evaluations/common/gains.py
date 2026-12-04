@@ -416,15 +416,19 @@ def text_column_importance(head: pd.DataFrame) -> pd.DataFrame:
     refit = head[head.representation.str.startswith("without_text/")].copy()
     if full.empty or refit.empty:
         return pd.DataFrame()
-    validate_fold_identities(pd.concat([full, refit], ignore_index=True))
     full["provider"] = full.representation.str.split("/").str[2]
     refit["provider"] = refit.representation.str.split("/").str[1]
     refit["text_column"] = refit.representation.str.split("/").str[2].astype(int)
     keys = ["dataset_id", "task_type", "model_id", "checkpoint_id", "split_id", "outer_fold",
             "provider"]
+    if "pairing_identity" in head:
+        keys.append("pairing_identity")
+    if full[keys].isna().any().any() or refit[keys].isna().any().any():
+        raise ValueError("Missing identity in paired text-column estimates")
     if full.duplicated(keys).any() or refit.duplicated([*keys, "text_column"]).any():
         raise ValueError("Several fold records of one arm entered the text-column importance")
     paired = refit.merge(full[keys + ["value"]].rename(columns={"value": "full"}), on=keys)
+    validate_fold_identities(paired)
     paired["importance"] = paired.full - paired.value
     out = paired.groupby(["dataset_id", "task_type", "model_id", "provider", "text_column"],
                          as_index=False).agg(

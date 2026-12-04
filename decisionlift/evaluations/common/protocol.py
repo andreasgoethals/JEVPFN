@@ -335,7 +335,7 @@ def evaluate_cv(
 
                     outer = next(r for r in reused if json.loads(r.read_text())["metadata"]["prediction_role"] == "outer_test")
                     _write_prediction_artifact(prediction_artifact, read_predictions(outer), metadata, phase,
-                                               model_id, number, positive)
+                                               model_id, number, positive, fold_recipe)
                 continue
             attempt_id = uuid4().hex
             record_start = len(records)
@@ -516,7 +516,7 @@ def evaluate_cv(
                 outer = next(r for r in records[record_start:]
                              if json.loads(r.read_text())["metadata"]["prediction_role"] == "outer_test")
                 _write_prediction_artifact(prediction_artifact, read_predictions(outer), metadata, phase,
-                                           model_id, number, positive)
+                                           model_id, number, positive, fold_recipe)
             if field_attribution is not None:
                 # Saved only after the fold is complete, so it always refers to one.
                 from decisionlift.evaluations.common.predictions import save_attribution
@@ -545,19 +545,28 @@ def evaluate_cv(
     return records
 
 
-def _write_prediction_artifact(spec, table, metadata, phase, model_id, fold, positive):
+def _write_prediction_artifact(spec, table, metadata, phase, model_id, fold, positive, fold_recipe):
     """One outer fold's predictions as a label-free DecisionLift artifact (exist_ok on resume)."""
+    from decisionlift.core import registry
     from decisionlift.results import artifacts
 
     columns = ["prediction"] if metadata.task_type == "regression" else [
         f"p_c{i:03d}" for i in range(len(metadata.classes))]
     frame = table[["row_id", *columns]].reset_index(drop=True)
     root = paths.fold_predictions_dir(phase)
+    component = registry.component(spec["component"])
+    provenance = {
+        "component_revision": str(getattr(component, "version", None) or getattr(component, "revision", "")),
+        "dataset_revision": registry.dataset(metadata.dataset_id).meta.revision,
+        "evaluation_version": registry.evaluation(phase).version(),
+        "split_id": fold_recipe["split_id"], "predictor_checkpoint": fold_recipe["checkpoint_id"],
+        "fold_recipe_id": digest(fold_recipe), "feature_artifact_ids": fold_recipe["feature_artifact_ids"],
+    }
     return artifacts.write_predictions(
         root, frame, evaluation=spec.get("evaluation", phase), component=spec["component"],
         component_kind=spec["component_kind"], dataset=metadata.dataset_id, arm=spec["arm"],
         predictor=model_id, fold=fold, task_type=metadata.task_type, class_order=list(metadata.classes),
-        positive_class=positive, variant=spec.get("variant"), exist_ok=True)
+        positive_class=positive, variant=spec.get("variant"), extra=provenance, exist_ok=True)
 
 
 def _attribution_predict(task_type, classes):

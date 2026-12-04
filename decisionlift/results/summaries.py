@@ -35,7 +35,7 @@ from decisionlift.results import artifacts, headline, store
 from decisionlift.results.scoring import HEADLINE_METRICS
 
 TABLES = ("records", "per_dataset", "leaderboard", "predictor_matrix", "rank_agreement", "behaviour",
-          "cost", "models", "site_per_dataset")
+          "cost", "models", "site_per_dataset", "paired_gains")
 AXES = ("validity", "stability", "calibration")
 
 
@@ -179,7 +179,7 @@ def build(suite, root: Path | None = None) -> dict[str, pd.DataFrame | dict]:
     decision_components = sorted({r.component.name for r in records if r.component.kind == "decision"})
     behaviour = behaviour_table(per_dataset, suite.behaviour, decision_components)
     cost = cost_table(records, suite.cost)
-    leaderboard = pd.DataFrame({"component": decision_components}).merge(table, on="component", how="left")
+    leaderboard = pd.DataFrame({"component": pd.Series(decision_components, dtype=object)}).merge(table, on="component", how="left")
     for axis in AXES:
         values = behaviour[behaviour.axis == axis].set_index("component").value
         leaderboard[axis] = leaderboard.component.map(values)
@@ -197,6 +197,7 @@ def build(suite, root: Path | None = None) -> dict[str, pd.DataFrame | dict]:
                                                      "mean_kendall_tau")},
                "metrics": HEADLINE_METRICS}
     return {"records": record_table(items), "per_dataset": per_dataset, "leaderboard": leaderboard,
+            "paired_gains": context["gains"],
             "predictor_matrix": context["matrix"], "rank_agreement": context["rank_agreement"],
             "behaviour": behaviour, "cost": cost, "models": models_table(records, suite.gates),
             "site_per_dataset": site_per_dataset(per_dataset, context["gains"], context["strong_predictors"],

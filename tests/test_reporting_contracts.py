@@ -45,7 +45,8 @@ def test_b6_requires_finite_folds_planned_draws_and_the_declared_dataset_cohort(
     clean = folds(draws=5)
     head = group_b.headline(clean)
     result = data_efficiency.size_gains(head)
-    assert result.headroom_share.item() == pytest.approx(0.5)
+    assert pd.isna(result.headroom_share.item())  # the 0.0005 headroom is below the 0.02 floor
+    assert result.raw_gain.item() == pytest.approx(0.00025)
     assert result.draws.item() == 5
     bad = head.copy()
     bad.loc[bad.draw.eq(1) & bad.outer_fold.eq(4) & bad.provider.notna(), "value"] = np.nan

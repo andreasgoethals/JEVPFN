@@ -27,7 +27,7 @@ import importlib
 import numpy as np
 import pandas as pd
 
-from decisionlift.results.metrics import headroom_share
+from decisionlift.results.metrics import MINIMUM_HEADROOM, headroom_share
 from decisionlift.results.scoring import HEADLINE_METRICS
 
 SCORE_COLUMNS = ["evaluation", "kind", "component", "dataset", "arm", "predictor", "variant", "score"]
@@ -174,7 +174,8 @@ def reference_gain(scores: pd.DataFrame, gains: pd.DataFrame, strong: list[str],
         return pd.Series(dtype=float)
     merged = part.merge(ref.rename(columns={"score": "reference"}), on=["predictor", "dataset"])
     merged["over"] = headroom_share(merged.score.to_numpy(), merged.reference.to_numpy())
-    return merged.groupby(["component", "dataset"]).over.mean().groupby("component").mean()
+    panel = merged.pivot(index=["component", "dataset"], columns="predictor", values="over")
+    return panel.reindex(columns=strong).dropna().mean(axis=1).groupby("component").mean()
 
 
 def tar_share(scores: pd.DataFrame, gains: pd.DataFrame, strong: list[str], reference: dict,
@@ -191,8 +192,11 @@ def tar_share(scores: pd.DataFrame, gains: pd.DataFrame, strong: list[str], refe
     merged = part.merge(tar[["predictor", "dataset", "tar_gain"]], on=["predictor", "dataset"])
     out = {}
     for component, group in merged.groupby("component"):
-        denominator = group.tar_gain.mean()
-        out[component] = group.raw_gain.mean() / denominator if denominator > 0 else np.nan
+        raw = group.pivot(index="dataset", columns="predictor", values="raw_gain").reindex(columns=strong)
+        reference_gain = group.pivot(index="dataset", columns="predictor", values="tar_gain").reindex(columns=strong)
+        common = raw.notna().all(axis=1) & reference_gain.notna().all(axis=1)
+        denominator = reference_gain.loc[common].mean(axis=1).mean()
+        out[component] = raw.loc[common].mean(axis=1).mean() / denominator if denominator > 0 else np.nan
     return pd.Series(out, dtype=float)
 
 
@@ -210,6 +214,20 @@ def leaderboard(scores: pd.DataFrame, config: dict) -> tuple[pd.DataFrame, dict]
     gains = paired_gains(scores, config)
     strong, chosen = strong_predictors(scores, config)
     table = primary_utility(gains, strong, config.get("interval", {}))
+    expected = config.get("expected_datasets")
+    if expected:
+        # The comparison panel depends only on the structured controls. A submission cannot
+        # gain a rank by returning predictions for its easiest datasets first.
+        base = _arm(scores, config["evaluation"], config["baseline_arm"])
+        controls = base.pivot(index="dataset", columns="predictor", values="score").reindex(
+            index=expected, columns=strong)
+        known = controls.notna().all().all()
+        eligible = controls.le(1.0 - MINIMUM_HEADROOM).all(axis=1)
+        table["eligible_datasets"] = int(eligible.sum()) if known else np.nan
+        table["observed_utility"] = table.utility
+        complete = table.datasets.eq(int(eligible.sum())) & bool(known) & table.datasets.gt(0)
+        table["coverage_status"] = np.where(complete, "complete", "partial")
+        table.loc[~complete, ["utility", "ci_low", "ci_high"]] = np.nan
     matrix = predictor_matrix(gains)
     agreement = rank_agreement(matrix)
     extra = {

@@ -110,6 +110,13 @@ def _check_fold(root, path, frame, meta, evaluation, component, dataset, expecte
             raise ValueError(f"{path}: rows differ from the prespecified outer test fold")
 
 
+def _check_revisions(meta, component_revision, dataset_revision, evaluation_version):
+    for key, expected in (("component_revision", component_revision), ("dataset_revision", dataset_revision),
+                          ("evaluation_version", evaluation_version)):
+        if expected in (None, "") or meta.get(key) != expected:
+            raise ValueError(f"{key} in the prediction artifact differs from the release")
+
+
 def _complete(folds, ids, labels, expected):
     numbers = [f["fold"] for f in folds]
     required = set(expected) if expected is not None else set(range(5))
@@ -138,6 +145,7 @@ def score_artifacts(root: Path, *, suite: str, evaluation: str, evaluation_versi
         for path in items:
             frame, metadata = artifacts.read_predictions(path)
             _check_fold(root, path, frame, metadata, evaluation, component, dataset, expected)
+            _check_revisions(metadata, revisions.get(component), dataset_revisions.get(dataset), evaluation_version)
             if metadata["task_type"] != y.attrs.get("task_type", metadata["task_type"]):
                 raise ValueError(f"{path}: task type differs from the dataset")
             if list(metadata["class_order"]) != y.attrs.get("class_order", list(metadata["class_order"])):
@@ -199,6 +207,7 @@ def recompute(record: ScoreRecord, root: Path, *, labels=dataset_labels, test_fo
                 frame, meta = artifacts.read_predictions(path)
                 _check_fold(root, path, frame, meta, record.evaluation, record.component.name,
                             record.dataset.name, expected)
+                _check_revisions(meta, record.component.revision, record.dataset.revision, record.evaluation_version)
                 if (meta["arm"], meta["predictor"], meta["variant"]) != configuration.key:
                     raise ValueError("artifact describes another configuration")
                 if meta["component_kind"] != record.component.kind or meta["fold"] != fold["fold"] or len(frame) != fold["rows"]:

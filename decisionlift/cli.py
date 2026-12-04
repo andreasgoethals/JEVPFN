@@ -194,6 +194,10 @@ def _cell(args) -> int:
     if getattr(evaluation, "cell", None) is None:
         raise SystemExit(f"{args.evaluation} has no local cell runner; run its entry point on the platform")
     record = evaluation.cell(component=args.component, dataset=args.dataset, suite=args.suite)
+    if (record.suite, record.evaluation, record.component.name, record.dataset.name) != (
+        args.suite, args.evaluation, args.component, args.dataset
+    ) or record.evaluation_version != evaluation.version():
+        raise ValueError("The plug-in returned a result for a different planned cell or evaluation version")
     path, status = store.write_record(record, Path(args.root))
     print(f"{status} {path}")
     return 0

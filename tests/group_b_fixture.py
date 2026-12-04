@@ -71,7 +71,7 @@ class _Generator:
         cls = self.data.task_type.ne("regression").to_numpy()
         self.base = pd.Series(np.where(cls, rng.uniform(0.66, 0.93, n), rng.uniform(0.18, 0.78, n)),
                               index=self.data.index)
-        self.base.iloc[1] = 0.985  # one near-perfect baseline: the headroom share explodes
+        self.base.iloc[1] = 0.93  # complete comparison panel; ceiling exclusion has a separate fixture
         scale = np.where(cls, 0.018, 0.07)
         self.value = pd.Series(rng.normal(0.7, 0.8, n) * scale, index=self.data.index)
         self.noise = pd.Series(np.where(cls, 0.004, 0.015), index=self.data.index)
@@ -88,7 +88,7 @@ class _Generator:
                 "both": per * row.text_columns + (per if row.text_columns > 1 else 0)}[kind]
 
     def baseline(self, dataset, model):
-        return float(np.clip(self.base[dataset] + self.offset[dataset, model], 0.05, 0.995))
+        return float(np.clip(self.base[dataset] + self.offset[dataset, model], 0.05, 0.97))
 
     def gain(self, dataset, model, factor):
         headroom = 1 - self.baseline(dataset, model)

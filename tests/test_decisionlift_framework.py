@@ -470,9 +470,12 @@ def test_cli_run_passes_arguments_after_the_separator(monkeypatch):
     assert seen["c"][1:] == ["-m", "decisionlift.evaluations.A.hosted_robustness", "--pilot", "--plan"]
 
 
-def test_cli_collect_is_not_implemented_yet():
-    with pytest.raises(NotImplementedError):
-        cli.main(["collect"])
+def test_cli_collect_on_fresh_results_root(tmp_path):
+    import json
+
+    assert cli.main(["--root", str(tmp_path), "collect", "--suite", "decisionlift-v1"]) == 0
+    receipt = tmp_path / "decisionlift-v1" / "summaries" / "sources.json"
+    assert json.loads(receipt.read_text(encoding="utf-8"))["records"] == 0
 
 
 def test_the_local_platform_runs_without_a_cluster(monkeypatch):

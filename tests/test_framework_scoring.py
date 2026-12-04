@@ -40,7 +40,9 @@ def test_concurrent_publication_resume_and_fail_closed_scoring(tmp_path):
                 arm="decision", predictor="linear", task_type="regression")
     def publish(i, **kwargs):
         frame = pd.DataFrame({"row_id": ids[2*i:2*i+2], "prediction": [float(2*i), float(2*i+1)]})
-        return artifacts.write_predictions(root, frame, fold=i, **meta, **kwargs)
+        provenance = {"component_revision": "v1", "dataset_revision": "v1", "evaluation_version": 1,
+                      **kwargs.pop("extra", {})}
+        return artifacts.write_predictions(root, frame, fold=i, **meta, extra=provenance, **kwargs)
     def score(folds=partitions):
         return scoring.score_artifacts(root, suite="toy", evaluation="B1", evaluation_version=1,
                                        revisions={"toy": "v1"}, dataset_revisions={"example": "v1"},
@@ -73,3 +75,25 @@ def test_extra_artifact_columns_are_refused():
     frame = pd.DataFrame({"row_id": ["1"], "prediction": [1.], "actual_target": [1.]})
     with pytest.raises(ValueError, match="only the declared outputs"):
         artifacts.validate_frame(frame, "regression", [])
+
+def test_incomplete_submission_does_not_rank_ahead_of_complete_panel():
+    from decisionlift import suites
+
+    cfg = dict(suites.load("decisionlift-v1").headline)
+    cfg.update(expected_datasets=["one", "two"], strong_predictors={
+        "rule": "top_k_structured_mean", "structured_arm": cfg["baseline_arm"], "candidates": ["p"], "k": 1})
+    rows = []
+    for d in cfg["expected_datasets"]:
+        for component, kind, arm, value in [("p", "predictor", cfg["baseline_arm"], .7),
+                                           ("complete", "decision", cfg["decision_arm"], .72),
+                                           ("partial", "decision", cfg["decision_arm"], .9)]:
+            if d == "two" and component == "partial":
+                continue
+            rows.append(("B1", kind, component, d, arm, "p", None, value))
+    scores = pd.DataFrame(rows, columns=headline.SCORE_COLUMNS)
+    table, _ = headline.leaderboard(scores, cfg)
+    board = table.set_index("component")
+    assert board.loc["complete", "coverage_status"] == "complete"
+    assert np.isfinite(board.loc["complete", "utility"])
+    assert np.isnan(board.loc["partial", "utility"])
+    assert np.isfinite(board.loc["partial", "observed_utility"])

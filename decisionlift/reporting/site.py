@@ -18,7 +18,7 @@ import pandas as pd
 
 from decisionlift.reporting import style
 
-TABLES = ("leaderboard", "behaviour", "cost", "predictor_matrix", "site_per_dataset", "models")
+TABLES = ("leaderboard", "behaviour", "cost", "predictor_matrix", "site_per_dataset", "models", "paired_gains")
 
 
 def _records(frame: pd.DataFrame) -> list[dict]:
@@ -334,7 +334,7 @@ pm.addEventListener("change", () => show("profiles"));
 ds.addEventListener("change", () => show("datasets"));
 document.getElementById("subtitle").textContent = `Suite ${D.suite} (version ${D.suite_version}) · ${D.records} score records · headline aggregate ${D.headline.status.replaceAll("_", " ")} · strong predictors ${D.headline.strong_predictors.map(p => D.predictor_labels[p] || p).join(", ")} (${D.headline.strong_predictor_rule.replaceAll("_", " ")})`;
 document.getElementById("footer").innerHTML = "Built from the DecisionLift summary tables (<code>decisionlift report --site</code>). Download the tables: " +
-  ["leaderboard", "behaviour", "cost", "predictor_matrix", "site_per_dataset", "models"].map(n => `<a href="data/${n}.csv">${n}.csv</a>`).join(" · ") + ". No composite score: utility, behaviour and cost are separate axes.";
+  ["leaderboard", "behaviour", "cost", "predictor_matrix", "site_per_dataset", "models", "paired_gains"].map(n => `<a href="data/${n}.csv">${n}.csv</a>`).join(" · ") + ". No composite score: utility, behaviour and cost are separate axes.";
 const requested = location.hash.slice(1);
 const defaultView = MEASURES.utility.has ? "leaderboard" : "profiles";
 show(VIEWS.some(([id]) => id === requested) ? requested : defaultView);
