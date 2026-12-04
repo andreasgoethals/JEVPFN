@@ -179,6 +179,9 @@ def test_verified_export_checksum_alone_cannot_validate_changed_score(tmp_path, 
     dataclasses.replace(sample, configurations=(altered,)).write(tmp_path)
     assert cli.main(args) == 1
     assert "differ from the qualified scientific export" in capsys.readouterr().out
+    dataclasses.replace(sample, configurations=()).write(tmp_path)
+    assert cli.main(args) == 1
+    assert "differ from the qualified scientific export" in capsys.readouterr().out
 
 
 def test_record_files_follow_the_same_order_on_windows_and_posix(tmp_path):

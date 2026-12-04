@@ -90,9 +90,9 @@ From the local repository root in Windows PowerShell, initialize the pinned subm
 
 ```powershell
 git submodule update --init
-py -3.12 -m venv --prompt JEVPFN .venv
+py -3.12 -m venv --prompt DecisionLift .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,notebooks,control]"
-.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name jevpfn --display-name "Python 3.12 (JEVPFN)"
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name decisionlift --display-name "DecisionLift"
 ```
 
 Then pin every shared package to the exact version in the VSC CPU image, so a local pass
