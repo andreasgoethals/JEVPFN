@@ -17,6 +17,8 @@ approved_by: owner
 # label-free) marks text whose answer is unambiguous. Primary rows = these moderators x the
 # primary contrast's headroom share, per predictor, with their own Benjamini-Hochberg
 # family; every other property, contrast and raw-gain row is one exploratory BH family.
+# Baseline headroom also divides the pooled outcome. A correlation between them can arise
+# even with constant raw improvement. Interpret it alongside the task-specific raw gains.
 # The earlier unwired meta-analysis block (DerSimonian-Laird over datasets with fold
 # variances) was removed with its code on 3 December 2026: outer folds share training rows,
 # so fold variances understate within-dataset variance and the random-effects weights and

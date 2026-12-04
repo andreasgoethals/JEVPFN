@@ -103,7 +103,10 @@ def effect(reference, swapped, kind):
 
 
 def summarize(effects):
-    """Ratio of sums, robust to near-uninformative requests: 1 = follows, 0 = ignores."""
+    """One denotes exact realignment with movement; zero denotes equal distances.
+
+    An unchanged distribution in every pair leaves the ratio undefined.
+    """
     if not effects:
         return dict(measured=0)
     realigned = np.array([e["tv_realigned"] for e in effects])
@@ -116,6 +119,48 @@ def summarize(effects):
         mean_tv_unrealigned=float(unrealigned.mean()),
         meaning_following=float(1 - realigned.sum() / total) if total > 0 else None,
     )
+
+
+def completed_receipts(roster, datasets=None):
+    """Read the current full scientific receipts once for scoring and cross-study analysis."""
+    cfg = config()
+    expected_config = digest(identity_view(cfg))
+    root = paths.results_dir(RESULT_KIND, phase="A2")
+    seen = set()
+    for path in sorted(root.glob("*/*/*.json")):
+        dataset, provider = path.relative_to(root).parts[:2]
+        if provider not in roster or (datasets is not None and dataset not in datasets):
+            continue
+        body = json.loads(path.read_text(encoding="utf-8"))
+        design = body["design"]
+        if (body.get("completed") is not True or design.get("pilot") is not False
+                or design.get("config") != expected_config or design.get("experiment_code") != experiment_code()):
+            continue
+        if (design.get("study") != STUDY or design.get("observability") != "tokenizer_input"
+                or (design.get("dataset"), design.get("provider")) != (dataset, provider)
+                or path.stem != digest(design) or design.get("settings") != digest(body["decision_settings"])
+                or not design.get("source") or not design.get("a2_receipt")
+                or body.get("question_kind") not in ELIGIBLE_KINDS):
+            raise ValueError(f"{path}: inconsistent meaning-reversal identity")
+        sample = {int(n): t for n, t in body["sample"].items()}
+        summary = body["summary"]
+        if (digest(sample) != design.get("sample") or len(sample) != len(body["sample"])
+                or len({t["key"] for t in sample.values()}) != len(sample)
+                or any(t["variants"] != ["original", STUDY] for t in sample.values())
+                or summary["measured"] != len(sample) or not 0 < len(sample) <= cfg["requests_per_dataset"]):
+            raise ValueError(f"{path}: invalid paired meaning-reversal sample")
+        distances = [summary[k] for k in ("mean_tv_realigned", "median_tv_realigned", "mean_tv_unrealigned")]
+        if not all(0 <= value <= 1 + 1e-12 for value in distances):
+            raise ValueError(f"{path}: invalid total variation distance")
+        aligned, _, original = distances
+        score = summary["meaning_following"]
+        if (original == 0 and score is not None) or (original > 0 and
+                (score is None or not np.isclose(score, 1 - aligned / original, rtol=1e-12, atol=1e-12))):
+            raise ValueError(f"{path}: inconsistent meaning-following score")
+        if (dataset, provider) in seen:
+            raise ValueError(f"Several completed meaning reversals for {provider}/{dataset}")
+        seen.add((dataset, provider))
+        yield path, body
 
 
 def trials_for(path, dataset, limit):

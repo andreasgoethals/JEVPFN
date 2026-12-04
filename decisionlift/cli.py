@@ -313,6 +313,7 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
     versions = {n: e.version() for n, e in registry.evaluations().items()}
     revisions = _revisions()
     datasets = {n: d.meta.revision for n, d in registry.datasets().items()}
+    references, export_count = {}, 0
     failures, messages, cache, checked, recomputed = 0, [], {}, 0, 0
     for path in files:
         problems = []
@@ -348,7 +349,26 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
             evidence=root / record.suite / "artifacts" / "evidence" / "sha256")
         problems += found
         checked += count
-        partition = getattr(registry.evaluation(record.evaluation), "test_folds", None) if suite and record.evaluation in versions else None
+        spec = registry.evaluation(record.evaluation) if suite and record.evaluation in versions else None
+        export = getattr(spec, "score_export", None)
+        if export is not None and not problems:
+            if record.evaluation not in references:
+                try:
+                    generated = export(suite)
+                    expected = {(r.component.name, r.dataset.name): r for r in generated}
+                    if len(expected) != len(generated):
+                        raise ValueError("the scorer returned a duplicate component and dataset")
+                    references[record.evaluation] = expected
+                except (OSError, ValueError, KeyError, RuntimeError, SystemExit) as exc:
+                    references[record.evaluation] = f"cannot score the qualified export: {exc}"
+            expected = references[record.evaluation]
+            if isinstance(expected, str):
+                problems.append(expected)
+            elif expected.get((record.component.name, record.dataset.name)) != record:
+                problems.append("record contents differ from the qualified scientific export")
+            else:
+                export_count += 1
+        partition = getattr(spec, "test_folds", None)
         if scoring.has_predictions(record) or (partition and any(c.status == "ok" for c in record.configurations)):
             where = artifacts_root or _default_artifacts(record.evaluation)
             problems += scoring.recompute(record, where, labels=labels, test_folds=partition)
@@ -359,6 +379,7 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
     messages.append(f"{len(files) - failures} valid, {failures} invalid score records under {root}"
                     + (f" (suite {suite.name})" if suite else "")
                     + f"; {checked} referenced artifact checksums checked; "
+                      f"{export_count} records reproduced from scientific exports; "
                       f"{recomputed} records recomputed from prediction artifacts")
     return len(files), failures, messages
 

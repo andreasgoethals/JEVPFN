@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -385,7 +386,29 @@ def convert_a2(suite, checks: list) -> list[ScoreRecord]:
     assert_equal("A2 stored stability configurations = excess_by_dataset",
                  excess.sort_values(key).reset_index(drop=True)[stored.columns.tolist()],
                  stored.sort_values(key).reset_index(drop=True), checks)
-    return records
+    return _attach_meaning_receipts(records, roster, suite.datasets)
+
+
+def _attach_meaning_receipts(records, roster, datasets):
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.evaluations.A import meaning_swap
+
+    paired = {(body["design"]["provider"], body["design"]["dataset"]): (path, body)
+              for path, body in meaning_swap.completed_receipts(roster, datasets)}
+    result = []
+    for record in records:
+        receipt = paired.pop((record.component.name, record.dataset.name), None)
+        if receipt is not None:
+            path, body = receipt
+            configuration = Configuration(arm="meaning_swap", predictor=None, feature_set="all_requests",
+                                          status="ok", metrics=body["summary"])
+            provenance = replace(record.provenance, artifact_checksums={
+                **record.provenance.artifact_checksums, export_relative(str(path)): file_sha256(path)})
+            record = replace(record, configurations=(*record.configurations, configuration), provenance=provenance)
+        result.append(record)
+    if paired:
+        raise ValueError(f"Meaning-reversal receipts without the corresponding qualified A2 result: {sorted(paired)}")
+    return result
 
 
 def convert_a3(suite, checks: list) -> list[ScoreRecord]:

@@ -2,12 +2,12 @@
  "schema": "decisionlift.artifact-manifest/1",
  "files": {
   "behaviour.csv": {
-   "sha256": "1c3564ec42bf06e8ba1a92f8636d69e67d20f6eb5213b7b917a4213f165a7472",
-   "bytes": 7550
+   "sha256": "45e274c569597771ceaa46725c2a7ea62c1551967a99d6ea2da48d2bb19ff74b",
+   "bytes": 7771
   },
   "behaviour.parquet": {
-   "sha256": "15b95c06f381e25fb0a6043b62a8f5b6f709810eeb880b66952a4a845cef8320",
-   "bytes": 7487
+   "sha256": "ffd993d827a4f571ae9ac19cebc27c8811b692796232450e23f63ebc909ca445",
+   "bytes": 7512
   },
   "cost.csv": {
    "sha256": "fcd8e3bcae447c529c02b23dd86395a7ab683022b283632599b48603e543ff50",

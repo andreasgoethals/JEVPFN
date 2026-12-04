@@ -1,21 +1,21 @@
 component,axis,label,better,value,ci_low,ci_high,datasets,status,source
-cloudflare,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-decision3,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-drex_max,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-glide,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-h2o,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-intern,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-jev,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-kev,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-knowline,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-liquid,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-liquid_lfm3,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-mammoth,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-nimble,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-perplexity,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-sieve,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-sii,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
-strands,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+cloudflare,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+decision3,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+drex_max,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+glide,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+h2o,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+intern,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+jev,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+kev,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+knowline,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+liquid,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+liquid_lfm3,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+mammoth,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+nimble,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+perplexity,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+sieve,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+sii,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+strands,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
 cloudflare,stability,Wording excess change over replay (A2),lower,0.0324713611892756,0.022195473583935917,0.04310805338107906,18,measured,A2/stability/wording/joint/excess_tv
 decision3,stability,Wording excess change over replay (A2),lower,0.02852691141818146,0.01997736972359995,0.03769358383034439,18,measured,A2/stability/wording/joint/excess_tv
 drex_max,stability,Wording excess change over replay (A2),lower,0.035152027937029706,0.02446367938387535,0.0467972385731068,18,measured,A2/stability/wording/joint/excess_tv

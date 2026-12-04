@@ -315,20 +315,10 @@ def meaning_swap_scores(roster):
     from decisionlift.evaluations.A import meaning_swap
 
     columns = ["provider", "dataset_id", "meaning_following"]
-    root = paths.results_dir(meaning_swap.RESULT_KIND, phase="A2")
-    expected = digest(meaning_swap.config())
-    rows = []
-    for file in sorted(root.glob("*/*/*.json")) if root.is_dir() else ():
-        body = json.loads(file.read_text(encoding="utf-8"))
-        design = body.get("design") or {}
-        if (not body.get("completed") or design.get("pilot") or design.get("provider") not in roster
-                or design.get("config") != expected):
-            continue
-        rows.append({"provider": design["provider"], "dataset_id": design["dataset"],
-                     "meaning_following": (body.get("summary") or {}).get("meaning_following")})
+    rows = [{"provider": body["design"]["provider"], "dataset_id": body["design"]["dataset"],
+             "meaning_following": body["summary"]["meaning_following"]}
+            for _, body in meaning_swap.completed_receipts(roster)]
     table = pd.DataFrame(rows, columns=columns)
-    if table.duplicated(["provider", "dataset_id"]).any():
-        raise ValueError("Several completed A2/meaning_swap runs for one model and dataset")
     if table.empty:
         return table, "not_available: no completed A2/meaning_swap run of the roster under the current section"
     table["meaning_following"] = pd.to_numeric(table.meaning_following, errors="coerce")

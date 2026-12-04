@@ -151,3 +151,31 @@ def test_gate_acceptance_requires_explicit_component_wide_approval():
     assert status(dataclasses.replace(base, configurations=())) == "not_accepted"
     assert status(dataclasses.replace(record(evaluation="0"), configurations=(cfg,))) == "not_accepted"
     assert "gate_0" in summaries.models_table([], ["0"]).columns
+
+
+def test_verified_export_checksum_alone_cannot_validate_changed_score(tmp_path, monkeypatch, capsys):
+    import hashlib
+
+    from decisionlift.core import registry
+
+    payload = b"qualified Group A export"
+    checksum = hashlib.sha256(payload).hexdigest()
+    sample = record(evaluation="A1")
+    sample = dataclasses.replace(
+        sample, evaluation_version=registry.evaluation("A1").version(),
+        component=dataclasses.replace(sample.component, revision=cli._revisions()[sample.component.name]),
+        dataset=dataclasses.replace(sample.dataset, revision=registry.datasets()[sample.dataset.name].meta.revision),
+        provenance=dataclasses.replace(sample.provenance, artifact_checksums={"fixture-source.zip": checksum}))
+    mirror = tmp_path / sample.suite / "artifacts" / "evidence" / "sha256" / checksum
+    mirror.parent.mkdir(parents=True)
+    mirror.write_bytes(payload)
+    get = registry.evaluation
+    source = dataclasses.replace(get("A1"), score_export=lambda suite: [sample])
+    monkeypatch.setattr(registry, "evaluation", lambda name: source if name == "A1" else get(name))
+    args = ["--root", str(tmp_path), "verify", "--suite", sample.suite]
+    sample.write(tmp_path)
+    assert cli.main(args) == 0
+    altered = dataclasses.replace(sample.configurations[0], metrics={"roc_auc": 0.99})
+    dataclasses.replace(sample, configurations=(altered,)).write(tmp_path)
+    assert cli.main(args) == 1
+    assert "differ from the qualified scientific export" in capsys.readouterr().out

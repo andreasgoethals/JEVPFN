@@ -61,8 +61,8 @@ behaviour:
   status: proposed_pending_owner_confirmation
   interval: {resamples: 2000, seed: 0}
   axes:
-    validity: {label: Meaning-following (A2 meaning reversal), evaluation: A2, arm: meaning_swap,
-               feature_set: joint, metric: meaning_following, better: higher}
+    validity: {label: Meaning-following (single and joint requests), evaluation: A2, arm: meaning_swap,
+               feature_set: all_requests, metric: meaning_following, better: higher}
     stability: {label: Wording excess change over replay (A2), evaluation: A2, arm: stability/wording,
                 feature_set: joint, metric: excess_tv, better: lower}
     calibration: {label: Expected calibration error (A1), evaluation: A1, arm: calibration,

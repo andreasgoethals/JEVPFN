@@ -129,21 +129,57 @@ def test_meaning_swap_scores_keep_only_completed_current_roster_runs(monkeypatch
     monkeypatch.setattr(benchmark_export.paths, "results_dir", lambda *a, **k: tmp_path / "absent")
     table, status = benchmark_export.meaning_swap_scores(["m0"])
     assert table.empty and status.startswith("not_available")
-    expected = benchmark_export.digest(meaning_swap.config())
-    runs = {"a": dict(completed=True, design=dict(provider="m0", dataset="d0", config=expected, pilot=False)),
-            "b": dict(completed=True, design=dict(provider="m0", dataset="d1", config=expected, pilot=True)),
-            "c": dict(completed=False, design=dict(provider="m0", dataset="d2", config=expected)),
-            "d": dict(completed=True, design=dict(provider="m9", dataset="d3", config=expected)),
-            "e": dict(completed=True, design=dict(provider="m0", dataset="d4", config="stale"))}
-    for name, body in runs.items():
-        folder = tmp_path / "root" / body["design"]["dataset"] / body["design"]["provider"]
-        folder.mkdir(parents=True)
-        (folder / f"{name}.json").write_text(json.dumps(body | {"summary": {"meaning_following": 0.7}}),
-                                             encoding="utf-8")
+    from decisionlift.core.utils.config import identity_view
+    from decisionlift.core.utils.serialization import digest
+
+    sample = {2: {"key": "x", "variants": ["original", "meaning_swap"]},
+              11: {"key": "y", "variants": ["original", "meaning_swap"]}}
+    settings = {"model": "m0"}
+    design = dict(study=meaning_swap.STUDY, provider="m0", dataset="d0",
+                  observability="tokenizer_input", source="frozen", a2_receipt="paired.json",
+                  config=digest(identity_view(meaning_swap.config())), experiment_code=meaning_swap.experiment_code(),
+                  sample=digest(sample), settings=digest(settings), pilot=False)
+    summary = {"measured": 2, "mean_tv_realigned": 0.15, "median_tv_realigned": 0.12,
+               "mean_tv_unrealigned": 0.5, "meaning_following": 0.7}
+    def save(identity, **kwargs):
+        folder = tmp_path / "root" / identity["dataset"] / identity["provider"]
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / (digest(identity) + ".json")
+        path.write_text(json.dumps(dict(completed=True, design=identity, decision_settings=settings,
+                                        question_kind="binary_probability", sample=sample, summary=summary) | kwargs),
+                        encoding="utf-8")
+        return path
+    save(design)
+    save(design | {"pilot": True})
+    save(design | {"source": "partial"}, completed=False)
+    save(design | {"provider": "m9"})
+    save(design | {"config": "stale"})
     monkeypatch.setattr(benchmark_export.paths, "results_dir", lambda *a, **k: tmp_path / "root")
     table, status = benchmark_export.meaning_swap_scores(["m0"])
     assert table.to_dict("records") == [{"provider": "m0", "dataset_id": "d0", "meaning_following": 0.7}]
     assert status.startswith("available")
+    from decisionlift.evaluations.A.score_exports import _attach_meaning_receipts
+    from decisionlift.results.schema import Component, Cost, DatasetRef, Provenance, ScoreRecord
+
+    record = ScoreRecord(evaluation="A2", evaluation_version="1", suite="test",
+                         component=Component("decision", "m0", "r"), dataset=DatasetRef("d0", "r"),
+                         configurations=(), cost=Cost(), provenance=Provenance("old", {}, "then"))
+    qualified, = _attach_meaning_receipts([record], {"m0"}, {"d0"})
+    assert qualified.configurations[0].feature_set == "all_requests"
+    assert qualified.configurations[0].metrics == summary
+    assert len(qualified.provenance.artifact_checksums) == 1
+    save(design, summary=summary | {"mean_tv_unrealigned": 0, "meaning_following": None})
+    assert next(meaning_swap.completed_receipts(["m0"]))[1]["summary"]["meaning_following"] is None
+    save(design, summary=summary | {"meaning_following": 0.5})
+    with pytest.raises(ValueError, match="inconsistent meaning-following"):
+        list(meaning_swap.completed_receipts(["m0"]))
+    save(design, sample={})
+    with pytest.raises(ValueError, match="invalid paired"):
+        list(meaning_swap.completed_receipts(["m0"]))
+    save(design)
+    save(design | {"source": "second"})
+    with pytest.raises(ValueError, match="Several completed"):
+        benchmark_export.meaning_swap_scores(["m0"])
 
 
 def test_unavailable_lodo_set_does_not_shrink_the_cohort_of_the_others():
