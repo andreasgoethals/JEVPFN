@@ -1,11 +1,5 @@
-# Frozen upstream reference files
+# Frozen MulTaBench sources
 
-These immutable reference files come from the MulTaBench commit recorded in
-`config/00_data/datasets.yaml`. They are retained byte-for-byte for provenance and
-AST-only metadata extraction, not imported or executed. `summary.csv` contains public
-benchmark-level metadata, not raw dataset rows. The catalog holds source URLs and SHA-256
-hashes; [Data sources](../../../docs/DATA_SOURCES.md) explains their role. This directory is
-excluded from formatting, linting and package discovery.
+The directory named `3bb95079a6146ed35d45187e98bcad5b063273a1` holds the exact upstream files used to establish the first DecisionLift dataset catalogue. The Python files are reference material for inspecting metadata and are never imported. The CSV contains benchmark-level metadata. The per-dataset modules record the sources, hashes, task definitions and selected text columns. [Dataset registry](../)
 
-Reusable project code belongs directly in `src/data/`; raw datasets belong in
-`data/raw/<number>_<name>/`. No Python files belong in `data/`.
+Keep new dataset implementations in `decisionlift/datasets/` and raw data under `data/raw/`. The immutable reference files are excluded from package discovery, formatting and linting.

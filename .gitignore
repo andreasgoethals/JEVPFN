@@ -72,7 +72,7 @@ kaggle.json
 .ssh/
 /secrets/
 /credentials/
-/config/**/*.local.yaml
+/config/**/*.local.*
 
 # Private local manuals.
 /docs/

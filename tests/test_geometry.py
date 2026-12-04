@@ -155,3 +155,41 @@ def test_unrelated_or_invalid_geometry_receipts_do_not_qualify_the_study(tmp_pat
     monkeypatch.setattr(overview, "_export", lambda *a: ("verified", ""))
     status, evidence = study_audit._a0_status(pd.DataFrame())
     assert status == "partial" and "48/48" in evidence and "0/18" in evidence
+
+
+def test_meaning_pilot_coverage_requires_the_selected_runtime_and_matching_store(isolated_output, monkeypatch):
+    import json
+
+    import pytest
+
+    from decisionlift.core.utils import paths
+    from decisionlift.core.utils.config import identity_view
+    from decisionlift.core.utils.serialization import digest, file_sha256
+    from decisionlift.evaluations.A import meaning_swap
+    from study.study_audit import meaning_pilot_coverage
+
+    monkeypatch.setattr(paths, "durable_project_override", lambda: isolated_output / "project")
+    cfg = meaning_swap.config()
+    dataset, provider = cfg["qualifying_datasets"][0], "strands"
+    settings = {"runtime": "tested"}
+    sample = {n: {"key": str(n)} for n in range(cfg["pilot_requests"])}
+    design = dict(dataset=dataset, provider=provider, study=meaning_swap.STUDY, pilot=True,
+                  experiment_code=meaning_swap.experiment_code(), sample=digest(sample),
+                  config=digest(identity_view(cfg)), settings=digest(settings))
+    sources = pd.DataFrame([dict(dataset=dataset, provider=provider, settings_sha256=digest(settings))])
+    folder = paths.manifests_dir("A0") / meaning_swap.RESULT_KIND / dataset / provider
+    folder.mkdir(parents=True)
+    store = paths.results_dir(meaning_swap.RESULT_KIND, dataset, provider, phase="A0") / (digest(design) + ".sqlite3")
+    store.parent.mkdir(parents=True)
+    store.write_bytes(b"paired measurements")
+    (folder / (digest(design) + ".json")).write_text(json.dumps(dict(
+        design=design, sample=sample, decision_settings=settings, completed=True, summary={"measured": len(sample)},
+        native_jobs=["17"], store_sha256=file_sha256(store))), encoding="utf-8")
+    covered, expected = meaning_pilot_coverage([provider], sources)
+    assert covered == {(dataset, provider)} and len(expected) == len(cfg["qualifying_datasets"])
+    assert not meaning_pilot_coverage([provider], sources.assign(settings_sha256="earlier"))[0]
+    store.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="conflicting"):
+        meaning_pilot_coverage([provider], sources)
+    store.unlink()
+    assert not meaning_pilot_coverage([provider], sources)[0]

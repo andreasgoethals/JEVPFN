@@ -337,6 +337,16 @@ def test_runtime_table_and_figure_from_export_folds():
     plt.close(fig)
 
 
+def test_fit_seconds_pairs_width_and_time_within_observed_folds():
+    base = dict(phase="B1", model_id="catboost", dataset_id="one", feature_set="non_text")
+    folds = pd.DataFrame([dict(base, metric=metric, outer_fold=fold, value=value) for metric, fold, value in (
+        ("seconds.fit", 0, 100), ("seconds.fit", 1, 5), ("columns.representation", 1, 32),
+        ("columns.representation", 2, 64))])
+    assert study_audit.fit_seconds(folds[folds.metric.eq("seconds.fit")]).empty
+    assert study_audit.fit_seconds(folds[folds.outer_fold.ne(1)]).empty
+    assert study_audit.fit_seconds(folds)[["fit_seconds", "columns"]].values.tolist() == [[5, 32]]
+
+
 def test_glance_table_keeps_task_families_apart_and_pools_only_the_share():
     from decisionlift.reporting.overview import study_at_a_glance
     from study.synthesis_overview import glance_table

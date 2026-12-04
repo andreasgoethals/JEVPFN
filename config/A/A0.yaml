@@ -29,4 +29,12 @@ native_geometry_qualification:
   invocation: --dataset DATASET --pilot
   coverage: complete_selected_providers_and_three_frozen_encoders
   max_distinct_texts_per_field: 12
+sections:
+  meaning_swap:
+    version: 2
+    scientific_protocol: A2/meaning_swap
+    entry_point: decisionlift.evaluations.A.meaning_swap
+    launcher: scripts/slurm/A2_meaning_swap.slurm
+    invocation: PROVIDER pilots
+    evidence: verified_original_and_reversal_pairs_for_each_qualifying_dataset
 scientific_execution_enabled: false

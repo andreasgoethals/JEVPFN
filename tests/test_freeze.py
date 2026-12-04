@@ -30,6 +30,8 @@ def test_source_or_config_changes_stop_frozen_jobs_but_not_notebook_output(
     nb.write_text(json.dumps(obj))
     assert freeze.check_if_present()["source_sha256"] == original["source_sha256"]
     (repo / "config/jev.local.yaml").write_text("private_settings: 1")
+    (repo / "config/rates.local.csv").write_text("price\n12\n")
+    (repo / "config/cluster.local.toml").write_text("cpus = 2\n")
     assert freeze.check_if_present()["frozen"]
     (repo / "src/example.py").write_text("x=2")
     with pytest.raises(ValueError, match="src/example.py"):

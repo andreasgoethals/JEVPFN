@@ -168,7 +168,7 @@ STAGES = (
     # group, stage, research question / role, owning notebook
     ("Preparation", "0", "Runtime qualification before extraction", "general/0"),
     ("Preparation", "FC", "Decision and encoder feature creation", "general/2_feature_creation"),
-    ("RQ1 · Group A", "A0", "Gate: original replay and geometry pilots", "A/A0"),
+    ("RQ1 · Group A", "A0", "Replay, geometry and answer-meaning pilots", "A/A0"),
     ("RQ1 · Group A", "A1", "Outputs, confidence and agreement", "A/A1"),
     ("RQ1 · Group A", "A2", "Robustness to equivalent presentations", "A/A2"),
     ("RQ1 · Group A", "A3", "Geometry against frozen encoders", "A/A3"),
@@ -281,8 +281,9 @@ def study_status_figure(status):
         "status, read from the receipts the owning notebook reads: Experiment 0 acceptance files, "
         "feature stores, qualification pilot records, predictor contracts and profiles, verified "
         "result exports and the state of the confirmatory family; the right column states that "
-        "receipt, and group headings count the complete stages. A0 counts as complete only with a "
-        f"verified A2 export, which requires reviewed replay pilots. {int(counts.get('verified', 0))} stages are complete, "
+        "receipt, and group headings count the complete stages. A0 checks the original replay and "
+        "geometry evidence plus the paired pilot stores for the answer-meaning extension. "
+        f"{int(counts.get('verified', 0))} stages are complete, "
         f"{int(counts.get('partial', 0))} partial or under review and {int(counts.get('waiting', 0))} "
         "waiting. No scientific outcome is shown."
     )

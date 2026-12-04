@@ -1,7 +1,7 @@
 """Freeze a validation campaign's source/base config; notebook output is not source.
 
 The receipt lives in output and is created AFTER the deliberate final cleanup.
-Private *.local.yaml files have separate per-run config identities and are excluded.
+Private configuration overlays have separate per-run identities and are excluded.
 No Git operation modifies the checkout. A mismatch stops jobs, never edits files.
 """
 
@@ -77,7 +77,9 @@ def source_snapshot():
         ("config", {".yaml", ".toml", ".csv"}),
     ):
         for path in sorted((root / directory).rglob("*")):
-            if path.is_file() and path.suffix in suffixes and not path.name.endswith(".local.yaml"):
+            if path.is_file() and path.suffix in suffixes and not (
+                directory == "config" and ".local." in path.name
+            ):
                 files[path.relative_to(root).as_posix()] = source_hash(path)
     for name in ("pyproject.toml", "AGENTS.md", ".gitignore", ".gitattributes"):
         if (root / name).is_file():

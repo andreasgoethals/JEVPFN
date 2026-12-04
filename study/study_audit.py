@@ -466,16 +466,18 @@ def fold_checks(folds: pd.DataFrame, study: str) -> dict:
 
 
 def fit_seconds(folds: pd.DataFrame) -> pd.DataFrame:
-    """Mean outer-fold fit seconds and input columns per arm (from export fold tables)."""
-    if folds.empty or not {"seconds.fit", "columns.representation"} & set(folds.metric.astype(str)):
-        return pd.DataFrame(columns=["phase", "model_id", "family", "dataset_id", "columns", "fit_seconds"])
+    """Average fit time and width over the same observed outer folds for each arm."""
+    columns = ["phase", "model_id", "family", "dataset_id", "columns", "fit_seconds"]
+    if folds.empty or not {"seconds.fit", "columns.representation"} <= set(folds.metric.astype(str)):
+        return pd.DataFrame(columns=columns)
     frame = _arm_frame(folds)
-    frame = frame[frame.metric.isin(["seconds.fit", "columns.representation"])]
-    wide = frame.pivot_table(index=ARM_KEYS, columns="metric", values="value", aggfunc="mean",
-                             dropna=False).reset_index().dropna(subset=["seconds.fit", "columns.representation"])
+    keys = [*ARM_KEYS, "outer_fold"]
+    times = frame.loc[frame.metric.eq("seconds.fit"), [*keys, "value"]].rename(columns={"value": "fit_seconds"})
+    widths = frame.loc[frame.metric.eq("columns.representation"), [*keys, "value"]].rename(columns={"value": "columns"})
+    paired = times.merge(widths, on=keys, validate="one_to_one").dropna(subset=["fit_seconds", "columns"])
+    wide = paired.groupby(ARM_KEYS, dropna=False, observed=True)[["fit_seconds", "columns"]].mean().reset_index()
     wide["family"] = wide.feature_set.map(FEATURE_FAMILY)
-    return wide.rename(columns={"seconds.fit": "fit_seconds", "columns.representation": "columns"})[
-        ["phase", "model_id", "family", "dataset_id", "columns", "fit_seconds"]]
+    return wide[columns]
 
 
 def _a0_replay_cells(tables, roster, datasets):
@@ -524,6 +526,44 @@ def _a0_replay_cells(tables, roster, datasets):
     return covered
 
 
+def meaning_pilot_coverage(roster, sources):
+    """Count current pilot receipts whose paired store and original runtime are available."""
+    from decisionlift.core.utils.config import identity_view
+    from decisionlift.core.utils.serialization import digest, file_sha256
+    from decisionlift.evaluations.A import meaning_swap
+
+    cfg = meaning_swap.config()
+    expected = {(dataset, provider) for dataset in cfg["qualifying_datasets"] for provider in roster}
+    covered = set()
+    if sources.empty:
+        return covered, expected
+    settings = sources.set_index(["dataset", "provider"], verify_integrity=True).settings_sha256
+    config_hash = digest(identity_view(cfg))
+    for dataset, provider in sorted(expected.intersection(settings.index)):
+        receipts = paths.manifests_dir("A0") / meaning_swap.RESULT_KIND / dataset / provider
+        for path in receipts.glob("*.json"):
+            body = json.loads(path.read_bytes())
+            design = body["design"]
+            if (design.get("experiment_code") != meaning_swap.experiment_code()
+                    or design.get("config") != config_hash or design.get("settings") != settings[dataset, provider]):
+                continue
+            observed = {int(key): value for key, value in body["sample"].items()}
+            if (body.get("completed") is not True or design.get("pilot") is not True
+                    or (design.get("dataset"), design.get("provider")) != (dataset, provider)
+                    or design.get("study") != meaning_swap.STUDY or path.stem != digest(design)
+                    or digest(body["decision_settings"]) != design["settings"] or digest(observed) != design["sample"]
+                    or len(observed) != body["summary"]["measured"] or len(observed) != cfg["pilot_requests"]
+                    or not body["native_jobs"]):
+                raise ValueError(f"{dataset}/{provider}: inconsistent answer-meaning pilot receipt")
+            store = paths.results_dir(meaning_swap.RESULT_KIND, dataset, provider, phase="A0") / path.with_suffix(".sqlite3").name
+            if not store.is_file():
+                continue
+            if file_sha256(store) != body["store_sha256"] or (dataset, provider) in covered:
+                raise ValueError(f"{dataset}/{provider}: conflicting answer-meaning pilot evidence")
+            covered.add((dataset, provider))
+    return covered, expected
+
+
 def _a0_status(exports):
     from decisionlift.core.registry import load_catalog, selected_entries
     from decisionlift.core.utils.serialization import digest
@@ -547,12 +587,14 @@ def _a0_status(exports):
                 continue
             geometry += 1
     datasets = load_yaml("A2")["qualifying_datasets"]
-    replay = _a0_replay_cells(exports.attrs.get("frames", {}).get("A2", {}), roster, datasets)
+    tables = exports.attrs.get("frames", {}).get("A2", {})
+    replay = _a0_replay_cells(tables, roster, datasets)
+    meaning, required = meaning_pilot_coverage(roster, tables.get("sources", pd.DataFrame()))
     total = len(roster) * len(datasets)
     complete = (total > 0 and len(replay) == total and geometry == len(entries) and bool(entries)
-                and _export(exports, "A2")[0] == "verified")
-    status = "verified" if complete else ("partial" if geometry or replay else "waiting")
-    return status, f"{len(replay)}/{total} replay cells and {geometry}/{len(entries)} geometry pilots verified"
+                and meaning == required and _export(exports, "A2")[0] == "verified")
+    status = "verified" if complete else ("partial" if geometry or replay or meaning else "waiting")
+    return status, f"Replay {len(replay)}/{total}, geometry {geometry}/{len(entries)}, meaning {len(meaning)}/{len(required)}"
 
 
 def study_status(exports=None):
