@@ -22,6 +22,7 @@ def plan() -> dict:
 EVALUATION = EvaluationSpec(
     name="B3",
     group="B",
+    test_folds=spec.benchmark_test_folds,
     title="B3: label-trained alternatives (TAR and label-trained classifiers)",
     selects=(spec.DATASETS, spec.ZERO_SHOT_DECISION, spec.ZERO_SHOT_EMBEDDERS, spec.LABEL_TRAINED,
              spec.PREDICTORS),

@@ -34,7 +34,14 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REGISTRY = REPO_ROOT / "config" / "structure.yaml"
+_PACKAGED_CONFIG = Path(__file__).resolve().parents[2] / "suites" / "_config"
+
+
+def config_directory(checkout: Path) -> Path:
+    return _PACKAGED_CONFIG if (_PACKAGED_CONFIG / "structure.yaml").is_file() else checkout / "config"
+
+
+REGISTRY = config_directory(REPO_ROOT) / "structure.yaml"
 
 #: Internal phase identities. The general preparation stages keep descriptive IDs; every
 #: qualification gate and experiment uses its one name. `regression_readout` is a retired

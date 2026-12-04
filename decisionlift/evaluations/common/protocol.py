@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import warnings
+from functools import lru_cache
 from uuid import uuid4
 
 import numpy as np
@@ -20,6 +21,7 @@ from decisionlift.core.utils import paths
 from decisionlift.core.utils.locking import file_lock
 from decisionlift.core.utils.serialization import canonical_json, digest, scalar, write_json
 from decisionlift.evaluations.common.metrics import classification_metrics, regression_metrics
+from decisionlift.evaluations.common.predictions import read_predictions
 from decisionlift.evaluations.common.records import (
     PhaseTimer,
     ResourceMonitor,
@@ -92,6 +94,17 @@ def shared_splits(dataset, *, seed: int = 20260929, folds: int = 5) -> dict:
         ],
     }
     return {**specification, "split_id": digest(specification)}
+
+
+@lru_cache(maxsize=3)
+def public_test_folds(dataset_id):
+    """The official held-out row IDs used by every B arm, including the B5 training-size draws."""
+    from decisionlift.core.registry import dataset as get_dataset
+    from decisionlift.core.utils.config import load_yaml
+
+    loaded = get_dataset(dataset_id).load(allow_download=False)
+    specification = shared_splits(loaded, seed=load_yaml("B1")["random_seed"])
+    return {i: {f"csv:{j}" for j in split["test"]} for i, split in enumerate(specification["folds"])}
 
 
 def validate_splits(dataset, specification):
@@ -192,6 +205,7 @@ def evaluate_cv(
     load_text_ids=None,
     representation_recipe: dict | None = None,
     field_attribution: dict | None = None,
+    prediction_artifact: dict | None = None,
 ):
     """Fit only after an explicit opt-in; save inner and outer predictions on PROJECT.
 
@@ -205,6 +219,13 @@ def evaluate_cv(
     supplementary grouped-permutation record after the final fit and regular prediction.
     It never enters the fold recipe, record identities, primary timings or warnings.
     A fold reused on resume has no fitted model, so it receives no new attribution.
+
+    ``prediction_artifact`` (`component`, `component_kind`, `arm`, optional `variant`) also
+    writes each outer fold's predictions as a DecisionLift artifact (one Parquet per evaluation,
+    component, dataset, arm, predictor and fold, keyed by row id, WITHOUT labels; see
+    `decisionlift.results.artifacts`) under ``results/predictions/`` of the phase. It never
+    enters the fold recipe or record identities; a resumed fold writes a missing artifact from
+    its stored record.
     """
     if allow_model_runs is not True:
         raise RuntimeError("Model execution is disabled; an explicit opt-in is required")
@@ -310,6 +331,11 @@ def evaluate_cv(
             reused = completed_fold(fold_recipe, phase)
             if reused is not None:
                 records.extend(reused)
+                if prediction_artifact is not None:
+
+                    outer = next(r for r in reused if json.loads(r.read_text())["metadata"]["prediction_role"] == "outer_test")
+                    _write_prediction_artifact(prediction_artifact, read_predictions(outer), metadata, phase,
+                                               model_id, number, positive)
                 continue
             attempt_id = uuid4().hex
             record_start = len(records)
@@ -486,6 +512,11 @@ def evaluate_cv(
                         )
                     )
             complete_fold(fold_recipe, records[record_start:], phase)
+            if prediction_artifact is not None:
+                outer = next(r for r in records[record_start:]
+                             if json.loads(r.read_text())["metadata"]["prediction_role"] == "outer_test")
+                _write_prediction_artifact(prediction_artifact, read_predictions(outer), metadata, phase,
+                                           model_id, number, positive)
             if field_attribution is not None:
                 # Saved only after the fold is complete, so it always refers to one.
                 from decisionlift.evaluations.common.predictions import save_attribution
@@ -512,6 +543,21 @@ def evaluate_cv(
                     phase,
                 )
     return records
+
+
+def _write_prediction_artifact(spec, table, metadata, phase, model_id, fold, positive):
+    """One outer fold's predictions as a label-free DecisionLift artifact (exist_ok on resume)."""
+    from decisionlift.results import artifacts
+
+    columns = ["prediction"] if metadata.task_type == "regression" else [
+        f"p_c{i:03d}" for i in range(len(metadata.classes))]
+    frame = table[["row_id", *columns]].reset_index(drop=True)
+    root = paths.fold_predictions_dir(phase)
+    return artifacts.write_predictions(
+        root, frame, evaluation=spec.get("evaluation", phase), component=spec["component"],
+        component_kind=spec["component_kind"], dataset=metadata.dataset_id, arm=spec["arm"],
+        predictor=model_id, fold=fold, task_type=metadata.task_type, class_order=list(metadata.classes),
+        positive_class=positive, variant=spec.get("variant"), exist_ok=True)
 
 
 def _attribution_predict(task_type, classes):

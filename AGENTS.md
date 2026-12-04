@@ -1,4 +1,4 @@
-# Agent instructions — JEVPFN
+# Agent instructions — DecisionLift and the JEVPFN study
 
 Start with the [README](README.md) and [study configuration](config/). When working in the owner's local checkout, also consult the private manuals in `docs/` for the template, study design, literature and operational history. They are optional local references and must stay outside Git. Preserve unrelated local changes.
 
@@ -177,3 +177,12 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
 - Record cluster outcomes and reusable failure lessons with exact IDs/source identities.
   Submission is not completion. Keep docs uppercase, durable and concise; preserve historical
   evidence even when the current implementation changes.
+
+## DecisionLift release evidence
+
+Use the suite registry for components, dataset revisions and evaluation versions. Keep label-free
+outer-fold predictions on PROJECT and compact score records on DATA. Read-only notebooks and
+the offline site consume the same generated tables. Describe coverage and verification separately.
+The frozen sources establish the input identities. The completed A exports establish behavioural
+results. Predictive utility requires qualified Group B predictions. The headline rule awaits owner
+confirmation before examining those outcomes.

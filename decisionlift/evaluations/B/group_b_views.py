@@ -612,7 +612,9 @@ def native_gains(head: pd.DataFrame) -> pd.DataFrame:
     if native.empty:
         return pd.DataFrame()
     native = native.assign(raw_gain=native.value - native.baseline, model_id="native")
-    native["headroom_share"] = native.raw_gain / (1 - native.baseline).where(native.baseline < 1)
+    from decisionlift.results.metrics import headroom_share
+
+    native["headroom_share"] = headroom_share(native.baseline + native.raw_gain, native.baseline)
     native["family"] = "native"
     return native.drop(columns=["value", "folds"])
 

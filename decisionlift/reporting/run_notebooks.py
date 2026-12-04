@@ -4,7 +4,7 @@
     python -m decisionlift.reporting.run_notebooks --only B/B1
     python -m decisionlift.reporting.run_notebooks --summaries-only    rebuild the two .md files only
 
-    notebooks/<group>/<name>.ipynb                   group: general, A, B, C (paper/ reserved)
+    notebooks/<group>/<name>.ipynb                   group: general, A, B (paper/ reserved)
     output/figures/<group>/<name>/*.pdf       written by the notebooks (+ _figures.json)
     output/figures/CAPTIONS.md                all figure captions
     output/All_Results.md                     every notebook's printed summary

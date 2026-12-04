@@ -1,25 +1,23 @@
 cff-version: 1.2.0
-message: "If you use JEVPFN, cite this software and the datasets and models used in your study."
+message: "If you use DecisionLift, cite this software and the datasets and models used in your study."
 type: software
-title: "JEVPFN: Decision-model behaviour and text representations for prediction"
+title: "DecisionLift: Evaluating decision models as text features for tabular prediction"
 authors:
   - family-names: Goethals
     given-names: Andreas
     affiliation: KU Leuven
 version: 0.1.0
-repository-code: https://github.com/andreasgoethals/JEVPFN
-url: https://github.com/andreasgoethals/JEVPFN
+repository-code: https://github.com/andreasgoethals/DecisionLift
+url: https://github.com/andreasgoethals/DecisionLift
 license: MIT
 abstract: >-
-  JEVPFN studies how task-conditioned decision models represent text fields and
+  DecisionLift studies how task-conditioned decision models represent text fields and
   when their probabilities improve prediction from structured data. The first
   release compares 16 open-weight decision models on 18 MulTaBench datasets.
   Controlled replays test sensitivity to presentation, and matched text pairs
   compare decision probabilities with frozen encoder representations. Seven
   downstream predictors share five outer folds. Comparisons include frozen
-  embeddings, supervised text representations and native-text systems. A
-  separate experiment evaluates hidden states and supervised adaptation within
-  Strands 2B. The software retains predictions, feature provenance, timings and
+  embeddings, supervised text representations and native-text systems. The software retains predictions, feature provenance, timings and
   qualification evidence.
 keywords:
   - tabular prediction

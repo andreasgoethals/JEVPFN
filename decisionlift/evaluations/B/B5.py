@@ -18,6 +18,7 @@ def plan() -> dict:
 EVALUATION = EvaluationSpec(
     name="B5",
     group="B",
+    test_folds=spec.benchmark_test_folds,
     title="B5: amount of labelled data (training-size curves)",
     selects=(spec.DATASETS, spec.ZERO_SHOT_DECISION, spec.PREDICTORS),
     entry_points=("decisionlift.evaluations.common.campaign",),

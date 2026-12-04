@@ -25,6 +25,9 @@ dependencies = [
     "psutil>=6,<8",           # Per-fold process memory sampling.
 ]
 
+[project.scripts]
+decisionlift = "decisionlift.cli:main"
+
 [project.optional-dependencies]
 # Development checks. The notebooks extra provides the kernel.
 # Model/API packages remain optional so data inspection stays lightweight.
@@ -83,8 +86,8 @@ drex-max = ["torch==2.14.0", "transformers==5.17.0", "tokenizers==0.23.3", "acce
 # Perplexity supplies a checkpoint-specific requirements.txt; use its separately pinned runtime.
 
 [project.urls]
-Repository = "https://github.com/andreasgoethals/JEVPFN"
-Documentation = "https://github.com/andreasgoethals/JEVPFN#repository-navigation"
+Repository = "https://github.com/andreasgoethals/DecisionLift"
+Documentation = "https://github.com/andreasgoethals/DecisionLift#repository-navigation"
 Template = "https://github.com/andreasgoethals/0.-Template"
 
 # Flat layout (layout v6, 4 December 2026): the framework `decisionlift/` and our paper's

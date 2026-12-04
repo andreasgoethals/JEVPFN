@@ -18,6 +18,7 @@ def plan() -> dict:
 EVALUATION = EvaluationSpec(
     name="B4",
     group="B",
+    test_folds=spec.benchmark_test_folds,
     title="B4: native-text systems",
     selects=(spec.DATASETS, spec.NATIVE),
     entry_points=("decisionlift.evaluations.common.campaign",),

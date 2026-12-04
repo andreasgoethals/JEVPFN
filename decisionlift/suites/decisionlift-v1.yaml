@@ -28,3 +28,48 @@ datasets:
   - REG_TEXT_SCIMAGOJR_IMPACT
   - REG_TEXT_VANCOUVER_SALARIES
   - REG_TEXT_VIDEO_GAMES_SALES
+
+# Headline utility (decisionlift/results/headline.py). Declared before any Group B result
+# exists; the aggregate awaits the owner's confirmation and is used as the configurable default.
+headline:
+  status: proposed_pending_owner_confirmation
+  evaluation: B1
+  # Paired gain of a decision model's features on the SAME predictor: (S_arm - S_base) /
+  # (1 - S_base) on five-fold means of the task's headline metric (ROC-AUC, macro one-vs-rest
+  # ROC-AUC, R²). The baseline keeps the identical text-availability flags, without decisions.
+  # A baseline with less than 0.02 headroom keeps its raw gain only.
+  baseline_arm: non_text
+  decision_arm: non_text_plus_both
+  # Strong predictors: chosen on the structured-only arm, which involves no decision model.
+  # Until B1 structured-only results exist, the declared candidates (registry names) are used.
+  strong_predictors:
+    rule: top_k_structured_mean
+    structured_arm: structured_only
+    k: 3
+    candidates: [tabpfn_3_5, tabicl_v2, catboost]
+  aggregate: mean_over_strong_predictors_then_equal_dataset_weight
+  interval: {method: percentile_bootstrap_over_datasets, level: 0.95, resamples: 2000, seed: 0}
+  robustness: [predictor_matrix, kendall_tau_b, beats_best_structured_rate]
+  secondary:
+    frozen_embeddings: {evaluation: B2, component: e5_small_v2, arm: non_text_plus_frozen_e5, variant: per_column/32}
+    tar: {evaluation: B3, component: e5_small_v2_tar, arm: non_text_plus_tar, variant: per_column/32}
+  elo: null  # optional `module:function` taking the score table; no dependency is added
+
+# Behaviour profile: one value per decision model and axis (equal-dataset mean, dataset
+# bootstrap interval). Never combined with utility or cost into a composite score.
+behaviour:
+  status: proposed_pending_owner_confirmation
+  interval: {resamples: 2000, seed: 0}
+  axes:
+    validity: {label: Meaning-following (A2 meaning reversal), evaluation: A2, arm: meaning_swap,
+               feature_set: joint, metric: meaning_following, better: higher}
+    stability: {label: Wording excess change over replay (A2), evaluation: A2, arm: stability/wording,
+                feature_set: joint, metric: excess_tv, better: lower}
+    calibration: {label: Expected calibration error (A1), evaluation: A1, arm: calibration,
+                  feature_set: joint, metric: ece, better: lower}
+
+# Cost axis: measured GPU time of decision-feature creation per 1,000 requests, with hardware.
+cost:
+  evaluation: A1
+  arm: compute
+  metrics: [gpu_seconds_per_1000_requests]

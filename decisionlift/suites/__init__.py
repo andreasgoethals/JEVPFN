@@ -8,7 +8,7 @@ unregistered dataset or evaluation fails before anything runs.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -28,6 +28,10 @@ class Suite:
     evaluations: tuple[str, ...]
     datasets: tuple[str, ...]
     components: str = "registered"
+    #: How results are summarised (`decisionlift.results.headline` and `summaries`); not membership.
+    headline: dict = field(default_factory=dict, compare=False)
+    behaviour: dict = field(default_factory=dict, compare=False)
+    cost: dict = field(default_factory=dict, compare=False)
 
 
 def _documents() -> dict[str, dict]:
@@ -58,7 +62,8 @@ def load(name: str = DEFAULT) -> Suite:
     suite = Suite(name=raw["name"], version=int(raw["version"]), schema=raw["schema"],
                   gates=tuple(str(g) for g in raw.get("gates", ())),
                   evaluations=tuple(str(e) for e in raw["evaluations"]),
-                  datasets=tuple(raw["datasets"]))
+                  datasets=tuple(raw["datasets"]), headline=dict(raw.get("headline") or {}),
+                  behaviour=dict(raw.get("behaviour") or {}), cost=dict(raw.get("cost") or {}))
     known_evaluations = registry.evaluations()
     unknown = [e for e in (*suite.gates, *suite.evaluations) if e not in known_evaluations]
     if unknown:
@@ -68,4 +73,10 @@ def load(name: str = DEFAULT) -> Suite:
     missing = [d for d in suite.datasets if d not in registry.datasets()]
     if missing or len(set(suite.datasets)) != len(suite.datasets):
         raise ValueError(f"Suite {name} names unregistered or duplicate datasets: {missing}")
+    candidates = (suite.headline.get("strong_predictors") or {}).get("candidates") or []
+    unknown = [p for p in candidates if p not in registry.predictors()]
+    if unknown:
+        raise ValueError(f"Suite {name} declares unregistered strong-predictor candidates: {unknown}")
+    if suite.headline and suite.headline.get("evaluation") not in suite.evaluations:
+        raise ValueError(f"Suite {name} takes its headline from an evaluation it does not include")
     return suite

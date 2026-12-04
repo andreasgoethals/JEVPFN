@@ -15,7 +15,7 @@ The [extractor registry](config/general/2_feature_creation/extractors.yaml) reco
 | [`decisionlift/models`](decisionlift/models) | `decision/` (`MODEL`), `embedders/` (`EMBEDDER`), `encoders/` (label-trained, `ENCODER`), `predictors/` (`PREDICTOR`), `native/` (raw-text systems, `SYSTEM`). |
 | [`decisionlift/features`](decisionlift/features) | Questions, decision requests, per-dataset SQLite stores, extraction and PCA. |
 | [`decisionlift/evaluations`](decisionlift/evaluations) | `A/` (A1-A3), `B/` (B1-B6), `gates/` (0, A0, B0), `common/` (shared protocol). One `EVALUATION` per gate or experiment. |
-| [`decisionlift/results`](decisionlift/results) | The `decisionlift.score/1` record schema. |
+| [`decisionlift/results`](decisionlift/results) | Prediction artifacts, versioned score records, scoring, verification and aggregate tables. |
 | [`decisionlift/reporting`](decisionlift/reporting) | Style, `FigureSaver`, every figure, the notebook runner. |
 | [`decisionlift/platform`](decisionlift/platform) | Executors: `local.py` and `vsc/` (Slurm, storage, containers, staging). |
 | [`decisionlift/suites`](decisionlift/suites) | Named, versioned suites (`decisionlift-v1.yaml`). |
@@ -40,17 +40,22 @@ Every model component declares uniform capability flags ([`capabilities.py`](dec
 
 The reviewed release configs still fix which decision models and predictors a published run includes. Embedders must also be listed in [`embedding_models.yaml`](config/general/2_feature_creation/embedding_models.yaml). Production extraction for a new decision model requires its signed native Experiment 0 review.
 
-## Running
+## Running and verifying a release
 
-```powershell
-.\.venv\Scripts\python.exe -m decisionlift list                 # registered components, evaluations, suites
-.\.venv\Scripts\python.exe -m decisionlift run B2 --plan        # what B2 would run; runs nothing
-.\.venv\Scripts\python.exe -m decisionlift run A2 -- --help     # the evaluation's own entry point
-.\.venv\Scripts\python.exe -m decisionlift verify results       # validate score records
-.\.venv\Scripts\python.exe -m decisionlift report               # execute the notebooks
+From a checkout, install the evaluation and notebook extras with `python -m pip install -e ".[evaluation,notebooks]"`. Use the same environment for these commands.
+
+```bash
+python -m decisionlift list
+python -m decisionlift run --suite decisionlift-v1 --component strands --plan
+python -m decisionlift verify --suite decisionlift-v1
+python -m decisionlift collect --suite decisionlift-v1
+python -m decisionlift report --suite decisionlift-v1 --site output/site
+python -m decisionlift report --notebooks
 ```
 
-`run` adds no behaviour of its own: each entry point keeps its preview defaults, authorisation checks and receipts. `collect` (turning stores into score records) is not implemented yet. Select the platform with `DECISIONLIFT_PLATFORM` (default `decisionlift.platform.vsc`; `decisionlift.platform.local` runs on one machine without a cluster).
+A suite pins its datasets, components, gates, metrics and aggregation rules. Planning a component identifies missing cells. The study's production evaluations retain their own execution gates. `score --suite decisionlift-v1 --evaluation B1` joins saved outer-test predictions to local labels by row ID. Full verification checks referenced evidence and recomputes available predictive scores using the official folds. The proposed spot re-execution command currently prints a sampling plan. Independently rerunning inference is a separate verification step.
+
+The results have three layers. Bulk evidence stays on project storage. The small JSON records in `results/<suite>/<evaluation>/<component>/` describe each dataset, measured configuration, revision and artifact checksum. `collect` rebuilds the summary tables from these records. The [framework notebook](notebooks/general/5_framework_results.ipynb) and the static results site read those summaries. The generated site directory is also a self-contained Hugging Face Static Space with downloadable CSVs. Build it locally before choosing what to release.
 
 ## The JEVPFN study
 

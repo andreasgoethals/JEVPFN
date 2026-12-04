@@ -61,7 +61,9 @@ def _representation(row):
 
 def _headroom(baseline, eps):
     room = 1.0 - baseline
-    return room.where(room > 0) if eps is None else room.clip(lower=eps)
+    from decisionlift.results.metrics import MINIMUM_HEADROOM
+
+    return room.where(baseline <= 1.0 - MINIMUM_HEADROOM) if eps is None else room.clip(lower=eps)
 
 
 def dataset_gains(paired, *, eps=None, roster=None):

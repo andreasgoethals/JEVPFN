@@ -13,8 +13,12 @@ a configuration with different content.
 from __future__ import annotations
 
 import json
+import math
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+
+from decisionlift.core.utils.files import atomic_text
 
 SCHEMA = "decisionlift.score/1"
 SCHEMA_FILE = Path(__file__).with_name("score.schema.json")
@@ -110,13 +114,16 @@ class ScoreRecord:
 
     def path(self, root: Path) -> Path:
         """`<root>/<suite>/<evaluation>/<component>/<dataset>.json`."""
+        for value in (self.suite, self.evaluation, self.component.name, self.dataset.name):
+            if not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", value) or ".." in value:
+                raise SchemaError(f"Invalid score record path component: {value!r}")
         return Path(root) / self.suite / self.evaluation / self.component.name / f"{self.dataset.name}.json"
 
     def write(self, root: Path) -> Path:
         validate(self.to_dict())
         target = self.path(root)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(self.to_dict(), indent=1, sort_keys=False) + "\n", encoding="utf-8")
+        atomic_text(target, json.dumps(self.to_dict(), indent=1, sort_keys=False, allow_nan=False) + "\n")
         return target
 
     @classmethod
@@ -156,6 +163,16 @@ class ScoreRecord:
                        for k in ("gpu_seconds", "requests", "tokens")},
                     hardware=self.cost.hardware if self.cost.hardware == other.cost.hardware
                     else ",".join(sorted({h for h in (self.cost.hardware, other.cost.hardware) if h})) or None)
+        overlap = {c.key for c in self.configurations} & {c.key for c in other.configurations}
+        if overlap:
+            mine = {c.key for c in self.configurations}
+            theirs = {c.key for c in other.configurations}
+            if theirs <= mine:
+                cost = self.cost
+            elif mine <= theirs:
+                cost = other.cost
+            elif self.cost != Cost() or other.cost != Cost():
+                raise MergeError("Cannot apportion aggregate costs across partially overlapping records")
         return ScoreRecord(self.evaluation, self.evaluation_version, self.suite, self.component,
                            self.dataset, tuple(merged.values()), cost, provenance)
 
@@ -207,6 +224,7 @@ def validate(data: dict) -> None:
         _expect(configuration["status"] in STATUSES, f"Unknown status {configuration['status']!r}")
         for metric, value in configuration["metrics"].items():
             _expect(isinstance(value, NUMBER) and not isinstance(value, bool), f"Metric {metric} is not a number")
+            _expect(value is None or math.isfinite(value), f"Metric {metric} must be finite or null")
         key = (configuration["arm"], configuration["predictor"], configuration["feature_set"])
         _expect(key not in keys, f"Duplicate configuration {key}")
         keys.add(key)

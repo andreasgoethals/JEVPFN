@@ -21,6 +21,7 @@ def plan() -> dict:
 EVALUATION = EvaluationSpec(
     name="B2",
     group="B",
+    test_folds=spec.benchmark_test_folds,
     title="B2: frozen text embeddings and decision + embedding combinations",
     selects=(spec.DATASETS, spec.ZERO_SHOT_DECISION, spec.ZERO_SHOT_EMBEDDERS, spec.PREDICTORS),
     entry_points=("decisionlift.evaluations.common.campaign",),

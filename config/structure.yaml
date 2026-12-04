@@ -32,7 +32,7 @@
 # `layout_aliases.yaml` named below; nothing else in the code knows an old name.
 # Paper placement is decided separately under `paper:` and never encoded in a folder.
 schema: decisionlift.structure.v6
-approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext; v5 B4/B6 swap and output root; 04-12-2026: v6 DecisionLift code layout
+approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext; v5 B4/B6 swap and output root; 04-12-2026: v6 DecisionLift code layout and the framework results notebook
 aliases: {file: layout_aliases.yaml, sha256: 4a009884d39a41d1ec6931deaf86a29680313dbe54943ec3945fbadd5b2b6c26}
 groups: [general, A, B]
 notebook_groups: [general, A, B, paper]
@@ -74,6 +74,12 @@ entries:
   phases: [synthesis]
   notebook: {phase: synthesis}
   configs: [analysis, paper_figures]
+- id: framework_results
+  group: general
+  folder: 5_framework_results
+  title: DecisionLift framework results (from summaries only)
+  notebook_only: true
+  notebook: {phase: synthesis}
 # -- Group A: how do decision models behave? -------------------------------------------
 - id: A0
   group: A
@@ -175,6 +181,7 @@ paper:
   feature_creation: {placement: undecided}
   study_audit: {placement: undecided}
   synthesis: {placement: undecided}
+  framework_results: {placement: undecided}
   A0: {placement: undecided}
   A1: {placement: undecided}
   A2: {placement: undecided}

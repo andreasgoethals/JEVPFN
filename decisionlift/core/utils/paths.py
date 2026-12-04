@@ -39,7 +39,7 @@ PROJECT_NAME = "JEVPFN"
 
 #: `parents[3]` because this file is `<root>/decisionlift/core/utils/paths.py`. From __file__, not the working
 #: directory, so a script, a test and a notebook agree wherever they were launched from.
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = (Path.cwd() if structure.REGISTRY.parent.name == "_config" else Path(__file__).resolve().parents[3])
 
 #: Explicit native working sets take precedence over the durable PROJECT aliases.
 #: B200 publication/staging temporarily sets STAGING_ROOT; inheriting PROJECT_ROOT must
@@ -282,6 +282,16 @@ def results_dir(*parts: str, phase: str | None = None) -> Path:
                 "evaluation", "splits", "cv_locks"}:
             return _under(durable, OUTPUT_DIR_NAME, str(result_relative(selected, *parts)), *parts)
     return large_outputs_dir().joinpath(result_relative(selected, *parts), *parts)
+
+
+def fold_predictions_dir(phase: str) -> Path:
+    """Immutable per-fold publications live on GPFS PROJECT independently of mutable worker scratch."""
+    if on_vsc():
+        root = durable_project_override()
+        if not native_gpfs_project(root):
+            raise ValueError("Public prediction artifacts require the allocated GPFS PROJECT")
+        return _under(root, OUTPUT_DIR_NAME, str(result_relative(phase, "predictions")), "predictions")
+    return results_dir("predictions", phase=phase)
 
 
 def tar_results_dir(*parts: str) -> Path:
@@ -544,7 +554,7 @@ def config_path(name: str) -> Path:
     map (config/layout_aliases.yaml) records them for provenance.
     """
     stem = name[:-5] if name.endswith(".yaml") else name
-    root = (REPO_ROOT / "config").resolve()
+    root = structure.config_directory(REPO_ROOT).resolve()
     path = (root / f"{structure.config_relative(stem)}.yaml").resolve()
     if not path.is_relative_to(root):
         raise ValueError("Configuration must remain under config/.")
@@ -562,7 +572,7 @@ def config_file(filename: str) -> Path:
     folder = structure.registry().config_index().get(filename)
     if folder is None or Path(filename).name != filename:
         raise ValueError(f"Unregistered config file: {filename}")
-    return REPO_ROOT / "config" / folder / filename
+    return structure.config_directory(REPO_ROOT) / folder / filename
 
 
 def jev_cache_path(relative: str = "jev_cache") -> Path:

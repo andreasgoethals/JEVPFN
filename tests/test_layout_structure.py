@@ -16,7 +16,7 @@ from decisionlift.core.utils.serialization import digest, file_sha256
 from decisionlift.platform.vsc import layout_migration
 
 FOLDERS = ("general/0", "general/1_data_and_questions", "general/2_feature_creation",
-           "general/3_study_audit", "general/4_synthesis",
+           "general/3_study_audit", "general/4_synthesis", "general/5_framework_results",
            "A/A0", "A/A1", "A/A2", "A/A3", "A/A_synthesis",
            "B/B0", "B/B1", "B/B2", "B/B3", "B/B4", "B/B5", "B/B6", "B/B_synthesis")
 EXPERIMENTS = ("A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "B4", "B5", "B6")

@@ -241,6 +241,38 @@ def task_cache():
         _TASK_CACHE = None
 
 
+def prediction_artifact_spec(arm):
+    """Which component owns an arm's out-of-fold predictions, and the arm/variant names.
+
+    The decision model when the arm has one; otherwise the label-trained encoder (TAR arms),
+    the embedder (frozen-embedding and probe arms), the native-text system or the predictor
+    itself (structured arms). The variant names the PCA scope and size, probe view, dropped
+    text column or training-size draw, so every planned arm has its own artifact folder.
+    """
+    feature_set = arm["feature_set"]
+    if arm.get("provider"):
+        component, kind = arm["provider"], "decision"
+    elif feature_set in TAR_FEATURE_SETS:
+        component, kind = arm["encoder"], "encoder"
+    elif arm.get("encoder"):
+        component, kind = arm["encoder"], "embedder"
+    elif arm["model"] in TEXT_MODELS:
+        component, kind = arm["model"], "native"
+    else:
+        component, kind = arm["model"], "predictor"
+    parts = []
+    if arm.get("pca_scope"):
+        parts.append(f"{arm['pca_scope']}/{arm['pca_components']}")
+    if arm.get("probe_view"):
+        parts.append(f"probe_{arm['probe_view']}")
+    if "dropped_text_column" in arm:
+        parts.append(f"without_text_{arm['dropped_text_column']}")
+    if "training_size" in arm:
+        parts.append(f"n{arm['training_size']}_draw{arm.get('draw', 0)}")
+    return {"evaluation": arm["phase"], "component": component, "component_kind": kind,
+            "arm": feature_set, "variant": "+".join(parts) or None}
+
+
 def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
     if outer_fold is not None and (profile or type(outer_fold) is not int or outer_fold not in range(5)):
         raise ValueError("A scientific fold must be 0 through 4 and cannot override a profile")
@@ -499,6 +531,7 @@ def run_arm(arm, *, allow_model_runs=False, profile=False, outer_fold=None):
             load_text_ids=load_text_ids,
             fold_numbers=([profile_fold_number(arm)] if profile else
                           [outer_fold] if outer_fold is not None else None),
+            prediction_artifact=None if profile else prediction_artifact_spec(arm),
         )
     except Exception as exc:
         # Do not record raw text/row values from third-party exception messages.

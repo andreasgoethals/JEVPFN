@@ -5,7 +5,8 @@ An evaluation module declares `EVALUATION = EvaluationSpec(...)`; the registry d
 ID, config file, output folder and notebook. `version()` reads the declared config version, so
 it enters run identities exactly as before. `selects` says which components the evaluation
 consumes BY CAPABILITY (`decisionlift.core.capabilities`), never by name; `entry_points` name
-the existing command-line modules that do the work; `plan()` lists what would run.
+the existing command-line modules that do the work; `plan()` lists what would run; an
+optional `cell` computes one (component, dataset) score record locally.
 """
 
 from __future__ import annotations
@@ -42,6 +43,12 @@ PREDICTORS = Selection("predictors", ("predictors",))
 NATIVE = Selection("native", ("native",))
 
 
+def benchmark_test_folds(dataset):
+    from decisionlift.evaluations.common.protocol import public_test_folds
+
+    return public_test_folds(dataset)
+
+
 @dataclass(frozen=True)
 class EvaluationSpec:
     name: str
@@ -53,6 +60,13 @@ class EvaluationSpec:
     #: The versioned config of this evaluation (default: its name); None when it has none.
     config: str | None = ""
     planner: Callable[[], dict] | None = field(default=None, compare=False, repr=False)
+    #: Optional local cell runner `(component, dataset, suite) -> ScoreRecord` for
+    #: `decisionlift run --component` on a single machine; None when the evaluation runs only
+    #: through its entry points on the platform.
+    cell: Callable | None = field(default=None, compare=False, repr=False)
+
+    # Optional independent outer-test-fold source for prediction-based evaluations.
+    test_folds: Callable | None = field(default=None, compare=False, repr=False)
 
     @property
     def requires(self) -> tuple[str, ...]:

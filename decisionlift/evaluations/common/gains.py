@@ -153,7 +153,9 @@ def dataset_gains(paired: pd.DataFrame, extra_keys=()) -> pd.DataFrame:
     # Exactly five finite paired differences; an undefined fold leaves the dataset incomplete.
     out = out[out.folds.eq(5) & out.finite.eq(5)].drop(columns=["pairs", "finite"]).copy()
     out["headroom"] = 1 - out.baseline
-    out["headroom_share"] = out.raw_gain / out.headroom.where(out.headroom > 0)
+    from decisionlift.results.metrics import headroom_share
+
+    out["headroom_share"] = headroom_share(out.augmented, out.baseline)
     out["family"] = out.representation.map(family)
     return out.reset_index(drop=True)
 
@@ -414,6 +416,7 @@ def text_column_importance(head: pd.DataFrame) -> pd.DataFrame:
     refit = head[head.representation.str.startswith("without_text/")].copy()
     if full.empty or refit.empty:
         return pd.DataFrame()
+    validate_fold_identities(pd.concat([full, refit], ignore_index=True))
     full["provider"] = full.representation.str.split("/").str[2]
     refit["provider"] = refit.representation.str.split("/").str[1]
     refit["text_column"] = refit.representation.str.split("/").str[2].astype(int)

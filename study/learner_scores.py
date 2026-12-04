@@ -102,11 +102,10 @@ def planned_design(cohort=None) -> Design:
 
 
 def normalised_gain(augmented, baseline):
-    """(augmented - baseline) / (1 - baseline); NaN (undefined) where the headroom is <= 0."""
-    augmented, baseline = np.asarray(augmented, float), np.asarray(baseline, float)
-    headroom = 1 - baseline
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(headroom > 0, (augmented - baseline) / headroom, np.nan)
+    """The same headroom eligibility rule as the public results and B6 analyses."""
+    from decisionlift.results.metrics import headroom_share
+
+    return headroom_share(augmented, baseline)
 
 
 def arm_means(folds: pd.DataFrame, extra=()) -> pd.DataFrame:
