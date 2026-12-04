@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.platform import monitor
+from decisionlift.platform.vsc import monitor
 
 
 def setup_query(monkeypatch, inventory, *, allocated="3", visible="0", returncode=6):

@@ -1,4 +1,4 @@
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 extends: B1/protocol
 phase: B1
 name: decision_text_feature_comparison
@@ -206,7 +206,7 @@ feature_selectors:
 # Further named configurations of B1 (load_yaml('B1/models'), load_yaml('B1/protocol')):
 # the predictor catalogue and the evaluation protocol shared by every Group B experiment.
 sections:
-  # Group B feature sets: the ONE registry of arm inputs (src.benchmark.utility.features).
+  # Group B feature sets: the ONE registry of arm inputs (decisionlift.evaluations.common.features).
   # Names are the `feature_set` keys of prediction stores and exports: never rename one.
   # Adding a set is adding an entry here plus its construction; derived tuples keep this order.
   # A section: not part of `load_yaml('B1')`, so no B1 identity reads it.
@@ -639,7 +639,7 @@ sections:
         unavailable_resource_measurement: null_not_zero
         adapter_metadata: [package_versions, checkpoint_hash, device, hardware, thread_count, prediction_batch_size, cold_or_warm, cache_hit, effective_context_rows, n_features, feature_artifact_id, code_hash, config_hash]
         feature_creation_cost: recorded_once_separately_not_charged_to_every_cv_fold
-      field_attribution:  # B6 supplement; src.benchmark.utility.attribution. Approved 18 Nov 2026.
+      field_attribution:  # B6 supplement; decisionlift.evaluations.common.attribution. Approved 18 Nov 2026.
         # Disabled 20 Nov 2026 (Group B): permutation importance is replaced by B3 text-column
         # refits (config/B/text_column_refits.yaml); no shuffling, no SHAP.
         enabled: false

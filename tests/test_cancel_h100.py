@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.platform import cancel_h100
+from decisionlift.platform.vsc import cancel_h100
 
 
 def fixture(monkeypatch):

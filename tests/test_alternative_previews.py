@@ -5,11 +5,11 @@ import json
 import pandas as pd
 import pytest
 
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.alternatives import PERPLEXITY_SOURCE, preview
-from src.benchmark.questions.provider import api_preview
-from src.benchmark.questions.requests import build_requests
-from src.utils.config import load_config
+from decisionlift.core.metadata import extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.features.extraction.alternatives import PERPLEXITY_SOURCE, preview
+from decisionlift.features.questions.provider import api_preview
+from decisionlift.features.questions.requests import build_requests
 
 
 @pytest.fixture(params=[("cls", [0, 1, 0]), ("cls", [0, 1, 2]), ("reg", [0.1, 2.0, 4.3])])
@@ -50,7 +50,7 @@ def test_direct_strands_preview_requires_strict_window_and_serialization(request
 
 
 def test_all_previews_are_inspectable_json_and_explicitly_unverified(request_by_task):
-    from src.benchmark.catalog import SELF_HOSTED
+    from decisionlift.features.catalog import SELF_HOSTED
 
     before = request_by_task.to_json()
     for provider in ("jev", *SELF_HOSTED):

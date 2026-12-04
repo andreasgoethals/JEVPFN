@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.behaviour import model_properties as mp
-from src.stages import moderators as m
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.evaluations.A import model_properties as mp
+from decisionlift.evaluations.common import moderators as m
 
 
 @pytest.fixture(scope="module")

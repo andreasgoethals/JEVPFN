@@ -15,12 +15,12 @@ from sklearn.decomposition import PCA
 from sklearn.dummy import DummyClassifier
 from sklearn.preprocessing import StandardScaler
 
-from src.benchmark.utility.features import assemble_feature_set
-from src.benchmark.utility.predictor_contracts import fixtures
-from src.benchmark.utility.protocol import evaluate_cv, shared_splits
-from src.models.encoders import tar
-from src.utils import paths
-from src.utils.serialization import digest, file_sha256, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import digest, file_sha256, write_json
+from decisionlift.evaluations.common.features import assemble_feature_set
+from decisionlift.evaluations.common.predictor_contracts import fixtures
+from decisionlift.evaluations.common.protocol import evaluate_cv, shared_splits
+from decisionlift.models.encoders import tar
 
 
 @pytest.fixture

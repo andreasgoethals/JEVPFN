@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.platform import experiment_zero, freeze, job_graph, setup_extractors
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.platform.vsc import experiment_zero, freeze, job_graph, setup_extractors
 
 
 @pytest.mark.parametrize("timeout", [False, True])

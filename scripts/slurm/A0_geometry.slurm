@@ -18,5 +18,5 @@ export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 source scripts/activate_conda.sh
-"$JEVPFN_PYTHON" -m src.platform.freeze
-"$JEVPFN_PYTHON" -m src.benchmark.behaviour.geometry_study --pilot --cohort open_weight --dataset "${1:?Pass dataset ID}"
+"$JEVPFN_PYTHON" -m decisionlift.platform.vsc.freeze
+"$JEVPFN_PYTHON" -m decisionlift.evaluations.A.geometry_study --pilot --cohort open_weight --dataset "${1:?Pass dataset ID}"

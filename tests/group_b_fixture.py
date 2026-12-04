@@ -21,13 +21,14 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from src.benchmark.utility import complementarity
-from src.benchmark.utility import gains as group_b
-from src.benchmark.utility.campaign import PROBE_VIEWS
-from src.benchmark.utility.cohorts import RECIPE_COLUMNS
-from src.benchmark.utility.endpoints import HEADLINES
-from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
-from src.stages import group_b_export as benchmark_export
+from decisionlift.core.registry import semantics_catalog
+from decisionlift.evaluations.B import complementarity
+from decisionlift.evaluations.common import gains as group_b
+from decisionlift.evaluations.common.campaign import PROBE_VIEWS
+from decisionlift.evaluations.common.cohorts import RECIPE_COLUMNS
+from decisionlift.evaluations.common.endpoints import HEADLINES
+from decisionlift.evaluations.common.predictors import MAIN_MODELS, TEXT_MODELS
+from study import group_b_export as benchmark_export
 
 SEED = 20261123
 ENCODERS = ("e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b")
@@ -39,11 +40,10 @@ CATEGORY_COLUMNS = ("phase", "dataset_id", "task_type", "model_id", "feature_set
 @lru_cache(maxsize=1)
 def datasets() -> pd.DataFrame:
     """The 18 selected datasets with task, text columns, non-text columns and classes."""
-    from src.benchmark.data.loaders import load_catalog
-    from src.benchmark.data.selection import selected_entries
-    from src.utils.config import load_yaml
+    from decisionlift.core.registry import load_catalog, selected_entries
+    from decisionlift.core.utils.config import load_yaml
 
-    semantics = load_yaml("dataset_semantics")["datasets"]
+    semantics = semantics_catalog()["datasets"]
     rows = []
     for entry in selected_entries(load_catalog(), load_yaml("B1")):
         task = semantics[entry["id"]]["task_type"]
@@ -212,7 +212,7 @@ def folds(phases=("B1",), *, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
 def size_folds(*, predictors=MAIN_MODELS, seed=SEED) -> pd.DataFrame:
     """B6 records: baseline, 17 decision 'both' arms, 3 frozen encoders and the classifier per
     training size and draw (main: 18 datasets at 128-2,048; extended: 7 datasets to 16,384)."""
-    from src.benchmark.utility import data_efficiency
+    from decisionlift.evaluations.common import data_efficiency
 
     cfg = data_efficiency.config()
     gen = _Generator(seed)
@@ -350,7 +350,7 @@ def b6_tables(e1_folds: pd.DataFrame, *, n_permutations=200, n_shuffles=50, n_bo
     exports and row-benefit measurements replaced by fixtures)."""
     from copy import deepcopy
 
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
 
     cfg = deepcopy(load_yaml("B6"))
     cfg["moderators"].update(n_permutations=n_permutations, n_boot=n_boot)
@@ -398,7 +398,7 @@ def export(study: str, folder) -> tuple[dict, dict]:
     """Write one study's tables as a real export ZIP in `folder` and read it back verified."""
     from pathlib import Path
 
-    from src.benchmark.utility import study_export
+    from decisionlift.evaluations.common import study_export
 
     built = {name: benchmark_export._parquet_safe(frame) for name, frame in tables(study).items()}
     target = Path(folder) / benchmark_export.STUDIES[study]["file"]

@@ -6,10 +6,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.extraction.text_embeddings import MODEL_NAMESPACES, encoder_config, input_rows
-from src.benchmark.utility.features import add_text_presence
-from src.benchmark.utility.protocol import shared_splits
-from src.utils.serialization import text_value
+from decisionlift.core.utils.serialization import text_value
+from decisionlift.evaluations.common.features import add_text_presence
+from decisionlift.evaluations.common.protocol import shared_splits
+from decisionlift.features.extraction.text_embeddings import (
+    MODEL_NAMESPACES,
+    encoder_config,
+    input_rows,
+)
 
 
 def test_text_presence_shares_request_missingness_without_erasing_literal_strings():

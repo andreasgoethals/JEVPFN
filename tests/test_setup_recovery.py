@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.platform import setup_recovery as recovery
-from src.utils.serialization import digest, write_json
+from decisionlift.core.utils.serialization import digest, write_json
+from decisionlift.platform.vsc import setup_recovery as recovery
 
 
 @pytest.fixture

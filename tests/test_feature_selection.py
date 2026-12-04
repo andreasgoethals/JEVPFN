@@ -6,16 +6,19 @@ import json
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.identity import bind_provider
-from src.benchmark.questions.requests import build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import feature_inventory, materialize_cached_block, save_block
-from src.benchmark.utility.features import assemble_feature_set, load_feature_selection
-from src.utils import paths
-from src.utils.config import load_config, load_yaml
-from src.utils.serialization import digest
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config, load_yaml
+from decisionlift.core.utils.serialization import digest
+from decisionlift.evaluations.common.features import assemble_feature_set, load_feature_selection
+from decisionlift.features.questions.identity import bind_provider
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import (
+    feature_inventory,
+    materialize_cached_block,
+    save_block,
+)
 
 
 def test_two_providers_coexist_and_are_selected_explicitly(tmp_path, isolated_output):
@@ -76,8 +79,8 @@ def test_two_providers_coexist_and_are_selected_explicitly(tmp_path, isolated_ou
 
 
 def test_republished_features_require_the_reviewed_identity_per_mode():
-    from src.benchmark.utility.features import match_artifact_pins
-    from src.benchmark.utility.qualification import decision_artifact_pins
+    from decisionlift.evaluations.common.features import match_artifact_pins
+    from decisionlift.evaluations.common.qualification import decision_artifact_pins
 
     table = pd.DataFrame({"representation": ["joint", "joint", "per_column"],
                           "artifact_id": ["old", "accepted", "column"]})

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility.inference import (
+from decisionlift.evaluations.common.inference import (
     GROUP,
     across_datasets,
     confirmatory_tests,
@@ -82,10 +82,9 @@ def test_descriptive_aggregation_refuses_to_count_one_dataset_twice():
 def test_primary_results_pair_exact_predictors_and_keep_native_references(isolated_output):
     from types import SimpleNamespace
 
-    from src.benchmark.data.loaders import LoadedDataset
-    from src.benchmark.data.metadata import extract_metadata
-    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
-    from src.benchmark.utility.results import collect
+    from decisionlift.core.metadata import LoadedDataset, extract_metadata
+    from decisionlift.evaluations.common.protocol import evaluate_cv, shared_splits
+    from decisionlift.evaluations.common.results import collect
     frame = pd.DataFrame({"text": ["sample"] * 20, "x": np.arange(20.0), "y": np.arange(20.0)})
     official = {"target": "y", "task_type": "reg"}
     meta = extract_metadata(frame, official, dataset_id="fixture", dataset_name="Fixture", text_columns=["text"])
@@ -141,7 +140,7 @@ def test_test_selected_combinations_never_enter_confirmatory_analysis():
 
 @pytest.mark.parametrize("n, floor", [(3, 0.25), (6, 0.03125), (9, 0.00390625)])
 def test_exact_resolution_reports_all_task_sizes_and_drops_zeros(n, floor):
-    from src.benchmark.utility.inference import exact_resolution
+    from decisionlift.evaluations.common.inference import exact_resolution
 
     assert exact_resolution([1] * n + [0, 0]) == {
         "nonzero_datasets": n,

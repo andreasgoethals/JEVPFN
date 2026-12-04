@@ -1,10 +1,10 @@
 import copy
 
-from src.benchmark.utility import predictor_contracts
-from src.benchmark.utility.campaign import benchmark_plan
-from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
-from src.platform import preflight
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.evaluations.common import predictor_contracts
+from decisionlift.evaluations.common.campaign import benchmark_plan
+from decisionlift.evaluations.common.predictors import MAIN_MODELS, TEXT_MODELS
+from decisionlift.platform.vsc import preflight
 
 
 def test_all_encoders_dimensions_and_providers_are_prespecified():
@@ -16,7 +16,7 @@ def test_all_encoders_dimensions_and_providers_are_prespecified():
         ("per_column", 32), ("joint", 64),
     }
     assert len({a["encoder"] for a in main}) == 3
-    from src.benchmark.utility.qualification import profile_plan
+    from decisionlift.evaluations.common.qualification import profile_plan
 
     profiles = profile_plan(main)
     assert {a["encoder"] for a in profiles} == {"e5_small_v2", "e5_large_v2", "qwen3_embedding_0_6b"}
@@ -70,7 +70,7 @@ def test_actual_predictor_fixtures_exercise_both_pca_widths_and_combined_feature
 
 
 def test_0b_embedding_checks_cover_every_selected_dataset_and_report_missing_cache(monkeypatch):
-    from src.benchmark.extraction import text_embeddings
+    from decisionlift.features.extraction import text_embeddings
 
     entries = [{"id": "good"}, {"id": "missing"}]
     monkeypatch.setattr(preflight, "load_catalog", lambda: {})

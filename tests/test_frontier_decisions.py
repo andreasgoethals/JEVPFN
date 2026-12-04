@@ -5,13 +5,13 @@ import types
 
 import pytest
 
-from src.benchmark import catalog
-from src.benchmark.questions.provider import probability_distribution, semantic_question
-from src.models.decision.runtimes import frontier as native
-from src.models.decision.runtimes.registry import source_module
-from src.platform.setup_extractors import plan
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features import catalog
+from decisionlift.features.questions.provider import probability_distribution, semantic_question
+from decisionlift.models.decision.runtimes import frontier as native
+from decisionlift.models.decision.runtimes.registry import source_module
+from decisionlift.platform.vsc.setup_extractors import plan
 from tests.test_glide import payload
 
 

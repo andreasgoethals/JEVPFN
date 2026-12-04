@@ -214,7 +214,7 @@ candidates:
     reference: https://huggingface.co/sthanika-ai/Sieve-31B-v3
 # Hosted candidates outside the approved roster: no roster, registry, question or feature
 # consumer reads this block. Adding one to `candidates` needs owner selection, a
-# model_properties row and a signed native Experiment 0 review. Client: src.models.decision.runtimes.liquid_hosted.
+# model_properties row and a signed native Experiment 0 review. Client: decisionlift.models.decision.runtimes.liquid_hosted.
 hosted_candidates:
   liquid_ultra:
     enabled: false
@@ -249,7 +249,7 @@ hosted_candidates:
     live_extraction:
       enabled: false
       pilot_authorized: false
-      # Owner-signed reviewed_acceptance files; see src.models.decision.runtimes.liquid_hosted for stages.
+      # Owner-signed reviewed_acceptance files; see decisionlift.models.decision.runtimes.liquid_hosted for stages.
       pilot_authorization_manifest: null
       pilot_accepted: false
       accepted_pilot_manifest: null

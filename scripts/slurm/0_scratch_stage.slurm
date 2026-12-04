@@ -20,4 +20,4 @@ export JEVPFN_CONDA_ENV=JEVPFN
 source scripts/activate_conda.sh
 jevpfn_stage_runtime="${1:?Pass runtime}"
 shift
-"${JEVPFN_PYTHON:?}" -m src.platform.scratch_stage stage --runtime "$jevpfn_stage_runtime" "$@"
+"${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.scratch_stage stage --runtime "$jevpfn_stage_runtime" "$@"

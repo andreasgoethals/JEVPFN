@@ -9,13 +9,12 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.question_audit import audit_dataset
-from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
-from src.benchmark.stores.inputs import activate_input_set, prepare_dataset_inputs
-from src.utils.config import load_yaml
-from src.utils.serialization import file_sha256
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.features.questions.question_audit import audit_dataset
+from decisionlift.features.questions.question_bank import build_question_bank, save_question_bank
+from decisionlift.features.stores.inputs import activate_input_set, prepare_dataset_inputs
 
 
 @pytest.fixture
@@ -115,9 +114,9 @@ def test_audit_rejects_changed_raw_text_even_if_input_database_itself_is_valid(p
 
 
 def test_failed_start_replaces_prior_success_receipt(isolated_output):
-    from src.benchmark.questions.question_audit import run
-    from src.utils import paths
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils import paths
+    from decisionlift.core.utils.serialization import write_json
+    from decisionlift.features.questions.question_audit import run
 
     path = paths.manifest_path("question_audit", phase="question_preparation")
     write_json(path, {"status": "old_pass"})
@@ -129,7 +128,7 @@ def test_failed_start_replaces_prior_success_receipt(isolated_output):
 
 
 def test_interrupted_rebuild_rolls_back_existing_input_set(prepared, monkeypatch):
-    from src.benchmark.stores import inputs
+    from decisionlift.features.stores import inputs
     dataset, _, _ = prepared
     bank = build_question_bank([dataset.metadata], load_yaml("question_design"))
     before = audit(prepared)

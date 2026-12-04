@@ -9,10 +9,10 @@ case "${SLURM_JOB_PARTITION:-}" in
 esac
 source scripts/activate_b200_storage.sh
 source scripts/activate_runtime.sh
-python -c 'from src.platform.scheduling import reject_a100_allocation; reject_a100_allocation()'
-python -m src.platform.freeze
+python -c 'from decisionlift.platform.vsc.scheduling import reject_a100_allocation; reject_a100_allocation()'
+python -m decisionlift.platform.vsc.freeze
 # Fail before any cache creation if PROJECT is missing or uses the other cluster's filesystem.
-python -c 'import os; from src.platform.preflight import storage_policy_failures; failures = storage_policy_failures(os.environ.get("SLURM_CLUSTER_NAME")); assert not failures, "\n".join(failures)'
+python -c 'import os; from decisionlift.platform.vsc.preflight import storage_policy_failures; failures = storage_policy_failures(os.environ.get("SLURM_CLUSTER_NAME")); assert not failures, "\n".join(failures)'
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
 export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS"
@@ -21,12 +21,12 @@ export BLIS_NUM_THREADS="$OMP_NUM_THREADS"
 export OMP_MAX_ACTIVE_LEVELS=1
 # Rebuildable compiler/plot caches use the allocation's native scratch, not a
 # cross-mounted generic VSC_SCRATCH or persistent PROJECT fallback.
-XDG_CACHE_HOME="$(/usr/bin/python3 -I src/platform/runtime_cache.py create)"
+XDG_CACHE_HOME="$(/usr/bin/python3 -I decisionlift/platform/vsc/runtime_cache.py create)"
 export XDG_CACHE_HOME
 jevpfn_cleanup_runtime_cache() {
     local result=$?
     trap - EXIT
-    if ! /usr/bin/python3 -I "$VSC_DATA/JEVPFN/src/platform/runtime_cache.py" cleanup "$XDG_CACHE_HOME"; then
+    if ! /usr/bin/python3 -I "$VSC_DATA/JEVPFN/decisionlift/platform/vsc/runtime_cache.py" cleanup "$XDG_CACHE_HOME"; then
         if [[ "$result" == 0 ]]; then result=1; fi
     fi
     exit "$result"
@@ -34,13 +34,13 @@ jevpfn_cleanup_runtime_cache() {
 trap jevpfn_cleanup_runtime_cache EXIT
 export MPLCONFIGDIR="$XDG_CACHE_HOME/matplotlib"
 # Every model's durable weights belong on project storage, including HF/Torch downloads.
-TORCH_HOME="$(python -c 'from src.utils.paths import checkpoints_dir; print(checkpoints_dir("torch"))')"
+TORCH_HOME="$(python -c 'from decisionlift.core.utils.paths import checkpoints_dir; print(checkpoints_dir("torch"))')"
 export TORCH_HOME
-HF_HOME="$(python -c 'from src.utils.paths import checkpoints_dir; print(checkpoints_dir("huggingface"))')"
+HF_HOME="$(python -c 'from decisionlift.core.utils.paths import checkpoints_dir; print(checkpoints_dir("huggingface"))')"
 export HF_HOME
 export HF_HUB_CACHE="$HF_HOME/hub"
 export HF_XET_CACHE="$HF_HOME/xet"
-TABPFN_MODEL_CACHE_DIR="$(python -c 'from src.utils.paths import checkpoints_dir; print(checkpoints_dir("tabpfn"))')"
+TABPFN_MODEL_CACHE_DIR="$(python -c 'from decisionlift.core.utils.paths import checkpoints_dir; print(checkpoints_dir("tabpfn"))')"
 export TABPFN_MODEL_CACHE_DIR
 export TRITON_CACHE_DIR="$XDG_CACHE_HOME/triton"
 export CUDA_CACHE_PATH="$XDG_CACHE_HOME/nv"

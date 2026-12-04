@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark.extraction import text_embeddings as embeddings
-from src.platform import freeze
-from src.platform.scheduling import require_cpu_staging
+from decisionlift.features.extraction import text_embeddings as embeddings
+from decisionlift.platform.vsc import freeze
+from decisionlift.platform.vsc.scheduling import require_cpu_staging
 
 
 @pytest.fixture

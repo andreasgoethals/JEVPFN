@@ -1,7 +1,7 @@
 # B6 moderator analysis plan, fixed before any benchmark result exists.
 # Moderator analysis approved with the Group B design on 20 November 2026; upgraded at the
 # owner's request on 3 December 2026 (before the main B grid ran; B0 is requalified).
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 schema: jevpfn.b4_analysis.v2  # Historical schema name (B6 was B4 until 03-12-2026).
 status: approved
 proposed: 19-11-2026

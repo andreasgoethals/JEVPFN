@@ -6,13 +6,13 @@ import subprocess
 
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED
-from src.platform import feature_admission as dispatch
-from src.platform.job_graph import AccountingUnavailable, advance
-from src.platform.workspace_graph import add_releases
-from src.utils import paths
-from src.utils.config import load_yaml
-from src.utils.serialization import digest, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import digest, write_json
+from decisionlift.features.catalog import SELF_HOSTED
+from decisionlift.platform.vsc import feature_admission as dispatch
+from decisionlift.platform.vsc.job_graph import AccountingUnavailable, advance
+from decisionlift.platform.vsc.workspace_graph import add_releases
 
 pytestmark = pytest.mark.usefixtures("historical_workspace_limits")
 
@@ -56,7 +56,7 @@ def campaign(isolated_output, monkeypatch):
                         {"full_feature_creation_enabled": True,
                          "accepted_before_extraction_manifests": dict.fromkeys(SELF_HOSTED, "accepted"),
                          "models": {"small": {}}})
-    from src.benchmark.extraction import text_embeddings
+    from decisionlift.features.extraction import text_embeddings
 
     monkeypatch.setattr(text_embeddings, "encoder_config", lambda _: {"enabled": True})
     monkeypatch.setattr(dispatch, "scheduler_state", lambda *a, **k: None)
@@ -179,7 +179,7 @@ def test_encoder_partitions_cover_each_dataset_once_and_bind_publication():
 
 
 def test_source_recovery_preserves_completed_grid_and_retries_only_failed_attempts(campaign, monkeypatch):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     counter = iter(range(1000, 1100))
     monkeypatch.setattr(dispatch.subprocess, "run", lambda command, **kw:
@@ -214,12 +214,12 @@ def test_source_recovery_preserves_completed_grid_and_retries_only_failed_attemp
 
 
 def test_source_recovery_refuses_unapproved_scientific_changes_before_accounting(campaign, monkeypatch):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     old = campaign[0].parent / "completed.json"
     write_json(old, {"frozen_receipt": {"files": {}, "runtime_pins": {}}})
     monkeypatch.setattr(dispatch, "require_idle_vsc", lambda: None)
-    monkeypatch.setattr(freeze, "source_snapshot", lambda: {"files": {"src/benchmark/extraction/self_hosted.py": "changed"}})
+    monkeypatch.setattr(freeze, "source_snapshot", lambda: {"files": {"decisionlift/features/extraction/self_hosted.py": "changed"}})
     monkeypatch.setattr(dispatch, "scheduler_state", lambda *a, **k: pytest.fail("Refuse before scheduler work"))
     with pytest.raises(ValueError, match="changed science"):
         dispatch.recover_campaign(previous_identity="any", previous_freeze=old,
@@ -227,7 +227,7 @@ def test_source_recovery_refuses_unapproved_scientific_changes_before_accounting
 
 
 def test_recovery_restages_a_retired_runtime_without_repeating_successful_inference(campaign, monkeypatch):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(dispatch.subprocess, "run", lambda command, **kw:
                         subprocess.CompletedProcess(command, 0, stdout="1000;mindwell", stderr=""))
@@ -258,10 +258,10 @@ def test_recovery_restages_a_retired_runtime_without_repeating_successful_infere
     assert steps["liquid_scratch"]["status"] == "completed"
 
 
-@pytest.mark.parametrize("name", ["src/benchmark/extraction/self_hosted.py", "src/benchmark/extraction/text_embeddings.py",
+@pytest.mark.parametrize("name", ["decisionlift/features/extraction/self_hosted.py", "decisionlift/features/extraction/text_embeddings.py",
                                   "config/general/2_feature_creation/embedding_models.yaml",
                                   "config/general/0/self_hosted.yaml",
-                                  "src/platform/feature_campaign.py"])
+                                  "decisionlift/platform/vsc/feature_campaign.py"])
 def test_explicit_review_cannot_override_extraction_science(tmp_path, name):
     old = {"files": {name: "a"}, "source_sha256": "old"}
     new = {"files": {name: "b"}, "source_sha256": "new"}
@@ -274,7 +274,7 @@ def test_explicit_review_cannot_override_extraction_science(tmp_path, name):
 
 
 def test_exact_review_accepts_future_benchmark_code_but_rejects_stale_delta(tmp_path):
-    name = "src/models/encoders/tar.py"
+    name = "decisionlift/models/encoders/tar.py"
     old = {"files": {}, "source_sha256": "old"}
     new = {"files": {name: "a"}, "source_sha256": "new"}
     p = tmp_path / "review.json"
@@ -375,7 +375,7 @@ def test_capacity_exit_code_never_retries_non_staging_steps():
 
 
 def test_staging_reports_a_full_budget_with_its_own_exit_status(monkeypatch):
-    from src.platform import scratch_capacity, scratch_stage
+    from decisionlift.platform.vsc import scratch_capacity, scratch_stage
 
     def full(runtime, **kwargs):
         raise scratch_capacity.ScratchCapacityUnavailable("JEVPFN GPFS byte budget exceeded")
@@ -422,7 +422,7 @@ def test_reviewed_predictor_runtime_additions_preserve_every_existing_seal(tmp_p
         dispatch.validate_runtime_additions(old, old | added, review, 'other')
 
 def test_source_review_cannot_label_inference_as_non_extraction(tmp_path):
-    name = 'src/benchmark/extraction/self_hosted.py'
+    name = 'decisionlift/features/extraction/self_hosted.py'
     old = {'files': {name: 'a'}, 'source_sha256': 'old'}
     new = {'files': {name: 'b'}, 'source_sha256': 'new'}
     p = tmp_path / 'review.json'

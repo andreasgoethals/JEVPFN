@@ -8,9 +8,8 @@ import pandas as pd
 import pytest
 from group_a_fixtures import a1_tables, a2_tables, a3_tables, design
 
-from src.A import group_a
-from src.benchmark.behaviour import model_properties
-from src.reporting import style
+from decisionlift.evaluations.A import group_a, model_properties
+from decisionlift.reporting import layout, style
 
 NOTEBOOKS = Path(__file__).resolve().parents[1] / "notebooks" / "A"
 
@@ -18,7 +17,7 @@ NOTEBOOKS = Path(__file__).resolve().parents[1] / "notebooks" / "A"
 def test_paired_cards_distinguish_repeatability_from_reproducing_the_archive():
     from copy import deepcopy
 
-    from src.reporting.decision_diagnostics import paired_card_summary
+    from decisionlift.reporting.decision_diagnostics import paired_card_summary
 
     case = {"number": 7, "source": [0.6, 0.4], "ordinary": [0.61, 0.39],
             "observed": {"model_inputs": {"tokens": "sha"}}}
@@ -85,7 +84,7 @@ def test_a1_values_keep_task_families_apart(a1_values):
 
 
 def test_model_order_groups_families_then_size(properties):
-    order = group_a.model_order(properties.provider, properties)
+    order = layout.model_order(properties.provider, properties)
     families = [group_a.family_of(p, properties) for p in order]
     known = list(style.ARCHITECTURE_MARKERS)
     ranks = [known.index(f) if f in known else len(known) for f in families]
@@ -140,7 +139,7 @@ def test_geometry_summaries_leave_undefined_fields_out():
 
 
 def test_a1_figures_render_from_fixture_exports(a1_values, properties):
-    from src.reporting import outputs, zero_shot
+    from decisionlift.reporting import outputs, zero_shot
 
     style.apply()
     a1 = a1_tables()
@@ -160,7 +159,7 @@ def test_a1_figures_render_from_fixture_exports(a1_values, properties):
 
 
 def test_clustered_order_puts_similar_models_together():
-    from src.reporting.outputs import clustered_order
+    from decisionlift.reporting.outputs import clustered_order
 
     means = pd.DataFrame([("a", "b", 0.95), ("a", "c", 0.2), ("b", "c", 0.25), ("a", "d", 0.3), ("b", "d", 0.3),
                           ("c", "d", 0.9)], columns=["model_a", "model_b", "top_agreement"])
@@ -169,11 +168,11 @@ def test_clustered_order_puts_similar_models_together():
 
 
 def test_a2_figures_render_with_and_without_the_gated_margin(properties):
-    from src.reporting import stability
+    from decisionlift.reporting import stability
 
     style.apply()
     a2 = a2_tables()
-    order = group_a.model_order(properties.provider, properties)
+    order = layout.model_order(properties.provider, properties)
     skill = group_a.averaging_skill_summary(a2["averaging_quality"])
     by_dataset = group_a.averaging_skill_by_dataset(a2["averaging_quality"])
     tests = skill[["provider", "factor"]].assign(p_holm=0.04, bayes_p_worse=0.1, bayes_p_equivalent=0.3,
@@ -191,7 +190,7 @@ def test_a2_figures_render_with_and_without_the_gated_margin(properties):
 
 
 def test_a3_and_synthesis_figures_render(a1_values, properties):
-    from src.reporting import geometry, model_map
+    from decisionlift.reporting import geometry, model_map
 
     style.apply()
     a3 = a3_tables()
@@ -223,7 +222,7 @@ def test_group_a_notebooks_are_thin_and_state_the_a1_regression_decision():
 
 
 def test_a0_replay_parity_keeps_undiagnosed_models_missing():
-    from src.reporting import replay_parity
+    from decisionlift.reporting import replay_parity
 
     style.apply()
     parity = pd.DataFrame({"provider": ["kev", "glide"], "datasets": [3, 3], "requests": [18, 18], "exact": [18, 6],

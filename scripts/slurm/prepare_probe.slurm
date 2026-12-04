@@ -20,4 +20,4 @@ export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-16}" OPENBLAS_NUM_THREADS="${SLUR
 source scripts/slurm/_activate_env.sh
 args=()
 if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then args=(--fold "$SLURM_ARRAY_TASK_ID"); fi
-python -m src.benchmark.utility.label_probe --dataset "${1:?Pass dataset ID}" --encoder "${2:?Pass encoder ID}" "${args[@]}"
+python -m decisionlift.evaluations.common.label_probe --dataset "${1:?Pass dataset ID}" --encoder "${2:?Pass encoder ID}" "${args[@]}"

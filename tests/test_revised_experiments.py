@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility.campaign import benchmark_plan
-from src.benchmark.utility.embedding_control import EmbeddingControl
-from src.benchmark.utility.widths import pca_width_table
+from decisionlift.evaluations.common.campaign import benchmark_plan
+from decisionlift.evaluations.common.widths import pca_width_table
+from decisionlift.features.pca.embedding_control import EmbeddingControl
 
 
 def test_primary_grid_and_widths():
@@ -39,8 +39,8 @@ def test_primary_grid_and_widths():
 
 @pytest.mark.parametrize("scope", ["joint", "per_column"])
 def test_cpu_prepared_pca_is_identical_and_never_refits_on_gpu(tmp_path, monkeypatch, scope):
-    from src.benchmark.utility import embedding_control
-    from src.benchmark.utility.pca_cache import identity
+    from decisionlift.features.pca import embedding_control
+    from decisionlift.features.pca.pca_cache import identity
 
     rng = np.random.default_rng(9)
     x = pd.DataFrame(
@@ -80,9 +80,9 @@ def test_cpu_prepared_pca_is_identical_and_never_refits_on_gpu(tmp_path, monkeyp
 
 
 def test_training_partitions_exclude_outer_test_rows():
-    from src.benchmark.utility.predictor_contracts import fixtures
-    from src.benchmark.utility.prepare_pca import training_partitions
-    from src.benchmark.utility.protocol import shared_splits
+    from decisionlift.evaluations.common.predictor_contracts import fixtures
+    from decisionlift.evaluations.common.protocol import shared_splits
+    from decisionlift.features.pca.prepare_pca import training_partitions
 
     for dataset in fixtures():
         splits = shared_splits(dataset)
@@ -99,9 +99,9 @@ def test_verify_prepared_pca_checks_all_inner_and_outer_keys(tmp_path, monkeypat
     import sqlite3
     from contextlib import closing
 
-    from src.benchmark.utility import prepare_pca
-    from src.benchmark.utility.predictor_contracts import fixtures
-    from src.benchmark.utility.protocol import shared_splits
+    from decisionlift.evaluations.common.predictor_contracts import fixtures
+    from decisionlift.evaluations.common.protocol import shared_splits
+    from decisionlift.features.pca import prepare_pca
 
     dataset = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")
     path = tmp_path / "pca.sqlite3"
@@ -136,8 +136,8 @@ def test_verify_prepared_pca_checks_all_inner_and_outer_keys(tmp_path, monkeypat
 
 
 def test_gpu_routes_use_native_scratch_and_cpu_plan_has_no_gpu():
-    from src.platform.benchmark_jobs import plan
-    from src.platform.scheduling import gpu_profile
+    from decisionlift.platform.vsc.benchmark_jobs import plan
+    from decisionlift.platform.vsc.scheduling import gpu_profile
 
     assert gpu_profile("mindwell_b200")["storage_mode"] == "scratch_mirror"
     assert gpu_profile("wice_h100")["partition"] == "gpu_h100"
@@ -146,7 +146,7 @@ def test_gpu_routes_use_native_scratch_and_cpu_plan_has_no_gpu():
 
 
 def test_gpu_sampling_does_not_claim_unallocated_devices(monkeypatch):
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.delenv("SLURM_JOB_GPUS", raising=False)
     monkeypatch.delenv("SLURM_STEP_GPUS", raising=False)
@@ -155,7 +155,7 @@ def test_gpu_sampling_does_not_claim_unallocated_devices(monkeypatch):
 
 
 def test_gpu_sampling_uses_slurm_device_zero(monkeypatch):
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.delenv("SLURM_STEP_GPUS", raising=False)
     monkeypatch.setenv("SLURM_JOB_GPUS", "0")
@@ -169,7 +169,7 @@ def test_gpu_sampling_uses_slurm_device_zero(monkeypatch):
 
 
 def test_gpu_sampling_uses_the_captured_host_binary_and_allocated_device(monkeypatch):
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.delenv("SLURM_STEP_GPUS", raising=False)
     monkeypatch.setenv("SLURM_JOB_GPUS", "3")
@@ -191,7 +191,7 @@ def test_telemetry_failure_preserves_diagnostics_without_changing_model_result(
     import subprocess
     import sys
 
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.setenv("SLURM_JOB_ID", "1234")
     monkeypatch.setenv("SLURM_JOB_GPUS", "3")
@@ -226,7 +226,7 @@ def test_telemetry_preserves_child_failure_and_uses_separate_small_outputs(monke
     import json
     import sys
 
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.setenv("SLURM_JOB_ID", "1234")
     monkeypatch.setattr(monitor.paths, "on_vsc", lambda: True)
@@ -246,7 +246,7 @@ def test_telemetry_host_step_preserves_wrapper_and_child_failure(monkeypatch, tm
     import json
     import sys
 
-    from src.platform import monitor
+    from decisionlift.platform.vsc import monitor
 
     monkeypatch.setenv("SLURM_JOB_ID", "1234")
     monkeypatch.setattr(monitor.paths, "on_vsc", lambda: True)
@@ -272,7 +272,7 @@ def test_telemetry_host_step_preserves_wrapper_and_child_failure(monkeypatch, tm
 
 
 def test_array_plan_reports_width_exclusions(monkeypatch):
-    from src.platform import benchmark_jobs
+    from decisionlift.platform.vsc import benchmark_jobs
 
     valid = dict(phase="B1", model="catboost", width_status="within_known_width_limit")
     excluded = {**valid, "width_status": "unsupported_width", "predictor_columns": 501}
@@ -283,8 +283,8 @@ def test_array_plan_reports_width_exclusions(monkeypatch):
 
 
 def test_retired_experiments_have_no_grid_or_configuration():
-    from src.benchmark.utility.features import EMBEDDING_FEATURE_SETS, NATIVE_FEATURE_SETS
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.evaluations.common.features import EMBEDDING_FEATURE_SETS, NATIVE_FEATURE_SETS
     assert EMBEDDING_FEATURE_SETS == ("non_text_plus_frozen_e5",)
     assert NATIVE_FEATURE_SETS == ("original_features",)
     assert not any(a.get("control") or a.get("selection_id") for a in benchmark_plan())

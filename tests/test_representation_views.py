@@ -3,11 +3,11 @@
 import pandas as pd
 import pytest
 
-from src.B.representation_views import decision_vs_embedding
-from src.benchmark.utility.design import pca_grid
-from src.reporting import style
-from src.reporting.decision_comparison import LABELS
-from src.reporting.paired import MODES
+from decisionlift.evaluations.B.representation_views import decision_vs_embedding
+from decisionlift.evaluations.common.design import pca_grid
+from decisionlift.reporting import style
+from decisionlift.reporting.decision_comparison import LABELS
+from decisionlift.reporting.paired import MODES
 
 
 def fixture_folds():
@@ -64,7 +64,7 @@ def test_direct_pairing_does_not_select_winners_and_never_crosses_splits():
 
 
 def test_tar_contrasts_retain_split_pairing_and_exclude_incomplete_folds():
-    from src.B.representation_views import tar_vs_frozen
+    from decisionlift.evaluations.B.representation_views import tar_vs_frozen
     source = fixture_folds()
     adapted = source[source.phase.eq("B2")].copy()
     adapted["phase"] = "B3"

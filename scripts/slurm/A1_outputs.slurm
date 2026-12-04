@@ -16,4 +16,4 @@ export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
 export JEVPFN_CONDA_ENV=JEVPFN PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 source scripts/activate_conda.sh
-"${JEVPFN_PYTHON:?}" -m src.A.comparison_report "$@"
+"${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.comparison_report "$@"

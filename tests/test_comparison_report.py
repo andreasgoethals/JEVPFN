@@ -3,8 +3,8 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from src.A import comparison_report as reports
-from src.benchmark.behaviour.decision_comparison import Comparison
+from decisionlift.evaluations.A import comparison_report as reports
+from decisionlift.evaluations.common.decision_comparison import Comparison
 
 
 def test_local_report_is_snapshot_only_and_detects_tampering(tmp_path, monkeypatch):
@@ -42,7 +42,7 @@ def test_local_report_is_snapshot_only_and_detects_tampering(tmp_path, monkeypat
 
 
 def test_rq1a_shares_production_recovery_selection_and_refuses_login_execution(monkeypatch):
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
 
     assert (
         reports.report_config()["comparison"]["artifacts"]
@@ -54,7 +54,7 @@ def test_rq1a_shares_production_recovery_selection_and_refuses_login_execution(m
 
 
 def test_cpu_publication_binds_large_rows_to_report(tmp_path, monkeypatch):
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.serialization import file_sha256
 
     cfg = reports.report_config()
     result = Comparison()
@@ -113,8 +113,8 @@ def test_historical_roster_requires_exact_original_settings(tmp_path):
 def test_a1_identity_uses_only_the_selected_model_versions(tmp_path, monkeypatch):
     from copy import deepcopy
 
-    from src.benchmark.utility import design
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.serialization import digest
+    from decisionlift.evaluations.common import design
 
     configuration = design.load_yaml
     candidates = deepcopy(configuration("extractors"))

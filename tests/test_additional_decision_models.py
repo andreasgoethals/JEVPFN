@@ -4,11 +4,11 @@ import sys
 
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED, ExactCounter
-from src.benchmark.questions.provider import QUESTION_ID, semantic_question
-from src.models.decision.runtimes.open import ClefRuntime, probability_answer
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.catalog import SELF_HOSTED, ExactCounter
+from decisionlift.features.questions.provider import QUESTION_ID, semantic_question
+from decisionlift.models.decision.runtimes.open import ClefRuntime, probability_answer
 
 
 def test_owner_selected_roster_and_delivery():
@@ -36,7 +36,7 @@ def test_owner_selected_roster_and_delivery():
 def test_decision3_receives_indexed_logical_cuda_device(monkeypatch, tmp_path, logical_device):
     from types import SimpleNamespace
 
-    from src.models.decision.runtimes.extended import ExtendedRuntime
+    from decisionlift.models.decision.runtimes.extended import ExtendedRuntime
 
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "5,8,9")
     monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(
@@ -66,7 +66,7 @@ def test_decision3_receives_indexed_logical_cuda_device(monkeypatch, tmp_path, l
 def test_sii_publisher_label_readout_checked_before_weights(case):
     from types import SimpleNamespace
 
-    from src.models.decision.runtimes.extended import ExtendedRuntime, sii_label_ids
+    from decisionlift.models.decision.runtimes.extended import ExtendedRuntime, sii_label_ids
 
     labels = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + ["AA", "AB", "AC", "AD"]
     ids = {label: [i + 100] for i, label in enumerate(labels)}
@@ -162,7 +162,7 @@ def test_intern_preserves_published_calibration(monkeypatch, tmp_path, publisher
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from src.models.decision.runtimes import open as open_runtimes
+    from decisionlift.models.decision.runtimes import open as open_runtimes
 
     engine = Mock()
     publisher = SimpleNamespace(DEFAULT_TEMPERATURE=publisher_temperature, DecisionEngine=engine)

@@ -6,11 +6,11 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from src.benchmark.questions.requests import IntendedRequest
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import FeatureBlock, load_block, save_block
-from src.benchmark.stores.merge import merge_cache, snapshot
-from src.utils.serialization import canonical_json, digest, file_sha256
+from decisionlift.core.utils.serialization import canonical_json, digest, file_sha256
+from decisionlift.features.questions.requests import IntendedRequest
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import FeatureBlock, load_block, save_block
+from decisionlift.features.stores.merge import merge_cache, snapshot
 
 
 def request(provider="jev", text="same", dataset="fixture", row="csv:0"):
@@ -93,7 +93,7 @@ def feature(store, provider="jev"):
 
 
 def test_union_providers_origins_artifacts_and_repeated_import(tmp_path, monkeypatch):
-    from src.utils import paths
+    from decisionlift.core.utils import paths
 
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     local = cache(tmp_path / "local.sqlite3")
@@ -182,7 +182,7 @@ def test_mirror_ledger_reuses_unchanged_versions_across_snapshots_and_feedback(t
 def test_conflicting_ledger_identity_rolls_back_other_imported_changes(
     tmp_path, deduplicate_ledger
 ):
-    from src.benchmark.stores.merge import LEDGER_SQL
+    from decisionlift.features.stores.merge import LEDGER_SQL
 
     local = cache(tmp_path / "local.sqlite3")
     remote = cache(tmp_path / "remote.sqlite3", request(text="must roll back"))
@@ -263,7 +263,7 @@ def test_corrupt_feature_blob_and_valid_but_conflicting_features(tmp_path, monke
     import hashlib
     import io
 
-    from src.utils import paths
+    from decisionlift.core.utils import paths
 
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     local, remote = cache(tmp_path / "local.sqlite3"), cache(tmp_path / "remote.sqlite3")
@@ -291,7 +291,7 @@ def test_corrupt_feature_blob_and_valid_but_conflicting_features(tmp_path, monke
 
 
 def test_merge_on_vsc_requires_project_storage(isolated_output):
-    from src.utils import paths
+    from decisionlift.core.utils import paths
 
     remote = cache(paths.jev_cache_path() / "incoming.sqlite3")
     with pytest.raises(ValueError, match="PROJECT|project|DATA"):

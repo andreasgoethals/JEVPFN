@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility.predictors import FoldInput, _backend
-from src.utils.serialization import file_sha256
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.evaluations.common.predictors import FoldInput, _backend
 
 
 @pytest.mark.parametrize(
@@ -53,7 +53,7 @@ def test_agmm_fixed_recipe_official_text_and_class_alignment(
         assets=[dict(path=str(asset), sha256=file_sha256(asset))],
     )
     if native_site:
-        from src.utils import paths
+        from decisionlift.core.utils import paths
 
         durable = tmp_path / "lustre"
         monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")

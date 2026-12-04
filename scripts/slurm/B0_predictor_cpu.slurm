@@ -17,4 +17,4 @@ export JEVPFN_CONDA_ENV="${2:?Pass the isolated predictor environment prefix}"
 export JEVPFN_STAGING_ROOT="${3:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
 case "$JEVPFN_MODEL" in catboost|linear|lightgbm) ;; *) echo "Use the GPU predictor script for this model." >&2; exit 2 ;; esac
 source scripts/slurm/_activate_env.sh
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.benchmark.utility.predictor_contracts --model "$JEVPFN_MODEL" --execute
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.common.predictor_contracts --model "$JEVPFN_MODEL" --execute

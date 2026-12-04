@@ -19,4 +19,4 @@ export JEVPFN_CONDA_ENV="$JEVPFN_PROVIDER"
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 source scripts/slurm/_activate_env.sh
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.benchmark.behaviour.robustness --provider "$JEVPFN_PROVIDER" --pilot-suite
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.robustness --provider "$JEVPFN_PROVIDER" --pilot-suite

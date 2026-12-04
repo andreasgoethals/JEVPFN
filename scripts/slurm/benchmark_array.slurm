@@ -1,5 +1,5 @@
 #!/bin/bash -l
-# Use the validated command emitted by src.platform.benchmark_jobs.
+# Use the validated command emitted by decisionlift.platform.vsc.benchmark_jobs.
 #SBATCH --job-name=jevpfn-benchmark
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
@@ -17,6 +17,6 @@ export JEVPFN_STAGING_ROOT="${4:?Pass native project allocation}"
 export JEVPFN_PHASE="${5:?Pass output phase}"
 source scripts/slurm/_activate_env.sh
 # Periodic and final publication cover only this array item's dataset.
-JEVPFN_PUBLISH_DATASET="$("$JEVPFN_PYTHON" -m src.platform.benchmark_jobs --dataset-for-index --run-manifest "$JEVPFN_MANIFEST" --sha256 "$JEVPFN_MANIFEST_HASH" --index "${SLURM_ARRAY_TASK_ID:?}")"
+JEVPFN_PUBLISH_DATASET="$("$JEVPFN_PYTHON" -m decisionlift.platform.vsc.benchmark_jobs --dataset-for-index --run-manifest "$JEVPFN_MANIFEST" --sha256 "$JEVPFN_MANIFEST_HASH" --index "${SLURM_ARRAY_TASK_ID:?}")"
 export JEVPFN_PUBLISH_DATASET
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.platform.benchmark_jobs --run-manifest "$JEVPFN_MANIFEST" --sha256 "$JEVPFN_MANIFEST_HASH" --index "${SLURM_ARRAY_TASK_ID:?}"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.benchmark_jobs --run-manifest "$JEVPFN_MANIFEST" --sha256 "$JEVPFN_MANIFEST_HASH" --index "${SLURM_ARRAY_TASK_ID:?}"

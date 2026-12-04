@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from src.benchmark import catalog
-from src.models.decision.runtimes import registry
-from src.models.decision.runtimes.liquid_lfm3 import Counter, asset_urls, publisher_lead
-from src.platform.setup_extractors import plan
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features import catalog
+from decisionlift.models.decision.runtimes import registry
+from decisionlift.models.decision.runtimes.liquid_lfm3 import Counter, asset_urls, publisher_lead
+from decisionlift.platform.vsc.setup_extractors import plan
 
 
 def test_new_model_is_distinct_and_disabled_with_pinned_publisher_assets():

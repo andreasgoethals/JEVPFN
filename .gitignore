@@ -11,7 +11,7 @@
 # The layout v1-v4 output root, until its R4 migration into output/.
 /output_JEVPFN/
 /archived_output_JEVPFN/
-# Previous-layout records moved out of the output root (src.utils.paths.archive_dir).
+# Previous-layout records moved out of the output root (decisionlift.core.utils.paths.archive_dir).
 /archive/
 /tmp/
 /.maintenance.lock

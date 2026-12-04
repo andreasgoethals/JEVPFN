@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
-from src.benchmark.stores.inputs import prepare_dataset_inputs
-from src.platform import input_transfer as transfer
-from src.platform.gpu_contracts import synthetic_datasets
-from src.utils import paths
-from src.utils.config import load_yaml
-from src.utils.serialization import file_sha256
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.features.questions.question_bank import build_question_bank, save_question_bank
+from decisionlift.features.stores.inputs import prepare_dataset_inputs
+from decisionlift.platform.vsc import input_transfer as transfer
+from decisionlift.platform.vsc.gpu_contracts import synthetic_datasets
 
 
 @pytest.fixture

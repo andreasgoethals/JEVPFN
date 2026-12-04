@@ -7,16 +7,19 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.self_hosted import SelfHostedClient, cached_evaluate, run
-from src.benchmark.questions.provider import QUESTION_ID, response_features, semantic_question
-from src.benchmark.questions.requests import IntendedRequest, build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import load_block, materialize_cached_block, save_block
-from src.utils.config import load_config
-from src.utils.serialization import canonical_json, digest
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.features.catalog import SELF_HOSTED
+from decisionlift.features.extraction.self_hosted import SelfHostedClient, cached_evaluate, run
+from decisionlift.features.questions.provider import (
+    QUESTION_ID,
+    response_features,
+    semantic_question,
+)
+from decisionlift.features.questions.requests import IntendedRequest, build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import load_block, materialize_cached_block, save_block
 
 
 def settings(provider):
@@ -102,7 +105,7 @@ def test_disabled_model_run_never_imports_or_loads_weights():
 def test_cached_batch_reuses_existing_response_and_stops_on_invalid_reply(tmp_path):
     from dataclasses import replace
 
-    from src.benchmark.extraction.self_hosted import cached_batches
+    from decisionlift.features.extraction.self_hosted import cached_batches
 
     request = IntendedRequest(
         canonical_json(
@@ -188,7 +191,7 @@ def test_cache_resume_and_feature_materialization_for_every_provider(isolated_ou
 
 
 def test_pilot_summary_exposes_acceptance_identity(isolated_output, monkeypatch):
-    from src.benchmark.extraction import self_hosted as sh
+    from decisionlift.features.extraction import self_hosted as sh
 
     monkeypatch.setenv("SLURM_JOB_ID", "fixture")
     config = {"enabled": True, "providers": ["intern"], "batch_size": 1, "max_pilot_requests": 1}
@@ -198,7 +201,7 @@ def test_pilot_summary_exposes_acceptance_identity(isolated_output, monkeypatch)
     monkeypatch.setattr(
         sh, "token_evidence", lambda *a: ({"datasets": [], "audit_id": "audit"}, None)
     )
-    monkeypatch.setattr("src.benchmark.extraction.token_audit.selected_inputs", lambda: [])
+    monkeypatch.setattr("decisionlift.features.extraction.token_audit.selected_inputs", lambda: [])
     client = SimpleNamespace(
         settings={"provider": "intern", "revision": "fixed"},
         load_seconds=0,

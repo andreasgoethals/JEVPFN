@@ -30,7 +30,7 @@ case "$JEVPFN_RUNTIME_NAME" in
         if [[ ( "$JEVPFN_REQUESTED_ENV" == "$JEVPFN_RUNTIME_BASE/environments/$JEVPFN_RUNTIME_NAME" || "$JEVPFN_REQUESTED_ENV" == "$JEVPFN_PACKED_ENV" ) && -f "$JEVPFN_PACKED_ENV/_JEVPFN_CONTAINER.json" ]]; then
             export JEVPFN_CONDA_ENV=JEVPFN
             source scripts/activate_conda.sh || return
-            JEVPFN_RUNTIME_EXPORTS="$("${JEVPFN_PYTHON:?}" -m src.platform.containers verify "$JEVPFN_RUNTIME_NAME" --shell)" || return
+            JEVPFN_RUNTIME_EXPORTS="$("${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.containers verify "$JEVPFN_RUNTIME_NAME" --shell)" || return
             eval "$JEVPFN_RUNTIME_EXPORTS"
             # Keep telemetry in the CPU controller, separate from the model interpreter.
             export JEVPFN_MONITOR_PYTHON="$JEVPFN_PYTHON"
@@ -51,7 +51,7 @@ case "$JEVPFN_RUNTIME_NAME" in
             hash -r
             "$JEVPFN_PYTHON" -I -c 'import sys; assert sys.version_info[:2] == (3,12); print("JEVPFN packed Python:", sys.executable)' || return
             if [[ "${SLURM_CLUSTER_NAME:-}" == mindwell && "${SLURM_JOB_PARTITION:-}" == gpu* ]]; then
-                "$JEVPFN_PYTHON" -m src.platform.runtime_profiles --check-gpu || return
+                "$JEVPFN_PYTHON" -m decisionlift.platform.vsc.runtime_profiles --check-gpu || return
             fi
             return
         fi

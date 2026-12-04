@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.utils import paths
-from src.utils.timing import TimingJournal
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.timing import TimingJournal
 
 
 @pytest.mark.parametrize("phase", ["0", "feature_creation"])
 def test_journal_counts_batches_reuse_failures_and_routes_tiers(isolated_output, monkeypatch, phase):
     journal = TimingJournal("fixture", phase=phase)
     clock = iter([10.0, 12.0, 15.0, 18.0])
-    monkeypatch.setattr("src.utils.timing.time.perf_counter", lambda: next(clock))
+    monkeypatch.setattr("decisionlift.core.utils.timing.time.perf_counter", lambda: next(clock))
     sync = []
     with journal.measure(
         "inference", items=3, dataset_id="data", synchronize=lambda: sync.append(1)
@@ -42,7 +42,7 @@ def test_journal_counts_batches_reuse_failures_and_routes_tiers(isolated_output,
 def test_concurrent_journal_and_transfer_preserve_every_observation(
     isolated_output, tmp_path, monkeypatch
 ):
-    from src.platform.transfer import export_bundle, import_bundle
+    from decisionlift.platform.vsc.transfer import export_bundle, import_bundle
 
     journal = TimingJournal("fixture", phase="0")
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -64,8 +64,8 @@ def test_concurrent_journal_and_transfer_preserve_every_observation(
 
 
 def test_api_timing_failure_keeps_paid_response_recoverable(isolated_output, tmp_path, monkeypatch):
-    from src.benchmark.extraction.extraction import DatasetExtractor, ExtractionLimits
-    from src.benchmark.stores.cache import ResponseCache
+    from decisionlift.features.extraction.extraction import DatasetExtractor, ExtractionLimits
+    from decisionlift.features.stores.cache import ResponseCache
     from tests.test_spending_policy import request
 
     response = {
@@ -102,8 +102,8 @@ def test_api_timing_failure_keeps_paid_response_recoverable(isolated_output, tmp
 
 
 def test_embedding_timing_reuse_does_not_change_artifact(isolated_output, tmp_path):
-    from src.benchmark.extraction import text_embeddings as embeddings
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.features.extraction import text_embeddings as embeddings
     from tests.test_frozen_text import Encoder, fixture_data
 
     encoder = Encoder()
@@ -123,9 +123,9 @@ def test_three_task_metric_sets_are_retained_in_prediction_store(isolated_output
     import numpy as np
     import pandas as pd
 
-    from src.benchmark.utility.metrics import classification_metrics, regression_metrics
-    from src.benchmark.utility.predictions import read_predictions
-    from src.benchmark.utility.records import PhaseTimer, save_evaluation
+    from decisionlift.evaluations.common.metrics import classification_metrics, regression_metrics
+    from decisionlift.evaluations.common.predictions import read_predictions
+    from decisionlift.evaluations.common.records import PhaseTimer, save_evaluation
 
     y = [0, 1, 2] if task != "binary" else [0, 1, 0]
     if task == "regression":

@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.utility.campaign import benchmark_plan, run_arm
-from src.benchmark.utility.features import original_features
-from src.benchmark.utility.predictors import (
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.evaluations.common.campaign import benchmark_plan, run_arm
+from decisionlift.evaluations.common.features import original_features
+from decisionlift.evaluations.common.predictors import (
     MAIN_MODELS,
     TEXT_MODELS,
     FoldInput,
@@ -22,7 +22,6 @@ from src.benchmark.utility.predictors import (
     estimator_factory,
     verify_runtime,
 )
-from src.utils.config import load_yaml
 
 
 @pytest.fixture
@@ -167,8 +166,8 @@ def test_plan_four_families_seven_engines_three_original_text_baselines():
 
 
 def test_constructor_contracts_and_full_context(monkeypatch, tmp_path):
-    from src.benchmark.utility import predictors as models
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.evaluations.common import predictors as models
 
     checkpoint = tmp_path / "weights.pt"
     checkpoint.write_bytes(b"fake checkpoint: never imported")
@@ -245,9 +244,9 @@ def test_limix_rejects_context_retrieval_and_runtime_requires_pins(tmp_path):
 
 
 def test_limix_backend_uses_torch_device_and_training_only_adapter(monkeypatch, tmp_path):
-    from src.benchmark.utility import predictors as models
-    from src.models.predictors.limix_preprocessing import TrainOnlyLimiX
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.evaluations.common import predictors as models
+    from decisionlift.models.predictors.limix_preprocessing import TrainOnlyLimiX
 
     checkpoint = tmp_path / "weights.pt"
     checkpoint.write_bytes(b"never loaded")

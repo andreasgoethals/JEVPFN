@@ -28,20 +28,20 @@ source scripts/activate_conda.sh
 "$JEVPFN_PYTHON" - <<'PY'
 import json, os, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
-from src.platform.freeze import source_snapshot
-from src.platform.scratch_stage import _publish, _provider_cache
-from src.utils import paths
-from src.utils.serialization import write_json
+from decisionlift.platform.vsc.freeze import source_snapshot
+from decisionlift.platform.vsc.scratch_stage import _publish, _provider_cache
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import write_json
 
 # Synthetic helpers on real isolated GPFS files; production stores stay untouched.
 sys.path.insert(0, str(paths.REPO_ROOT / "tests"))
 from test_cache_merge import cache, request, response
 unchanged = [
-    'src/benchmark/extraction/self_hosted.py', 'src/models/decision/runtimes/extended.py', 'src/benchmark/catalog.py',
-    'src/benchmark/extraction/checkpoints.py', 'src/jev/tokenization.py', 'src/jev/decision_tokenization.py',
-    'src/models/decision/runtimes/registry.py', 'src/benchmark/questions/provider.py', 'src/benchmark/questions/requests.py', 'src/benchmark/stores/inputs.py',
-    'src/benchmark/questions/question_bank.py', 'src/benchmark/stores/merge.py',
-    'src/benchmark/extraction/text_embeddings.py',
+    'decisionlift/features/extraction/self_hosted.py', 'decisionlift/models/decision/runtimes/extended.py', 'decisionlift/features/catalog.py',
+    'decisionlift/features/extraction/checkpoints.py', 'src/jev/tokenization.py', 'src/jev/decision_tokenization.py',
+    'decisionlift/models/decision/runtimes/registry.py', 'decisionlift/features/questions/provider.py', 'decisionlift/features/questions/requests.py', 'decisionlift/features/stores/inputs.py',
+    'decisionlift/features/questions/question_bank.py', 'decisionlift/features/stores/merge.py',
+    'decisionlift/features/extraction/text_embeddings.py',
 ]
 reference = os.environ.get("JEVPFN_RECOVERY_COMPARE_REF")
 if reference:
@@ -53,8 +53,8 @@ if reference:
         assert old.replace(b'\r\n', b'\n') == Path(name).read_bytes().replace(b'\r\n', b'\n'), name
     # The only feature-module change closes read-only SQLite handles explicitly.
     import ast
-    before = ast.parse(subprocess.check_output(['git', 'show', reference + ':src/benchmark/stores/features.py']))
-    after = ast.parse(Path('src/benchmark/stores/features.py').read_text())
+    before = ast.parse(subprocess.check_output(['git', 'show', reference + ':decisionlift/features/stores/features.py']))
+    after = ast.parse(Path('decisionlift/features/stores/features.py').read_text())
     def construction(tree):
         return [ast.dump(node, include_attributes=False) for node in tree.body
                 if not isinstance(node, (ast.Import, ast.ImportFrom))

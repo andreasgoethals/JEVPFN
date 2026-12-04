@@ -2,13 +2,13 @@
 
 import pytest
 
-from src.platform import scheduling
+from decisionlift.platform.vsc import scheduling
 
 
 @pytest.mark.parametrize("variable", ["JEVPFN_PROJECT_ROOT", "VSC_PROJECT_ROOT"])
 def test_project_override_reaches_every_submission_and_release(monkeypatch, variable):
-    from src.platform.experiment_zero import steps
-    from src.platform.setup_extractors import plan
+    from decisionlift.platform.vsc.experiment_zero import steps
+    from decisionlift.platform.vsc.setup_extractors import plan
 
     root = "/lustre1/project/test_allocation"
     monkeypatch.setenv(variable, root)
@@ -34,8 +34,8 @@ def test_project_export_rejects_ambiguous_roots(root):
 
 
 def test_default_gpu_plans_use_b200_and_cpu_jobs_stay_on_cpu():
-    from src.platform.benchmark_jobs import plan
-    from src.platform.experiment_zero import steps
+    from decisionlift.platform.vsc.benchmark_jobs import plan
+    from decisionlift.platform.vsc.experiment_zero import steps
 
     for step in steps("vsc"):
         command = step["command"]
@@ -116,10 +116,10 @@ def test_allowed_hardware_and_local_cpu_are_not_blocked(monkeypatch, cluster, pa
 
 
 def test_direct_inference_rejects_a100_before_any_model_loading(monkeypatch):
-    from src.benchmark.extraction.self_hosted import SelfHostedClient
-    from src.benchmark.extraction.text_embeddings import E5Encoder
-    from src.benchmark.utility.predictors import estimator_factory
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.evaluations.common.predictors import estimator_factory
+    from decisionlift.features.extraction.self_hosted import SelfHostedClient
+    from decisionlift.features.extraction.text_embeddings import E5Encoder
 
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "wice")
     monkeypatch.setenv("SLURM_JOB_PARTITION", "gpu_a100")

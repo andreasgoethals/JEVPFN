@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from src.platform import scheduling
-from src.platform.storage_migration import same_science
-from src.utils import paths
-from src.utils.serialization import write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import write_json
+from decisionlift.platform.vsc import scheduling
+from decisionlift.platform.vsc.storage_migration import same_science
 
 
 def test_shared_immutable_paths_keep_mutable_stores_isolated(tmp_path, monkeypatch):
@@ -35,7 +35,7 @@ def test_cpu_execution_follows_explicit_authority(monkeypatch):
 
 
 def test_mindwell_publication_uses_declared_node_disk_for_temporary_unions(tmp_path, monkeypatch):
-    from src.platform.scratch_stage import _publication_temporary_root
+    from decisionlift.platform.vsc.scratch_stage import _publication_temporary_root
 
     local = tmp_path / "node"
     local.mkdir()
@@ -48,7 +48,7 @@ def test_mindwell_publication_uses_declared_node_disk_for_temporary_unions(tmp_p
 def _node_with_free(tmp_path, monkeypatch, cluster, free_by_root):
     from collections import namedtuple
 
-    from src.platform import scratch_stage
+    from decisionlift.platform.vsc import scratch_stage
 
     local = tmp_path / "node"
     local.mkdir()
@@ -89,7 +89,7 @@ def test_publication_union_fallback_respects_the_personal_scratch_budget(tmp_pat
 
 
 def test_stale_fallbacks_are_removed_only_for_terminal_jobs(tmp_path, monkeypatch):
-    from src.platform import scratch_capacity
+    from decisionlift.platform.vsc import scratch_capacity
 
     stage, _, scratch, work = _node_with_free(
         tmp_path, monkeypatch, "mindwell", lambda local, scratch: {local: 2**30, scratch: 2**42})
@@ -111,7 +111,7 @@ def test_stale_fallbacks_are_removed_only_for_terminal_jobs(tmp_path, monkeypatc
 
 
 def test_stale_fallbacks_stay_when_slurm_cannot_be_queried(tmp_path, monkeypatch):
-    from src.platform import scratch_capacity
+    from decisionlift.platform.vsc import scratch_capacity
 
     stage, _, scratch, work = _node_with_free(
         tmp_path, monkeypatch, "mindwell", lambda local, scratch: {local: 2**30, scratch: 2**42})
@@ -156,7 +156,7 @@ def test_only_host_execution_identity_can_change():
 
 
 def test_historical_cuda_field_uses_only_its_exact_pinned_wheel_and_profile():
-    from src.platform.storage_migration import same_installed_runtime
+    from decisionlift.platform.vsc.storage_migration import same_installed_runtime
 
     sealed = {"runtime_profile": "legacy-cu126", "runtime": {"packages": {"torch": "2.9.0+cu126"}}}
     actual = {"packages": {"torch": "2.9.0+cu126"}, "torch_cuda": "12.6"}
@@ -177,8 +177,8 @@ def test_missing_private_authority_never_infers_a_project(monkeypatch, tmp_path)
 
 
 def test_migration_rebind_preserves_36_completed_jobs_and_all_encoder_partitions(tmp_path, monkeypatch):
-    from src.benchmark.catalog import SELF_HOSTED
-    from src.platform import (
+    from decisionlift.features.catalog import SELF_HOSTED
+    from decisionlift.platform.vsc import (
         experiment_zero,
         feature_admission,
         freeze,
@@ -193,10 +193,10 @@ def test_migration_rebind_preserves_36_completed_jobs_and_all_encoder_partitions
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True, "source_sha256": "new"})
     monkeypatch.setattr(freeze, "runtime_pins", lambda: {})
     monkeypatch.setattr(freeze, "source_snapshot", lambda: {"files": {
-        "src/benchmark/extraction/self_hosted.py": "same", "src/platform/preflight.py": "new native storage policy"}})
+        "decisionlift/features/extraction/self_hosted.py": "same", "decisionlift/platform/vsc/preflight.py": "new native storage policy"}})
     previous = tmp_path / "previous.json"
     write_json(previous, {"frozen_receipt": {"files": {
-        "src/benchmark/extraction/self_hosted.py": "same", "src/platform/preflight.py": "old Lustre storage policy"}}})
+        "decisionlift/features/extraction/self_hosted.py": "same", "decisionlift/platform/vsc/preflight.py": "old Lustre storage policy"}}})
     original = feature_admission.plan()
     encoders = [s["name"] for s in original if s["name"].startswith("embeddings_")]
     expanded = feature_admission.partition_encoders(original, encoders)
@@ -230,8 +230,8 @@ def test_migration_rebind_preserves_36_completed_jobs_and_all_encoder_partitions
 def test_retirement_removes_only_verified_old_project_and_preserves_allocation(tmp_path, monkeypatch, changed):
     import os
 
-    from src.platform import maintenance, project_migration, storage_migration
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.platform.vsc import maintenance, project_migration, storage_migration
 
     source, destination = tmp_path / "old/JEVPFN", tmp_path / "new/JEVPFN"
     unrelated = source.parent / "another-project"
@@ -260,14 +260,14 @@ def test_retirement_removes_only_verified_old_project_and_preserves_allocation(t
     write_json(root / "accepted.json", {"status": "accepted_requires_consumer_check_and_retirement",
                                        "destination": str(destination),
                                        "evidence": [{"path": str(proof), "sha256": file_sha256(proof)}]})
-    from src.platform.scratch_stage import MARKER
+    from decisionlift.platform.vsc.scratch_stage import MARKER
 
     work = tmp_path / "scratch/jevpfn-work/fixture/JEVPFN"
     write_json(work / MARKER, {"runtime": "fixture", "durable_root": str(source), "files": {}})
     write_json(root / "workspaces_published.json", {"workspaces": [{
         "runtime": "fixture", "working_root": str(work), "old_marker_sha256": file_sha256(work / MARKER)}]})
-    from src.platform import containers, control_runtime
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.serialization import digest
+    from decisionlift.platform.vsc import containers, control_runtime
 
     executing = destination / "containers/control-v1"
     host = tmp_path / "unmasked_control"

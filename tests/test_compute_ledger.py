@@ -1,6 +1,6 @@
 """The compute ledger reports compute time only, from Slurm accounting."""
 
-from src.platform.compute_ledger import parse_sacct, stage_of, summarize
+from decisionlift.platform.vsc.compute_ledger import parse_sacct, stage_of, summarize
 
 SAMPLE = "\n".join([
     "11781957|jevpfn-features|COMPLETED|39384|billing=14,cpu=14,gres/gpu=1,mem=112000M,node=1|gpu_b200|"

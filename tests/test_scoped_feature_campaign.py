@@ -7,10 +7,10 @@ from contextlib import contextmanager
 
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED
-from src.platform import feature_campaign as campaign
-from src.platform.job_graph import validate
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.catalog import SELF_HOSTED
+from decisionlift.platform.vsc import feature_campaign as campaign
+from decisionlift.platform.vsc.job_graph import validate
 
 
 @pytest.mark.parametrize("providers", [[], (), ["unknown"], ["jev"], "glide"])
@@ -95,7 +95,7 @@ def test_scoped_execution_preserves_original_receipt_and_checks_only_selected_ac
 
 
 def test_pending_glide_acceptance_prevents_any_submission(isolated_output, monkeypatch):
-    from src.utils.acceptance import reviewed_acceptance
+    from decisionlift.core.utils.acceptance import reviewed_acceptance
 
     cfg, _, idle, submissions = ready_scope(monkeypatch)
     cfg["accepted_before_extraction_manifests"]["glide"] = None

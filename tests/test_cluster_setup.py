@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src.platform import setup
-from src.utils import paths
+from decisionlift.core.utils import paths
+from decisionlift.platform.vsc import setup
 
 
 @pytest.fixture

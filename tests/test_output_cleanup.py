@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from src.platform import output_cleanup as cleanup
-from src.utils import paths
+from decisionlift.core.utils import paths
+from decisionlift.platform.vsc import output_cleanup as cleanup
 
 
 @pytest.fixture

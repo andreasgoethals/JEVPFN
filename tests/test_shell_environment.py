@@ -339,10 +339,10 @@ def test_all_monitored_jobs_separate_host_monitor_from_workload_interpreter():
     monitored = []
     for script in (ROOT / "scripts/slurm").glob("*.slurm"):
         calls = [
-            line for line in script.read_text().splitlines() if "-m src.platform.monitor" in line
+            line for line in script.read_text().splitlines() if "-m decisionlift.platform.vsc.monitor" in line
         ]
         for call in calls:
-            prefix = 'jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor '
+            prefix = 'jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor '
             assert call.lstrip().startswith(prefix)
             expected_flags = ("--host-step -- " if script.name in {
                 "B0_predictor_cpu.slurm", "prepare_tar.slurm", "A0_robustness.slurm", "A2_robustness.slurm", "A2_meaning_swap.slurm"} else "-- ")
@@ -622,7 +622,7 @@ def test_private_wrapper_patch_rejects_unknown_site_templates(
 
 @pytest.mark.parametrize("changed", [False, True])
 def test_new_conda_template_uses_image_prefix_even_with_host_env1(tmp_path, changed):
-    from src.platform.container_templates import explicit_conda_prefix
+    from decisionlift.platform.vsc.container_templates import explicit_conda_prefix
 
     template = """if false; then
 mamba $_EC create --name $CW_ENV_NAME $_FF environment.yaml
@@ -680,8 +680,8 @@ def test_native_gpfs_storage_probe_uses_two_cpu_nodes_and_publication_wrapper():
         "--time=01:00:00",
         "source scripts/activate_conda.sh",
         "export SLURM_EXPORT_ENV=ALL",
-        "src.platform.scratch_stage run",
-        "src.platform.storage_contracts --execute",
+        "decisionlift.platform.vsc.scratch_stage run",
+        "decisionlift.platform.vsc.storage_contracts --execute",
     ):
         assert required in script
     assert "--gpus" not in script and "--gres" not in script

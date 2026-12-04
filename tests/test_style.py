@@ -1,10 +1,10 @@
-"""`src/reporting/style.py` — the A4 half of the shared style."""
+"""`decisionlift/reporting/style.py` — the A4 half of the shared style."""
 
 from __future__ import annotations
 
 import matplotlib as mpl
 
-from src.reporting import style
+from decisionlift.reporting import style
 
 
 def test_figsize_uses_the_a4_widths_and_clamps_the_height() -> None:

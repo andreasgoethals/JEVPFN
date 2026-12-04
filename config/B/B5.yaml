@@ -2,7 +2,7 @@
 # This study DELIBERATELY subsamples outer-training rows. It is an explicit, recorded design
 # (sizes, draws and row identities enter every split identity), not a silent cap: test rows,
 # classes, columns and features are never dropped. The full-data result is B1/B2 itself.
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 extends: B1
 phase: B5
 name: data_efficiency_curves

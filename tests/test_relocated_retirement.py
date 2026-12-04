@@ -6,9 +6,9 @@ import shutil
 
 import pytest
 
-from src.platform import containers, scratch_stage
-from src.utils import paths
-from src.utils.serialization import digest, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import digest, write_json
+from decisionlift.platform.vsc import containers, scratch_stage
 
 
 @pytest.fixture(params=["cloudflare", "tabstar"])

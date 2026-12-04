@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark.extraction.extraction import DatasetExtractor, ExtractionLimits
-from src.benchmark.extraction.spending import policy_settings
-from src.benchmark.questions.requests import IntendedRequest
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.merge import merge_cache
-from src.utils import paths
-from src.utils.serialization import canonical_json, file_sha256, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import canonical_json, file_sha256, write_json
+from decisionlift.features.extraction.extraction import DatasetExtractor, ExtractionLimits
+from decisionlift.features.extraction.spending import policy_settings
+from decisionlift.features.questions.requests import IntendedRequest
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.merge import merge_cache
 
 
 def request(text="first"):
@@ -243,8 +243,8 @@ def test_cache_merge_preserves_policy_history_without_adopting_remote_budget(ext
             "SELECT 1 FROM sqlite_master WHERE name='extraction_policy'"
         ).fetchone()
     assert merge_cache(extraction.cache.path, local.path)["ledger_records_added"] == 0
-    from src.benchmark.extraction.prefix_pilot import ledger_total
-    from src.benchmark.extraction.spending import register_policy
+    from decisionlift.features.extraction.prefix_pilot import ledger_total
+    from decisionlift.features.extraction.spending import register_policy
 
     assert ledger_total(local.path) == pytest.approx(ledger_total(extraction.cache.path))
     with pytest.raises(ValueError, match="authoritative spending ledger"):
@@ -252,7 +252,7 @@ def test_cache_merge_preserves_policy_history_without_adopting_remote_budget(ext
 
 
 def test_legacy_dataset_and_diagnostic_charges_reduce_available_money(extraction, tmp_path):
-    from src.benchmark.extraction.spending import campaign_committed
+    from decisionlift.features.extraction.spending import campaign_committed
 
     start = extraction.start()
     start.evaluate(request())

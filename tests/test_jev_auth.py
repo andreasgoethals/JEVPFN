@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.benchmark.extraction import auth, smoke
+from decisionlift.features.extraction import auth, smoke
 
 
 @pytest.mark.parametrize("value", ["", " \t ", "synthetic key", "synthetic\x16key", "synthetic–key"])
@@ -72,7 +72,7 @@ def test_vsc_never_reads_the_laptop_credential_file(monkeypatch):
 def test_account_command_uses_local_file_without_prompt_or_environment_mutation(monkeypatch, capsys):
     import os
 
-    from src.benchmark.extraction import setup_pilot
+    from decisionlift.features.extraction import setup_pilot
 
     monkeypatch.setattr(auth.paths, "on_vsc", lambda: False)
     auth.LOCAL_CREDENTIAL_PATH.write_text(json.dumps({"api_key": "synthetic-file-key"}))

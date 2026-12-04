@@ -4,11 +4,16 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import predictions as store
-from src.benchmark.utility.metrics import regression_metrics
-from src.benchmark.utility.records import PhaseTimer, complete_fold, completed_fold, save_evaluation
-from src.utils import paths
-from src.utils.serialization import digest
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import digest
+from decisionlift.evaluations.common import predictions as store
+from decisionlift.evaluations.common.metrics import regression_metrics
+from decisionlift.evaluations.common.records import (
+    PhaseTimer,
+    complete_fold,
+    completed_fold,
+    save_evaluation,
+)
 
 
 def save(index):
@@ -73,7 +78,7 @@ def test_merge_is_idempotent_portable_and_atomic_on_conflict(isolated_output, tm
 
 
 def test_transfer_import_merges_evaluation_records(isolated_output, tmp_path, monkeypatch):
-    from src.platform.transfer import export_bundle, import_bundle
+    from decisionlift.platform.vsc.transfer import export_bundle, import_bundle
 
     recipe, _, values = save(0)
     first = export_bundle()

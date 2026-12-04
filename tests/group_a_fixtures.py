@@ -17,7 +17,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from src.utils.config import load_config, load_yaml
+from decisionlift.core.registry import semantics_catalog
+from decisionlift.core.utils.config import load_config, load_yaml
 
 LEVELS = np.arange(-4, 5)
 
@@ -25,11 +26,10 @@ LEVELS = np.arange(-4, 5)
 @lru_cache(maxsize=1)
 def design():
     """(datasets, providers): catalog datasets with task, name, classes and text-field count."""
-    from src.benchmark.data.loaders import load_catalog
-    from src.benchmark.data.selection import selected_entries
+    from decisionlift.core.registry import load_catalog, selected_entries
 
     main = load_yaml("B1")
-    semantics = load_yaml("dataset_semantics")["datasets"]
+    semantics = semantics_catalog()["datasets"]
     rows = []
     for entry in selected_entries(load_catalog(), main):
         task = semantics[entry["id"]]["task_type"]
@@ -67,8 +67,12 @@ def _options(providers):
 @lru_cache(maxsize=2)
 def a1_tables(seed: int = 0, rows: int = 40):
     """``{output_shape, pairs, loo_consensus, quality, reliability}`` as in `comparison.zip`."""
-    from src.A import zero_shot
-    from src.benchmark.behaviour.decision_comparison import Comparison, GroupFeatures, analyze_group
+    from decisionlift.evaluations.A import zero_shot
+    from decisionlift.evaluations.common.decision_comparison import (
+        Comparison,
+        GroupFeatures,
+        analyze_group,
+    )
 
     datasets, providers = design()
     rng = np.random.default_rng(seed)
@@ -130,7 +134,7 @@ def _measured(p):
 @lru_cache(maxsize=2)
 def a2_tables(seed: int = 0, requests: int = 24):
     """``{sources, mode_effects, wording_averaging, averaging_quality}`` as in `robustness.zip`."""
-    from src.A import robustness_export as rx
+    from decisionlift.evaluations.A import robustness_export as rx
 
     datasets, providers = design()
     rng = np.random.default_rng(seed)
@@ -184,9 +188,9 @@ def a3_tables(seed: int = 0, texts: int = 30):
 
     from scipy.spatial.distance import pdist
 
-    from src.A import geometry_export
-    from src.benchmark.behaviour.geometry import decision_distances
-    from src.benchmark.behaviour.geometry_study import relation
+    from decisionlift.evaluations.A import geometry_export
+    from decisionlift.evaluations.A.geometry import decision_distances
+    from decisionlift.evaluations.A.geometry_study import relation
 
     datasets, providers = design()
     encoders = load_yaml("A3")["encoders"]

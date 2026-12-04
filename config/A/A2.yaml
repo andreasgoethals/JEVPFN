@@ -1,4 +1,4 @@
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 research_question: How sensitive are decision probabilities to equivalent presentations?
 status: implemented_requires_provider_pilots
 scientific_dispatch: reviewed_A0_three_native_pilots_or_exact_settings_with_reviewed_B0
@@ -14,7 +14,7 @@ one_factor_at_a_time: true
 resample_failed_requests: false
 retry_policy: repair_and_retry_same_request_preserve_attempts
 # Study keys were B1_replay..B4_option_order until 03-12-2026; `identity_key` keeps that
-# name in every stored identity (src/utils/config.py: identity_view), so no version bump.
+# name in every stored identity (decisionlift/core/utils/config.py: identity_view), so no version bump.
 studies:
   replay:
     identity_key: B1_replay
@@ -122,7 +122,7 @@ sections:
   meaning_swap:
     version: 1  # This section's own run-identity version.
     # Added 2 December 2026 at the owner's request. Answer-meaning reversal on the frozen
-    # A2 wording sample (src/benchmark/behaviour/meaning_swap.py). A section keeps the top-level A2
+    # A2 wording sample (decisionlift/evaluations/A/meaning_swap.py). A section keeps the top-level A2
     # configuration identity, its four studies and the published export unchanged.
     question: Do decision probabilities follow a reversal of the answer meanings?
     status: implemented_requires_owner_review_and_native_pilots

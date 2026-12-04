@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from src.platform import runtime_cache as cache
+from decisionlift.platform.vsc import runtime_cache as cache
 
 
 def setup(tmp_path, monkeypatch, cluster="mindwell"):

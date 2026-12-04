@@ -7,19 +7,18 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.benchmark.data.dimensions import numeric_feature_dimensions
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.pilot import (
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config, load_yaml
+from decisionlift.datasets.support.dimensions import numeric_feature_dimensions
+from decisionlift.features.extraction.pilot import (
     dataset_pilot_requests,
     prepare_pilot,
     save_pilot_manifest,
 )
-from src.benchmark.extraction.review import context_screen_examples, review_dataset
-from src.benchmark.questions.design import proposed_request, reviewed_definition
-from src.benchmark.questions.requests import build_requests
-from src.utils import paths
-from src.utils.config import load_config, load_yaml
+from decisionlift.features.extraction.review import context_screen_examples, review_dataset
+from decisionlift.features.questions.design import proposed_request, reviewed_definition
+from decisionlift.features.questions.requests import build_requests
 
 
 def fixture_dataset(task="cls", texts=2, classes=3):
@@ -120,7 +119,7 @@ def test_context_screen_counts_distinct_text_groups_not_rows_or_classes():
 
 def test_offline_pilot_has_distinct_provider_identities_and_no_raw_text(monkeypatch):
     dataset = fixture_dataset()
-    monkeypatch.setattr("src.benchmark.extraction.pilot.load_dataset", lambda *a, **k: dataset)
+    monkeypatch.setattr("decisionlift.features.extraction.pilot.load_dataset", lambda *a, **k: dataset)
     cfg, pilot_cfg = load_config("feature_creation"), load_yaml("decision_pilot")
     pilot_cfg["question_variants"] = [
         "accepted",

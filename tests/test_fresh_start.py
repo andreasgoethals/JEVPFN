@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from src.platform import fresh_start, maintenance
-from src.utils import paths
+from decisionlift.core.utils import paths
+from decisionlift.platform.vsc import fresh_start, maintenance
 
 
 def test_archive_both_tiers_preserves_every_file_and_protected_data(isolated_output, monkeypatch):

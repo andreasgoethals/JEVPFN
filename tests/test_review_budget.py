@@ -9,13 +9,12 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.review import review_dataset
-from src.benchmark.questions.provider import api_preview
-from src.benchmark.questions.requests import build_requests
-from src.utils.config import load_config
-from src.utils.serialization import canonical_json
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.features.extraction.review import review_dataset
+from decisionlift.features.questions.provider import api_preview
+from decisionlift.features.questions.requests import build_requests
 
 
 @pytest.mark.parametrize("texts", [1, 2])
@@ -48,11 +47,11 @@ def test_budget_matches_real_wire_and_cache_identity(texts, task, labels, frozen
     cfg = load_config("feature_creation")
     entry, apply = None, lambda request: request
     if frozen:
-        from src.benchmark.questions.question_bank import (
+        from decisionlift.core.utils.config import load_yaml
+        from decisionlift.features.questions.question_bank import (
             build_question_bank,
             compile_frozen_question,
         )
-        from src.utils.config import load_yaml
 
         design = load_yaml("question_design")
         design.pop("semantics_catalog")
@@ -74,8 +73,8 @@ def test_budget_matches_real_wire_and_cache_identity(texts, task, labels, frozen
         question_entry=entry,
         question_variant="proposed_direct" if frozen else "accepted",
     )
-    from src.benchmark.questions.feasibility import comparison_feasibility
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.features.questions.feasibility import comparison_feasibility
     table = comparison_feasibility(pd.DataFrame(records), load_yaml("extractors"), cfg)
     assert len(table) == 17 and table.unique_requests_above_context_screen.notna().all()
     all_requests = []

@@ -18,4 +18,4 @@ export JEVPFN_STAGING_ROOT="${2:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-$
 cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
 unset HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
-python -m src.benchmark.extraction.checkpoints --provider "${1:?Pass provider}"
+python -m decisionlift.features.extraction.checkpoints --provider "${1:?Pass provider}"

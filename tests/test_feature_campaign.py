@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED
-from src.platform.feature_campaign import plan, run
-from src.platform.job_graph import validate
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.catalog import SELF_HOSTED
+from decisionlift.platform.vsc.feature_campaign import plan, run
+from decisionlift.platform.vsc.job_graph import validate
 
 
 def test_complete_open_weight_grid_and_workspace_lifetimes():
@@ -33,7 +33,7 @@ def test_campaign_refuses_local_execution_before_any_submission():
 
 
 def test_dataset_partitioning_cannot_shrink_the_acceptance_pilot():
-    from src.benchmark.extraction.self_hosted import run
+    from decisionlift.features.extraction.self_hosted import run
 
     with pytest.raises(ValueError, match="pilots cover all datasets"):
         run("liquid", dataset_id="MUL_TEXT_WINE_REVIEW")
@@ -43,9 +43,9 @@ def test_ambiguous_submission_retains_diagnostics_and_cannot_duplicate(isolated_
     import json
     import subprocess
 
-    from src.benchmark.extraction import text_embeddings
-    from src.platform import feature_campaign as campaign
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.features.extraction import text_embeddings
+    from decisionlift.platform.vsc import feature_campaign as campaign
 
     settings = load_yaml("0/scheduling")
     monkeypatch.delenv("SLURM_JOB_ID", raising=False)
@@ -87,13 +87,13 @@ def test_ambiguous_submission_retains_diagnostics_and_cannot_duplicate(isolated_
     ("", "Job violates accounting/QOS policy", False),
 ])
 def test_only_definite_admission_refusals_can_be_retried(stdout, stderr, expected):
-    from src.platform.feature_campaign import capacity_rejection
+    from decisionlift.platform.vsc.feature_campaign import capacity_rejection
 
     assert capacity_rejection(stdout, stderr) is expected
 
 
 def test_full_account_defers_admission_without_abandoning_the_graph():
-    from src.platform.job_graph import SubmissionDeferred, advance
+    from decisionlift.platform.vsc.job_graph import SubmissionDeferred, advance
 
     steps = [dict(name=name, cluster="mindwell", pool="gpu") for name in ("first", "second")]
     settings = load_yaml("0/scheduling")
@@ -115,10 +115,10 @@ def test_recovery_reuses_completed_jobs_and_retries_only_terminal_failures(isola
     import json
     import subprocess
 
-    from src.benchmark.extraction import text_embeddings
-    from src.platform import feature_campaign as campaign
-    from src.utils import paths
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils import paths
+    from decisionlift.core.utils.serialization import write_json
+    from decisionlift.features.extraction import text_embeddings
+    from decisionlift.platform.vsc import feature_campaign as campaign
 
     settings = load_yaml("0/scheduling")
     monkeypatch.delenv("SLURM_JOB_ID", raising=False)
@@ -162,8 +162,8 @@ def test_recovery_reuses_completed_jobs_and_retries_only_terminal_failures(isola
 def test_named_admission_ceiling_leaves_campaign_pending(isolated_output, monkeypatch):
     import subprocess
 
-    from src.benchmark.extraction import text_embeddings
-    from src.platform import feature_campaign as campaign
+    from decisionlift.features.extraction import text_embeddings
+    from decisionlift.platform.vsc import feature_campaign as campaign
 
     settings = load_yaml("0/scheduling")
     monkeypatch.delenv("SLURM_JOB_ID", raising=False)

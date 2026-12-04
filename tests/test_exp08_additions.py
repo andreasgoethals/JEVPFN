@@ -12,13 +12,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import aggregate
-from src.benchmark.utility import complementarity as comp
-from src.benchmark.utility import moderator_statistics as ms
-from src.benchmark.utility import row_benefit as rb
-from src.reporting import paper_figures, style
-from src.reporting import when_text_helps as views
-from src.stages import moderators as m
+from decisionlift.evaluations.B import complementarity as comp
+from decisionlift.evaluations.common import aggregate
+from decisionlift.evaluations.common import moderator_statistics as ms
+from decisionlift.evaluations.common import moderators as m
+from decisionlift.evaluations.common import row_benefit as rb
+from decisionlift.reporting import style
+from decisionlift.reporting import when_text_helps as views
+from study import paper_figures
 
 PROVIDERS = ["a", "b", "c", "d", "e", "f"]
 
@@ -119,8 +120,7 @@ def test_moderator_outcomes_keep_raw_auc_and_r2_separate():
 
 
 def test_unseen_and_free_text_shares_are_label_free():
-    from src.benchmark.data.loaders import LoadedDataset
-    from src.benchmark.data.metadata import extract_metadata
+    from decisionlift.core.metadata import LoadedDataset, extract_metadata
 
     frame = pd.DataFrame({
         "number": [1.0, 2, 3, 4, 5],
@@ -176,7 +176,7 @@ def test_dersimonian_laird_matches_hand_computation():
 def test_unwired_b6_meta_analysis_and_plan_helpers_are_removed():
     """3 December 2026: fold variances of overlapping outer folds understate within-dataset
     variance, so the dataset-level random-effects meta-analysis was deleted, not wired."""
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
 
     for name in ("load_plan", "moderator_tests", "partial_primary", "random_effects", "headline_gains"):
         assert not hasattr(ms, name)
@@ -279,12 +279,12 @@ def test_data_map_grid_counts_and_sums():
 def test_saved_predictions_to_complementarity_export(isolated_output, monkeypatch):
     from sklearn.dummy import DummyClassifier
 
-    from src.benchmark.utility import gains as group_b
-    from src.benchmark.utility.design import decision_versions
-    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
-    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
-    from src.stages import group_b_export as benchmark_export
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.evaluations.common import gains as group_b
+    from decisionlift.evaluations.common.design import decision_versions
+    from decisionlift.evaluations.common.predictor_contracts import feature_cases, fixtures
+    from decisionlift.evaluations.common.protocol import evaluate_cv, shared_splits
+    from study import group_b_export as benchmark_export
 
     ds = next(d for d in fixtures() if d.metadata.task_type == "binary_classification")
     _, features, _ = next(feature_cases(ds, "linear"))

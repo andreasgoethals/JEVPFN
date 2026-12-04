@@ -17,8 +17,8 @@ source scripts/storage_environment.sh
 export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
 export JEVPFN_PHASE=0 JEVPFN_CONDA_ENV=JEVPFN JEVPFN_RUNTIME_PROFILE=blackwell-cu130
 source scripts/slurm/_activate_env.sh
-python -m src.platform.control_runtime test
-python -m src.platform.storage_contracts --execute
-python -m src.platform.preflight --verify-data
+python -m decisionlift.platform.vsc.control_runtime test
+python -m decisionlift.platform.vsc.storage_contracts --execute
+python -m decisionlift.platform.vsc.preflight --verify-data
 python -m pytest -q tests/test_project_migration.py tests/test_storage_migration.py tests/test_file_lock.py tests/test_cache_merge.py tests/test_scratch_stage.py tests/test_scratch_capacity.py tests/test_feature_admission.py tests/test_freeze.py tests/test_feature_acceptance.py
-python -m src.platform.storage_migration cpu-accept
+python -m decisionlift.platform.vsc.storage_migration cpu-accept

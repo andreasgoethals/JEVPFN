@@ -6,10 +6,10 @@ from types import SimpleNamespace
 import pytest
 from test_token_audit import inputs as _inputs
 
-from src.benchmark.extraction import token_audit as audit
-from src.benchmark.extraction import token_shards as shards
-from src.utils import paths
-from src.utils.serialization import file_sha256, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import file_sha256, write_json
+from decisionlift.features.extraction import token_audit as audit
+from decisionlift.features.extraction import token_shards as shards
 
 inputs = _inputs
 
@@ -132,7 +132,7 @@ def test_all_datasets_partitioned_once_without_gaps():
 
 
 def test_parallel_plan_keeps_merge_as_gpu_prerequisite():
-    from src.platform.setup_extractors import plan
+    from decisionlift.platform.vsc.setup_extractors import plan
 
     steps = {s["name"]: s for s in plan(["liquid"], reuse=["liquid"])}
     assert len(steps["liquid_tokens"]["dependencies"]) == 10
@@ -170,7 +170,7 @@ os._exit(0)
 def prepared_counter():
     import zlib
 
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.serialization import digest
 
     class Counter:
         identity = {"counter_id": "prepared-fixture"}
@@ -213,7 +213,7 @@ def test_prepared_tokens_survive_partition_reuse_and_merge(inputs, prepared_coun
 def test_damaged_prepared_source_rolls_back_every_partition(inputs, prepared_counter, damage):
     import zlib
 
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.serialization import digest
 
     reports = [
         audit.audit_provider("h2o", inputs, counter=prepared_counter, shard=(i, 3))
@@ -290,7 +290,7 @@ def test_finished_partition_cannot_be_reused_after_its_database_changes(inputs, 
 def test_blob_merge_uses_bounded_batches_and_sublinear_database_queries():
     import zlib
 
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.serialization import digest
 
     with sqlite3.connect(":memory:") as source, sqlite3.connect(":memory:") as target:
         for db in (source, target):

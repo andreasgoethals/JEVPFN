@@ -18,4 +18,4 @@ export JEVPFN_STAGING_ROOT="${2:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-$
 export JEVPFN_CONDA_ENV="${1:-$JEVPFN_STAGING_ROOT/JEVPFN/environments/cloudflare}"
 cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.platform.embedding_contracts --execute --encoder "${3:-e5_small_v2}"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.embedding_contracts --execute --encoder "${3:-e5_small_v2}"

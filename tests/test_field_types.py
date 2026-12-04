@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 
-from src.benchmark.data.field_types import classify_text_column
-from src.benchmark.utility.row_benefit import prediction_shift_bands
+from decisionlift.datasets.support.field_types import classify_text_column
+from decisionlift.evaluations.common.row_benefit import prediction_shift_bands
 
 
 def test_field_taxonomy_rules_in_priority_order():

@@ -7,13 +7,13 @@ from urllib.parse import unquote
 
 import yaml
 
-from src.benchmark.catalog import PINS, SELF_HOSTED
-from src.benchmark.extraction.token_audit import HOSTED_UNAVAILABLE
-from src.benchmark.questions.context import CONTEXT_LIMITS
-from src.benchmark.utility.metrics import METRICS_VERSION
-from src.benchmark.utility.predictors import MAIN_MODELS, TEXT_MODELS
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.evaluations.common.metrics import METRICS_VERSION
+from decisionlift.evaluations.common.predictors import MAIN_MODELS, TEXT_MODELS
+from decisionlift.features.catalog import PINS, SELF_HOSTED
+from decisionlift.features.extraction.token_audit import HOSTED_UNAVAILABLE
+from decisionlift.features.questions.context import CONTEXT_LIMITS
 
 
 def test_active_rosters_and_provider_pins_agree():
@@ -40,7 +40,7 @@ def test_active_rosters_and_provider_pins_agree():
 
 
 def test_execution_catalog_and_metric_version_match_implementation():
-    from src.benchmark.utility.features import (
+    from decisionlift.evaluations.common.features import (
         B1_FEATURE_SETS,
         EMBEDDING_FEATURE_SETS,
         NATIVE_FEATURE_SETS,

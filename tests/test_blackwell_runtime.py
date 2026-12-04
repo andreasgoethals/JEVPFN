@@ -12,10 +12,10 @@ from types import SimpleNamespace
 import pytest
 from shell_support import bash_executable
 
-from src.platform import containers
-from src.platform import runtime_profiles as rp
-from src.platform.container_templates import MINIFORGE_VERSION, pinned_miniforge
-from src.utils.serialization import digest, write_json
+from decisionlift.core.utils.serialization import digest, write_json
+from decisionlift.platform.vsc import containers
+from decisionlift.platform.vsc import runtime_profiles as rp
+from decisionlift.platform.vsc.container_templates import MINIFORGE_VERSION, pinned_miniforge
 
 
 def test_profiles_do_not_overwrite_h100_images(isolated_output, monkeypatch):

@@ -2,7 +2,7 @@ import hashlib
 
 import pytest
 
-from src.platform.release_recovery import filtered_reader
+from decisionlift.platform.vsc.release_recovery import filtered_reader
 
 
 def test_only_reviewed_same_cluster_job_is_excluded(tmp_path):

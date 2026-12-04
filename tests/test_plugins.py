@@ -1,4 +1,4 @@
-"""Conformance of the plug-in models (`src.benchmark.interfaces`) and their discovery.
+"""Conformance of the plug-in models (`decisionlift.core.interfaces`) and their discovery.
 
 Every discovered decision model, encoder and predictor implements its interface, names are
 unique, and metadata equals the configuration the stores were built from. A toy model in a
@@ -13,11 +13,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark import catalog, interfaces, registry
-from src.benchmark.questions.provider import QUESTION_ID
-from src.benchmark.questions.requests import IntendedRequest
-from src.utils.config import load_yaml
-from src.utils.serialization import canonical_json
+from decisionlift.core import interfaces, registry
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.features import catalog
+from decisionlift.features.questions.provider import QUESTION_ID
+from decisionlift.features.questions.requests import IntendedRequest
 
 
 def test_every_decision_model_implements_the_interface_and_matches_its_candidate():
@@ -56,19 +57,19 @@ def test_declared_resources_reproduce_the_former_provider_sets():
     assert {n for n, m in models.items() if m.resources.max_batch > 1} == {"cloudflare", "perplexity", "glide"}
 
 
-def test_every_encoder_matches_the_embedding_configuration():
+def test_every_embedder_matches_the_embedding_configuration():
     configured = load_yaml("feature_creation/embedding_models")["models"]
-    found = registry.encoders()
+    found = registry.embedders()
     assert list(found) == list(configured)
     for name, encoder in found.items():
-        assert isinstance(encoder, interfaces.Encoder)
+        assert isinstance(encoder, interfaces.Embedder)
         cfg = configured[name]
         assert (encoder.model, encoder.revision, encoder.dimension, encoder.pooling) == (
             cfg["model"], cfg["revision"], cfg["dimensions"], cfg["pooling"])
 
 
 def test_every_predictor_implements_the_interface_and_the_derived_groups():
-    from src.benchmark.utility import predictors
+    from decisionlift.evaluations.common import predictors
 
     found = registry.predictors()
     for name, predictor in found.items():
@@ -93,9 +94,9 @@ def test_unknown_plug_ins_are_refused():
 
 
 TOY = '''
-from src.benchmark.interfaces import Loaded, Resources
-from src.benchmark.questions.provider import QUESTION_ID
-from src.models.decision._families import DecisionPlugin
+from decisionlift.core.interfaces import Loaded, Resources
+from decisionlift.features.questions.provider import QUESTION_ID
+from decisionlift.models.decision._families import DecisionPlugin
 
 
 class Counter:
@@ -132,7 +133,7 @@ MODEL = Toy(name="toy", model="toy/model", version="0" * 40, provider="Fixture",
 
 @pytest.fixture
 def toy_model(tmp_path, monkeypatch):
-    import src.models.decision as package
+    import decisionlift.models.decision as package
 
     folder = tmp_path / "plugins"
     folder.mkdir()
@@ -144,7 +145,7 @@ def toy_model(tmp_path, monkeypatch):
 
 
 def test_a_toy_model_in_a_new_file_is_discovered_and_dispatched(toy_model):
-    from src.benchmark.extraction.self_hosted import SelfHostedClient, batch_size_for
+    from decisionlift.features.extraction.self_hosted import SelfHostedClient, batch_size_for
 
     assert isinstance(toy_model, interfaces.DecisionModel)
     assert list(registry.decision_models())[-1] == "toy"
@@ -169,8 +170,8 @@ def test_a_toy_model_in_a_new_file_is_discovered_and_dispatched(toy_model):
 
 
 def test_feature_set_and_a2_study_registries_reproduce_the_recorded_names():
-    from src.benchmark.behaviour import robustness
-    from src.benchmark.utility import features as f
+    from decisionlift.evaluations.A import robustness
+    from decisionlift.evaluations.common import features as f
 
     # Names are store keys: the configured registry must reproduce the historical literals.
     assert f.MAIN_FEATURE_SETS == ("non_text", "non_text_plus_joint", "non_text_plus_per_column",

@@ -5,10 +5,10 @@ from copy import deepcopy
 
 import pytest
 
-from src.benchmark.utility import campaign, design
-from src.stages import group_b_export as benchmark_export
-from src.utils.config import load_yaml
-from src.utils.serialization import digest
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import digest
+from decisionlift.evaluations.common import campaign, design
+from study import group_b_export as benchmark_export
 
 
 @pytest.mark.parametrize("first_delivery", ["self_hosted", "hosted"])

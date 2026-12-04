@@ -1,8 +1,8 @@
 import pytest
 
-from src.platform import containers
-from src.utils import paths
-from src.utils.serialization import digest, write_json
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import digest, write_json
+from decisionlift.platform.vsc import containers
 
 
 def test_nested_guard_upgrade_preserves_sealed_images_and_detects_repeat(tmp_path):

@@ -36,10 +36,10 @@ for provider in liquid liquid_lfm3 strands perplexity cloudflare intern h2o sii 
     export APPTAINER_BINDPATH="$base_bindpath"
     source scripts/slurm/_activate_env.sh
     jevpfn_mask_retired_project
-    jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.platform.storage_migration gpu --provider "$provider"
+    jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.storage_migration gpu --provider "$provider"
     # _activate_env owns a per-allocation disposable cache. Retire it before
     # switching interpreters; final trap covers the last iteration/failures.
-    /usr/bin/python3 -I src/platform/runtime_cache.py cleanup "$XDG_CACHE_HOME"
+    /usr/bin/python3 -I decisionlift/platform/vsc/runtime_cache.py cleanup "$XDG_CACHE_HOME"
 done
 if [[ "$requested" != all && "$requested" != cloudflare ]]; then exit 0; fi
 export JEVPFN_CONDA_ENV=cloudflare JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
@@ -47,5 +47,5 @@ export APPTAINER_BINDPATH="$base_bindpath"
 source scripts/slurm/_activate_env.sh
 jevpfn_mask_retired_project
 for encoder in e5_small_v2 e5_large_v2 qwen3_embedding_0_6b; do
-    jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.platform.embedding_contracts --execute --encoder "$encoder"
+    jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.embedding_contracts --execute --encoder "$encoder"
 done

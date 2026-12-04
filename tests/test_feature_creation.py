@@ -7,12 +7,14 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.provider import api_preview, response_features
-from src.benchmark.questions.requests import build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import (
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config
+from decisionlift.evaluations.common.features import assemble_feature_set
+from decisionlift.features.questions.provider import api_preview, response_features
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import (
     _validate_block,
     assemble_features,
     block_identity,
@@ -20,9 +22,6 @@ from src.benchmark.stores.features import (
     materialize_cached_block,
     save_block,
 )
-from src.benchmark.utility.features import assemble_feature_set
-from src.utils import paths
-from src.utils.config import load_config
 
 
 @pytest.fixture(autouse=True)
@@ -142,7 +141,7 @@ def test_complete_multiclass_vector(dataset, cfg):
 
 
 def test_observed_jev_rounding_is_normalized_without_changing_raw_response(dataset, cfg):
-    from src.benchmark.questions.provider import probability_distribution
+    from decisionlift.features.questions.provider import probability_distribution
 
     dataset.metadata = replace(
         dataset.metadata, task_type="multiclass_classification", classes=(1, 2, 3, 4)
@@ -179,7 +178,7 @@ def test_observed_jev_rounding_is_normalized_without_changing_raw_response(datas
     ],
 )
 def test_rounding_projection_is_bounded_and_independent_of_answer_order(values):
-    from src.benchmark.questions.provider import probability_distribution
+    from decisionlift.features.questions.provider import probability_distribution
 
     normalized, _ = probability_distribution(values, "jev")
     reverse, _ = probability_distribution(values[::-1], "jev")
@@ -200,7 +199,7 @@ def test_rounding_projection_is_bounded_and_independent_of_answer_order(values):
     ],
 )
 def test_rounding_does_not_repair_malformed_or_other_provider_vectors(values, provider):
-    from src.benchmark.questions.provider import probability_distribution
+    from decisionlift.features.questions.provider import probability_distribution
 
     with pytest.raises(ValueError):
         probability_distribution(values, provider)

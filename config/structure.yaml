@@ -6,6 +6,10 @@
 # removed; their aliases stay in the checksummed map for recorded paths only).
 # Schema v5, 3 December 2026 (DecisionLift): the output root output_JEVPFN/ becomes output/
 # and B4 and B6 swap (B4 raw-text systems, B6 when and why decision features help).
+# Schema v6, 4 December 2026 (owner-approved): the code becomes the DecisionLift framework
+# (`decisionlift/`) plus the paper (`study/`); datasets.yaml and dataset_semantics.yaml become
+# one registered module per dataset (`decisionlift/datasets/`). Folders, phase IDs, config keys
+# and notebooks are unchanged.
 #
 #   general  0 (qualification before feature creation) -> 1_data_and_questions ->
 #            2_feature_creation -> 3_study_audit -> 4_synthesis
@@ -24,12 +28,12 @@
 # `nested` gives a retired phase a sub-folder of its home (B1/regression_readout).
 # `notebook_only: true` marks an entry that owns only a notebook and its records.
 #
-# Earlier layouts (v1-v4) and identifiers are mapped ONCE, in the checksummed
+# Earlier layouts (v1-v5) and identifiers are mapped ONCE, in the checksummed
 # `layout_aliases.yaml` named below; nothing else in the code knows an old name.
 # Paper placement is decided separately under `paper:` and never encoded in a folder.
-schema: jevpfn.structure.v5
-approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext; v5 B4/B6 swap and output root
-aliases: {file: layout_aliases.yaml, sha256: 66479c6be1a602e92412b55e7d4d4eeb5171c385d8759ca37531befa1521a43a}
+schema: decisionlift.structure.v6
+approved: 26-11-2026  # 03-12-2026: Group C moved to DecisionSubtext; v5 B4/B6 swap and output root; 04-12-2026: v6 DecisionLift code layout
+aliases: {file: layout_aliases.yaml, sha256: 4a009884d39a41d1ec6931deaf86a29680313dbe54943ec3945fbadd5b2b6c26}
 groups: [general, A, B]
 notebook_groups: [general, A, B, paper]
 entries:
@@ -48,7 +52,7 @@ entries:
   title: Data and questions
   phases: [question_preparation, exploration]
   notebook: {phase: exploration}
-  configs: [audit, datasets, dataset_semantics, question_design, question_preparation]
+  configs: [audit, question_design, question_preparation]  # datasets: decisionlift/datasets/
 - id: feature_creation
   group: general
   folder: 2_feature_creation

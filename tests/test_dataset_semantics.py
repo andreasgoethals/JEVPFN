@@ -6,25 +6,25 @@ import json
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset, load_catalog
-from src.benchmark.data.metadata import TaskMetadata, extract_metadata
-from src.benchmark.data.semantics import dataset_semantics
-from src.benchmark.questions.preparation import preparation_tables
-from src.benchmark.questions.provider import api_preview
-from src.benchmark.questions.question_bank import (
+from decisionlift.core.metadata import LoadedDataset, TaskMetadata, extract_metadata
+from decisionlift.core.registry import load_catalog, semantics_catalog
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config, load_yaml
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.features.questions.preparation import preparation_tables
+from decisionlift.features.questions.provider import api_preview
+from decisionlift.features.questions.question_bank import (
     apply_frozen_question,
     build_question_bank,
     load_question_bank,
     save_question_bank,
 )
-from src.benchmark.questions.requests import build_requests
-from src.utils import paths
-from src.utils.config import load_config, load_yaml
-from src.utils.serialization import canonical_json
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.questions.semantics import dataset_semantics
 
 
 def metadata_catalog():
-    semantics = load_yaml("dataset_semantics")
+    semantics = semantics_catalog()
     entries = {e["id"]: e for e in load_catalog()["datasets"]}
     return [
         TaskMetadata(
@@ -51,7 +51,7 @@ def test_every_selected_dataset_has_typed_source_backed_definitions():
         entry = bank["datasets"][meta.dataset_id]
         assert (
             entry["semantics"]["classes"]
-            == load_yaml("dataset_semantics")["datasets"][meta.dataset_id]["classes"]
+            == semantics_catalog()["datasets"][meta.dataset_id]["classes"]
         )
         assert (
             entry["variants"]["documented"]["question"]["kind"]
@@ -61,7 +61,7 @@ def test_every_selected_dataset_has_typed_source_backed_definitions():
 
 
 def test_code_mappings_reject_changed_raw_values_or_text_columns():
-    catalog = load_yaml("dataset_semantics")
+    catalog = semantics_catalog()
     meta = metadata_catalog()[0]
     broken = copy.deepcopy(catalog)
     broken["datasets"][meta.dataset_id]["classes"][0]["value"] = False
@@ -101,7 +101,7 @@ def test_questions_have_exactly_one_file_per_dataset_and_no_output_copy(isolated
 
 
 def test_source_corrections_are_explicit_and_not_inferred_from_targets():
-    entries = load_yaml("dataset_semantics")["datasets"]
+    entries = semantics_catalog()["datasets"]
     assert "log10" in entries["REG_TEXT_BOOK_PRICE"]["target_unit"]
     assert "not" in " ".join(entries["REG_TEXT_BOOK_PRICE"]["review_notes"])
     assert "ln(" in entries["REG_TEXT_MERCARI_MARKETPLACE"]["target_unit"]
@@ -131,8 +131,12 @@ def test_version_three_quotes_binary_labels_and_handles_plural_regression_target
 
 
 def test_frozen_question_materialization_matches_cached_request(isolated_output, tmp_path):
-    from src.benchmark.stores.cache import ResponseCache
-    from src.benchmark.stores.features import load_block, materialize_cached_block, save_block
+    from decisionlift.features.stores.cache import ResponseCache
+    from decisionlift.features.stores.features import (
+        load_block,
+        materialize_cached_block,
+        save_block,
+    )
 
     frame = pd.DataFrame(
         {

@@ -8,15 +8,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.audit import audit_dataset, request_lengths
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.cost import estimate_dataset
-from src.benchmark.questions.requests import IntendedRequest, build_requests
-from src.benchmark.questions.templates import make_question
-from src.benchmark.stores.cache import DisabledJevClient, ResponseCache, dry_run
-from src.utils.config import load_config, validate_config
-from src.utils.serialization import canonical_json, scalar
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config, validate_config
+from decisionlift.core.utils.serialization import canonical_json, scalar
+from decisionlift.datasets.support.audit import audit_dataset, request_lengths
+from decisionlift.features.questions.cost import estimate_dataset
+from decisionlift.features.questions.requests import IntendedRequest, build_requests
+from decisionlift.features.questions.templates import make_question
+from decisionlift.features.stores.cache import DisabledJevClient, ResponseCache, dry_run
 
 
 @pytest.fixture

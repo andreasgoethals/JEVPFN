@@ -1,7 +1,7 @@
 # B0: Group B qualification, after feature creation and
 # before any B1-B6 fit: predictor contracts, full-fold profiles, resume and publication,
 # B6/B5 profiles and the Kumo width check. Its preflight is `0/debug` stage `B0`.
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 phase: B0
 status: local_contracts_plus_pending_real_gates
 required_local_tests:

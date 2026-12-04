@@ -6,20 +6,20 @@ import json
 import pandas as pd
 import pytest
 
-from src.benchmark.behaviour import jev_provenance as prov
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.extraction import (
+from decisionlift.core.metadata import extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.evaluations.A import jev_provenance as prov
+from decisionlift.features.extraction.extraction import (
     AccountCreditError,
     DatasetExtractor,
     ExtractionLimits,
     RejectedRetryable,
 )
-from src.benchmark.questions.provider import api_preview, response_features
-from src.benchmark.questions.requests import IntendedRequest, build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.models.decision.runtimes import liquid_hosted as liquid
-from src.utils.config import load_config
-from src.utils.serialization import canonical_json
+from decisionlift.features.questions.provider import api_preview, response_features
+from decisionlift.features.questions.requests import IntendedRequest, build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.models.decision.runtimes import liquid_hosted as liquid
 
 PINNED = "d1.2-ultra@2026-11-01"
 

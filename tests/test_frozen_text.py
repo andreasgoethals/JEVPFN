@@ -7,11 +7,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction import text_embeddings as embeddings
-from src.benchmark.utility.embedding_control import EmbeddingControl
-from src.utils.config import load_yaml
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.extraction import text_embeddings as embeddings
+from decisionlift.features.pca.embedding_control import EmbeddingControl
 
 
 def fixture_data():
@@ -94,8 +93,8 @@ def test_corruption_and_conflicting_merge_are_rejected(isolated_output, tmp_path
 
 
 def test_embedding_transfer_is_in_combined_bundle(isolated_output, tmp_path, monkeypatch, recipe):
-    from src.platform.transfer import export_bundle, import_bundle
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.platform.vsc.transfer import export_bundle, import_bundle
 
     dataset = fixture_data()
     embeddings.build(dataset, recipe, Encoder())
@@ -253,7 +252,7 @@ def test_encoder_batches_across_texts_and_preserves_chunk_weighting(pooling, dty
 
 
 def test_combined_join_preserves_both_artifact_identities_and_missingness():
-    from src.benchmark.utility.features import add_embeddings
+    from decisionlift.evaluations.common.features import add_embeddings
 
     base = pd.DataFrame({"x": [1, 2], "jev": [0.5, np.nan]}, index=["csv:0", "csv:1"])
     base.attrs["feature_artifact_ids"] = ["decision-artifact"]
@@ -282,7 +281,7 @@ def test_campaign_embedding_factory_for_every_predictor(
 ):
     from types import SimpleNamespace
 
-    from src.benchmark.utility import campaign
+    from decisionlift.evaluations.common import campaign
 
     dataset = fixture_data()
     components = 64 if scope == "joint" else 32
@@ -330,8 +329,8 @@ def test_campaign_embedding_factory_for_every_predictor(
         {"e0": [0.0, 2.0, np.nan, 3.0], "e1": [2.0, 4.0, np.nan, 8.0]}, index=base.index
     )
     encoded.attrs.update(feature_artifact_ids=["e5-artifact"], embedding_groups=[["e0", "e1"]])
-    from src.benchmark.utility.embedding_control import EmbeddingControl
-    from src.benchmark.utility.pca_cache import cache_path
+    from decisionlift.features.pca.embedding_control import EmbeddingControl
+    from decisionlift.features.pca.pca_cache import cache_path
 
     EmbeddingControl(
         None,
@@ -372,7 +371,7 @@ def test_campaign_embedding_factory_for_every_predictor(
         return []
 
     monkeypatch.setattr(campaign, "evaluate_cv", evaluate)
-    monkeypatch.setattr("src.benchmark.utility.qualification.save_profile", lambda *args, **kwargs: None)
+    monkeypatch.setattr("decisionlift.evaluations.common.qualification.save_profile", lambda *args, **kwargs: None)
     campaign.run_arm(arm, allow_model_runs=True, profile=True)
     assert selected == []
 

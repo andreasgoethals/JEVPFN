@@ -17,5 +17,5 @@ export JEVPFN_CONDA_ENV="${1:?Usage: sbatch script.slurm ENV_PREFIX [PROJECT_ROO
 export JEVPFN_STAGING_ROOT="${2:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
 cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
-jevpfn_run python -m src.platform.preflight --gpu
+jevpfn_run python -m decisionlift.platform.vsc.preflight --gpu
 echo 'GPU/import preflight finished; no model weights loaded and no modelling experiment run.'

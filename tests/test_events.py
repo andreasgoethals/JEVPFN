@@ -1,11 +1,11 @@
-"""`src/utils/events.py`: DATA logs stay compact; per-batch traces go to PROJECT."""
+"""`decisionlift/core/utils/events.py`: DATA logs stay compact; per-batch traces go to PROJECT."""
 
 import json
 
 
 def test_progress_events_go_to_the_project_trace_not_the_data_log(isolated_output):
-    from src.utils import paths
-    from src.utils.events import append_event, trace_path
+    from decisionlift.core.utils import paths
+    from decisionlift.core.utils.events import append_event, trace_path
 
     log = paths.logs_dir("feature_creation") / "text_embeddings.log"
     append_event(log, "embedding_started", dataset_id="D", unique=3, pending=3)

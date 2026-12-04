@@ -10,13 +10,13 @@ import math
 
 import pytest
 
-from src.benchmark.questions.provider import (
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.features.questions.provider import (
     probability_distribution,
     response_features,
     score_consistency,
 )
-from src.benchmark.questions.requests import IntendedRequest
-from src.utils.serialization import canonical_json, digest
+from decisionlift.features.questions.requests import IntendedRequest
 
 
 @pytest.mark.parametrize("latent", [[1 / 30] * 30, [0.00002] * 8 + [0.99984]])

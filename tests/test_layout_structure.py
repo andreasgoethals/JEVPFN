@@ -10,10 +10,10 @@ from pathlib import Path, PurePosixPath
 import pytest
 import yaml
 
-from src.platform import layout_migration
-from src.utils import paths, structure
-from src.utils.config import load_yaml
-from src.utils.serialization import digest, file_sha256
+from decisionlift.core.utils import paths, structure
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import digest, file_sha256
+from decisionlift.platform.vsc import layout_migration
 
 FOLDERS = ("general/0", "general/1_data_and_questions", "general/2_feature_creation",
            "general/3_study_audit", "general/4_synthesis",
@@ -88,13 +88,26 @@ def test_alias_map_is_checksummed_in_the_registry(tmp_path):
     ("0/debug", "general/0/debug.yaml", None),
     ("feature_creation/extractors", "general/2_feature_creation/extractors.yaml", None),
     ("synthesis/analysis", "general/4_synthesis/analysis.yaml", None),
-    ("datasets", "general/1_data_and_questions/datasets.yaml", None),
+    ("question_design", "general/1_data_and_questions/question_design.yaml", None),
     ("general/0/scheduling", "general/0/scheduling.yaml", None),
 ])
 def test_config_keys_resolve_to_one_file(key, expected, section):
     assert paths.config_path(key) == paths.REPO_ROOT / "config" / expected
     assert paths.config_section(key) == section
     assert isinstance(load_yaml(key), dict)
+
+
+def test_the_dataset_catalogue_is_registered_modules_not_a_config_file():
+    from decisionlift.core import registry
+
+    for retired in ("datasets", "dataset_semantics"):
+        assert not (paths.REPO_ROOT / "config/general/1_data_and_questions" / f"{retired}.yaml").exists()
+    v6 = structure.aliases()["v6"]
+    assert v6["config_keys"] == {"datasets": "decisionlift.core.registry.load_catalog",
+                                 "dataset_semantics": "decisionlift.core.registry.semantics_catalog"}
+    assert v6["distribution"] == {"from": "jevpfn", "to": "decisionlift"}
+    assert len(registry.load_catalog()["datasets"]) == len(registry.datasets())
+    assert set(registry.semantics_catalog()["datasets"]) <= set(registry.datasets())
 
 
 def test_sections_and_inheritance_load_the_previous_dictionaries():
@@ -331,7 +344,7 @@ def test_migration_refuses_existing_destinations_and_sidecars(tmp_path):
 
 
 def test_recorded_paths_of_earlier_layouts_resolve_after_migration(tmp_path):
-    from src.utils.acceptance import reviewed_acceptance
+    from decisionlift.core.utils.acceptance import reviewed_acceptance
 
     root = _v3_tree(tmp_path)
     evidence = root / "01_exp0a/manifests/preflight_x.json"
@@ -351,7 +364,7 @@ def test_recorded_paths_of_earlier_layouts_resolve_after_migration(tmp_path):
 
 
 def test_rekey_rewrites_only_the_tar_source_hash(tmp_path):
-    from src.models.encoders import tar
+    from decisionlift.models.encoders import tar
 
     folder = tmp_path / "fold_0"
     folder.mkdir()

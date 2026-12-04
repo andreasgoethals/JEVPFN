@@ -1,4 +1,4 @@
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 extends: B1
 phase: B4
 name: original_text_baselines

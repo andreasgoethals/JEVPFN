@@ -4,11 +4,14 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.benchmark.extraction.self_hosted import cached_batches
-from src.benchmark.extraction.semantic_contracts import real_robustness_probes, robustness_summary
-from src.benchmark.questions.requests import IntendedRequest
-from src.benchmark.stores.cache import ResponseCache
-from src.utils.serialization import canonical_json, digest
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.features.extraction.self_hosted import cached_batches
+from decisionlift.features.extraction.semantic_contracts import (
+    real_robustness_probes,
+    robustness_summary,
+)
+from decisionlift.features.questions.requests import IntendedRequest
+from decisionlift.features.stores.cache import ResponseCache
 
 
 def test_bad_batch_is_isolated_and_valid_neighbour_reused(tmp_path):
@@ -64,7 +67,7 @@ def test_bad_batch_is_isolated_and_valid_neighbour_reused(tmp_path):
 
 
 def test_real_diagnostics_use_frozen_inputs_and_align_reversed_options(monkeypatch):
-    from src.benchmark.stores import inputs as module
+    from decisionlift.features.stores import inputs as module
 
     records = []
     for kind in ("binary_probability", "choice", "ordered_choice"):
@@ -111,7 +114,7 @@ def test_real_diagnostics_use_frozen_inputs_and_align_reversed_options(monkeypat
 def test_library_check_refuses_uncommitted_folder_and_pin_drift(monkeypatch, tmp_path):
     from types import SimpleNamespace
 
-    from src.utils import check_libraries
+    from decisionlift.core.utils import check_libraries
 
     def git(command, **kwargs):
         if command[1] == "ls-tree":

@@ -10,18 +10,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.A import robustness_export
-from src.benchmark.behaviour import field_presentation, replay_batches, robustness
-from src.benchmark.extraction.self_hosted import SelfHostedClient
-from src.benchmark.questions.provider import QUESTION_ID
-from src.benchmark.questions.requests import IntendedRequest
-from src.benchmark.stores.inputs import (
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.evaluations.A import (
+    field_presentation,
+    replay_batches,
+    robustness,
+    robustness_export,
+)
+from decisionlift.evaluations.common import qualification
+from decisionlift.features.extraction.self_hosted import SelfHostedClient
+from decisionlift.features.questions.provider import QUESTION_ID
+from decisionlift.features.questions.requests import IntendedRequest
+from decisionlift.features.stores.inputs import (
     iter_prepared_inputs,
     prepare_dataset_inputs,
     prepared_request,
 )
-from src.benchmark.utility import qualification
-from src.utils.serialization import canonical_json, digest
 from tests.test_prepared_inputs import preparation as preparation
 
 
@@ -344,8 +348,8 @@ def test_real_replay_entry_point_binds_batch_to_archive_and_resume(preparation, 
 
 
 def test_recovered_context_requires_verified_companion_and_frozen_producer(preparation, tmp_path, monkeypatch):
-    from src.benchmark.behaviour.replay_evidence import Archive
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
+    from decisionlift.evaluations.A.replay_evidence import Archive
 
     dataset, questions = preparation
     ds = dataset.metadata.dataset_id

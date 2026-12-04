@@ -1,7 +1,7 @@
 # Retained from the template and adapted to the layout registry and automatic concurrency.
 # These pin the documented contracts — notebooks discovered in registry order from
 # `notebooks/<group>/`, and `All_Results.md` sorted alphabetically with each block verbatim.
-"""`src/reporting/run_notebooks.py` — the runner and the two summary documents.
+"""`decisionlift/reporting/run_notebooks.py` — the runner and the two summary documents.
 
 The end-to-end test executes a real one-cell notebook in a subprocess. It is marked `slow`
 because it is, and it is here anyway: the runner's whole job is that a notebook produces
@@ -14,7 +14,7 @@ import json
 
 import pytest
 
-from src.reporting import run_notebooks as rn
+from decisionlift.reporting import run_notebooks as rn
 
 
 def test_automatic_workers_use_cpu_and_slurm_limits(monkeypatch):
@@ -121,7 +121,7 @@ def test_discovery_uses_group_folders_and_rejects_stray_notebooks(tmp_path, monk
 def test_captions_are_grouped_per_notebook_in_order(isolated_output, monkeypatch) -> None:
     """ONE CAPTIONS.md for the project, built from each notebook's manifest — so it can be
     regenerated after an interactive run without executing anything."""
-    from src.utils.paths import figures_dir
+    from decisionlift.core.utils.paths import figures_dir
 
     for name, entries in {
         "b_second": [{"index": 1, "stem": "01_x", "name": "x", "caption": "Caption X."}],
@@ -143,7 +143,7 @@ def test_captions_are_grouped_per_notebook_in_order(isolated_output, monkeypatch
 
 def test_a_missing_caption_is_flagged_not_skipped(isolated_output) -> None:
     """A gap should be visible in the document that is supposed to contain it."""
-    from src.utils.paths import figures_dir
+    from decisionlift.core.utils.paths import figures_dir
 
     folder = figures_dir("nb")
     folder.mkdir(parents=True, exist_ok=True)
@@ -159,7 +159,7 @@ def test_a_notebook_with_no_figures_still_gets_a_section(isolated_output) -> Non
 
 def test_all_results_is_sorted_alphabetically_by_notebook(isolated_output) -> None:
     """One block per notebook, verbatim, alphabetical — even when passed out of order."""
-    from src.utils.paths import notebook_artifacts
+    from decisionlift.core.utils.paths import notebook_artifacts
 
     for name, text in (("a", "SUMMARY A"), ("b", "SUMMARY B")):
         folder = notebook_artifacts(name, kind="logs")
@@ -199,7 +199,7 @@ def test_end_to_end_a_notebook_saves_its_own_figure(isolated_output, monkeypatch
     keeps its figures out of the repository. The coordinator can redirect discovery in
     this process while the notebook itself executes in an isolated interpreter.
     """
-    from src.utils.paths import REPO_ROOT, figures_dir
+    from decisionlift.core.utils.paths import REPO_ROOT, figures_dir
 
     nb_dir = isolated_output / "notebooks"
     monkeypatch.setattr(rn, "notebooks_dir", lambda: nb_dir)
@@ -209,7 +209,7 @@ def test_end_to_end_a_notebook_saves_its_own_figure(isolated_output, monkeypatch
             "import sys\n"
             f"sys.path.insert(0, r{str(REPO_ROOT)!r})\n"
             "import matplotlib.pyplot as plt\n"
-            "from src.reporting import figures, style\n"
+            "from decisionlift.reporting import figures, style\n"
             "style.apply()\n"
             "save = figures.FigureSaver('general/3_study_audit')\n"
             "fig, ax = plt.subplots(figsize=style.figsize(style.WIDTH_HALF))\n"
@@ -238,7 +238,7 @@ def test_end_to_end_a_notebook_saves_its_own_figure(isolated_output, monkeypatch
     assert (folder / "01_line.pdf").is_file()
     assert not list(folder.glob("*.png"))  # PDF only
 
-    from src.utils.paths import all_results_path, captions_path
+    from decisionlift.core.utils.paths import all_results_path, captions_path
 
     rn.write_captions(("general/3_study_audit",))
     rn.write_all_results(("general/3_study_audit",))
@@ -267,7 +267,7 @@ def test_cell_failure_saves_partial_outputs_and_error(isolated_output, monkeypat
 def test_portable_outputs_preserve_figures_numbers_and_source(tmp_path):
     import nbformat
 
-    from src.reporting.execute_notebook import portable_outputs
+    from decisionlift.reporting.execute_notebook import portable_outputs
 
     notebook = nbformat.v4.new_notebook()
     cell = nbformat.v4.new_code_cell("print(result_path)")

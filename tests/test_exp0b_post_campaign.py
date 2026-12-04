@@ -11,20 +11,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.A import robustness_export, study_reports
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.requests import build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import materialize_cached_block, save_block
-from src.benchmark.utility import gains as group_b
-from src.benchmark.utility import inference
-from src.benchmark.utility import qualification as q
-from src.benchmark.utility.predictor_contracts import required_fixture_cases
-from src.platform import preflight
-from src.utils import paths
-from src.utils.config import load_config
-from src.utils.serialization import canonical_json, digest
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.evaluations.A import robustness_export, study_reports
+from decisionlift.evaluations.common import gains as group_b
+from decisionlift.evaluations.common import inference
+from decisionlift.evaluations.common import qualification as q
+from decisionlift.evaluations.common.predictor_contracts import required_fixture_cases
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import materialize_cached_block, save_block
+from decisionlift.platform.vsc import preflight
 from tests.test_benchmark_qualification import reports, write_approval  # noqa: F401 (fixture)
 
 # ------------------------------------------------------------- decision stores in B0 preflight
@@ -53,7 +52,7 @@ def _publish_store(dataset, request_configuration=None):
         settings = None
         response = {"model": "jev-1.14.0", "answers": {"semantic": {"type": "noul", "noul": 0.25}}}
         if request_configuration is not None:
-            from src.benchmark.utility.design import decision_versions
+            from decisionlift.evaluations.common.design import decision_versions
 
             registered, = decision_versions(["strands"])
             settings = {key: registered[key] for key in ("provider", "model", "version")}
@@ -105,8 +104,8 @@ def test_store_of_another_dataset_version_is_rejected(decision_store, monkeypatc
 
 
 def test_preflight_rejects_a_real_store_from_another_registered_release(decision_store, monkeypatch):
-    from src.benchmark.utility import design
-    from src.benchmark.utility.features import load_feature_selection
+    from decisionlift.evaluations.common import design
+    from decisionlift.evaluations.common.features import load_feature_selection
 
     registered, = design.decision_versions(["jev"])
     monkeypatch.setattr(design, "decision_versions", lambda providers: [registered | {"version": "new"}])
@@ -121,7 +120,7 @@ def test_preflight_rejects_a_real_store_from_another_registered_release(decision
     ({}, None), ({"runtime_revision": "published", "checkpoint_sha256": "sealed_checkpoint"}, "published")
 ], indirect=["decision_store"])
 def test_0b_checks_observed_runtime_pins_and_preserves_historical_absence(decision_store, monkeypatch, recorded):
-    from src.benchmark.utility import design
+    from decisionlift.evaluations.common import design
 
     registered, = design.decision_versions(["strands"])
     registered["runtime_revision"] = "published"
@@ -287,7 +286,7 @@ def test_b3_pilot_with_too_few_answered_rows_is_undefined_and_leaves_the_common_
                                "a1_consensus_agreement": rng.uniform(size=18)})
     properties.loc[3, "pilot_redundancy_r2"] = dropped["pilot_r2"]
     outcome = pd.DataFrame({"dataset_id": ids, "raw_gain": rng.normal(0, 0.01, 18)})
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
 
     sets = load_yaml("B6")["predict_in_advance"]["input_sets"]
     predictions, summary = group_b.lodo_input_sets(outcome, properties, input_sets=sets, n_shuffles=5)

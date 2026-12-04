@@ -9,28 +9,27 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.questions.question_bank import (
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config, load_yaml
+from decisionlift.core.utils.serialization import digest
+from decisionlift.features.questions.question_bank import (
     apply_frozen_question,
     build_question_bank,
     save_question_bank,
 )
-from src.benchmark.questions.requests import build_requests
-from src.benchmark.stores.inputs import (
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.stores.inputs import (
     input_origins,
     iter_prepared_inputs,
     prepare_dataset_inputs,
     prepared_row,
 )
-from src.utils.config import load_config, load_yaml
-from src.utils.serialization import digest
 
 
 def test_explicit_active_version_preserves_old_inputs_and_repeat_hash(preparation):
-    from src.benchmark.questions.question_bank import load_question_bank
-    from src.benchmark.stores.inputs import activate_input_set
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.features.questions.question_bank import load_question_bank
+    from decisionlift.features.stores.inputs import activate_input_set
 
     dataset, bank = preparation
     old = prepare_dataset_inputs(dataset, bank, variant="accepted")
@@ -119,7 +118,7 @@ def test_rerun_reuses_completed_set_and_label_changes_cannot_change_inputs(prepa
 
 
 def test_interruption_rolls_back_and_tampering_is_rejected(preparation, monkeypatch):
-    import src.benchmark.stores.inputs as module
+    import decisionlift.features.stores.inputs as module
 
     dataset, bank = preparation
     original = module._flush

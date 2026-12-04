@@ -8,9 +8,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.stages import legacy_identity
-from src.utils import paths, provenance
-from src.utils.config import load_yaml
+from decisionlift.core import provenance
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from study import legacy_identity
 
 GIT = shutil.which("git")
 
@@ -39,7 +40,7 @@ def test_sections_inherit_the_file_version_and_unversioned_configs_are_refused(m
     with pytest.raises(ValueError, match="declares no integer version"):
         provenance.config_version("jev_smoke")  # A string API version is not a run version.
     with pytest.raises(ValueError, match="declares no integer version"):
-        provenance.config_version("datasets")
+        provenance.config_version("question_preparation")
 
 
 def test_integer_version_is_not_configuration_content():
@@ -50,7 +51,7 @@ def test_integer_version_is_not_configuration_content():
 
 
 def test_identity_is_path_independent_but_the_legacy_formula_was_not(tmp_path):
-    from src.benchmark.utility import pca_cache
+    from decisionlift.features.pca import pca_cache
 
     source = Path(pca_cache.__file__)
     moved = tmp_path / "elsewhere" / "renamed_pca_cache.py"
@@ -62,12 +63,12 @@ def test_identity_is_path_independent_but_the_legacy_formula_was_not(tmp_path):
     assert copy.implementation_identity() == pca_cache.implementation_identity()
     # The removed path-keyed identity changed when identical source moved.
     original = tmp_path / "a" / "src/example.py"
-    relocated = tmp_path / "b" / "src/benchmark/utility/example.py"
+    relocated = tmp_path / "b" / "decisionlift/evaluations/common/example.py"
     for path in (original, relocated):
         path.parent.mkdir(parents=True)
         path.write_text("x = 1\n", encoding="utf-8")
     assert (legacy_identity.code_identity(["src/example.py"], root=tmp_path / "a")
-            != legacy_identity.code_identity(["src/benchmark/utility/example.py"], root=tmp_path / "b"))
+            != legacy_identity.code_identity(["decisionlift/evaluations/common/example.py"], root=tmp_path / "b"))
 
 
 def test_a_copied_checkout_has_the_same_versions(tmp_path, monkeypatch):
@@ -83,10 +84,10 @@ def test_version_bump_refuses_resume_of_an_older_record(isolated_output, monkeyp
 
     from sklearn.dummy import DummyClassifier
 
-    from src.benchmark.utility import protocol
-    from src.benchmark.utility.predictions import all_recipes
-    from src.benchmark.utility.predictor_contracts import feature_cases, fixtures
-    from src.benchmark.utility.records import completed_fold
+    from decisionlift.evaluations.common import protocol
+    from decisionlift.evaluations.common.predictions import all_recipes
+    from decisionlift.evaluations.common.predictor_contracts import feature_cases, fixtures
+    from decisionlift.evaluations.common.records import completed_fold
 
     data = next(iter(fixtures()))
     _, matrix, _ = next(feature_cases(data, "linear"))
@@ -158,7 +159,7 @@ def test_changed_since_lists_source_files_changed_after_a_commit(tmp_path, monke
 
 
 def test_export_manifest_records_run_and_non_blocking_source_changes(tmp_path):
-    from src.benchmark.utility import study_export
+    from decisionlift.evaluations.common import study_export
 
     run = provenance.run_identity("B1")
     target = study_export.write_export(tmp_path / "x.zip", {"t": pd.DataFrame({"a": [1]})}, schema="s",

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from src.benchmark.behaviour.geometry import (
+from decisionlift.evaluations.A.geometry import (
     decision_distances,
     distance_agreement,
     encoder_distances,

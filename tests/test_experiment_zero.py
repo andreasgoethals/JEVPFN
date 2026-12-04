@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.platform import experiment_zero as exp0
-from src.utils import paths
+from decisionlift.core.utils import paths
+from decisionlift.platform.vsc import experiment_zero as exp0
 
 
 def test_preview_never_submits_or_calls_api(monkeypatch):
@@ -20,7 +20,7 @@ def test_preview_never_submits_or_calls_api(monkeypatch):
 def test_vsc_jobs_resume_after_disconnect_and_submit_independent_ready_jobs(
     isolated_output, monkeypatch
 ):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True})
     monkeypatch.setattr(exp0, "require_idle_vsc", lambda: None)
@@ -62,7 +62,7 @@ def test_vsc_jobs_resume_after_disconnect_and_submit_independent_ready_jobs(
 
 def test_submission_failure_is_recorded_and_stops_rest(isolated_output, monkeypatch):
     monkeypatch.setattr(exp0, "require_idle_vsc", lambda: None)
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True})
     monkeypatch.setattr(exp0.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="uncertain"))
@@ -76,7 +76,7 @@ def test_submission_failure_is_recorded_and_stops_rest(isolated_output, monkeypa
 
 
 def test_failed_vsc_job_never_starts_the_next_test(isolated_output, monkeypatch):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True})
     monkeypatch.setattr(exp0, "require_idle_vsc", lambda: None)
@@ -104,7 +104,7 @@ def test_failed_vsc_job_never_starts_the_next_test(isolated_output, monkeypatch)
 def test_frozen_submission_preserves_scheduler_error(isolated_output, monkeypatch, timed_out):
     import subprocess
 
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True})
     monkeypatch.setattr(exp0, "require_idle_vsc", lambda: None)
@@ -128,7 +128,7 @@ def test_frozen_submission_preserves_scheduler_error(isolated_output, monkeypatc
 
 
 def test_saved_sequence_cannot_be_reused_after_source_change(isolated_output, monkeypatch):
-    from src.platform import freeze
+    from decisionlift.platform.vsc import freeze
 
     monkeypatch.setattr(
         freeze, "check_if_present", lambda: {"frozen": True, "source_sha256": "old"}

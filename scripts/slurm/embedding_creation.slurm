@@ -22,4 +22,4 @@ cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_activate_env.sh
 JEVPFN_EMBEDDING_ARGS=(--encoder "$JEVPFN_ENCODER" --execute)
 if [[ -n "${4:-}" ]]; then JEVPFN_EMBEDDING_ARGS+=(--dataset "$4"); fi
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.benchmark.extraction.text_embeddings "${JEVPFN_EMBEDDING_ARGS[@]}"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.features.extraction.text_embeddings "${JEVPFN_EMBEDDING_ARGS[@]}"

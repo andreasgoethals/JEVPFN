@@ -1,15 +1,15 @@
 import numpy as np
 import pytest
 
-from src.platform.embedding_contracts import exercise, run
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.platform.vsc.embedding_contracts import exercise, run
 
 
 def test_encoder_report_binds_source_runtime_job_and_failure(isolated_output, monkeypatch):
     import json
 
-    from src.platform import embedding_contracts, evidence, freeze
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.platform.vsc import embedding_contracts, evidence, freeze
 
     identity = {
         "source_sha256": "fixed",

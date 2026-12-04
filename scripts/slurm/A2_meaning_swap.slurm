@@ -27,4 +27,4 @@ if [[ "$target" == pilots ]]; then
 else
   args=(--dataset "$target")
 fi
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m src.benchmark.behaviour.meaning_swap --provider "$provider" "${args[@]}"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.meaning_swap --provider "$provider" "${args[@]}"

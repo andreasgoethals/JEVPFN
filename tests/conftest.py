@@ -77,7 +77,7 @@ def _isolate_repository_outputs(request, tmp_path, monkeypatch, _isolate_routing
     `output/`. Explicit `VSC_DATA`/`VSC_SCRATCH`/staging variables still take effect.
     Tests marked `real_repository_roots` only resolve (never write) the real local roots.
     """
-    from src.utils import paths
+    from decisionlift.core.utils import paths
 
     if request.node.get_closest_marker("real_repository_roots"):
         return None
@@ -93,7 +93,7 @@ def _isolate_repository_outputs(request, tmp_path, monkeypatch, _isolate_routing
 @pytest.fixture(autouse=True)
 def _isolate_local_credentials(tmp_path, monkeypatch):
     """Never let synthetic tests read the owner's real, ignored credential file."""
-    from src.benchmark.extraction import auth
+    from decisionlift.features.extraction import auth
 
     monkeypatch.setattr(auth, "LOCAL_CREDENTIAL_PATH", tmp_path / "absent_credentials.json")
 
@@ -115,7 +115,7 @@ def isolated_output(tmp_path, monkeypatch, _isolate_routing_environment):
     exercised off-cluster: `paths.on_vsc()` becomes true, so the test covers the branch that
     only ever runs in production, which is otherwise the branch nobody tests.
     """
-    from src.utils import paths
+    from decisionlift.core.utils import paths
 
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "vsc_data"))
     monkeypatch.setenv(paths.STAGING_ENV_VARS[0], str(tmp_path / "staging"))
@@ -223,7 +223,7 @@ def historical_workspace_limits(monkeypatch, request):
     20-11-2026). They test the guard logic at those fixed limits, not today's config values."""
     import sys
 
-    import src.utils.config as config
+    import decisionlift.core.utils.config as config
 
     original = config.load_yaml
 
@@ -234,5 +234,5 @@ def historical_workspace_limits(monkeypatch, request):
         return value
 
     for module in list(sys.modules.values()):
-        if getattr(module, "__name__", "").startswith(("src.", "test_")) and getattr(module, "load_yaml", None) is original:
+        if getattr(module, "__name__", "").startswith(("decisionlift.", "study.", "test_")) and getattr(module, "load_yaml", None) is original:
             monkeypatch.setattr(module, "load_yaml", load)

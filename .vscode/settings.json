@@ -2,8 +2,8 @@
   // Committed on purpose — see the note in .gitignore. Everything here follows from the
   // repository's layout rather than from anyone's taste.
 
-  // The repository root on the analysis path. WHY: `src/` is a FLAT package root
-  // (src/benchmark, src/platform, src/utils, ...), so every import reads `from src.utils.paths import
+  // The repository root on the analysis path. WHY: the packages sit FLAT at the root
+  // (decisionlift/, study/, src/jev), so every import reads `from decisionlift.core.utils.paths import
   // ...`. Without this, Pylance cannot resolve any of them in a fresh clone and underlines
   // every import in every file until someone runs `pip install -e .`.
   "python.analysis.extraPaths": ["."],
@@ -27,8 +27,8 @@
   // 100 columns, matching [tool.ruff] line-length in pyproject.toml.
   "editor.rulers": [100],
 
-  // Notebooks run from the repository root, the same as `python -m src.reporting.run_notebooks` does.
-  // Without this a notebook's cwd is notebooks/ and `from src...` fails only interactively —
+  // Notebooks run from the repository root, the same as `python -m decisionlift.reporting.run_notebooks` does.
+  // Without this a notebook's cwd is notebooks/ and `from decisionlift...` fails only interactively —
   // the worst kind of difference, because interactive is where figures are iterated on.
   "jupyter.notebookFileRoot": "${workspaceFolder}",
 

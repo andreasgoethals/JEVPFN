@@ -16,5 +16,5 @@ cd "${VSC_DATA:?}/JEVPFN"
 export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}" JEVPFN_CONDA_ENV=JEVPFN
 source scripts/activate_conda.sh
 for encoder in e5_small_v2 e5_large_v2 qwen3_embedding_0_6b; do
-    "${JEVPFN_PYTHON:?}" -m src.benchmark.extraction.text_embeddings --stage --encoder "$encoder"
+    "${JEVPFN_PYTHON:?}" -m decisionlift.features.extraction.text_embeddings --stage --encoder "$encoder"
 done

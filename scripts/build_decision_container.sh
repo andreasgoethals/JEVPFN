@@ -33,20 +33,20 @@ source scripts/check_container_tools.sh
 # Tykky refuses another image's bin directory in its host PATH. Keep the
 # verified controller by absolute path for helper calls, not as the build shell.
 source scripts/container_build_path.sh
-"$JEVPFN_BUILD_PYTHON" -c 'from src.platform.freeze import check_if_present; assert not check_if_present()["frozen"], "Runtime builds belong before the final frozen validation"'
+"$JEVPFN_BUILD_PYTHON" -c 'from decisionlift.platform.vsc.freeze import check_if_present; assert not check_if_present()["frozen"], "Runtime builds belong before the final frozen validation"'
 if [[ "$JEVPFN_BUILD_DECISION" == 1 ]]; then
-    "$JEVPFN_BUILD_PYTHON" -c 'import sys; from src.benchmark.extraction.checkpoints import verify_checkpoint; verify_checkpoint(sys.argv[1]); print("Pinned checkpoint verified")' "$JEVPFN_BUILD_PROVIDER"
+    "$JEVPFN_BUILD_PYTHON" -c 'import sys; from decisionlift.features.extraction.checkpoints import verify_checkpoint; verify_checkpoint(sys.argv[1]); print("Pinned checkpoint verified")' "$JEVPFN_BUILD_PROVIDER"
 fi
 if [[ "$JEVPFN_BUILD_MODE" == wrap && "$JEVPFN_RUNTIME_PROFILE" == blackwell-cu130 ]]; then
     "$JEVPFN_BUILD_PYTHON" - "$JEVPFN_BUILD_PROVIDER" <<'PY'
 import sys
-from src.platform.containers import native_dir, probe
-from src.platform.runtime_profiles import validate_build
+from decisionlift.platform.vsc.containers import native_dir, probe
+from decisionlift.platform.vsc.runtime_profiles import validate_build
 validate_build(probe(native_dir(sys.argv[1])/'bin/python'))
 print('Reviewed native source has a CUDA 13.0 build; legacy cu126 cannot be wrapped as Blackwell')
 PY
 fi
-JEVPFN_BUILD_DEST="$("$JEVPFN_BUILD_PYTHON" -c 'import sys; from src.platform.containers import container_dir; print(container_dir(sys.argv[1]))' "$JEVPFN_BUILD_PROVIDER")"
+JEVPFN_BUILD_DEST="$("$JEVPFN_BUILD_PYTHON" -c 'import sys; from decisionlift.platform.vsc.containers import container_dir; print(container_dir(sys.argv[1]))' "$JEVPFN_BUILD_PROVIDER")"
 if [[ -d "$JEVPFN_BUILD_DEST" && ! -L "$JEVPFN_BUILD_DEST" ]]; then
     rmdir -- "$JEVPFN_BUILD_DEST" 2>/dev/null || true  # Only an empty failed-build directory.
 fi
@@ -108,8 +108,8 @@ PY
     bash "$JEVPFN_PRIVATE_WRAPPER/frontends/wrap-install" --mask -w bin "$JEVPFN_BUILD_SOURCE" --prefix "$JEVPFN_BUILD_DEST"
 else
     # Fail before building/copying an environment if the allocation has no index access.
-    "$JEVPFN_BUILD_PYTHON" -m src.platform.build_network
-    "$JEVPFN_BUILD_PYTHON" -m src.platform.runtime_profiles --check-wheels --provider "$JEVPFN_BUILD_PROVIDER"
+    "$JEVPFN_BUILD_PYTHON" -m decisionlift.platform.vsc.build_network
+    "$JEVPFN_BUILD_PYTHON" -m decisionlift.platform.vsc.runtime_profiles --check-wheels --provider "$JEVPFN_BUILD_PROVIDER"
     "$JEVPFN_BUILD_PYTHON" - "$JEVPFN_BUILD_WORK" "$JEVPFN_BUILD_REPO" "$JEVPFN_BUILD_PROVIDER" "$JEVPFN_STAGING_ROOT" "$JEVPFN_TORCH_INDEX" "$JEVPFN_RUNTIME_PROFILE" <<'PY'
 import sys,shlex
 from pathlib import Path
@@ -135,13 +135,13 @@ else:
     lines+=[f'python -m pip install torch==2.12.1 torchvision==0.27.1 --index-url {q(index)}',
             f'python -m pip install -e {q(f".[dev,token-audit,{extra}]")}']
 lines+=['python -m pip check',
-        "python -c 'import torch; from src.platform.runtime_profiles import validate_build; validate_build(dict(torch_cuda=torch.version.cuda))'"]
+        "python -c 'import torch; from decisionlift.platform.vsc.runtime_profiles import validate_build; validate_build(dict(torch_cuda=torch.version.cuda))'"]
 if provider=='e5_tar':
-    lines += ["python -c 'from src.models.encoders.tar import upstream; upstream(); from multabench.encoders.e5.e5_finetune import finetune_e5; print(\"TAR upstream imports passed\")'"]
+    lines += ["python -c 'from decisionlift.models.encoders.tar import upstream; upstream(); from multabench.encoders.e5.e5_finetune import finetune_e5; print(\"TAR upstream imports passed\")'"]
 elif provider not in {'tabstar', 'catboost', 'linear', 'lightgbm'}:
-    lines += [f'python -m src.benchmark.extraction.token_audit --check-only --provider {q(provider)}']
+    lines += [f'python -m decisionlift.features.extraction.token_audit --check-only --provider {q(provider)}']
 else:
-    lines += [f"python -c 'from src.utils.config import load_yaml; from src.benchmark.utility.predictors import verify_runtime; verify_runtime(load_yaml(\"B1/models\")[\"models\"][\"{provider}\"][\"runtime\"])'"]
+    lines += [f"python -c 'from decisionlift.core.utils.config import load_yaml; from decisionlift.evaluations.common.predictors import verify_runtime; verify_runtime(load_yaml(\"B1/models\")[\"models\"][\"{provider}\"][\"runtime\"])'"]
 Path(work,'post_install.sh').write_text('\n'.join(lines)+'\n',encoding='utf-8')
 PY
     # Name-based creation/activation can resolve an existing host env1 despite envs_dirs.
@@ -152,7 +152,7 @@ PY
     "$JEVPFN_BUILD_PYTHON" - "$JEVPFN_PRIVATE_WRAPPER" <<'PY'
 import sys
 from pathlib import Path
-from src.platform.container_templates import explicit_conda_prefix, pinned_miniforge
+from decisionlift.platform.vsc.container_templates import explicit_conda_prefix, pinned_miniforge
 root=Path(sys.argv[1])
 template=root/'templates/conda.sh'
 template.write_text(pinned_miniforge(explicit_conda_prefix(template.read_text())),encoding='utf-8')
@@ -165,8 +165,8 @@ PY
 fi
 cd "$JEVPFN_BUILD_REPO"
 if [[ "$JEVPFN_BUILD_MODE" == wrap ]]; then
-    "$JEVPFN_BUILD_PYTHON" -m src.platform.containers seal "$JEVPFN_BUILD_PROVIDER" --wrapped-existing
+    "$JEVPFN_BUILD_PYTHON" -m decisionlift.platform.vsc.containers seal "$JEVPFN_BUILD_PROVIDER" --wrapped-existing
 else
-    "$JEVPFN_BUILD_PYTHON" -m src.platform.containers seal "$JEVPFN_BUILD_PROVIDER"
+    "$JEVPFN_BUILD_PYTHON" -m decisionlift.platform.vsc.containers seal "$JEVPFN_BUILD_PROVIDER"
 fi
 echo 'Container sealed. No source environment was deleted. Run GPU contracts next.'

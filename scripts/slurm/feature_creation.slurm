@@ -26,4 +26,4 @@ if [[ -n "${4:-}" ]]; then
     JEVPFN_FEATURE_ARGS+=(--dataset "$4")
     export JEVPFN_PUBLISH_DATASET="$4"
 fi
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.benchmark.extraction.self_hosted "${JEVPFN_FEATURE_ARGS[@]}"
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.features.extraction.self_hosted "${JEVPFN_FEATURE_ARGS[@]}"

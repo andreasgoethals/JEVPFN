@@ -6,15 +6,19 @@ import types
 
 import pytest
 
-from src.benchmark import catalog
-from src.benchmark.extraction.self_hosted import SelfHostedClient, batch_size_for
-from src.benchmark.questions.provider import QUESTION_ID, response_features, semantic_question
-from src.benchmark.questions.requests import IntendedRequest
-from src.models.decision.runtimes import glide
-from src.platform.setup_extractors import plan
-from src.utils import paths
-from src.utils.config import load_yaml
-from src.utils.serialization import canonical_json, digest, file_sha256
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import canonical_json, digest, file_sha256
+from decisionlift.features import catalog
+from decisionlift.features.extraction.self_hosted import SelfHostedClient, batch_size_for
+from decisionlift.features.questions.provider import (
+    QUESTION_ID,
+    response_features,
+    semantic_question,
+)
+from decisionlift.features.questions.requests import IntendedRequest
+from decisionlift.models.decision.runtimes import glide
+from decisionlift.platform.vsc.setup_extractors import plan
 
 
 def payload(kind="binary_probability"):

@@ -1,4 +1,4 @@
-"""`src/utils/paths.py` — the resolver. Tested because every other module trusts it.
+"""`decisionlift/core/utils/paths.py` — the resolver. Tested because every other module trusts it.
 
 The interesting cases are the ones that only happen on the cluster, so they are forced with
 environment variables rather than left untested until a job hits them.
@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from src.utils import paths
+from decisionlift.core.utils import paths
 
 
 def test_repo_root_is_the_repository() -> None:
     """Resolved from `__file__`, so it is the same from any working directory."""
     assert (paths.REPO_ROOT / "pyproject.toml").is_file()
-    assert (paths.REPO_ROOT / "src" / "utils" / "paths.py").is_file()
+    assert (paths.REPO_ROOT / "decisionlift" / "core" / "utils" / "paths.py").is_file()
 
 
 @pytest.mark.real_repository_roots

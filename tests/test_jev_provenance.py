@@ -3,7 +3,7 @@
 import json
 import sqlite3
 
-from src.benchmark.behaviour import jev_provenance as prov
+from decisionlift.evaluations.A import jev_provenance as prov
 
 
 def _store(path, rows):

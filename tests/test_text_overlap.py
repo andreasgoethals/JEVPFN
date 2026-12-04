@@ -7,8 +7,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.utility.text_overlap import cohort_scores, fold_overlap, text_identities
+from decisionlift.core.metadata import extract_metadata
+from decisionlift.evaluations.common.text_overlap import (
+    cohort_scores,
+    fold_overlap,
+    text_identities,
+)
 
 
 def dataset():

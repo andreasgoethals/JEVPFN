@@ -4,10 +4,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.benchmark.extraction.self_hosted import SelfHostedClient
-from src.benchmark.questions.provider import QUESTION_ID, response_features
-from src.benchmark.questions.requests import IntendedRequest
-from src.utils.serialization import canonical_json
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.features.extraction.self_hosted import SelfHostedClient
+from decisionlift.features.questions.provider import QUESTION_ID, response_features
+from decisionlift.features.questions.requests import IntendedRequest
 
 
 @pytest.mark.parametrize("provider", ["cloudflare", "perplexity"])

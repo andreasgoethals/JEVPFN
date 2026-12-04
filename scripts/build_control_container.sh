@@ -16,7 +16,7 @@ elif [[ -f "$control_parent/control.active.json" ]]; then
 else
     control_python="$(command -v python3)"
 fi
-"$control_python" -c 'from src.utils.config import load_yaml; load_yaml("0/control_runtime")' || {
+"$control_python" -c 'from decisionlift.core.utils.config import load_yaml; load_yaml("0/control_runtime")' || {
     echo 'Choose a build Python with the project control dependencies using JEVPFN_BUILD_PYTHON.' >&2; exit 2; }
 source scripts/check_container_tools.sh
 if [[ -n "${JEVPFN_CONTROL_IMAGE:-}" ]]; then
@@ -39,8 +39,8 @@ cp -R "$control_wrapper" "$control_work/wrapper"
 "$control_python" - "$control_work" "$control_repo" "$control_config" <<'PY'
 import shlex,sys,yaml,shutil
 from pathlib import Path
-from src.platform.container_templates import explicit_conda_prefix,pinned_miniforge
-from src.utils.config import load_yaml
+from decisionlift.platform.vsc.container_templates import explicit_conda_prefix,pinned_miniforge
+from decisionlift.core.utils.config import load_yaml
 work,repo,site=map(Path,sys.argv[1:]); cfg=load_yaml('0/control_runtime')
 settings=yaml.safe_load(site.read_text())
 settings.setdefault('force',{}).update(build_tmpdir_base=str(work),workdir=str(work),share_container=False,
@@ -60,5 +60,5 @@ export CW_GLOBAL_YAML="$control_work/site.yaml"
 cd "$control_work"
 bash "$control_work/wrapper/frontends/conda-containerize" new --prefix "$control_dest" --pre-install "$control_repo/scripts/container_conda_pre_install.sh" --post-install "$control_work/post_install.sh" "$control_work/environment.yaml"
 cd "$control_repo"
-"$control_python" -m src.platform.control_runtime seal "$control_dest"
+"$control_python" -m decisionlift.platform.vsc.control_runtime seal "$control_dest"
 printf 'CPU image built and sealed at %s.\n' "$control_dest"

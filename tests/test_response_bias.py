@@ -10,10 +10,10 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.A import comparison_report
-from src.A import response_bias as rb
-from src.utils import paths
-from src.utils.serialization import digest
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import digest
+from decisionlift.evaluations.A import comparison_report
+from decisionlift.evaluations.A import response_bias as rb
 
 # ------------------------------------------------------------------ compact-export metrics
 
@@ -196,7 +196,7 @@ def test_build_requires_mindwell_cpu():
 
 
 def test_section_is_separate_and_a1_digest_unchanged(tmp_path, monkeypatch):
-    from src.utils.config import load_config, load_yaml
+    from decisionlift.core.utils.config import load_config, load_yaml
 
     section = load_yaml("A1/response_bias")
     assert section["status"] == "implemented_requires_native_cpu_export"
@@ -225,7 +225,7 @@ def test_a1_analysis_identity_does_not_hash_this_module():
 
 
 def _real_inputs():
-    from src.A import robustness_export
+    from decisionlift.evaluations.A import robustness_export
 
     cfg = comparison_report.report_config()
     a1, a1_meta = comparison_report.read_tables(cfg)

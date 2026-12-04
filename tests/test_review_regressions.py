@@ -9,24 +9,23 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.self_hosted import cached_evaluate, locked_datasets
-from src.benchmark.extraction.semantic_contracts import exercise_semantics
-from src.benchmark.questions.provider import semantic_question
-from src.benchmark.questions.requests import build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.utility import protocol
-from src.benchmark.utility.predictors import FoldInput
-from src.models.decision.runtimes.open import probability_answer
-from src.platform.gpu_contracts import synthetic_datasets
-from src.utils import paths
-from src.utils.config import load_config
-from src.utils.serialization import digest
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import digest
+from decisionlift.evaluations.common import protocol
+from decisionlift.evaluations.common.predictors import FoldInput
+from decisionlift.features.extraction.self_hosted import cached_evaluate, locked_datasets
+from decisionlift.features.extraction.semantic_contracts import exercise_semantics
+from decisionlift.features.questions.provider import semantic_question
+from decisionlift.features.questions.requests import build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.models.decision.runtimes.open import probability_answer
+from decisionlift.platform.vsc.gpu_contracts import synthetic_datasets
 
 
 def test_cleanup_preserves_durable_outputs(isolated_output):
-    from src.platform.clean_run import main, roots
+    from decisionlift.platform.vsc.clean_run import main, roots
 
     protected = []
     for root in roots():
@@ -49,7 +48,7 @@ def test_cleanup_preserves_durable_outputs(isolated_output):
 
 
 def test_predictors_cannot_start_on_a_vsc_login_node(isolated_output):
-    from src.benchmark.utility.predictors import estimator_factory
+    from decisionlift.evaluations.common.predictors import estimator_factory
 
     with pytest.raises(RuntimeError, match="compute allocation"):
         estimator_factory("linear", next(synthetic_datasets()).metadata, {}, allow_model_runs=True)
@@ -204,13 +203,13 @@ def test_cv_resumes_only_completed_folds_and_detects_corruption(isolated_output,
     assert len(calls) == (20 if binary else 5)
     body = json.loads(records[0].read_text())
     assert body["resources"]["peak_rss_bytes"] > 0
-    from src.benchmark.utility.results import collect
+    from decisionlift.evaluations.common.results import collect
 
     summary, rows, means, _ = collect(("0",))
     assert summary["complete_arms"] == 1 and not means.empty
     assert set(rows.outer_fold) == set(range(5))
     assert any(name.startswith("text.unseen_joint.") for name in rows.metric)
-    from src.benchmark.utility.predictions import connect
+    from decisionlift.evaluations.common.predictions import connect
 
     with connect(records[0].database) as db:
         db.execute("UPDATE records SET predictions=? WHERE id=?", (b"corrupt", records[0].key))
@@ -221,8 +220,8 @@ def test_cv_resumes_only_completed_folds_and_detects_corruption(isolated_output,
 
 
 def test_provenance_urls_are_not_sent_but_urls_in_actual_text_are_preserved():
-    from src.benchmark.questions.question_bank import build_question_bank, payload_from_text
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.features.questions.question_bank import build_question_bank, payload_from_text
 
     dataset = next(synthetic_datasets())
     bank = build_question_bank([dataset.metadata], load_yaml("question_design"))
@@ -242,7 +241,7 @@ def test_provenance_urls_are_not_sent_but_urls_in_actual_text_are_preserved():
 
 
 def test_request_rejection_has_bounded_exponential_backoff(isolated_output):
-    from src.benchmark.extraction.extraction import (
+    from decisionlift.features.extraction.extraction import (
         DatasetExtractor,
         ExtractionLimits,
         RejectedRetryable,
@@ -279,7 +278,7 @@ def test_installed_typesafe_sdk_mock_transport_keeps_pins_and_no_hidden_retries(
 ):
     sdk = pytest.importorskip("typesafe_sdk")
     httpx = pytest.importorskip("httpx2")
-    from src.benchmark.extraction.extraction import RejectedRetryable, TypeSafeTransport
+    from decisionlift.features.extraction.extraction import RejectedRetryable, TypeSafeTransport
 
     calls = []
     raw = {
@@ -339,8 +338,8 @@ def test_installed_typesafe_sdk_mock_transport_keeps_pins_and_no_hidden_retries(
 
 
 def test_acceptance_requires_existing_unchanged_evidence(tmp_path):
-    from src.utils.acceptance import reviewed_acceptance
-    from src.utils.serialization import file_sha256, write_json
+    from decisionlift.core.utils.acceptance import reviewed_acceptance
+    from decisionlift.core.utils.serialization import file_sha256, write_json
 
     evidence = tmp_path / "test.json"
     evidence.write_text('{"status":"passed"}')
@@ -365,8 +364,8 @@ def test_runtime_changes_create_distinct_feature_artifacts_and_reads_do_not_grow
 ):
     from dataclasses import replace
 
-    from src.benchmark.stores.features import materialize_cached_block
-    from src.utils.serialization import canonical_json
+    from decisionlift.core.utils.serialization import canonical_json
+    from decisionlift.features.stores.features import materialize_cached_block
 
     dataset = next(synthetic_datasets())
     cfg = load_config("feature_creation")
@@ -402,11 +401,14 @@ def test_runtime_changes_create_distinct_feature_artifacts_and_reads_do_not_grow
 
 
 def test_hosted_driver_resumes_prepared_unique_inputs_without_network(isolated_output, monkeypatch):
-    from src.benchmark.extraction import hosted
-    from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
-    from src.benchmark.stores.inputs import prepare_dataset_inputs
-    from src.utils.config import load_yaml
-    from src.utils.serialization import file_sha256
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.features.extraction import hosted
+    from decisionlift.features.questions.question_bank import (
+        build_question_bank,
+        save_question_bank,
+    )
+    from decisionlift.features.stores.inputs import prepare_dataset_inputs
 
     dataset = next(synthetic_datasets())
     bank = build_question_bank([dataset.metadata], load_yaml("question_design"))

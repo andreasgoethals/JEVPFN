@@ -1,10 +1,10 @@
 import pytest
 
-from src.benchmark.behaviour import meaning_swap as ms
-from src.benchmark.questions.provider import semantic_question
-from src.benchmark.questions.templates import REGRESSION_LABELS
-from src.utils.config import load_yaml
-from src.utils.serialization import canonical_json, digest
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.core.utils.serialization import canonical_json, digest
+from decisionlift.evaluations.A import meaning_swap as ms
+from decisionlift.features.questions.provider import semantic_question
+from decisionlift.features.questions.templates import REGRESSION_LABELS
 
 
 def _binary():

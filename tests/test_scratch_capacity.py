@@ -10,12 +10,12 @@ from test_cache_merge import cache, request, response
 from test_scratch_stage import marker
 from test_scratch_stage import roots as roots_fixture
 
-from src.platform import job_graph
-from src.platform import scratch_capacity as cap
-from src.platform import scratch_stage as stage
-from src.platform.workspace_graph import add_releases
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.platform.vsc import job_graph
+from decisionlift.platform.vsc import scratch_capacity as cap
+from decisionlift.platform.vsc import scratch_stage as stage
+from decisionlift.platform.vsc.workspace_graph import add_releases
 
 roots = roots_fixture
 
@@ -72,7 +72,7 @@ def test_failed_publication_never_removes_inputs(roots):
 
 
 def test_release_can_resume_after_publication_lock_timeout(roots, monkeypatch):
-    from src.platform import scheduling
+    from decisionlift.platform.vsc import scheduling
 
     durable, work = roots
     copied_assets(durable, work)
@@ -163,8 +163,8 @@ def test_missing_authoritative_inputs_prevent_release(roots):
 
 
 def test_release_uses_verified_unmasked_control_image_not_its_executing_bin(roots, monkeypatch):
-    from src.platform import control_runtime as control
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
+    from decisionlift.platform.vsc import control_runtime as control
 
     durable, work = roots
     copied_assets(durable, work)
@@ -222,7 +222,7 @@ def test_queued_consumers_are_protected_and_other_runtime_does_not_block(
 
 @pytest.mark.parametrize("failing_command", ["squeue", "scontrol"])
 def test_release_defers_when_slurm_cannot_verify_idle(roots, monkeypatch, failing_command):
-    from src.platform import scheduling
+    from decisionlift.platform.vsc import scheduling
 
     durable, work = roots
     copied_assets(durable, work)
@@ -273,10 +273,10 @@ def test_byte_budget_is_not_confused_with_filesystem_free_space(roots, monkeypat
 
 
 def test_predictors_do_not_copy_any_decision_token_database(roots, monkeypatch):
-    from src.platform import containers
+    from decisionlift.platform.vsc import containers
 
     durable, _ = roots
-    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[2])
+    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[3])
     p = durable / "data/decision_inputs/fixture.sqlite3"
     p.parent.mkdir(parents=True)
     with sqlite3.connect(p) as db:
@@ -381,7 +381,7 @@ def test_publication_failure_blocks_new_staging_and_preserves_other_branches():
 
 
 def test_cloudflare_release_waits_for_all_encoder_consumers():
-    from src.platform.experiment_zero import steps
+    from decisionlift.platform.vsc.experiment_zero import steps
 
     graph = steps("vsc")
     release = next(s for s in graph if s["name"] == "cloudflare_release")
@@ -461,7 +461,7 @@ def test_only_identical_redundant_publication_snapshots_can_retire(roots):
 
 
 def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
-    from src.platform import scratch_capacity as capacity
+    from decisionlift.platform.vsc import scratch_capacity as capacity
 
     calls = []
 
@@ -481,7 +481,7 @@ def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
 
 
 def test_nested_unpublished_store_blocks_retirement(tmp_path):
-    from src.platform.scratch_capacity import retire_published_mutable
+    from decisionlift.platform.vsc.scratch_capacity import retire_published_mutable
 
     work = tmp_path / "JEVPFN"
     nested = work / "data/jev_cache/merge_backups/backup.sqlite3"

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.benchmark.behaviour.diagnostic_reports import analyze
+from decisionlift.evaluations.A.diagnostic_reports import analyze
 
 
 def test_exp0_uses_explicit_real_reports_and_measures_aligned_changes(tmp_path):

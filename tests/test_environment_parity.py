@@ -15,9 +15,9 @@ import pytest
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
-from src.platform.preflight import runtime_parity
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.platform.vsc.preflight import runtime_parity
 
 # Checked at import: the autouse routing fixture clears VSC_DATA inside each test.
 ON_VSC = bool(os.environ.get("VSC_DATA"))

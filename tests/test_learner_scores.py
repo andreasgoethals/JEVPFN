@@ -7,11 +7,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import gains as group_b
-from src.benchmark.utility import inference
-from src.reporting import critical_difference, style
-from src.stages import learner_scores
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.evaluations.common import gains as group_b
+from decisionlift.evaluations.common import inference
+from decisionlift.reporting import critical_difference, style
+from study import learner_scores
 
 matplotlib.use("Agg")
 

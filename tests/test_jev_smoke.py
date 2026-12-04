@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark.extraction import smoke
-from src.utils import paths
+from decisionlift.core.utils import paths
+from decisionlift.features.extraction import smoke
 
 
 class Client:
@@ -221,7 +221,7 @@ def test_output_cleanup_cannot_erase_paid_attempts_or_repeat_calls(local):
 
 
 def test_legacy_unresolved_attempt_survives_output_cleanup(local):
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
 
     legacy = paths.manifests_dir("0") / "before_extraction/jev_smoke.json"
     write_json(
@@ -239,7 +239,7 @@ def test_legacy_unresolved_attempt_survives_output_cleanup(local):
 
 
 def test_legacy_response_corruption_blocks_migration(local):
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
 
     legacy = paths.manifests_dir("0") / "before_extraction/jev_smoke.json"
     write_json(
@@ -257,7 +257,7 @@ def test_legacy_response_corruption_blocks_migration(local):
 
 
 def test_divergent_output_ledger_cannot_silently_replace_durable_spending(local):
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
 
     directory, state = smoke.preserve_smoke_state()
     write_json(state, {"request_identity": "fixed", "attempts": []})
@@ -268,7 +268,7 @@ def test_divergent_output_ledger_cannot_silently_replace_durable_spending(local)
 
 
 def test_rounded_score_is_revalidated_offline_without_rebilling(local, monkeypatch):
-    from src.benchmark.questions.provider import score_consistency
+    from decisionlift.features.questions.provider import score_consistency
 
     class Rounded(Client):
         def system_one(self, state, questions):

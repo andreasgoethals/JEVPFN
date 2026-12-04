@@ -6,9 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.utility import protocol
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.evaluations.common import protocol
 
 
 def test_feature_identity_includes_values_row_order_and_dtype():

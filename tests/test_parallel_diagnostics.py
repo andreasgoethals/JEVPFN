@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from src.benchmark.catalog import SELF_HOSTED
-from src.platform import diagnostics, job_graph, setup_extractors
-from src.utils.config import load_yaml
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.catalog import SELF_HOSTED
+from decisionlift.platform.vsc import diagnostics, job_graph, setup_extractors
 
 
 def test_all_provider_graph_finishes_independent_branches_after_multiple_failures():

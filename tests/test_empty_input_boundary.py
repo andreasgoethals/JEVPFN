@@ -4,16 +4,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.extraction.alternatives import preview
-from src.benchmark.extraction.extraction import DatasetExtractor, ExtractionLimits
-from src.benchmark.questions.context import require_context
-from src.benchmark.questions.requests import IntendedRequest, build_requests
-from src.benchmark.stores.cache import ResponseCache
-from src.benchmark.stores.features import materialize_cached_block
-from src.utils.config import load_config
-from src.utils.serialization import canonical_json
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.core.utils.serialization import canonical_json
+from decisionlift.features.extraction.alternatives import preview
+from decisionlift.features.extraction.extraction import DatasetExtractor, ExtractionLimits
+from decisionlift.features.questions.context import require_context
+from decisionlift.features.questions.requests import IntendedRequest, build_requests
+from decisionlift.features.stores.cache import ResponseCache
+from decisionlift.features.stores.features import materialize_cached_block
 
 
 @pytest.mark.parametrize("task", ["binary", "multiclass", "regression"])

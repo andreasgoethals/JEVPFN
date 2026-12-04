@@ -21,5 +21,5 @@ export JEVPFN_CONDA_ENV="${2:-$JEVPFN_STAGING_ROOT/JEVPFN/environments/$JEVPFN_P
 cd "${VSC_DATA:?}/JEVPFN"
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
-python -m src.platform.preflight --gpu --stage before_extraction
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m src.platform.monitor -- "${JEVPFN_PYTHON:?}" -m src.platform.gpu_contracts --provider "$JEVPFN_PROVIDER" --execute
+python -m decisionlift.platform.vsc.preflight --gpu --stage before_extraction
+jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.platform.vsc.gpu_contracts --provider "$JEVPFN_PROVIDER" --execute

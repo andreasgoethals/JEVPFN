@@ -16,17 +16,18 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import pytest  # noqa: E402
 
-from src.benchmark.utility.endpoints import HEADLINES  # noqa: E402
-from src.reporting import style  # noqa: E402
-from src.stages import study_audit  # noqa: E402
-from src.utils.config import load_yaml  # noqa: E402
+from decisionlift.core.registry import semantics_catalog
+from decisionlift.core.utils.config import load_yaml  # noqa: E402
+from decisionlift.evaluations.common.endpoints import HEADLINES  # noqa: E402
+from decisionlift.reporting import style  # noqa: E402
+from study import study_audit  # noqa: E402
 
 PREDICTORS = list(style.MAIN_PREDICTORS)
 
 
 def test_verified_a2_export_can_still_be_incomplete():
-    from src.benchmark.utility.cohorts import decision_roster
-    from src.reporting.overview import _export
+    from decisionlift.evaluations.common.cohorts import decision_roster
+    from decisionlift.reporting.overview import _export
 
     datasets, _, _ = roster()
     pairs = [(d, p) for d in datasets for p in decision_roster()]
@@ -37,12 +38,11 @@ def test_verified_a2_export_can_still_be_incomplete():
 
 
 def roster():
-    from src.benchmark.data.loaders import load_catalog
-    from src.benchmark.data.selection import selected_entries
+    from decisionlift.core.registry import load_catalog, selected_entries
 
     main = load_yaml("B1")
     datasets = [e["id"] for e in selected_entries(load_catalog(), main)]
-    tasks = {d: load_yaml("dataset_semantics")["datasets"][d]["task_type"] for d in datasets}
+    tasks = {d: semantics_catalog()["datasets"][d]["task_type"] for d in datasets}
     return datasets, tasks, list(main["candidate_extractors"])
 
 
@@ -108,7 +108,7 @@ def fixture_folds(plan, *, drop_models=("sieve",), drop_dataset_family=None):
 
 
 def fixture_plan(phases=("B1", "B2", "B3")):
-    from src.benchmark.utility.campaign import benchmark_plan
+    from decisionlift.evaluations.common.campaign import benchmark_plan
 
     _, tasks, _ = roster()
     plan = pd.DataFrame(benchmark_plan())
@@ -122,7 +122,7 @@ def fixture_gains():
     datasets, tasks, models = roster()
     rng = np.random.default_rng(1)
     frames = {"B1": {}, "B2": {}, "B3": {}}
-    from src.stages.synthesis_overview import GLANCE_ARMS
+    from study.synthesis_overview import GLANCE_ARMS
 
     for k, (_, study, table, representation) in enumerate(GLANCE_ARMS):
         rows = []
@@ -139,13 +139,13 @@ def fixture_gains():
 
 
 def fixture_profiles():
-    from src.benchmark.utility.qualification import profile_plan
+    from decisionlift.evaluations.common.qualification import profile_plan
 
     predictors = pd.DataFrame([{"model": m, "contract_passed": i % 3 != 0, "source": None}
                                for i, m in enumerate([*PREDICTORS, "tabstar", "contexttab", "ag_mm"])])
     profiles = {}
     plan = profile_plan()
-    from src.stages.notebook_study import profile_evidence
+    from study.notebook_study import profile_evidence
 
     table = profile_evidence(predictors, profiles, plan)
     table["passed"] = (table.required * np.linspace(0, 1, len(table))).round().astype(int)
@@ -163,7 +163,7 @@ def test_feature_store_status_marks_complete_partial_and_unknown_views():
     assert set(jev.status) == {"partial", "unknown"}
     glide = status[status.provider.eq("glide")]
     assert glide.status.eq("observed").sum() == 5 and set(glide[glide.status.eq("observed")].view) == {"joint"}
-    from src.reporting.audit import feature_store_figure
+    from decisionlift.reporting.audit import feature_store_figure
 
     fig, name, caption = feature_store_figure(status)
     assert name == "feature_store_completeness" and f"{model_count} decision" in caption
@@ -181,7 +181,7 @@ def test_extraction_workload_pools_timed_requests_and_never_estimates_untimed_mo
     assert timed.inference_gpu_hours_per_1000.iloc[0] == pytest.approx(
         part.gpu_seconds.sum() / part.requests.sum() * 1000 / 3600)
     assert work.set_index("model_id").loc["sieve", "inference_gpu_hours"] != work.set_index("model_id").loc["sieve", "inference_gpu_hours"]
-    from src.reporting.build_review import extraction_figure
+    from decisionlift.reporting.build_review import extraction_figure
 
     # Near-complete coverage must remain distinguishable from an exact workload match.
     work.loc[work.model_id.eq(timed.model_id.iloc[0]), "distinct_requests"] = part.requests.sum() + 1
@@ -195,8 +195,8 @@ def test_extraction_workload_pools_timed_requests_and_never_estimates_untimed_mo
 def test_reuse_separates_cross_view_workload_from_within_view_repetition(monkeypatch):
     from matplotlib.colors import to_rgba
 
-    from src.benchmark.data.text_reuse import text_reuse_profile
-    from src.reporting import exploration
+    from decisionlift.datasets.support.text_reuse import text_reuse_profile
+    from decisionlift.reporting import exploration
 
     fields = pd.DataFrame({"a": ["x", "x", "y", None], "b": ["z", "z", None, None]})
     summary = pd.DataFrame([
@@ -301,7 +301,7 @@ def test_arm_completeness_separates_roster_gaps_missing_and_excluded():
     assert checks["duplicate_records"] == 0 and checks["arms_without_five_folds"] == 0
     duplicated = study_audit.fold_checks(pd.concat([folds, folds.head(3)]), "B1")
     assert duplicated["duplicate_records"] == 3
-    from src.reporting.audit import completeness_figure
+    from decisionlift.reporting.audit import completeness_figure
 
     fig, name, _ = completeness_figure(table)
     assert name == "arm_completeness"
@@ -309,7 +309,7 @@ def test_arm_completeness_separates_roster_gaps_missing_and_excluded():
 
 
 def test_ledger_views_classify_group_b_jobs_and_draw():
-    from src.platform.compute_ledger import stage_of
+    from decisionlift.platform.vsc.compute_ledger import stage_of
 
     assert stage_of("jevpfn-prepare-probe") == "label_trained_classifier"
     assert stage_of("jevpfn-group-b-export") == "result_export"
@@ -318,7 +318,7 @@ def test_ledger_views_classify_group_b_jobs_and_draw():
     assert (by_study.successful_gpu_hours <= by_study.gpu_hours + 1e-12).all()
     register = study_audit.failure_register(jobs)
     assert register.jobs.sum() == len(jobs)
-    from src.reporting.audit import compute_figure, failure_register_figure
+    from decisionlift.reporting.audit import compute_figure, failure_register_figure
 
     for fig, name, _ in (failure_register_figure(register), compute_figure(by_study)):
         assert name in {"failure_register", "compute_and_spending"}
@@ -330,7 +330,7 @@ def test_runtime_table_and_figure_from_export_folds():
     plan = plan[plan.provider.isna() | plan.provider.isin(["jev", "strands"])]
     fits = study_audit.fit_seconds(fixture_folds(plan, drop_models=()))
     assert set(fits.family) >= {"no text", "decision", "frozen", "decision+frozen"}
-    from src.reporting.audit import runtime_figure
+    from decisionlift.reporting.audit import runtime_figure
 
     fig, name, _ = runtime_figure(fits)
     assert name == "fit_runtime"
@@ -338,8 +338,8 @@ def test_runtime_table_and_figure_from_export_folds():
 
 
 def test_glance_table_keeps_task_families_apart_and_pools_only_the_share():
-    from src.reporting.overview import study_at_a_glance
-    from src.stages.synthesis_overview import glance_table
+    from decisionlift.reporting.overview import study_at_a_glance
+    from study.synthesis_overview import glance_table
 
     table = glance_table(fixture_gains(), n_boot=200)
     assert set(table.scope) == {"pooled", "classification", "regression"}
@@ -352,7 +352,7 @@ def test_glance_table_keeps_task_families_apart_and_pools_only_the_share():
 
 
 def test_glance_coverage_counts_only_defined_headroom_without_losing_raw_gains():
-    from src.stages.synthesis_overview import GLANCE_ARMS, glance_table
+    from study.synthesis_overview import GLANCE_ARMS, glance_table
 
     frames = fixture_gains()
     arm = GLANCE_ARMS[0]
@@ -368,8 +368,8 @@ def test_glance_coverage_counts_only_defined_headroom_without_losing_raw_gains()
 
 
 def test_confirmatory_forest_and_qualification_matrix_draw():
-    from src.reporting.overview import confirmatory_forest
-    from src.reporting.study import qualification_figure
+    from decisionlift.reporting.overview import confirmatory_forest
+    from decisionlift.reporting.study import qualification_figure
 
     results = pd.DataFrame({"contrast": [f"contrast {i}" for i in range(8)],
                             "estimate": np.linspace(-0.02, 0.05, 8), "low": np.linspace(-0.04, 0.02, 8),
@@ -387,9 +387,9 @@ def test_confirmatory_forest_and_qualification_matrix_draw():
 
 
 def test_feature_design_wording_is_current():
-    from src.benchmark.utility.campaign import benchmark_plan
-    from src.reporting.build_review import regression_scale_figure
-    from src.reporting.feature_design import input_design_figure, predictor_width_figure
+    from decisionlift.evaluations.common.campaign import benchmark_plan
+    from decisionlift.reporting.build_review import regression_scale_figure
+    from decisionlift.reporting.feature_design import input_design_figure, predictor_width_figure
 
     fig, _, caption = input_design_figure()
     plt.close(fig)
@@ -405,7 +405,7 @@ def test_feature_design_wording_is_current():
 
 
 def test_overview_retains_passed_contracts_of_the_frozen_b0_revision():
-    from src.reporting.overview import _b0_status
+    from decisionlift.reporting.overview import _b0_status
 
     contracts = pd.DataFrame({"contract_passed": [False], "current_evaluation_identity": [False],
                               "contract_status": ["predictor_contracts_passed_requires_full_fold_profile"]})

@@ -5,11 +5,11 @@ from contextlib import closing
 
 import pytest
 
-from src.benchmark.stores import portable_features
-from src.benchmark.stores.features import feature_inventory
-from src.benchmark.stores.merge import ARTIFACT_SQL
-from src.stages import study_audit
-from src.utils.serialization import digest, file_sha256
+from decisionlift.core.utils.serialization import digest, file_sha256
+from decisionlift.features.stores import portable_features
+from decisionlift.features.stores.features import feature_inventory
+from decisionlift.features.stores.merge import ARTIFACT_SQL
+from study import study_audit
 
 
 def bundle(tmp_path, provider, version="first", *, feature_bytes=b"x"):

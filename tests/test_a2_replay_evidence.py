@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark.behaviour import field_presentation as field
-from src.benchmark.behaviour import replay_evidence as evidence
-from src.benchmark.behaviour import robustness as replay
-from src.benchmark.stores.inputs import prepared_request
-from src.models.decision.runtimes.registry import ExtendedCounter
-from src.utils.serialization import canonical_json, digest, file_sha256, write_json
+from decisionlift.core.utils.serialization import canonical_json, digest, file_sha256, write_json
+from decisionlift.evaluations.A import field_presentation as field
+from decisionlift.evaluations.A import replay_evidence as evidence
+from decisionlift.evaluations.A import robustness as replay
+from decisionlift.features.stores.inputs import prepared_request
+from decisionlift.models.decision.runtimes.registry import ExtendedCounter
 
 
 def test_archive_comparison_requires_the_actual_selected_request_and_token_sequence(tmp_path, monkeypatch):
@@ -46,7 +46,7 @@ def test_archive_comparison_requires_the_actual_selected_request_and_token_seque
         old = {"ids": [3, 5]}
         db.execute("INSERT INTO prepared_tokens VALUES (?,?,?)",
                    (record["payload_sha256"], digest(old), zlib.compress(canonical_json(old).encode())))
-    from src.benchmark.utility import qualification
+    from decisionlift.evaluations.common import qualification
 
     monkeypatch.setattr(qualification, "decision_selector", lambda *args: pin)
     monkeypatch.setattr(evidence.paths, "dataset_cache_path", lambda _: store)

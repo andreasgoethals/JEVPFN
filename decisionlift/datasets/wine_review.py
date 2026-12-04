@@ -1,0 +1,70 @@
+"""Wine Review (MUL_TEXT_WINE_REVIEW): Wine Enthusiast wine-variety reviews."""
+
+from decisionlift.datasets.multabench import MULTABENCH, MulTaBenchDataset
+
+#: The pinned catalogue entry (formerly config/general/1_data_and_questions/datasets.yaml).
+CATALOG_ENTRY = {'id': 'MUL_TEXT_WINE_REVIEW',
+                 'name': 'Wine Review',
+                 'slug': 'multabench-wine-review',
+                 'version': 1,
+                 'paper_summary': {'rows': 84123, 'text_columns': 2, 'non_text_columns': 3},
+                 'text_columns': ['description', 'province'],
+                 'sha256': {'data.csv': 'c54101bb07571a3df0723e93a5f7c48123dd792b316396db4404a04bcf1809cb',
+                            'metadata.json': '6e3d2eb8f0f28a3f8d53a7f91c69ff0ea9e2ce7e79c57c70866b4e8ffc4094b3'},
+                 'directory': '09_wine_review'}
+
+#: Source-backed meanings (formerly dataset_semantics.yaml); None outside the default suite.
+SEMANTICS = {'raw_target': 'variety',
+             'task_type': 'multiclass_classification',
+             'dataset_display_name': 'Wine Enthusiast wine-variety reviews',
+             'observation_unit': 'one reviewed wine',
+             'target_display_name': 'wine variety or blend category',
+             'target_definition': 'wine variety or blend category',
+             'text_column_definitions': {'description': 'wine tasting description',
+                                         'province': 'province where the wine was produced'},
+             'classes': [{'value': 'Bordeaux-style Red Blend',
+                          'description': 'Bordeaux-style Red Blend'},
+                         {'value': 'Bordeaux-style White Blend',
+                          'description': 'Bordeaux-style White Blend'},
+                         {'value': 'Cabernet Franc', 'description': 'Cabernet Franc'},
+                         {'value': 'Cabernet Sauvignon', 'description': 'Cabernet Sauvignon'},
+                         {'value': 'Champagne Blend', 'description': 'Champagne Blend'},
+                         {'value': 'Chardonnay', 'description': 'Chardonnay'},
+                         {'value': 'Gamay', 'description': 'Gamay'},
+                         {'value': 'Gewürztraminer', 'description': 'Gewürztraminer'},
+                         {'value': 'Grüner Veltliner', 'description': 'Grüner Veltliner'},
+                         {'value': 'Malbec', 'description': 'Malbec'},
+                         {'value': 'Merlot', 'description': 'Merlot'},
+                         {'value': 'Nebbiolo', 'description': 'Nebbiolo'},
+                         {'value': 'Pinot Grigio', 'description': 'Pinot Grigio'},
+                         {'value': 'Pinot Gris', 'description': 'Pinot Gris'},
+                         {'value': 'Pinot Noir', 'description': 'Pinot Noir'},
+                         {'value': 'Portuguese Red', 'description': 'Portuguese Red'},
+                         {'value': 'Portuguese White', 'description': 'Portuguese White'},
+                         {'value': 'Red Blend', 'description': 'Red Blend'},
+                         {'value': 'Rhône-style Red Blend', 'description': 'Rhône-style Red Blend'},
+                         {'value': 'Riesling', 'description': 'Riesling'},
+                         {'value': 'Rosé', 'description': 'Rosé'},
+                         {'value': 'Sangiovese', 'description': 'Sangiovese'},
+                         {'value': 'Sauvignon Blanc', 'description': 'Sauvignon Blanc'},
+                         {'value': 'Shiraz', 'description': 'Shiraz'},
+                         {'value': 'Sparkling Blend', 'description': 'Sparkling Blend'},
+                         {'value': 'Syrah', 'description': 'Syrah'},
+                         {'value': 'Tempranillo', 'description': 'Tempranillo'},
+                         {'value': 'Viognier', 'description': 'Viognier'},
+                         {'value': 'White Blend', 'description': 'White Blend'},
+                         {'value': 'Zinfandel', 'description': 'Zinfandel'}],
+             'sources': [{'url': 'https://github.com/alanarazi7/MulTaBench/blob/3bb95079a6146ed35d45187e98bcad5b063273a1/multabench/datasets/annotated/MUL_TEXT_FOOD_WINE_REVIEW.py',
+                          'evidence': 'Pinned MulTaBench dataset annotation: task, raw fields and '
+                                      'source lineage.',
+                          'sha256': '04a4f6eb3c00c3b3bd0c012a7881fb0cadcc25206706ab054e4db3a1a7228e54'}],
+             'review_notes': []}
+
+DATASET = MulTaBenchDataset.create(
+    collection=MULTABENCH,
+    order=9,
+    catalog_entry=CATALOG_ENTRY,
+    semantics=SEMANTICS,
+    task_type='multiclass_classification',
+    target='variety',
+)

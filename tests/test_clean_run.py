@@ -1,13 +1,13 @@
-"""`src/platform/clean_run.py` â€” the wipe."""
+"""`decisionlift/platform/vsc/clean_run.py` â€” the wipe."""
 
 from __future__ import annotations
 
-from src.platform import clean_run
+from decisionlift.platform.vsc import clean_run
 
 
 def test_lists_by_default_and_deletes_only_when_asked(isolated_output, capsys) -> None:
     """A listing you meant as a deletion costs one more command; the reverse costs the run."""
-    from src.utils.paths import logs_dir
+    from decisionlift.core.utils.paths import logs_dir
 
     logs_dir("B1").mkdir(parents=True, exist_ok=True)
     victim = logs_dir("B1") / "run.log"
@@ -24,7 +24,7 @@ def test_lists_by_default_and_deletes_only_when_asked(isolated_output, capsys) -
 def test_a_wipe_keeps_the_directory_skeleton(isolated_output) -> None:
     """`rmtree` would take `output/figures/.gitkeep` with it, and the next clone would have
     nodirectory markers."""
-    from src.utils.paths import figures_dir, logs_dir
+    from decisionlift.core.utils.paths import figures_dir, logs_dir
 
     for folder in (logs_dir("B1"), figures_dir()):
         folder.mkdir(parents=True, exist_ok=True)
@@ -43,7 +43,7 @@ def test_a_wipe_keeps_the_directory_skeleton(isolated_output) -> None:
 
 def test_gitkeep_is_never_counted(isolated_output) -> None:
     """A directory holding only structure markers is already clean."""
-    from src.utils.paths import logs_dir
+    from decisionlift.core.utils.paths import logs_dir
 
     logs_dir("B1").mkdir(parents=True, exist_ok=True)
     (logs_dir("B1") / ".gitkeep").write_text("", encoding="utf-8")
@@ -61,7 +61,7 @@ def test_both_storage_tiers_are_cleared_on_the_cluster(isolated_output) -> None:
 def test_processed_is_protected(isolated_output) -> None:
     """Rebuilding the cache can cost far more than re-running the notebooks, so "clean the last
     run" must not silently throw it away."""
-    from src.utils.paths import processed_dir
+    from decisionlift.core.utils.paths import processed_dir
 
     assert processed_dir() not in clean_run.roots()
 
@@ -70,7 +70,7 @@ def test_processed_cleanup_never_includes_system_temp(isolated_output):
     import tempfile
     from pathlib import Path
 
-    from src.utils.paths import notebook_cache_dir
+    from decisionlift.core.utils.paths import notebook_cache_dir
 
     roots = clean_run.roots()
     assert notebook_cache_dir().parent not in roots
@@ -80,7 +80,7 @@ def test_processed_cleanup_never_includes_system_temp(isolated_output):
 def test_linked_output_root_cannot_redirect_cleanup(isolated_output, monkeypatch):
     import pytest
 
-    from src.utils.paths import outputs_dir
+    from decisionlift.core.utils.paths import outputs_dir
 
     root = outputs_dir()
     monkeypatch.setattr(clean_run, "_linked", lambda p: p == root)
@@ -89,7 +89,7 @@ def test_linked_output_root_cannot_redirect_cleanup(isolated_output, monkeypatch
 
 
 def test_rebuildable_comparison_csv_is_removed_but_inputs_are_preserved(isolated_output):
-    from src.utils.paths import figures_dir, raw_dir
+    from decisionlift.core.utils.paths import figures_dir, raw_dir
 
     figure = figures_dir("comparison") / "pairs.csv"
     source = raw_dir("dataset", "data.csv")
@@ -101,7 +101,7 @@ def test_rebuildable_comparison_csv_is_removed_but_inputs_are_preserved(isolated
 
 
 def test_cleanup_removes_notebook_transcripts_but_preserves_personal_notes(isolated_output):
-    from src.utils.paths import figures_dir
+    from decisionlift.core.utils.paths import figures_dir
 
     folder = figures_dir("nb")
     folder.mkdir(parents=True)
@@ -114,8 +114,8 @@ def test_cleanup_removes_notebook_transcripts_but_preserves_personal_notes(isola
 def test_report_only_cleanup_updates_new_figure_manifest(isolated_output):
     import json
 
-    from src.reporting.figures import manifest_path
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.reporting.figures import manifest_path
     folder = paths.figures_dir("exploration/check")
     folder.mkdir(parents=True)
     (folder / "01_plot.pdf").write_text("pdf")

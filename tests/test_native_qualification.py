@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from src.platform.native_qualification import verified_links
-from src.utils.serialization import file_sha256
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.platform.vsc.native_qualification import verified_links
 
 
 def test_qualification_links_verified_assets_without_changing_source(tmp_path):

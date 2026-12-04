@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from packaging.requirements import Requirement
 
-from src.utils import paths
-from src.utils.config import load_config, load_yaml, validate_config
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_config, load_yaml, validate_config
 
 
 def test_optional_environment_requirements_are_valid_pep508():
@@ -84,8 +84,7 @@ def test_shared_experiment_proposals_preserve_validation_boundary_and_catalog():
 
 
 def test_experiment_selection_excludes_zomato_but_audit_keeps_it():
-    from src.benchmark.data.loaders import load_catalog
-    from src.benchmark.data.selection import selected_entries
+    from decisionlift.core.registry import load_catalog, selected_entries
 
     catalog = load_catalog()
     assert len(catalog["datasets"]) == 20

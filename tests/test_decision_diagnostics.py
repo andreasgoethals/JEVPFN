@@ -7,16 +7,20 @@ import pandas as pd
 import pytest
 from scipy.stats import spearmanr
 
-from src.benchmark.behaviour.decision_comparison import Comparison, GroupFeatures, analyze_group
-from src.benchmark.behaviour.decision_diagnostics import (
+from decisionlift.core.utils.config import load_config
+from decisionlift.evaluations.common.decision_comparison import (
+    Comparison,
+    GroupFeatures,
+    analyze_group,
+)
+from decisionlift.evaluations.common.decision_diagnostics import (
     case_browser,
     correlation_vectors,
     inspect_cases,
     matching_correlations,
     peer_majority_agreement,
 )
-from src.reporting import style
-from src.utils.config import load_config
+from decisionlift.reporting import style
 
 
 def compare(values, *, task="binary_classification", hashes=None, mode="joint"):
@@ -120,8 +124,8 @@ def test_matching_correlations_match_scipy_with_ties_and_constants():
 
 
 def test_case_text_is_hash_matched(tmp_path, monkeypatch):
-    from src.benchmark.stores import inputs
-    from src.utils import paths
+    from decisionlift.core.utils import paths
+    from decisionlift.features.stores import inputs
     result = compare([[.9], [.1]])
     path = tmp_path / "questions.sqlite3"
     path.touch()

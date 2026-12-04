@@ -4,11 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.data.loaders import LoadedDataset
-from src.benchmark.data.metadata import extract_metadata
-from src.benchmark.data.text_reuse import text_reuse_profile
-from src.benchmark.questions.requests import build_requests
-from src.utils.config import load_config
+from decisionlift.core.metadata import LoadedDataset, extract_metadata
+from decisionlift.core.utils.config import load_config
+from decisionlift.datasets.support.text_reuse import text_reuse_profile
+from decisionlift.features.questions.requests import build_requests
 
 
 @pytest.mark.parametrize(

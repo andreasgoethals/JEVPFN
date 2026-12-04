@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.platform import preflight
+from decisionlift.platform.vsc import preflight
 
 
 def test_experiment_zero_requires_compute_allocation(monkeypatch):

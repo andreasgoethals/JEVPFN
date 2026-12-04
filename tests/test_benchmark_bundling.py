@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import benchmark_sizing
-from src.platform import benchmark_jobs
+from decisionlift.evaluations.common import benchmark_sizing
+from decisionlift.platform.vsc import benchmark_jobs
 
 
 def arm(dataset, feature_set="non_text", provider=None):
@@ -23,7 +23,7 @@ def two_datasets(monkeypatch):
 
 
 def test_one_task_per_dataset_with_smaller_datasets_first(two_datasets):
-    from src.benchmark.utility.cohorts import cohort_record
+    from decisionlift.evaluations.common.cohorts import cohort_record
 
     body = benchmark_jobs.plan("B1", "catboost")
     roster = cohort_record(body["cohort"])
@@ -46,7 +46,7 @@ def test_cpu_predictors_stay_on_cpu_nodes_with_packed_eight_thread_workers(two_d
 
 
 def test_linear_covers_logistic_regression_on_cpu():
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
 
     runtime = load_yaml("B1/models")["models"]["linear"]["runtime"]
     assert runtime["device"] == "cpu"
@@ -57,8 +57,8 @@ def test_linear_array_uses_the_qualified_sealed_image(two_datasets, tmp_path, mo
     import json
     import shlex
 
-    from src.benchmark.utility import qualification
-    from src.platform import freeze, scheduling
+    from decisionlift.evaluations.common import qualification
+    from decisionlift.platform.vsc import freeze, scheduling
 
     monkeypatch.setattr(freeze, "check_if_present", lambda: {"frozen": True})
     monkeypatch.setattr(scheduling, "project_export", lambda root: "--export=ALL")
@@ -103,8 +103,8 @@ def test_linear_array_uses_the_qualified_sealed_image(two_datasets, tmp_path, mo
 
 
 def test_every_provider_assigned_to_one_review_is_checked(two_datasets, monkeypatch):
-    from src.benchmark.utility import qualification
-    from src.platform import freeze
+    from decisionlift.evaluations.common import qualification
+    from decisionlift.platform.vsc import freeze
 
     body = benchmark_jobs.plan("B1", "catboost")
     body["arms"].append({**body["arms"][-1], "provider": "missing-from-review"})
@@ -198,9 +198,9 @@ def test_b5_estimates_account_for_full_held_out_fold_at_fixed_training_size():
 def test_sizing_reads_only_the_current_reviewed_profile_on_its_cluster(tmp_path, monkeypatch):
     import json
 
-    from src.benchmark.utility import acceptance
-    from src.benchmark.utility import predictions as store
-    from src.utils.serialization import file_sha256, write_json
+    from decisionlift.core.utils.serialization import file_sha256, write_json
+    from decisionlift.evaluations.common import acceptance
+    from decisionlift.evaluations.common import predictions as store
 
     monkeypatch.setattr(acceptance, "evaluation_identity", lambda: "current")
     meta = dict(model_id="catboost", dataset_id="d", prediction_role="outer_test", split_id="s",
@@ -300,7 +300,7 @@ def test_multi_worker_task_launches_one_process_per_worker(monkeypatch):
 
 
 def test_task_cache_hands_each_arm_an_independent_copy():
-    from src.benchmark.utility import campaign
+    from decisionlift.evaluations.common import campaign
 
     calls = []
     with campaign.task_cache():
@@ -315,7 +315,7 @@ def test_task_cache_hands_each_arm_an_independent_copy():
 
 
 def test_task_cache_releases_old_representations_but_preserves_current_modes():
-    from src.benchmark.utility import campaign
+    from decisionlift.evaluations.common import campaign
 
     with campaign.task_cache():
         for key in [("dataset", "d"), ("decision", "intern", "per_column"),
@@ -332,7 +332,7 @@ def test_task_cache_releases_old_representations_but_preserves_current_modes():
 def test_mindwell_benchmark_reads_representations_from_project_then_restores_scratch(monkeypatch):
     from pathlib import Path
 
-    from src.benchmark.utility import campaign
+    from decisionlift.evaluations.common import campaign
 
     project = Path("/gpfs1/project/prj_00013")
     scratch = Path("/gpfs1/scratch/jevpfn-work/tabpfn_3_5")
@@ -345,7 +345,7 @@ def test_mindwell_benchmark_reads_representations_from_project_then_restores_scr
 
 
 def test_verified_hash_is_reused_only_while_the_file_is_unchanged(tmp_path, monkeypatch):
-    from src.models.predictors import checkpoint_paths
+    from decisionlift.models.predictors import checkpoint_paths
 
     path = tmp_path / "weights.bin"
     path.write_bytes(b"a")
@@ -360,7 +360,7 @@ def test_verified_hash_is_reused_only_while_the_file_is_unchanged(tmp_path, monk
 
 
 def test_device_workers_recorded_and_validated(monkeypatch):
-    from src.benchmark.utility import records
+    from decisionlift.evaluations.common import records
 
     monkeypatch.delenv("JEVPFN_WORKERS_PER_DEVICE", raising=False)
     assert records.device_workers() == 1
@@ -372,7 +372,7 @@ def test_device_workers_recorded_and_validated(monkeypatch):
 
 
 def test_burden_table_excludes_timings_from_shared_devices():
-    from src.stages.notebook_study import IDENTITY, burden_table
+    from study.notebook_study import IDENTITY, burden_table
 
     base = {k: "x" for k in IDENTITY}
     rows = []
@@ -413,7 +413,7 @@ def test_multi_gpu_workers_receive_the_devices_slurm_granted(monkeypatch, two_da
 
 
 def test_multi_gpu_submission_requires_its_frozen_image_and_enough_tested_devices(tmp_path, monkeypatch):
-    from src.utils.serialization import write_json
+    from decisionlift.core.utils.serialization import write_json
 
     path = tmp_path / "receipt.json"
     monkeypatch.setattr(benchmark_jobs, "_packing_path", lambda name: path)

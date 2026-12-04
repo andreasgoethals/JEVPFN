@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import pytest
 from test_cache_merge import cache, request, response
 
-from src.platform import scratch_stage as stage
-from src.utils import paths
-from src.utils.serialization import file_sha256
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.platform.vsc import scratch_stage as stage
 
 
 @pytest.fixture
@@ -159,8 +159,8 @@ def test_unchanged_skip_never_applies_to_a_missing_destination(roots, monkeypatc
 
 
 def test_periodic_busy_target_does_not_block_another_dataset(roots):
-    from src.utils.locking import file_lock
-    from src.utils.serialization import digest
+    from decisionlift.core.utils.locking import file_lock
+    from decisionlift.core.utils.serialization import digest
 
     durable, work = roots
     marker(durable, work)
@@ -223,7 +223,7 @@ def test_delta_reads_artifacts_while_no_writer_holds_the_delta(roots, monkeypatc
     """Campaign jobs failed with 'database is locked' reading artifacts mid-write (24-11-2026)."""
     from test_cache_merge import feature
 
-    from src.benchmark.stores import features
+    from decisionlift.features.stores import features
 
     durable, work = roots
     marker(durable, work)
@@ -296,7 +296,7 @@ def test_publication_readback_detects_valid_sqlite_with_changed_content(roots, m
 def test_provider_warm_cache_keeps_only_matching_responses_origins_and_features(roots):
     from test_cache_merge import feature
 
-    from src.platform.scratch_capacity import provider_cache_bound
+    from decisionlift.platform.vsc.scratch_capacity import provider_cache_bound
 
     durable, work = roots
     marker(durable, work)
@@ -349,7 +349,7 @@ def test_old_marker_publishes_new_origin_on_earlier_response(roots):
 
 
 def test_periodic_publish_defers_a_held_extraction_lock(roots):
-    from src.utils.locking import file_lock
+    from decisionlift.core.utils.locking import file_lock
 
     durable, work = roots
     marker(durable, work)
@@ -537,7 +537,7 @@ def test_incremental_warm_reads_only_durable_rows_added_since_the_previous_warm(
 
 
 def test_provider_size_reserves_utf8_bytes_and_covers_filtered_sqlite(roots):
-    from src.platform.scratch_capacity import provider_cache_bound
+    from decisionlift.platform.vsc.scratch_capacity import provider_cache_bound
 
     durable, work = roots
     bounds = []
@@ -558,8 +558,8 @@ def test_provider_capacity_waits_for_publisher_before_opening_database(roots, mo
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from src.platform import scratch_capacity
-    from src.utils.locking import file_lock
+    from decisionlift.core.utils.locking import file_lock
+    from decisionlift.platform.vsc import scratch_capacity
 
     durable, _ = roots
     source = cache(durable / "data/jev_cache/fixture.sqlite3", request("intern"))
@@ -590,7 +590,7 @@ def test_provider_warm_cache_waits_for_publisher_before_reading_identity(roots, 
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from src.utils.locking import file_lock
+    from decisionlift.core.utils.locking import file_lock
 
     durable, work = roots
     marker(durable, work)
@@ -847,8 +847,8 @@ def test_derived_workspace_link_is_rejected_before_marker_or_lock_writes(roots):
 
 
 def test_cpu_staging_includes_tokenizers_and_adapter_base(roots, monkeypatch):
-    from src.benchmark.extraction import checkpoints
-    from src.platform import containers
+    from decisionlift.features.extraction import checkpoints
+    from decisionlift.platform.vsc import containers
 
     durable, _ = roots
     source = durable / "data/decision_inputs/fixture.sqlite3"
@@ -880,8 +880,8 @@ def test_cpu_staging_includes_tokenizers_and_adapter_base(roots, monkeypatch):
 def test_restage_unions_active_dataset_db_on_native_root_and_preserves_its_queue(
     roots, monkeypatch
 ):
-    from src.benchmark.extraction import checkpoints
-    from src.platform import containers
+    from decisionlift.features.extraction import checkpoints
+    from decisionlift.platform.vsc import containers
 
     durable, work = roots
     source = durable / "data/decision_inputs/fixture.sqlite3"
@@ -928,16 +928,15 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
     import numpy as np
     import pandas as pd
 
-    from src.benchmark.data.loaders import LoadedDataset
-    from src.benchmark.data.metadata import extract_metadata
-    from src.benchmark.utility.predictions import database, read_predictions, recipes
-    from src.benchmark.utility.protocol import evaluate_cv, shared_splits
-    from src.platform import containers
+    from decisionlift.core.metadata import LoadedDataset, extract_metadata
+    from decisionlift.evaluations.common.predictions import database, read_predictions, recipes
+    from decisionlift.evaluations.common.protocol import evaluate_cv, shared_splits
+    from decisionlift.platform.vsc import containers
 
     durable, _ = roots
     monkeypatch.setattr(stage, "roots", lambda runtime: (durable, roots[1].parent.parent / runtime / "JEVPFN"))
     # Real source/config paths, isolated DATA/PROJECT output paths.
-    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[2])
+    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[3])
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "data"))
     source = durable / "data/decision_inputs/fixture.sqlite3"
     source.parent.mkdir(parents=True)
@@ -1020,7 +1019,7 @@ def test_native_gpfs_predictor_stage_omits_durable_representation_inputs(roots, 
     durable, _ = roots
     monkeypatch.setattr(paths, "native_gpfs_project", lambda root: True)
     monkeypatch.setenv("JEVPFN_SHARED_IMMUTABLES", "1")
-    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[2])
+    monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[3])
     (durable / "data/decision_inputs").mkdir(parents=True)
     inputs = [
         "data/jev_cache/dataset.sqlite3",
@@ -1084,8 +1083,8 @@ def test_unchanged_union_avoids_rewriting_durable_database(roots):
     assert stage._closed_db_identity(target) == before
 
 def test_scoped_stage_filters_completed_stores_before_capacity_check(roots, monkeypatch):
-    from src.benchmark.extraction import checkpoints
-    from src.platform import containers, scratch_capacity
+    from decisionlift.features.extraction import checkpoints
+    from decisionlift.platform.vsc import containers, scratch_capacity
     durable, work = roots
     for dataset in ('fixture', 'finished'):
         source = durable / 'data/decision_inputs' / (dataset + '.sqlite3')
@@ -1129,7 +1128,7 @@ def test_new_benchmark_phases_are_restored_into_fresh_workspaces():
     """B3 refits, B6 and B5 fold stores are resume inputs like the original arms."""
     import inspect
 
-    from src.platform import scratch_stage
+    from decisionlift.platform.vsc import scratch_stage
 
     source = inspect.getsource(scratch_stage.stage)
     for phase in ("B6", "B5"):

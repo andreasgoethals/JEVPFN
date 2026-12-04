@@ -1,7 +1,7 @@
 # A0 qualifies Group A. A1 reads archived features. A2 requires native replay and
 # presentation evidence. A3 qualifies its independent CPU geometry path.
 # Hashed into the B0 evaluation identity with the A2 and A3 configs.
-version: 1  # Run-identity version (src/utils/provenance.py); bump on a scientific code change.
+version: 1  # Run-identity version (decisionlift/core/provenance.py); bump on a scientific code change.
 phase: A0
 status: local_contracts_plus_pending_real_gates
 checks:

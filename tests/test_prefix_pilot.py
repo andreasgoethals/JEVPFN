@@ -3,13 +3,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.benchmark.extraction import hosted, prefix_pilot
-from src.benchmark.questions.question_bank import build_question_bank, save_question_bank
-from src.benchmark.stores.features import assemble_features, feature_inventory, load_block
-from src.benchmark.stores.inputs import prepare_dataset_inputs
-from src.platform.gpu_contracts import synthetic_datasets
-from src.utils import paths
-from src.utils.config import load_yaml
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.config import load_yaml
+from decisionlift.features.extraction import hosted, prefix_pilot
+from decisionlift.features.questions.question_bank import build_question_bank, save_question_bank
+from decisionlift.features.stores.features import assemble_features, feature_inventory, load_block
+from decisionlift.features.stores.inputs import prepare_dataset_inputs
+from decisionlift.platform.vsc.gpu_contracts import synthetic_datasets
 
 
 def test_large_selection_batches_without_missing_requests(monkeypatch, tmp_path):
@@ -42,8 +42,8 @@ def test_prefix_materialization_missingness_resume_and_full_data_rejection(isola
     monkeypatch.setattr(hosted, "selected_inputs", lambda: [
         {"dataset_id": identifier, "input_set_id": prepared["input_set_id"]}
     ])
-    monkeypatch.setattr("src.benchmark.data.loaders.load_catalog", lambda: {"datasets": [{"id": identifier}]})
-    monkeypatch.setattr("src.benchmark.data.loaders.load_dataset", lambda *a, **kw: dataset)
+    monkeypatch.setattr("decisionlift.datasets.multabench.load_catalog", lambda: {"datasets": [{"id": identifier}]})
+    monkeypatch.setattr("decisionlift.datasets.multabench.load_dataset", lambda *a, **kw: dataset)
     monkeypatch.setattr(hosted, "RateGate", lambda _: SimpleNamespace(acquire=lambda: None))
     cfg = load_yaml("feature_creation")
     cfg["live_extraction"].update(

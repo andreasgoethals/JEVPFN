@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import aggregate
+from decisionlift.evaluations.common import aggregate
 
 TEXT = {"BIN_A": 2, "BIN_B": 3, "BIN_ONE": 1, "REG_A": 2}
 

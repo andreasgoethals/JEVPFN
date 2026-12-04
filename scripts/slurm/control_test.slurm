@@ -17,7 +17,7 @@ export JEVPFN_CONTROL_TEST=1 JEVPFN_CONTROL_LEGACY=0 JEVPFN_CONDA_ENV=JEVPFN JEV
 export JEVPFN_STAGING_ROOT="${JEVPFN_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}"
 source scripts/slurm/_activate_env.sh
 control_status=0
-python -m src.platform.control_runtime test || control_status=1
-python -m src.platform.storage_contracts --execute || control_status=1
-python -m src.platform.preflight --verify-data --tests || control_status=1
+python -m decisionlift.platform.vsc.control_runtime test || control_status=1
+python -m decisionlift.platform.vsc.storage_contracts --execute || control_status=1
+python -m decisionlift.platform.vsc.preflight --verify-data --tests || control_status=1
 exit "$control_status"

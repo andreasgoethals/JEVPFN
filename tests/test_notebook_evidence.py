@@ -7,11 +7,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.stages import notebook_evidence as evidence
+from study import notebook_evidence as evidence
 
 
 def test_fit_counts_use_dataset_tasks_not_provider_count(monkeypatch):
-    monkeypatch.setattr(evidence, "load_yaml", lambda _: {"datasets": {
+    monkeypatch.setattr(evidence, "semantics_catalog", lambda: {"datasets": {
         "binary": {"task_type": "binary_classification"},
         "reg": {"task_type": "regression"}}})
     plan = [{"phase": "B1", "dataset_id": dataset, "model": "catboost"}
@@ -55,7 +55,7 @@ def test_prompt_analysis_realigns_options_and_preserves_full_distribution(tmp_pa
 
 
 def test_no_local_receipt_is_unknown_not_provider_failure(isolated_output, monkeypatch):
-    from src.benchmark.extraction import token_audit
+    from decisionlift.features.extraction import token_audit
 
     monkeypatch.setattr(token_audit, "saved_exact_token_tables", lambda: ({"status": "not_counted"}, pd.DataFrame()))
     inventory = pd.DataFrame([{"provider": "jev", "representation": "joint", "dataset": "Example", "status": "not_created"}])
@@ -68,9 +68,9 @@ def test_no_local_receipt_is_unknown_not_provider_failure(isolated_output, monke
 def test_historical_jev_probes_keep_each_observed_release_and_do_not_qualify_a_new_one(isolated_output, monkeypatch):
     import matplotlib.pyplot as plt
 
-    from src.A.robustness_export import historical_tables
-    from src.benchmark.extraction import token_audit
-    from src.reporting.research import robustness_matrix_figure
+    from decisionlift.evaluations.A.robustness_export import historical_tables
+    from decisionlift.features.extraction import token_audit
+    from decisionlift.reporting.research import robustness_matrix_figure
 
     monkeypatch.setattr(token_audit, "saved_exact_token_tables", lambda: ({}, pd.DataFrame()))
     folder = evidence.paths.manifests_dir("0") / "before_extraction"
@@ -102,9 +102,9 @@ def test_historical_jev_probes_keep_each_observed_release_and_do_not_qualify_a_n
 
 @pytest.mark.notebook
 def test_compact_table_retains_all_observations_in_report(monkeypatch, capsys, isolated_output):
-    from src.reporting import notebook_report as report
-    from src.reporting import run_notebooks
-    from src.reporting.notebook_display import display_table
+    from decisionlift.reporting import notebook_report as report
+    from decisionlift.reporting import run_notebooks
+    from decisionlift.reporting.notebook_display import display_table
 
     monkeypatch.setattr(run_notebooks, "discover", lambda: ("example",))
     report.begin_report()
@@ -127,7 +127,7 @@ def test_pca_view_excludes_inner_folds_and_duplicate_predictor_records(tmp_path,
             "pca_diagnostics": [{"partition": "outer_train", "columns": [diagnostic]},
                                 {"partition": "inner_train_0", "columns": [diagnostic | {"training_nonempty_rows": 50}]}]}
     if compact:
-        from src.benchmark.utility.predictions import RecordRef, connect
+        from decisionlift.evaluations.common.predictions import RecordRef, connect
 
         path = tmp_path / "dataset.sqlite3"
         with connect(path) as db:
@@ -146,7 +146,7 @@ def test_pca_view_excludes_inner_folds_and_duplicate_predictor_records(tmp_path,
 def test_prompt_panels_align_variants_even_when_reversal_is_inapplicable():
     import matplotlib.pyplot as plt
 
-    from src.reporting.research import VARIANTS, prompt_sensitivity_figures
+    from decisionlift.reporting.research import VARIANTS, prompt_sensitivity_figures
 
     rows = []
     for dataset in ["BIN_TEXT_FAKE_JOB_POSTING", "MUL_TEXT_DATA_SCIENTIST_SALARY", "REG_TEXT_BABIES_PRICES"]:
@@ -173,7 +173,7 @@ def test_prompt_panels_align_variants_even_when_reversal_is_inapplicable():
 def test_embedding_plot_preserves_metric_direction_and_complete_paired_folds(task, metric, difference):
     import matplotlib.pyplot as plt
 
-    from src.reporting.paired import embedding_effect_figures
+    from decisionlift.reporting.paired import embedding_effect_figures
 
     rows = []
     for scope, width in [("joint", 64), ("per_column", 32)]:
@@ -197,7 +197,7 @@ def test_embedding_plot_preserves_metric_direction_and_complete_paired_folds(tas
 def test_embedding_panels_require_the_same_dataset_coverage_for_both_recipes():
     import matplotlib.pyplot as plt
 
-    from src.reporting.paired import embedding_effect_figures
+    from decisionlift.reporting.paired import embedding_effect_figures
 
     rows = []
     for dataset, recipes, effect in [
@@ -221,7 +221,7 @@ def test_embedding_panels_require_the_same_dataset_coverage_for_both_recipes():
 
 
 def test_regression_plot_effect_is_invariant_to_target_units_and_refuses_zero_reference():
-    from src.reporting.paired import _dataset_effects
+    from decisionlift.reporting.paired import _dataset_effects
 
     rows = [{"dataset_id": name, "outer_fold": fold, "difference": difference, "metric": "rmse",
              "reference_value": reference}
@@ -235,7 +235,7 @@ def test_regression_plot_effect_is_invariant_to_target_units_and_refuses_zero_re
 
 
 def test_empty_response_cache_remains_reportable(tmp_path):
-    from src.reporting.research import pilot_output_figures
+    from decisionlift.reporting.research import pilot_output_figures
 
     table = evidence.pilot_decision_outputs(tmp_path)
     summary = table.groupby(["provider", "settings_sha256", "task_type"]).value.describe()

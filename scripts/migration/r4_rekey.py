@@ -1,6 +1,6 @@
 """TEMPORARY (DecisionLift R4/R7): re-key stored records from path-keyed code identities.
 
-Delete together with src/stages/legacy_identity.py after the VSC replay (R7) has run and been
+Delete together with study/legacy_identity.py after the VSC replay (R7) has run and been
 verified; the receipts it writes stay. Preview by default:
 
     python scripts/migration/r4_rekey.py --old-worktree <checkout of pre-decisionlift> --root output
@@ -8,7 +8,7 @@ verified; the receipts it writes stay. Preview by default:
 
 Every store is first VERIFIED: its recorded identity must equal the old formula computed from
 the `pre-decisionlift` sources, twice -- by the tag's own code (run in the old worktree) and by
-`src.stages.legacy_identity` with `root=<old worktree>`. Only verified records are rewritten to
+`study.legacy_identity` with `root=<old worktree>`. Only verified records are rewritten to
 the declared-version scheme; records that fail are listed and left byte-identical. One receipt
 per store kind goes to `<root>/manifests/rekey_r4/<kind>_<UTC>.json`.
 
@@ -48,16 +48,16 @@ from zipfile import ZIP_DEFLATED, ZipFile
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from src.stages import legacy_identity as L  # noqa: E402
-from src.utils import paths  # noqa: E402
-from src.utils.serialization import digest, file_sha256  # noqa: E402
+from decisionlift.core.utils import paths  # noqa: E402
+from decisionlift.core.utils.serialization import digest, file_sha256  # noqa: E402
+from study import legacy_identity as L  # noqa: E402
 
 STAMP = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 OLD_CODE = r'''
 import hashlib, json, subprocess
-from src.utils.provenance import code_identity
-from src.utils.config import load_yaml
+from decisionlift.core.provenance import code_identity
+from decisionlift.core.utils.config import load_yaml
 lf = lambda p: hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
 out = {"commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
 for name, files in json.loads(SOURCES).items():
@@ -82,8 +82,8 @@ def old_identities(worktree: Path) -> dict:
     run = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, '.'); {code}"],
                          cwd=worktree, capture_output=True, text=True, check=True)
     tag = json.loads(run.stdout.strip().splitlines()[-1])
-    from src.A import comparison_report as cr
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.evaluations.A import comparison_report as cr
 
     legacy = {name: L.code_identity(files, root=worktree) for name, files in L.OLD_SOURCES.items()}
     legacy.update(pca_code=L.pca_implementation_identity(root=worktree),
@@ -115,7 +115,7 @@ def _archive_original(root: Path, file: Path) -> Path:
 
 def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, apply: bool) -> dict:
     """Rewrite manifest.json only; members keep their bytes. Verified by read-back."""
-    from src.benchmark.utility import study_export
+    from decisionlift.evaluations.common import study_export
 
     with ZipFile(source) as archive:
         names = archive.namelist()
@@ -147,11 +147,11 @@ def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, 
 
 
 def rekey_a_exports(root: Path, old: dict, apply: bool) -> dict:
-    from src.A import comparison_report as cr
-    from src.A import geometry_export as ge
-    from src.A import robustness_export as re_
-    from src.utils.config import load_yaml
-    from src.utils.provenance import versions
+    from decisionlift.core.provenance import versions
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.evaluations.A import comparison_report as cr
+    from decisionlift.evaluations.A import geometry_export as ge
+    from decisionlift.evaluations.A import robustness_export as re_
 
     cfg = cr.report_config()
     specs = [("A1", cr.report_path(), cr.analysis_identity(cfg)),
@@ -190,8 +190,8 @@ def rekey_a_exports(root: Path, old: dict, apply: bool) -> dict:
 
 
 def rekey_a1_shards(root: Path, old: dict, apply: bool) -> dict:
-    from src.A import comparison_report as cr
-    from src.A import comparison_shards as cs
+    from decisionlift.evaluations.A import comparison_report as cr
+    from decisionlift.evaluations.A import comparison_shards as cs
 
     cfg = cr.report_config()
     folder = cr.report_path().parent / "dataset_shards"
@@ -225,7 +225,7 @@ def rekey_a1_shards(root: Path, old: dict, apply: bool) -> dict:
 
 
 def _chosen_artifacts(cfg, dataset):
-    from src.benchmark.stores.portable_features import notebook_inventory
+    from decisionlift.features.stores.portable_features import notebook_inventory
 
     options, inv, chosen = cfg["comparison"], notebook_inventory(dataset), []
     for provider in options["providers"]:
@@ -242,7 +242,7 @@ def _chosen_artifacts(cfg, dataset):
 
 
 def _datasets():
-    from src.benchmark.data.loaders import load_catalog, load_dataset
+    from decisionlift.core.registry import load_catalog, load_dataset
 
     entries = {e["id"]: e for e in load_catalog()["datasets"]}
     cache = {}
@@ -279,10 +279,10 @@ def _apply_mapping(path: Path, table: str, mapping: dict, apply: bool) -> dict:
 
 
 def rekey_pca(root: Path, old: dict, apply: bool) -> dict:
-    from src.benchmark.extraction.text_embeddings import cache_path as embedding_path
-    from src.benchmark.extraction.text_embeddings import encoder_config
-    from src.benchmark.utility.pca_cache import implementation_identity
-    from src.benchmark.utility.prepare_pca import _partition_keys
+    from decisionlift.features.extraction.text_embeddings import cache_path as embedding_path
+    from decisionlift.features.extraction.text_embeddings import encoder_config
+    from decisionlift.features.pca.pca_cache import implementation_identity
+    from decisionlift.features.pca.prepare_pca import _partition_keys
 
     get = _datasets()
     items = []
@@ -306,11 +306,11 @@ def rekey_pca(root: Path, old: dict, apply: bool) -> dict:
 
 
 def rekey_tar(root: Path, old: dict, apply: bool) -> tuple[dict, dict]:
-    from src.benchmark.utility import pca_cache
-    from src.benchmark.utility.design import pca_grid
-    from src.benchmark.utility.protocol import shared_splits
-    from src.models.encoders import tar
-    from src.utils.config import load_yaml
+    from decisionlift.core.utils.config import load_yaml
+    from decisionlift.evaluations.common.design import pca_grid
+    from decisionlift.evaluations.common.protocol import shared_splits
+    from decisionlift.features.pca import pca_cache
+    from decisionlift.models.encoders import tar
 
     bundles = []
     for manifest in sorted((root / "B" / "B3" / "results" / "tar").glob("*/fold_*/manifest.json")):
@@ -351,7 +351,7 @@ def rekey_tar(root: Path, old: dict, apply: bool) -> tuple[dict, dict]:
 
 
 def report_probes(root: Path, old: dict) -> dict:
-    from src.benchmark.utility import label_probe
+    from decisionlift.evaluations.common import label_probe
 
     base = root / "B" / "B3" / "results" / "supervised_probe"
     items = []
@@ -416,7 +416,7 @@ def verify_features(old: dict) -> dict:
 
 
 def report_b0(root: Path, old: dict) -> dict:
-    from src.benchmark.utility.acceptance import evaluation_identity
+    from decisionlift.evaluations.common.acceptance import evaluation_identity
 
     hits = []
     for file in sorted(root.rglob("*.json")):

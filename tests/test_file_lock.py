@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from src.utils.locking import file_lock
+from decisionlift.core.utils.locking import file_lock
 
 
 def test_threads_cannot_enter_same_lock_and_timeout_does_not_release_holder(tmp_path):
@@ -33,7 +33,7 @@ def test_threads_cannot_enter_same_lock_and_timeout_does_not_release_holder(tmp_
 
 def test_process_exclusion_and_release(tmp_path):
     path = tmp_path / "writer.lock"
-    code = "from src.utils.locking import file_lock; import sys\ntry:\n with file_lock(sys.argv[1],timeout=.1): print('acquired')\nexcept TimeoutError: print('blocked')"
+    code = "from decisionlift.core.utils.locking import file_lock; import sys\ntry:\n with file_lock(sys.argv[1],timeout=.1): print('acquired')\nexcept TimeoutError: print('blocked')"
     with file_lock(path):
         result = subprocess.run(
             [sys.executable, "-c", code, str(path)], capture_output=True, text=True, check=True
@@ -64,7 +64,7 @@ def test_posix_uses_record_lock_and_does_not_hide_io_error(tmp_path, monkeypatch
 @pytest.mark.skipif(os.name == "nt", reason="Windows serializes shared leases")
 def test_shared_posix_readers_overlap_but_writer_blocks(tmp_path):
     path = tmp_path / "writer.lock"
-    code = "from src.utils.locking import file_lock; import sys\ntry:\n with file_lock(sys.argv[1],shared=sys.argv[2]=='yes',timeout=.1): print('acquired')\nexcept TimeoutError: print('blocked')"
+    code = "from decisionlift.core.utils.locking import file_lock; import sys\ntry:\n with file_lock(sys.argv[1],shared=sys.argv[2]=='yes',timeout=.1): print('acquired')\nexcept TimeoutError: print('blocked')"
     with file_lock(path, shared=True):
         for shared, expected in (("yes", "acquired"), ("no", "blocked")):
             p = subprocess.run(

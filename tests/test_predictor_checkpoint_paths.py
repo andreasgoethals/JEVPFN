@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from src.benchmark.utility import predictors as models
-from src.models.predictors import checkpoint_paths
-from src.utils import paths
-from src.utils.serialization import file_sha256
+from decisionlift.core.utils import paths
+from decisionlift.core.utils.serialization import file_sha256
+from decisionlift.evaluations.common import predictors as models
+from decisionlift.models.predictors import checkpoint_paths
 
 
 @pytest.fixture
