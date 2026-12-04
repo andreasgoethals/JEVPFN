@@ -56,8 +56,8 @@ STAMP = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 OLD_CODE = r'''
 import hashlib, json, subprocess
-from decisionlift.core.provenance import code_identity
-from decisionlift.core.utils.config import load_yaml
+from src.utils.provenance import code_identity
+from src.utils.config import load_yaml
 lf = lambda p: hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
 out = {"commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
 for name, files in json.loads(SOURCES).items():
