@@ -9,11 +9,11 @@ A separate A1 section so the published A1 comparison export and its analysis ide
     * regression lean: mean expected evidence level (-4..+4) against the neutral 0, and the
       share of distinct inputs clearly above (>= +0.5) and below (< -0.5) neutral;
     * binary lean: mean P(positive) against 0.5 (descriptive; the class prior is unknown here);
-    * causal position bias for multiclass questions from the A2 option-order intervention:
+    * a paired position contrast for multiclass questions from the A2 option-order intervention:
       reversing the option list moves class i from position i to K-1-i, so with an additive
       position effect b_j the signed change of class i is b_(K-1-i) - b_i and the position
       contrast d_j = b_j - b_(K-1-j) = (signed_(K-1-j) - signed_j) / 2. The first-listed
-      advantage is d_0 (> 0: the first listed option gains probability merely by being first);
+      contrast is d_0. Under the additive model, positive values favour first over last.
     * observational first-option share: the share of distinct joint inputs whose unique top
       answer is the first listed class, against the uniform 1/K (no label involved).
 
@@ -126,7 +126,7 @@ def position_effects(effects: pd.DataFrame) -> pd.DataFrame:
     ``relative_position`` is j / (K-1) (0 = first listed, 1 = last listed).
     """
     columns = ["dataset_id", "provider", "classes", "position", "relative_position", "contrast",
-               "matched_requests"]
+               "measured_requests", "matched_replay_controls"]
     frame = effects[effects.variant.eq("option_order")]
     rows = []
     for record in frame.itertuples(index=False):
@@ -137,14 +137,16 @@ def position_effects(effects: pd.DataFrame) -> pd.DataFrame:
         for j, value in enumerate(position_contrasts(signed)):
             rows.append({"dataset_id": record.dataset, "provider": record.provider, "classes": k,
                          "position": j, "relative_position": j / (k - 1), "contrast": float(value),
-                         "matched_requests": getattr(record, "matched_requests", np.nan)})
+                         "measured_requests": getattr(record, "measured", np.nan),
+                         "matched_replay_controls": getattr(record, "matched_requests", np.nan)})
     return pd.DataFrame(rows, columns=columns)
 
 
 def first_listed_advantage(effects: pd.DataFrame) -> pd.DataFrame:
     """Per dataset x model: d_0 and the position slope (OLS of d_j on relative position)."""
     table = position_effects(effects)
-    columns = ["dataset_id", "provider", "classes", "first_listed_advantage", "position_slope"]
+    columns = ["dataset_id", "provider", "classes", "first_listed_advantage", "position_slope",
+               "measured_requests", "matched_replay_controls"]
     if table.empty:
         return pd.DataFrame(columns=columns)
     rows = []
@@ -152,7 +154,9 @@ def first_listed_advantage(effects: pd.DataFrame) -> pd.DataFrame:
         x, y = group.relative_position.to_numpy(), group.contrast.to_numpy()
         rows.append({"dataset_id": dataset, "provider": provider, "classes": int(group.classes.iloc[0]),
                      "first_listed_advantage": float(y[group.position.to_numpy() == 0][0]),
-                     "position_slope": float(np.polyfit(x, y, 1)[0])})
+                     "position_slope": float(np.polyfit(x, y, 1)[0]),
+                     "measured_requests": group.measured_requests.iloc[0],
+                     "matched_replay_controls": group.matched_replay_controls.iloc[0]})
     return pd.DataFrame(rows, columns=columns)
 
 
@@ -219,6 +223,41 @@ def compact_metrics(a1_frames: dict, a2_frames: dict | None = None, joint_rows: 
     if joint_rows is not None:
         out["first_option_share"] = first_option_share(joint_rows, class_counts())
     return out
+
+
+def notebook_metrics(comparison, receipt, cohort):
+    """Read the recorded joint-row companion, paired A2 results and verified full-store export."""
+    from decisionlift.evaluations.A import robustness_export
+
+    section = section_config()
+    shape_frames, joint_rows = {}, None
+    sources = {"A1 comparison": receipt["status"]}
+    if receipt["status"] == "verified_snapshot":
+        shape_frames = {name: comparison.table(name) for name in ("output_shape", "level_histogram", "distributions")}
+        joint = receipt["joint_rows"]
+        if joint["name"] != f"joint_rows_{joint['sha256']}.parquet" or Path(joint["name"]).name != joint["name"]:
+            raise ValueError("Invalid A1 joint-row companion name")
+        path = Path(receipt["path"]).with_name(joint["name"])
+        sources["A1 joint rows"] = "awaiting companion"
+        if path.is_file():
+            if file_sha256(path) != joint["sha256"]:
+                raise ValueError("A1 joint-row companion checksum differs")
+            joint_rows = pd.read_parquet(path, columns=joint_rows_columns(path))
+            if len(joint_rows) != joint["rows"]:
+                raise ValueError("A1 joint-row companion row count differs")
+            sources["A1 joint rows"] = joint["sha256"]
+        sources["A1 comparison"] = receipt["sha256"]
+    a2, a2_meta = robustness_export.read_export(cohort=cohort)
+    if a2 and a2_meta["decision_roster"] != receipt.get("decision_roster", a2_meta["decision_roster"]):
+        a2 = {}
+        sources["A2 option reversal"] = "A1 and A2 rosters differ"
+    else:
+        sources["A2 option reversal"] = a2_meta.get("sha256", a2_meta["status"])
+    compact = compact_metrics(shape_frames, a2, joint_rows, neutral=section["regression_neutral_level"],
+                              clear_margin=section["regression_clear_margin"])
+    full, full_meta = read_export(cohort=cohort)
+    sources["A1 full-store response bias"] = (full_meta["sha256"] if full else full_meta["status"])
+    return compact, full, sources
 
 
 # ============================================================ (b) full-store metrics (pure)
@@ -336,32 +375,46 @@ def dataset_values(table: pd.DataFrame, metric: str, mode: str | None = None) ->
 # ============================================================ store readers and the CPU export
 
 
-def request_lengths(dataset_id: str, text_columns, data_identity: str, n_rows: int):
-    """Per row and prepared slot: text length (characters of field values) and distinct-input number.
+def request_lengths(dataset, bank, variant):
+    """Resolve the measured question revision and verify the text behind each length."""
+    from decisionlift.features.stores.inputs import _read_set, iter_prepared_inputs
 
-    Slots follow the prepared recipe: one per text column, then the joint slot. Returns
-    ``(lengths, input_numbers)``, both ``n_rows x slots``; absent requests are NaN / -1.
-    """
-    from decisionlift.features.stores.inputs import _read_set
-
+    meta = dataset.metadata
+    dataset_id, n_rows = meta.dataset_id, len(dataset.frame)
     path = paths.dataset_question_path(dataset_id)
     with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        identity, recipe, _, _ = _read_set(db, None)
+        expected = {"dataset_id": dataset_id, "data_identity": dataset.source["data_identity"],
+                    "task_schema_sha256": meta.fingerprint, "bank_id": bank, "question_variant": variant}
+        matching = [key for key, raw in db.execute("SELECT input_set_id,recipe_json FROM input_sets")
+                    if expected.items() <= json.loads(raw).items()]
+        if len(matching) != 1:
+            raise ValueError(f"{dataset_id}: expected exactly one matching prepared question set")
+        identity, recipe, summary, _ = _read_set(db, matching[0])
         slots = recipe["slots"]
-        expected = [[c] for c in text_columns] + [list(text_columns)]
-        if ([s["text_columns"] for s in slots] != expected or recipe["row_count"] != n_rows
-                or recipe["data_identity"] != data_identity):
+        layout = [[c] for c in meta.text_columns] + [list(meta.text_columns)]
+        if [s["text_columns"] for s in slots] != layout or recipe["row_count"] != n_rows:
             raise ValueError(f"{dataset_id}: prepared inputs differ from the decision features")
-        length = {n: sum(len(str(v)) for v in json.loads(text).values()) for n, text in db.execute(
-            "SELECT input_no,text_json FROM unique_inputs WHERE input_set_id=?", (identity,))}
-        lengths = np.full((n_rows, len(slots)), np.nan)
+        length, hashes = {}, {}
+        for item in iter_prepared_inputs(path, input_set_id=identity):
+            number = item["input_no"]
+            hashes[number] = item["payload_sha256"]
+            length[number] = sum(len(str(v)) for v in item["payload"]["state"]["text"].values())
+        if len(length) != summary["unique_inputs"]:
+            raise ValueError(f"{dataset_id}: incomplete prepared inputs")
         numbers = np.full((n_rows, len(slots)), -1, dtype=np.int64)
+        lengths = np.full(numbers.shape, np.nan)
+        count = 0
         for position, slot, number in db.execute(
                 "SELECT row_position,slot,input_no FROM row_map WHERE input_set_id=?", (identity,)):
+            if not (0 <= position < n_rows and 0 <= slot < len(slots)):
+                raise ValueError(f"{dataset_id}: invalid prepared row or slot")
+            count += 1
             if number is not None:
                 lengths[position, slot] = length[number]
                 numbers[position, slot] = number
-    return lengths, numbers
+        if count != numbers.size:
+            raise ValueError(f"{dataset_id}: incomplete prepared row map")
+    return identity, lengths, numbers, hashes
 
 
 def select_artifact(inventory: pd.DataFrame, dataset_id: str, provider: str, representation: str,
@@ -385,9 +438,12 @@ def select_artifact(inventory: pd.DataFrame, dataset_id: str, provider: str, rep
 def _dataset_tables(entry, *, providers, representations, pins):
     from decisionlift.core.registry import load_dataset
     from decisionlift.evaluations.A.zero_shot import target_values
-    from decisionlift.evaluations.common.row_benefit import block_probabilities
+    from decisionlift.evaluations.common.decision_comparison import normalize_group, payload_hashes
     from decisionlift.features.stores.features import load_block
-    from decisionlift.features.stores.portable_features import notebook_inventory
+    from decisionlift.features.stores.portable_features import (
+        notebook_inventory,
+        verified_payload_hashes,
+    )
 
     dataset = load_dataset(entry, allow_download=False)
     meta = dataset.metadata
@@ -395,32 +451,57 @@ def _dataset_tables(entry, *, providers, representations, pins):
     y = None if task == "regression" else target_values(dataset)
     inventory = notebook_inventory(meta.dataset_id)
     tables = {name: [] for name in TABLES}
-    slots = None
+    prepared = {}
     for provider in providers:
         groups = {}
         for mode in representations:
             selected = select_artifact(inventory, meta.dataset_id, provider, mode, pins)
-            tables["inventory"].append({"dataset_id": meta.dataset_id, "provider": provider, "representation": mode,
-                                        "artifact_id": None if selected is None else selected.artifact_id,
-                                        "status": "available" if selected is not None else "not_created"})
             if selected is None:
-                continue
-            block = load_block(Path(selected.feature_store), artifact_id=selected.artifact_id)
-            if block.manifest["identity"]["dataset_id"] != meta.dataset_id:
-                raise ValueError("Feature file belongs to a different dataset")
-            if slots is None:
-                text_columns = block.manifest["text_columns"]
-                slots = request_lengths(meta.dataset_id, text_columns,
-                                        block.manifest["identity"]["data_identity"], n_rows)
-            for group, matrix in block_probabilities(block, task, n_rows).items():
-                ok = np.isfinite(matrix).all(axis=1)
-                matrix[ok] = matrix[ok] / matrix[ok].sum(axis=1, keepdims=True)
+                raise ValueError(f"Missing measured feature block: {meta.dataset_id}/{provider}/{mode}")
+            path = Path(selected.feature_store)
+            block = load_block(path, artifact_id=selected.artifact_id)
+            manifest = block.manifest
+            ident = manifest["identity"]
+            if (ident["dataset_id"] != meta.dataset_id or ident["data_identity"] != dataset.source["data_identity"]
+                    or ident["task_schema_sha256"] != meta.fingerprint or ident["representation"] != mode
+                    or ident["provider"] != provider or manifest["artifact_id"] != selected.artifact_id
+                    or manifest["text_columns"] != list(meta.text_columns) or manifest["class_labels"] != list(meta.classes)):
+                raise ValueError("Feature block differs from the measured dataset, classes, or representation")
+            question = (ident["question_bank_id"], ident["question_variant"])
+            if question not in prepared:
+                if prepared:
+                    raise ValueError("Feature blocks use different question revisions")
+                prepared[question] = request_lengths(dataset, *question)
+            set_id, lengths, numbers, neutral_hashes = prepared[question]
+            tables["inventory"].append({"dataset_id": meta.dataset_id, "provider": provider, "representation": mode,
+                                        "artifact_id": selected.artifact_id, "input_set_id": set_id, "status": "available"})
+            positions = block.values.row_id.str.removeprefix("csv:").astype(int).to_numpy()
+            if not np.array_equal(np.sort(positions), np.arange(n_rows)):
+                raise ValueError("Decision block rows differ from the frozen dataset rows")
+            # The verified A1 comparison already checked every roster member's actual payload
+            # hash against the first model on every row. Anchor that common mapping to the
+            # prepared text once per mode, and reuse only the exact published artifacts.
+            keys = block.requests.request_key.dropna().unique()
+            if provider == providers[0]:
+                hashes = verified_payload_hashes(path, keys) if selected.portable else payload_hashes(path, block)
+            else:
+                hashes = dict(zip(keys, keys, strict=True))
+            names = (["all_text"] if mode == "joint" else [f"text_{i:03d}" for i in range(len(meta.text_columns))])
+            for i, group in enumerate(names):
+                slot = len(meta.text_columns) if mode == "joint" else i
+                normalized = normalize_group(block, group, hashes)
+                expected_numbers = numbers[positions, slot]
+                available = expected_numbers >= 0
+                if not np.array_equal(available, np.isfinite(normalized.probabilities).all(axis=1)):
+                    raise ValueError("Decision features and prepared text differ in row availability")
+                if provider == providers[0]:
+                    expected_hashes = [neutral_hashes[n] for n in expected_numbers[available]]
+                    if not np.array_equal(normalized.input_hashes[available], expected_hashes):
+                        raise ValueError("Decision request hashes differ from the prepared row and text slot")
+                matrix = np.empty_like(normalized.probabilities)
+                matrix[positions] = normalized.probabilities
                 groups[(mode, group)] = matrix
-        if not groups:
-            continue
-        lengths, numbers = slots
-        joint_slot = lengths.shape[1] - 1
-        index = {key: joint_slot if key[0] == "joint" else int(key[1][5:]) for key in groups}
+        index = {key: len(meta.text_columns) if key[0] == "joint" else int(key[1][5:]) for key in groups}
         records = dataset_records({"dataset_id": meta.dataset_id, "provider": provider}, task, groups, y,
                                   {k: lengths[:, s] for k, s in index.items()},
                                   {k: numbers[:, s] for k, s in index.items()})
@@ -438,33 +519,89 @@ def analysis_identity(cfg: dict, section: dict) -> str:
 
 
 def export_path(section: dict | None = None, cohort=None) -> Path:
+    from decisionlift.evaluations.common.cohorts import cohort_key, cohort_name
+
     section = section or section_config()
     relative = Path(section["export"])
     if relative.parts[0] != "results":
         raise ValueError("The response-bias export lives under the A1 results tree")
-    if cohort is not None:
-        from decisionlift.evaluations.common.cohorts import cohort_key
-
+    if cohort_name(cohort) != "open_weight":
         relative = relative.with_name(f"{relative.stem}.{cohort_key(cohort)}{relative.suffix}")
     return paths.results_dir(*relative.parts[1:], phase="A1")
 
 
+def _reference(cfg, entries, modes):
+    """Pin every block to the verified A1 comparison and reject any incomplete cohort."""
+    from decisionlift.evaluations.A.comparison_report import read_tables
+
+    frames, receipt = read_tables(cfg)
+    if receipt["status"] != "verified_snapshot":
+        raise ValueError("A current verified A1 comparison is required for response bias")
+    inventory = frames["inventory"]
+    keys = ["dataset_id", "provider", "representation"]
+    measured = inventory[inventory.representation.isin(modes)].set_index(keys)
+    expected = pd.MultiIndex.from_product(
+        [[entry["id"] for entry in entries], cfg["comparison"]["providers"], modes], names=keys)
+    if (not measured.index.is_unique or set(measured.index) != set(expected)
+            or not measured.status.eq("available").all() or measured.artifact_id.isna().any()):
+        raise ValueError("The A1 comparison does not cover every requested dataset, model, and mode")
+    pins = {}
+    for (dataset, provider, mode), artifact in measured.artifact_id.items():
+        pins.setdefault(dataset, {}).setdefault(provider, {})[mode] = artifact
+    return frames, receipt, pins
+
+
+def _check_coverage(tables, reference, modes):
+    """Each measurement must retain the group, source population and feature identity checked by A1."""
+    keys = ["dataset_id", "provider", "representation"]
+    expected = reference["inventory"].loc[lambda t: t.representation.isin(modes)].set_index(keys)
+    actual = tables["inventory"].set_index(keys)
+    if (not actual.index.is_unique or not actual.artifact_id.sort_index().equals(expected.artifact_id.sort_index())
+            or not actual.status.eq("available").all() or actual.input_set_id.isna().any()
+            or actual.groupby(level="dataset_id").input_set_id.nunique().ne(1).any()):
+        raise ValueError("Response-bias feature inventory differs from the verified A1 comparison")
+    keys += ["group"]
+    shape = reference["output_shape"].loc[lambda t: t.weighting.eq("unique_inputs") & t.representation.isin(modes)]
+    for table, count, source in [("length_sensitivity", "unique_inputs", shape),
+                                 ("calibration", "rows", shape[shape.task.ne("regression")])]:
+        target_count = "n" if table == "length_sensitivity" else "source_rows"
+        counts = tables[table].set_index(keys)[count].sort_index() if not tables[table].empty else pd.Series(dtype=int)
+        expected_counts = source.set_index(keys)[target_count].sort_index()
+        if not (counts.empty and expected_counts.empty) and not counts.equals(expected_counts):
+            raise ValueError(f"{table} group coverage differs from verified A1 {target_count}")
+    coverage = reference["coverage"].query("representation == 'per_column'")
+    expected_coherence = (set(coverage.groupby(keys[:2]).group.nunique().loc[lambda n: n >= 2].index)
+                          if {"joint", "per_column"} <= set(modes) else set())
+    coh = tables["coherence"]
+    observed = list(coh.set_index(keys[:2]).index) if not coh.empty else []
+    if len(set(observed)) != len(observed) or set(observed) != expected_coherence:
+        raise ValueError("Coherence coverage differs from the multi-field A1 datasets")
+
+
 def read_export(cfg=None, target=None, *, cohort=None):
     """Verified tables, or an explicit waiting/superseded state. Nothing is recomputed."""
-    from decisionlift.evaluations.A.comparison_report import report_config
+    from decisionlift.core.registry import load_catalog, selected_entries
+    from decisionlift.evaluations.A.comparison_report import _cohort_metadata, report_config
 
     section = section_config()
     cfg = cfg or report_config(cohort)
-    frames, meta = study_export.read_export(target or export_path(section, cohort), schema=SCHEMA, tables=TABLES)
-    if meta["status"] == "verified_export" and meta.get("config_sha256") != analysis_identity(cfg, section):
-        return {}, {**meta, "status": "superseded_configuration"}
+    frames, meta = study_export.read_export(target or export_path(section, cfg["decision_cohort"]), schema=SCHEMA, tables=TABLES)
+    if meta["status"] == "verified_export":
+        if meta.get("config_sha256") != analysis_identity(cfg, section):
+            return {}, {**meta, "status": "superseded_configuration"}
+        entries = selected_entries(load_catalog(cfg["catalog"]), cfg)
+        reference, receipt, _ = _reference(cfg, entries, section["representations"])
+        if (any(meta.get(k) != v for k, v in _cohort_metadata(cfg).items())
+                or meta.get("comparison_sha256") != receipt["sha256"]
+                or meta.get("uses_target_labels_for_scoring_only") is not True):
+            raise ValueError("Response-bias export does not match the measured A1 comparison")
+        _check_coverage(frames, reference, section["representations"])
     return frames, meta
 
 
 def build(*, cohort=None, workers: int | None = None):
     from decisionlift.core.registry import load_catalog, selected_entries
     from decisionlift.evaluations.A.comparison_report import _cohort_metadata, report_config
-    from decisionlift.features.stores.portable_features import notebook_inventory
 
     study_export.require_mindwell_cpu("A1 response bias")
     section = section_config()
@@ -475,13 +612,13 @@ def build(*, cohort=None, workers: int | None = None):
     entries = selected_entries(load_catalog(cfg["catalog"]), cfg)
     representations = section.get("representations", options["representations"])
     providers = list(options["providers"])
-    if options.get("complete_providers_only"):
-        inventories = [notebook_inventory(e["id"]) for e in entries]
-        providers = [p for p in providers if all(set(inv.loc[inv.provider.eq(p), "representation"])
-                                                 >= set(options["representations"]) for inv in inventories)]
-    workers = workers or int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
+    reference, receipt, pins = _reference(cfg, entries, representations)
+    if workers is None:
+        workers = int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
+    if workers < 1:
+        raise ValueError("The number of workers must be positive")
     work = partial(_dataset_tables, providers=providers, representations=representations,
-                   pins=options.get("artifacts", {}))
+                   pins=pins)
     parallel = workers > 1 and len(entries) > 1
     collected = {name: [] for name in TABLES}
     with ProcessPoolExecutor(max_workers=min(workers, len(entries))) if parallel else nullcontext() as pool:
@@ -491,19 +628,31 @@ def build(*, cohort=None, workers: int | None = None):
                 collected[name].extend(rows)
             print(f"[{number}/{len(entries)}] {entry['id']}: response bias complete", flush=True)
     tables = {name: pd.DataFrame(rows) for name, rows in collected.items()}
-    if tables["length_sensitivity"].empty:
-        raise ValueError("No complete decision features were found for A1 response bias")
+    _check_coverage(tables, reference, representations)
     target = export_path(section, cohort)
     study_export.write_export(target, tables, schema=SCHEMA, identity=analysis_identity(cfg, section),
                               origin=study_export.job_origin(),
-                              extra={"uses_target_labels_for_scoring_only": True, **_cohort_metadata(cfg)},
+                              extra={"uses_target_labels_for_scoring_only": True, "comparison_sha256": receipt["sha256"],
+                                     **_cohort_metadata(cfg)},
                               run=run_identity("A1", "A1/response_bias"))
     print(f"{target}  SHA256 {file_sha256(target)}", flush=True)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cohort", metavar="COHORT")
     parser.add_argument("--workers", type=int)
-    arguments = parser.parse_args()
-    build(cohort=arguments.cohort, workers=arguments.workers)
+    parser.add_argument("--verify", action="store_true", help="Validate the saved export against its A1 comparison")
+    arguments = parser.parse_args(argv)
+    if arguments.verify:
+        tables, receipt = read_export(cohort=arguments.cohort)
+        if receipt["status"] != "verified_export":
+            parser.exit(1, f"{receipt['status']}: {receipt['path']}\n")
+        print(f"{receipt['origin']}  SHA256 {receipt['sha256']}")
+        print(", ".join(f"{name}={len(table)}" for name, table in tables.items()))
+    else:
+        build(cohort=arguments.cohort, workers=arguments.workers)
+
+
+if __name__ == "__main__":
+    main()

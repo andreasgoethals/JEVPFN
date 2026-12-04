@@ -14,10 +14,19 @@
 # qualifying datasets (writes A0 receipts). A full run requires this model's completed
 # A2 run on the same frozen sample and runtime plus passing meaning-swap pilots.
 set -euo pipefail
-cd "${VSC_DATA:?}/JEVPFN"
+source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
 provider="${1:?Pass an open-weight provider}"
-target="${2:?Pass the dataset ID or pilots}"
-source scripts/storage_environment.sh
+target="${2:?Pass pilots, an eligible dataset, or array followed by its datasets}"
+if [[ "$target" == array ]]; then
+    shift 2
+    datasets=("$@")
+    index="${SLURM_ARRAY_TASK_ID:?An array index is required}"
+    if [[ ! "$index" =~ ^(0|[1-9][0-9]*)$ ]] || (( index >= ${#datasets[@]} )); then
+        echo "Array index outside this submission's dataset list" >&2
+        exit 2
+    fi
+    target="${datasets[index]}"
+fi
 export JEVPFN_PHASE=A2 JEVPFN_STORAGE_MODE=a2_replay JEVPFN_PROVIDER="$provider" JEVPFN_CONDA_ENV="$provider"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 source scripts/slurm/_provider_memory.sh

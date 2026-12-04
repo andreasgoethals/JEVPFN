@@ -290,7 +290,70 @@ def convert_a1(suite, checks: list) -> list[ScoreRecord]:
                  rebuilt_profile, checks)
     missing = sorted(set(roster) - {r.component.name for r in records})
     checks.append({"check": "A1 cohort members with records", "equal": not missing, "missing": missing})
-    return records
+    return _attach_a1_response_bias(records, receipt, checks)
+
+
+def _attach_a1_response_bias(records, comparison, checks):
+    """Append verified native measurements to their existing model/dataset A1 records."""
+    from decisionlift.core.provenance import config_version
+    from decisionlift.evaluations.A import response_bias
+    from decisionlift.evaluations.common.study_export import AWAITING
+
+    frames, receipt = response_bias.read_export(cohort=comparison["decision_cohort"])
+    if receipt["status"] == AWAITING:
+        return records
+    section = response_bias.SECTION
+    run_versions = (receipt.get("run") or {}).get("versions", {})
+    site, _, job = str(receipt.get("origin", "")).partition(":")
+    if (receipt["status"] != "verified_export" or receipt.get("comparison_sha256") != comparison["sha256"]
+            or site != "mindwell" or not job.isdecimal()
+            or run_versions.get(section) != config_version(section) or run_versions.get("A1") != config_version("A1")):
+        raise ValueError("A1 response-bias measurements lack matching native, comparison and section provenance")
+
+    additions, codecs = defaultdict(list), {}
+    for table in response_bias.TABLES:
+        frame = frames[table]
+        name = f"response_bias/{table}"
+
+        def arm(row, name=name):
+            if row["representation"] == "per_column" and "group" in row:
+                return f"{name}/{row['group']}"
+            return name
+
+        codec = Codec(name, "provider", "dataset_id", arm, lambda row: row["representation"])
+        codecs[table] = codec
+        for key, configuration in codec.encode(frame):
+            additions[key].append(configuration)
+        if table in ("calibration", "length_sensitivity") and not frame.empty:
+            # Keep each field's raw rows and population counts above. Across fields the
+            # study gives each available field equal weight within a dataset and model.
+            measures = [c for c in frame if _is_numeric(frame[c]) and c not in {"rows", "unique_inputs"}]
+            columns = frame[frame.representation.eq("per_column")]
+            for key, fields in columns.groupby(["provider", "dataset_id"], sort=False):
+                means = {metric: _num(value) for metric, value in fields[measures].mean().items()}
+                additions[key].append(Configuration(arm=name, predictor=None, feature_set="per_column",
+                                                     status="ok", metrics={**means, "text_groups": len(fields)}))
+    expected = {(r.component.name, r.dataset.name) for r in records if r.dataset.name != store.ALL_DATASETS}
+    if set(additions) != expected:
+        raise ValueError("A1 response-bias measurements do not cover the original model and dataset panel")
+
+    result = []
+    artifact = export_relative(receipt["path"])
+    for record in records:
+        extra = additions.get((record.component.name, record.dataset.name))
+        if extra:
+            old = record.provenance
+            provenance = replace(old, versions={**old.versions, f"run:{section}": run_versions[section],
+                                                f"{section}:export_schema": receipt["schema"]},
+                                 job_ids=list(dict.fromkeys([*old.job_ids, job])),
+                                 artifact_checksums={**old.artifact_checksums, artifact: receipt["sha256"]})
+            record = replace(record, configurations=(*record.configurations, *extra), provenance=provenance)
+        result.append(record)
+    for table, codec in codecs.items():
+        original = frames[table]
+        assert_equal(f"A1 response bias {table} rebuilt row for row", original.reset_index(drop=True),
+                     codec.decode(result, original.columns, original.dtypes), checks)
+    return result
 
 
 def convert_a2(suite, checks: list) -> list[ScoreRecord]:
@@ -390,20 +453,38 @@ def convert_a2(suite, checks: list) -> list[ScoreRecord]:
 
 
 def _attach_meaning_receipts(records, roster, datasets):
-    from decisionlift.core.utils.serialization import file_sha256
+    import json
+
+    from decisionlift.core.utils.serialization import digest
     from decisionlift.evaluations.A import meaning_swap
 
-    paired = {(body["design"]["provider"], body["design"]["dataset"]): (path, body)
-              for path, body in meaning_swap.completed_receipts(roster, datasets)}
+    tables, exported = meaning_swap.read_export()
+    if exported["status"] == "awaiting_export":
+        return records
+    if exported["status"] != "verified_export":
+        raise ValueError(f"Unverified scientific meaning-swap export: {exported['status']}")
+    path = Path(export_relative(exported["path"]))
+    paired = {(row.provider, row.dataset): row for row in tables["sources"].itertuples(index=False)
+              if row.provider in roster and row.dataset in datasets}
     result = []
     for record in records:
-        receipt = paired.pop((record.component.name, record.dataset.name), None)
-        if receipt is not None:
-            path, body = receipt
+        row = paired.pop((record.component.name, record.dataset.name), None)
+        if row is not None:
+            if (record.component.kind != "decision" or record.component.revision != row.model_revision
+                    or record.dataset.revision != row.dataset_revision):
+                raise ValueError("Meaning-swap source does not match the scored model and dataset revision")
+            body = json.loads(row.receipt_json)
+            source = path.parent / row.dataset / row.provider / digest(body["design"])
             configuration = Configuration(arm="meaning_swap", predictor=None, feature_set="all_requests",
                                           status="ok", metrics=body["summary"])
-            provenance = replace(record.provenance, artifact_checksums={
-                **record.provenance.artifact_checksums, export_relative(str(path)): file_sha256(path)})
+            versions = {**record.provenance.versions, **{f"run:{k}": v for k, v in body["run"]["versions"].items()},
+                        "meaning_swap_export_schema": exported["schema"], "meaning_swap_commit": body["run"]["commit"]}
+            jobs = dict.fromkeys([*record.provenance.job_ids, *body["native_jobs"], exported["origin"].split(":")[-1]])
+            provenance = replace(record.provenance, versions=versions, created=exported["created_utc"], job_ids=list(jobs),
+                                 artifact_checksums={**record.provenance.artifact_checksums,
+                                                     path.as_posix(): exported["sha256"],
+                                                     source.with_suffix(".json").as_posix(): row.receipt_sha256,
+                                                     source.with_suffix(".sqlite3").as_posix(): row.store_sha256})
             record = replace(record, configurations=(*record.configurations, configuration), provenance=provenance)
         result.append(record)
     if paired:

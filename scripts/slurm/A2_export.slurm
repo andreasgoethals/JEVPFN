@@ -5,8 +5,7 @@
 #SBATCH --partition=batch_graniterapids
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=32000M
+#SBATCH --cpus-per-task=8
 #SBATCH --time=02:00:00
 #SBATCH --output="output/A/A2/logs/%x_%j.log"
 #SBATCH --error="output/A/A2/logs/%x_%j.log"
@@ -16,4 +15,8 @@ export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
 export JEVPFN_CONDA_ENV=JEVPFN PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 source scripts/activate_conda.sh
-"${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.robustness_export "$@"
+if [[ "${1:-}" == --meaning-swap ]]; then
+    shift
+    exec "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.meaning_swap --export "$@"
+fi
+exec "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.robustness_export "$@"

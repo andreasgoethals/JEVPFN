@@ -120,25 +120,27 @@ sections:
       verification: strands_recovery_20261202/verified_measurements.json
       verification_sha256: a7cb04f1ca2e70b5c256bbb1bf0c92b99dcb3382cbd8d3404ff9e5696b784fd0
   meaning_swap:
-    version: 1  # This section's own run-identity version.
+    version: 2  # Documented binary codes, paired native execution and sealed A2 controls.
     # Added 2 December 2026 at the owner's request. Answer-meaning reversal on the frozen
     # A2 wording sample (decisionlift/evaluations/A/meaning_swap.py). A section keeps the top-level A2
     # configuration identity, its four studies and the published export unchanged.
     question: Do decision probabilities follow a reversal of the answer meanings?
-    status: implemented_requires_owner_review_and_native_pilots
+    status: documentary_definitions_reviewed_native_pilots_required
     eligible_tasks: [binary_classification, regression]
     excluded: {multiclass_classification: class_names_carry_their_own_meaning}
     sample: A2_wording_sample_same_seed_and_stream
     requests_per_dataset: 500
     pilot_requests: 3
+    pilot_sampling: uniform_subset_of_full_wording_sample
     transformations:
-      binary: swap_the_two_quoted_class_names_and_positive_other_fields
+      binary: swap_the_two_quoted_documented_meanings_and_their_typed_positive_other_codes
       regression: each_score_keeps_its_position_and_receives_the_mirrored_meaning
     expected: {binary: one_minus_p_positive, regression: p_of_minus_score}
     reference: fresh_unchanged_original_in_the_same_execution_and_historical_batch
     qualifying_datasets: [BIN_TEXT_FAKE_JOB_POSTING, REG_TEXT_MERCARI_MARKETPLACE]
     requires: [completed_A2_run_same_model_dataset_settings_and_sample,
       passing_meaning_swap_pilots_on_qualifying_datasets]
+    prior_A2_evidence: selected_full_sample_in_paired_export_including_verified_within_run
     metrics: [tv_realigned, tv_unrealigned, meaning_following_ratio_of_sums,
       excess_over_A2_replay_tv, expected_level_shift_regression]
     export: results/meaning_swap/meaning_swap.zip

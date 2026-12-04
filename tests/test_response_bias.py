@@ -85,7 +85,7 @@ def test_first_listed_advantage_sign():
     recency = _reversal_signed([0.4, 0.3, 0.2, 0.1], [0.0, 0.0, 0.0, 0.05])
     effects = pd.DataFrame([
         {"dataset": "M", "provider": "first", "variant": "option_order", "mean_signed": primacy,
-         "matched_requests": 10},
+         "measured": 20, "matched_requests": 10},
         {"dataset": "M", "provider": "last", "variant": "option_order", "mean_signed": recency,
          "matched_requests": 10},
         {"dataset": "M", "provider": "first", "variant": "paraphrase_1", "mean_signed": recency,
@@ -93,6 +93,8 @@ def test_first_listed_advantage_sign():
     ])
     table = rb.first_listed_advantage(effects).set_index("provider")
     assert table.loc["first", "first_listed_advantage"] == pytest.approx(0.05)
+    assert table.loc["first", "measured_requests"] == 20
+    assert table.loc["first", "matched_replay_controls"] == 10
     assert table.loc["last", "first_listed_advantage"] == pytest.approx(-0.05)
     assert table.loc["first", "position_slope"] < 0 < table.loc["last", "position_slope"]
     long = rb.position_effects(effects)
@@ -192,6 +194,97 @@ def test_build_requires_mindwell_cpu():
         rb.build()
 
 
+def test_native_entry_points_bind_the_measured_sources(isolated_output, monkeypatch):
+    from copy import deepcopy
+
+    from decisionlift.core import registry
+    from decisionlift.core.metadata import LoadedDataset, extract_metadata
+    from decisionlift.core.utils.config import load_config, load_yaml
+    from decisionlift.evaluations.common import decision_comparison as compare
+    from decisionlift.evaluations.common.design import decision_versions
+    from decisionlift.features.questions.question_bank import (
+        apply_frozen_question,
+        build_question_bank,
+        save_question_bank,
+    )
+    from decisionlift.features.questions.requests import build_requests
+    from decisionlift.features.stores import features
+    from decisionlift.features.stores.cache import ResponseCache
+    from decisionlift.features.stores.inputs import activate_input_set, prepare_dataset_inputs
+
+    # Real SQLite stores in isolated DATA and PROJECT tiers, including repeated text
+    # with different targets, a missing joint request and a newer active question revision.
+    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(paths.staging_root()))
+    monkeypatch.setattr(paths, "native_gpfs_project", lambda root: root == paths.staging_root())
+    monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
+    monkeypatch.setenv("SLURM_JOB_ID", "123")
+    frame = pd.DataFrame({"first": ["same", "same", "new", None],
+                          "second": ["two", "two", None, None], "target": [0, 1, 0, 1]})
+    meta = extract_metadata(frame, {"task_type": "cls", "target": "target"}, dataset_id="fixture",
+                            dataset_name="Fixture", text_columns=["first", "second"])
+    dataset = LoadedDataset(frame, meta, {}, {"data_identity": "fixture-source"}, [])
+    entries = [{"id": meta.dataset_id}]
+    bank = build_question_bank([meta], load_yaml("question_design"))
+    save_question_bank(bank)
+    original = prepare_dataset_inputs(dataset, bank, variant="accepted")
+    newer = deepcopy(bank)
+    newer["datasets"][meta.dataset_id]["variants"]["accepted"]["question"]["text"] += " Clarification."
+    newer["bank_id"] = digest({k: v for k, v in newer.items() if k != "bank_id"})
+    save_question_bank(newer)
+    other = prepare_dataset_inputs(dataset, newer, variant="accepted")
+    activate_input_set(other["path"], other["input_set_id"])
+    store = paths.dataset_cache_path(meta.dataset_id)
+    cache = ResponseCache(store, dataset_id=meta.dataset_id)
+    for mode in ("per_column", "joint"):
+        settings = load_config("feature_creation")
+        settings["jev"]["representation"] = mode
+        for position in range(len(frame)):
+            for request in build_requests(dataset.features, meta, position, settings):
+                frozen = apply_frozen_question(request, meta, bank, "accepted")
+                cache.put(frozen, {"model": "jev-1.14.0", "answers": {"semantic": {"type": "noul", "noul": 0.6}}},
+                          kind="verified_response")
+        features.save_block(features.materialize_cached_block(dataset, settings, cache, question_bank=bank), store)
+
+    cfg = comparison_report.report_config()
+    cfg["comparison"]["providers"] = ["jev"]
+    cfg["decision_model_versions"] = decision_versions(["jev"])
+    cfg["dataset_selection"] = {"exclude": []}
+    monkeypatch.setattr(registry, "load_dataset", lambda *args, **kwargs: dataset)
+    monkeypatch.setattr(registry, "load_catalog", lambda _: {"datasets": entries})
+    monkeypatch.setattr(compare, "load_catalog", lambda _: {"datasets": entries})
+    monkeypatch.setattr(comparison_report, "report_config", lambda cohort=None: cfg)
+    measured = compare.compare_saved_features(cfg, progress=None)
+    comparison_report.write_report(measured, cfg, comparison_report.report_path(), origin="fixture", joint_rows={})
+    rb.main(["--cohort", "open_weight", "--workers", "1"])
+    rb.main(["--cohort", "open_weight", "--verify"])
+    tables, receipt = rb.read_export()
+    assert receipt["origin"] == "mindwell:123"
+    assert tables["inventory"].input_set_id.tolist() == [original["input_set_id"]] * 2
+    assert dict(zip(tables["length_sensitivity"].group, tables["length_sensitivity"].unique_inputs)) == {
+        "text_000": 2, "text_001": 1, "all_text": 2}
+    assert tables["calibration"].set_index("group").loc["all_text", "observed_rate"] == pytest.approx(1 / 3)
+    assert tables["coherence"].coherence_inputs.item() == 1
+    reference, _, pins = rb._reference(cfg, entries, ["joint", "per_column"])
+    cropped = dict(tables, length_sensitivity=tables["length_sensitivity"].iloc[:-1])
+    with pytest.raises(ValueError, match="length_sensitivity group coverage"):
+        rb._check_coverage(cropped, reference, ["joint", "per_column"])
+    wrong = deepcopy(cfg)
+    wrong["comparison"]["providers"].append("missing")
+    monkeypatch.setattr(comparison_report, "read_tables", lambda cfg: (reference, {"status": "verified_snapshot"}))
+    with pytest.raises(ValueError, match="does not cover every"):
+        rb._reference(wrong, entries, ["joint", "per_column"])
+    real_load = features.load_block
+
+    def invalid_block(*args, **kwargs):
+        block = real_load(*args, **kwargs)
+        block.values.loc[0, block.manifest["feature_columns"][0]] = 1.2
+        return block
+
+    monkeypatch.setattr(features, "load_block", invalid_block)
+    with pytest.raises(ValueError, match="Invalid or incomplete probability"):
+        rb._dataset_tables(entries[0], providers=["jev"], representations=["joint"], pins=pins)
+
+
 # ------------------------------------------------------------------ identity preservation
 
 
@@ -219,6 +312,71 @@ def test_section_is_separate_and_a1_digest_unchanged(tmp_path, monkeypatch):
 def test_a1_analysis_identity_does_not_hash_this_module():
     assert "response_bias" not in inspect.getsource(comparison_report.analysis_identity)
     assert rb.export_path().parts[-3:] == ("results", "response_bias", "response_bias.zip")
+
+
+def test_release_scores_append_verified_bias_and_preserve_originals(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from decisionlift.core.provenance import config_version
+    from decisionlift.evaluations.A.score_exports import _attach_a1_response_bias
+    from decisionlift.results import store
+    from decisionlift.results.schema import (
+        Component,
+        Configuration,
+        Cost,
+        DatasetRef,
+        Provenance,
+        ScoreRecord,
+    )
+
+    old = ScoreRecord("A1", 1, "suite", Component("decision", "model", "frozen"), DatasetRef("D", "revision"),
+                      (Configuration("profile", None, "joint", "ok", {"quality": 0.7}),), Cost(requests=20),
+                      Provenance("original-commit", {"run:A1": 1}, "original-date", ["first"], {"comparison.zip": "a"}))
+    all_data = replace(old, dataset=DatasetRef(store.ALL_DATASETS, "suite:fixture"))
+    originals = [old, all_data]
+    comparison = {"decision_cohort": "open_weight", "sha256": "a"}
+    source = {"dataset_id": "D", "provider": "model"}
+    fields = [{**source, "representation": "per_column", "group": group}
+              for group in ("text_000", "text_001")]
+    tables = {
+        "inventory": pd.DataFrame([{**source, "representation": mode, "artifact_id": mode, "input_set_id": "frozen"}
+                                   for mode in ("per_column", "joint")]),
+        "calibration": pd.DataFrame([{**fields[0], "rows": 99, "observed_rate": 0.9},
+                                     {**fields[1], "rows": 1, "observed_rate": 0.1}]),
+        "length_sensitivity": pd.DataFrame([{**fields[0], "unique_inputs": 30, "spearman_length_scalar": np.nan},
+                                           {**fields[1], "unique_inputs": 1, "spearman_length_scalar": 0.3}]),
+        "coherence": pd.DataFrame([{**source, "representation": "joint", "group": "all_text",
+                                    "coherence_inputs": 3, "mean_absolute_difference": 0.2}]),
+    }
+    receipt = {"status": "verified_export", "comparison_sha256": "a", "sha256": "b", "schema": rb.SCHEMA,
+               "origin": "mindwell:12345", "path": str(tmp_path / "response_bias.zip"),
+               "run": {"versions": {"A1": 1, rb.SECTION: config_version(rb.SECTION)}}}
+    monkeypatch.setattr(rb, "read_export", lambda **_: ({}, {"status": "awaiting_export"}))
+    assert _attach_a1_response_bias(originals, comparison, []) is originals
+    monkeypatch.setattr(rb, "read_export", lambda **_: (tables, receipt))
+    checks = []
+    enriched, summary = _attach_a1_response_bias(originals, comparison, checks)
+    assert len(checks) == 4 and all(check["equal"] for check in checks)
+    assert summary is all_data and enriched.configurations[:1] == old.configurations
+    assert old.merge(enriched) == enriched and enriched.cost == old.cost
+    assert enriched.provenance.commit == old.provenance.commit and enriched.provenance.created == old.provenance.created
+    assert enriched.provenance.job_ids == ["first", "12345"]
+    assert enriched.provenance.versions[f"run:{rb.SECTION}"] == config_version(rb.SECTION)
+    assert set(enriched.provenance.artifact_checksums.values()) == {"a", "b"}
+    metrics = {c.key: c.metrics for c in enriched.configurations}
+    assert metrics["response_bias/calibration", None, "per_column"] == {"observed_rate": 0.5, "text_groups": 2}
+    assert metrics["response_bias/calibration/text_000", None, "per_column"]["rows"] == 99
+    assert metrics["response_bias/length_sensitivity/text_000", None, "per_column"]["spearman_length_scalar"] is None
+    assert metrics["response_bias/coherence", None, "joint"]["coherence_inputs"] == 3
+    with pytest.raises(ValueError, match="do not cover"):
+        _attach_a1_response_bias([*originals, replace(old, dataset=DatasetRef("missing", "revision"))], comparison, [])
+    receipt["origin"] = "workstation:12345"
+    with pytest.raises(ValueError, match="native"):
+        _attach_a1_response_bias(originals, comparison, [])
+    receipt["origin"] = "mindwell:12345"
+    receipt["run"]["versions"][rb.SECTION] -= 1
+    with pytest.raises(ValueError, match="provenance"):
+        _attach_a1_response_bias(originals, comparison, [])
 
 
 # ------------------------------------------------------------------ real local exports (read only)

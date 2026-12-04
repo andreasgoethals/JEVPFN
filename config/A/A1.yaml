@@ -51,9 +51,9 @@ sections:
   # drops `sections:`, so the A1 comparison digest and its published export stay valid.
   # Compact metrics (regression/binary lean, A2 option-order position contrasts, first-option
   # share) are rendered locally from the A1/A2 exports; the full-store tables are computed by
-  # `python -m decisionlift.evaluations.A.response_bias` on native Mindwell CPU (no Slurm script yet).
+  # Native Mindwell job: scripts/slurm/A1_response_bias.slurm.
   response_bias:
-    version: 1  # This section's own run-identity version.
+    version: 2  # Pins every measured artifact and checks each group against the A1 comparison.
     status: implemented_requires_native_cpu_export
     uses_target_labels_for_scoring_only: true
     representations:
