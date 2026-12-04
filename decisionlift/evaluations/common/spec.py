@@ -71,6 +71,12 @@ class EvaluationSpec:
     # Optional scoring path for verified scientific exports that do not contain prediction folds.
     score_export: Callable | None = field(default=None, compare=False, repr=False)
 
+    # Arguments required when the default module serves multiple evaluations, e.g. A0 and A3.
+    entry_args: tuple[str, ...] = ()
+
+    # Optional component record owners when a comparison is stored once for multiple participants.
+    record_owners: Callable[[str], tuple[str, ...]] | None = field(default=None, compare=False, repr=False)
+
     @property
     def requires(self) -> tuple[str, ...]:
         """The registry kinds this evaluation reads (from its selections)."""

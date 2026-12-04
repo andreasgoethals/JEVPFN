@@ -12,7 +12,7 @@
 # and notebooks are unchanged.
 #
 #   general  0 (qualification before feature creation) -> 1_data_and_questions ->
-#            2_feature_creation -> 3_study_audit -> 4_synthesis
+#            2_feature_creation -> 3_study_audit -> 4_synthesis -> 5_framework_results
 #   A        A0 (gate) -> A1 outputs -> A2 robustness -> A3 geometry -> A_synthesis
 #   B        B0 (gate) -> B1 decision features -> B2 frozen embeddings -> B3 TAR and
 #            label-trained classifiers -> B4 raw-text systems -> B5 amount of labelled

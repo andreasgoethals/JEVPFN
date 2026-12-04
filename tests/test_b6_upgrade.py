@@ -126,6 +126,10 @@ def test_dataset_model_associations_report_within_pooled_and_unavailable_diagnos
 def test_meaning_swap_scores_keep_only_completed_current_roster_runs(monkeypatch, tmp_path):
     from decisionlift.evaluations.A import meaning_swap
 
+    # This fixture isolates score/profile selection. The paired SQLite and prior-A2
+    # reconciliation have their own tests using real request and database schemas.
+    monkeypatch.setattr(meaning_swap, "_prior_export", lambda: (None, "parent"))
+    monkeypatch.setattr(meaning_swap, "_validate_scientific", lambda *args: None)
     monkeypatch.setattr(benchmark_export.paths, "results_dir", lambda *a, **k: tmp_path / "absent")
     table, status = benchmark_export.meaning_swap_scores(["m0"])
     assert table.empty and status.startswith("not_available")
@@ -165,9 +169,7 @@ def test_meaning_swap_scores_keep_only_completed_current_roster_runs(monkeypatch
                          component=Component("decision", "m0", "r"), dataset=DatasetRef("d0", "r"),
                          configurations=(), cost=Cost(), provenance=Provenance("old", {}, "then"))
     qualified, = _attach_meaning_receipts([record], {"m0"}, {"d0"})
-    assert qualified.configurations[0].feature_set == "all_requests"
-    assert qualified.configurations[0].metrics == summary
-    assert len(qualified.provenance.artifact_checksums) == 1
+    assert qualified == record  # An individual result cannot publish a scientific score.
     save(design, summary=summary | {"mean_tv_unrealigned": 0, "meaning_following": None})
     assert next(meaning_swap.completed_receipts(["m0"]))[1]["summary"]["meaning_following"] is None
     save(design, summary=summary | {"meaning_following": 0.5})

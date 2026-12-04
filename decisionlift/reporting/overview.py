@@ -168,7 +168,7 @@ STAGES = (
     # group, stage, research question / role, owning notebook
     ("Preparation", "0", "Runtime qualification before extraction", "general/0"),
     ("Preparation", "FC", "Decision and encoder feature creation", "general/2_feature_creation"),
-    ("RQ1 · Group A", "A0", "Gate: replay and geometry pilots", "A/A0"),
+    ("RQ1 · Group A", "A0", "Gate: original replay and geometry pilots", "A/A0"),
     ("RQ1 · Group A", "A1", "Outputs, confidence and agreement", "A/A1"),
     ("RQ1 · Group A", "A2", "Robustness to equivalent presentations", "A/A2"),
     ("RQ1 · Group A", "A3", "Geometry against frozen encoders", "A/A3"),

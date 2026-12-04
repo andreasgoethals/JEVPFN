@@ -15,7 +15,6 @@
 /archive/
 /tmp/
 /.maintenance.lock
-/output/
 /.cache/
 /environments/
 /containers/

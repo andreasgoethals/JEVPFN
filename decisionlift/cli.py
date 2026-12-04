@@ -34,7 +34,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -101,14 +100,17 @@ def _component_kind(name: str) -> str:
 def plan_cells(suite_name: str, component: str, root: Path, evaluation: str | None = None) -> list[dict]:
     """Every (evaluation, dataset) cell of one component in a suite, with its record status.
 
-    A cell is one score record. Gates have one component-level cell (`_all`); experiments one
-    per suite dataset. Only evaluations whose capability selection includes the component take
-    part, so the plan follows the registry, never a list of names.
+    Gates have one component-level cell (`_all`); experiments one per suite dataset. An
+    evaluation can declare multiple record owners for jointly measured participants.
     """
-    from decisionlift.results import store
+    from decisionlift.results import ScoreRecord, store
 
     suite = suites.load(suite_name)
     _component_kind(component)
+    revisions = _revisions()
+    registered_data = registry.datasets()
+    if evaluation is not None and evaluation not in (*suite.gates, *suite.evaluations):
+        raise ValueError(f"{evaluation} is not a gate or experiment in {suite.name}")
     cells = []
     for name in (*suite.gates, *suite.evaluations):
         if evaluation is not None and name != evaluation:
@@ -117,11 +119,35 @@ def plan_cells(suite_name: str, component: str, root: Path, evaluation: str | No
         selected = {n for role, names in spec.components().items() if role != "datasets" for n in names}
         if component not in selected:
             continue
+        hook = getattr(spec, "record_owners", None)
+        owners = hook(component) if hook else (component,)
+        kinds = {owner: _component_kind(owner) for owner in owners}
+        version = spec.version()
         datasets = (store.ALL_DATASETS,) if spec.group == "gates" else suite.datasets
         for dataset in datasets:
-            path = Path(root) / suite_name / name / component / f"{dataset}.json"
+            paths = [Path(root) / suite_name / name / owner / f"{dataset}.json" for owner in owners]
+            states = set()
+            for owner, path in zip(owners, paths, strict=True):
+                if not path.is_file():
+                    states.add("missing")
+                    continue
+                record = ScoreRecord.read(path)
+                if (record.suite, record.evaluation, record.component.name, record.dataset.name) != (
+                    suite.name, name, owner, dataset
+                ):
+                    raise ValueError(f"Score record belongs to a different cell: {path}")
+                if (record.evaluation_version != version or record.component.kind != kinds[owner]
+                        or record.component.revision != revisions[owner] or
+                        (dataset != store.ALL_DATASETS and record.dataset.revision != registered_data[dataset].meta.revision)):
+                    states.add("stale")
+                elif not record.configurations or any(c.status == "error" for c in record.configurations):
+                    states.add("incomplete")
+                else:
+                    states.add("recorded")
+            state = next(s for s in ("stale", "incomplete", "missing", "recorded") if s in states)
             cells.append({"evaluation": name, "component": component, "dataset": dataset,
-                          "record": str(path), "present": path.is_file(),
+                          "record": str(paths[0]), "records": [str(p) for p in paths],
+                          "present": state == "recorded", "state": state,
                           "local_runner": getattr(spec, "cell", None) is not None})
     return cells
 
@@ -129,8 +155,8 @@ def plan_cells(suite_name: str, component: str, root: Path, evaluation: str | No
 def cell_command(cell: dict, suite_name: str, root: Path, includes) -> list[str]:
     command = [sys.executable, "-m", "decisionlift"]
     for directory in includes:
-        command += ["--include", str(directory)]
-    return [*command, "--root", str(root), "cell", "--suite", suite_name, "--evaluation", cell["evaluation"],
+        command += ["--include", str(Path(directory).resolve())]
+    return [*command, "--root", str(root.resolve()), "cell", "--suite", suite_name, "--evaluation", cell["evaluation"],
             "--component", cell["component"], "--dataset", cell["dataset"]]
 
 
@@ -140,9 +166,9 @@ def submission(command: list[str], cell: dict, suite_name: str):
 
     executor = platform.executor("batch")
     if executor.name == "slurm":
-        resources = {"job_name": f"decisionlift-{cell['evaluation']}-{cell['component']}-{cell['dataset']}"[:64],
-                     "wrap": shlex.join(command)}
-        return executor, executor.command([], resources=resources), resources
+        name = f"decisionlift-{cell['evaluation']}-{cell['component']}-{cell['dataset']}"[:64]
+        argv, resources = executor.cell_job(command, name)
+        return executor, argv, resources
     return executor, command, None
 
 
@@ -154,12 +180,16 @@ def _run_cells(args) -> int:
     planned = []
     for cell in missing:
         command = cell_command(cell, suite_name, root, args.include)
-        executor, shown, resources = submission(command, cell, suite_name)
+        executor, argv, resources = submission(command, cell, suite_name)
+        shown = executor.command(argv, resources=resources) if resources is not None else argv
         planned.append({**cell, "platform": executor.name, "submission": shown})
     print(json.dumps({"suite": suite_name, "component": args.component, "cells": len(cells),
                       "present": len(cells) - len(missing), "missing": planned}, indent=1))
     if not args.submit:
         return 0
+    conflicting = [c["record"] for c in planned if c["state"] in {"stale", "incomplete"}]
+    if conflicting:
+        raise SystemExit("Existing cells need review before replacement: " + ", ".join(conflicting))
     blocked = [c for c in planned if not c["local_runner"]]
     if blocked:
         names = sorted({c["evaluation"] for c in blocked})
@@ -167,9 +197,8 @@ def _run_cells(args) -> int:
                          "points (`decisionlift run EVALUATION -- ...`) on the platform")
     for cell in planned:
         command = cell_command(cell, suite_name, root, args.include)
-        executor, _, resources = submission(command, cell, suite_name)
-        receipt = (executor.submit([], resources=resources) if resources is not None
-                   else executor.submit(command))
+        executor, argv, resources = submission(command, cell, suite_name)
+        receipt = executor.submit(argv, resources=resources)
         print(f"submitted {cell['evaluation']}/{cell['component']}/{cell['dataset']}: {receipt}")
     return 0
 
@@ -183,7 +212,7 @@ def _run(args) -> int:
     if args.plan or not evaluation.entry_points:
         print(json.dumps(evaluation.plan(), indent=1, default=str))
         return 0
-    command = [sys.executable, "-m", evaluation.entry_points[0], *args.rest]
+    command = [sys.executable, "-m", evaluation.entry_points[0], *getattr(evaluation, "entry_args", ()), *args.rest]
     return subprocess.run(command, check=False).returncode
 
 
@@ -299,12 +328,18 @@ def _checksum_problems(record, cache: dict, *, required=False, evidence=None) ->
 def verify_records(root: Path, suite_name: str | None, component: str | None, artifacts_root: Path | None,
                    labels=None) -> tuple[int, int, list[str]]:
     """`(records, failures, messages)` for every record under ROOT (or one suite)."""
-    from decisionlift.results import SchemaError, ScoreRecord, scoring, store
+    from decisionlift.results import SchemaError, ScoreRecord, artifacts, scoring, store
 
     labels = labels or scoring.dataset_labels
     suite = suites.load(suite_name) if suite_name else None
+    owners = {}
     if suite is not None:
-        files = store.record_files(suite.name, root, component=component)
+        if component:
+            for name in (*suite.gates, *suite.evaluations):
+                hook = getattr(registry.evaluation(name), "record_owners", None)
+                owners[name] = hook(component) if hook else (component,)
+        files = [p for p in store.record_files(suite.name, root) if not component or
+                 p.parent.name in owners.get(p.parent.parent.name, (component,))]
     else:
         files = sorted(p for p in root.rglob("*.json")
                        if not set(p.relative_to(root).parts[1:2]) & set(store.RESERVED)) if root.is_dir() else []
@@ -321,7 +356,7 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
             record = ScoreRecord.read(path)
             if record.path(root).resolve() != path.resolve():
                 raise SchemaError(f"stored at {path}, expected {record.path(root)}")
-        except (SchemaError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, SchemaError, ValueError, KeyError, TypeError) as exc:
             failures += 1
             messages.append(f"FAIL {path}: {exc}")
             continue
@@ -376,7 +411,38 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
         if problems:
             failures += 1
             messages += [f"FAIL {path}: {p}" for p in problems]
-    messages.append(f"{len(files) - failures} valid, {failures} invalid score records under {root}"
+    valid = len(files) - failures
+    if suite is not None:
+        base = store.suite_root(suite.name, root)
+        present = {p.relative_to(base).as_posix() for p in files}
+        expected_paths = {r.path(root).relative_to(base).as_posix()
+                          for records in references.values() if isinstance(records, dict) for r in records.values()
+                          if not component or r.component.name in owners.get(r.evaluation, (component,))}
+        # A collected release can also reveal loss of an entire evaluation or component: a
+        # scorer cannot be discovered by iterating missing records.
+        folder = store.summaries_dir(suite.name, root)
+        if (folder / "sources.json").exists() or (folder / artifacts.MANIFEST).exists():
+            try:
+                manifest = json.loads((folder / artifacts.MANIFEST).read_text(encoding="utf-8"))
+                source_bytes = (folder / "sources.json").read_bytes()
+                if (manifest["schema"] != artifacts.MANIFEST_SCHEMA or
+                        artifacts.sha256_bytes(source_bytes) != manifest["files"]["sources.json"]["sha256"]):
+                    raise ValueError("the summary source inventory differs from its manifest")
+                sources = json.loads(source_bytes)
+                inventory = sources["record_sha256"]
+                if sources["suite"] != suite.name or sources["records"] != len(inventory):
+                    raise ValueError("the summary source inventory has an inconsistent suite or record count")
+                for name in inventory:
+                    path = Path(name)
+                    if not component or path.parent.name in owners.get(path.parent.parent.name, (component,)):
+                        expected_paths.add(name)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                failures += 1
+                messages.append(f"FAIL {folder}: cannot verify the released score inventory: {exc}")
+        missing = sorted(expected_paths - present)
+        failures += len(missing)
+        messages.extend(f"FAIL {base / name}: missing published score record" for name in missing)
+    messages.append(f"{valid} valid, {failures} verification failures under {root}"
                     + (f" (suite {suite.name})" if suite else "")
                     + f"; {checked} referenced artifact checksums checked; "
                       f"{export_count} records reproduced from scientific exports; "

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 from decisionlift.evaluations.A import group_a
 
@@ -152,6 +153,30 @@ def model_measures(a1_values: pd.DataFrame, quality: pd.DataFrame, mode_effects:
     return out
 
 
+def model_correlation(measures, left, right, *, n_boot=N_BOOT, seed=SEED):
+    """Same paired model resamples in every figure, independent of row and panel order."""
+    data = measures.sort_values("provider") if "provider" in measures else measures
+    pair = data[[left, right]].apply(pd.to_numeric, errors="coerce").dropna()
+    x, y = pair[left].to_numpy(), pair[right].to_numpy()
+    n = len(x)
+    if n < 3 or not np.ptp(x) or not np.ptp(y):
+        return np.nan, np.nan, np.nan, n
+    rho = float(np.corrcoef(rankdata(x), rankdata(y))[0, 1])
+    if n < 5 or n_boot < 1:
+        return rho, np.nan, np.nan, n
+    take = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
+    xs, ys = rankdata(x[take], axis=1), rankdata(y[take], axis=1)
+    xs -= xs.mean(axis=1, keepdims=True)
+    ys -= ys.mean(axis=1, keepdims=True)
+    denominator = np.linalg.norm(xs, axis=1) * np.linalg.norm(ys, axis=1)
+    valid = denominator > 0
+    if not valid.any() or valid.sum() < n_boot / 2:
+        return rho, np.nan, np.nan, n
+    draws = np.sum(xs[valid] * ys[valid], axis=1) / denominator[valid]
+    low, high = np.quantile(np.clip(draws, -1, 1), [0.025, 0.975])
+    return rho, float(low), float(high), n
+
+
 def correlation_matrix(measures: pd.DataFrame, columns, *, n_boot: int = N_BOOT, seed: int = SEED) -> pd.DataFrame:
     """Spearman correlation between model-level measures, with a model-bootstrap 95% interval.
 
@@ -159,26 +184,11 @@ def correlation_matrix(measures: pd.DataFrame, columns, *, n_boot: int = N_BOOT,
     The interval resamples MODELS with replacement; it is descriptive (the cohort is selected,
     not sampled) and is NaN below five shared models or when a resample is constant.
     """
-    rng = np.random.default_rng(seed)
     rows = []
     columns = [c for c in columns if c in measures]
     for i, left in enumerate(columns):
         for right in columns[i + 1:]:
-            pair = measures[[left, right]].apply(pd.to_numeric, errors="coerce").dropna()
-            n = len(pair)
-            rho = low = high = np.nan
-            if n >= 3 and pair[left].nunique() > 1 and pair[right].nunique() > 1:
-                rho = float(pair[left].rank().corr(pair[right].rank()))
-            if n >= 5 and np.isfinite(rho):
-                x, y = pair[left].to_numpy(), pair[right].to_numpy()
-                draws = []
-                for _ in range(n_boot):
-                    take = rng.integers(0, n, n)
-                    xs, ys = pd.Series(x[take]).rank(), pd.Series(y[take]).rank()
-                    if xs.nunique() > 1 and ys.nunique() > 1:
-                        draws.append(np.corrcoef(xs, ys)[0, 1])
-                if len(draws) >= n_boot // 2:
-                    low, high = (float(v) for v in np.quantile(draws, [0.025, 0.975]))
+            rho, low, high, n = model_correlation(measures, left, right, n_boot=n_boot, seed=seed)
             rows.append({"left": left, "right": right, "rho": rho, "ci_low": low, "ci_high": high, "models": n})
     return pd.DataFrame(rows, columns=["left", "right", "rho", "ci_low", "ci_high", "models"])
 

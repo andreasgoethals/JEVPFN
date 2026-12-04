@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 
 from decisionlift.core.utils import paths
 from decisionlift.core.utils.serialization import file_sha256
-from decisionlift.core.utils.structure import recorded_output_path
+from decisionlift.core.utils.structure import LEGACY_OUTPUT_ROOT, recorded_output_path
 
 
 def evidence_path(acceptance, item):
@@ -21,12 +21,13 @@ def evidence_path(acceptance, item):
     if found.is_file() or paths.on_vsc() or not remote.is_absolute() or ".." in remote.parts:
         return found
     output = next((p for p in path.resolve().parents if p.name == paths.OUTPUT_DIR_NAME), None)
-    if output is None or paths.OUTPUT_DIR_NAME not in remote.parts:
+    root_name = next((name for name in (paths.OUTPUT_DIR_NAME, LEGACY_OUTPUT_ROOT) if name in remote.parts), None)
+    if output is None or root_name is None:
         return found
-    index = remote.parts.index(paths.OUTPUT_DIR_NAME)
+    index = remote.parts.index(root_name)
     if index < 2 or remote.parts[index - 1] != "JEVPFN" or not re.fullmatch("[a-f0-9]{64}", item["sha256"]):
         return found
-    local = recorded_output_path(output.joinpath(*remote.parts[index + 1:]))
+    local = recorded_output_path(output.parent.joinpath(*remote.parts[index:]), output_dir_name=output.name)
     if local.is_file() and file_sha256(local) == item["sha256"]:
         return local
     manifests = next((p for p in path.resolve().parents if p.name == "manifests" and output in p.parents), None)

@@ -352,12 +352,20 @@ def failure_register(jobs: pd.DataFrame) -> pd.DataFrame:
 
 def export_status() -> pd.DataFrame:
     """Every result export the notebooks read: verified, waiting or superseded."""
-    from decisionlift.evaluations.A import comparison_report, geometry_export, robustness_export
+    from decisionlift.evaluations.A import (
+        comparison_report,
+        geometry_export,
+        meaning_swap,
+        response_bias,
+        robustness_export,
+    )
     from study import group_b_export as benchmark_export
 
     readers = [
         ("A1", "A/A1", lambda: comparison_report.read_report(comparison_report.report_config())),
+        ("A1/response_bias", "A/A1", response_bias.read_export),
         ("A2", "A/A2", robustness_export.read_export),
+        ("A2/meaning_swap", "A/A2", meaning_swap.read_export),
         ("A3", "A/A3", geometry_export.read_export),
         *[(s, f"B/{s}", (lambda s=s: benchmark_export.read(s))) for s in ("B1", "B2", "B3", "B4", "B5", "B6")],
     ]
@@ -470,6 +478,83 @@ def fit_seconds(folds: pd.DataFrame) -> pd.DataFrame:
         ["phase", "model_id", "family", "dataset_id", "columns", "fit_seconds"]]
 
 
+def _a0_replay_cells(tables, roster, datasets):
+    """Replay qualification from the specific signed pilots or within-run receipts that supported A2."""
+    from decisionlift.core.utils.acceptance import evidence_path
+    from decisionlift.core.utils.serialization import file_sha256
+    from decisionlift.evaluations.A import replay_evidence
+
+    sources = tables.get("sources", pd.DataFrame())
+    if sources.empty:
+        return set()
+    release = tables["release_evidence"]
+    keys = ["dataset", "provider", "file"]
+    linked = sources.merge(release[[*keys, "status", "verification_sha256"]], on=keys, validate="one_to_one")
+    linked = linked[linked.dataset.isin(datasets) & linked.provider.isin(roster)]
+    within_run = load_yaml("A2/reporting")["within_run"]
+    covered = set()
+    for row in linked.itertuples():
+        if (row.provider, row.dataset) in covered:
+            continue
+        if row.status == "verified_within_run":
+            receipt = paths.manifests_dir("A0") / "robustness_archive_audit" / row.dataset / row.provider / row.file
+            verifier = paths.manifests_dir("A2") / within_run["verification"]
+            if (row.provider == within_run["provider"] and row.verification_sha256 == within_run["verification_sha256"]
+                    and verifier.is_file() and file_sha256(verifier) == row.verification_sha256
+                    and receipt.is_file() and file_sha256(receipt) == row.json_sha256):
+                seal = json.loads(verifier.read_bytes())["valid"].get(row.dataset, {})
+                if seal.get("receipt_sha256") == row.json_sha256:
+                    covered.add((row.provider, row.dataset))
+        elif row.status == "reviewed_replay_parity":
+            scientific = paths.results_dir("robustness", phase="A2") / row.dataset / row.provider / row.file
+            if not scientific.is_file() or file_sha256(scientific) != row.json_sha256:
+                continue
+            body = json.loads(scientific.read_bytes())
+            design = body["design"]
+            item = {"path": body["a0_review"], "sha256": design["a0_review_sha256"]}
+            review = evidence_path(scientific, item)
+            if not review.is_file() or file_sha256(review) != item["sha256"]:
+                continue
+            expected = replay_evidence.qualifying_inputs(row.provider)
+            try:
+                replay_evidence.approved_pilots(review, row.provider, design, expected, design["extraction_settings"])
+            except (OSError, ValueError):
+                continue
+            covered.update((row.provider, d) for d in datasets if d in expected)
+    return covered
+
+
+def _a0_status(exports):
+    from decisionlift.core.registry import load_catalog, selected_entries
+    from decisionlift.core.utils.serialization import digest
+    from decisionlift.evaluations.A.geometry_study import check_pilot, geometry_protocol
+    from decisionlift.evaluations.common.cohorts import cohort_key, decision_roster
+    from decisionlift.reporting.overview import _export
+
+    cfg, main = load_yaml("A3"), load_yaml("B1")
+    roster = decision_roster()
+    entries = selected_entries(load_catalog(), main)
+    root = paths.results_dir("geometry_pilots", phase="A0") / cohort_key()
+    geometry = 0
+    for entry in entries:
+        dataset = entry["id"]
+        pilot = root / (dataset + ".json")
+        if pilot.is_file():
+            protocol = geometry_protocol(dataset, digest(entry["sha256"]), cfg, main, roster)
+            try:
+                check_pilot(json.loads(pilot.read_bytes()), dataset, entry["text_columns"], protocol, cfg, roster)
+            except (KeyError, TypeError, ValueError):
+                continue
+            geometry += 1
+    datasets = load_yaml("A2")["qualifying_datasets"]
+    replay = _a0_replay_cells(exports.attrs.get("frames", {}).get("A2", {}), roster, datasets)
+    total = len(roster) * len(datasets)
+    complete = (total > 0 and len(replay) == total and geometry == len(entries) and bool(entries)
+                and _export(exports, "A2")[0] == "verified")
+    status = "verified" if complete else ("partial" if geometry or replay else "waiting")
+    return status, f"{len(replay)}/{total} replay cells and {geometry}/{len(entries)} geometry pilots verified"
+
+
 def study_status(exports=None):
     """One row per stage of the study with a status and the receipt behind it (no outcomes).
 
@@ -495,7 +580,9 @@ def study_status(exports=None):
                 f"{int(encoders.accepted.eq('observed').sum())}/{len(encoders)} encoders accepted")
         if not hosted.empty and hosted.accepted.ne("observed").any():
             text += "; Jev in review"
-        return ("verified" if accepted == len(open_models) else "partial"), text
+        complete = (not open_models.empty and accepted == len(open_models) and not encoders.empty
+                    and encoders.accepted.eq("observed").all())
+        return ("verified" if complete else "partial"), text
 
     def features():
         spend = jev_spend()
@@ -506,18 +593,7 @@ def study_status(exports=None):
         jev = store[store.provider.eq("jev")]
         if not jev.empty:
             text += f"; Jev {int(jev.status.eq('observed').sum())}/{len(jev)} views"
-        return ("verified" if complete.all() else "partial"), text
-
-    def a0():
-        from decisionlift.core.utils import paths
-
-        geometry = len(sorted(paths.results_dir("geometry_pilots", phase="A0").rglob("*.json")))
-        replay = len(sorted(paths.phase_path("A0", "manifests", "robustness").rglob("*.json")))
-        # A2 runs only after reviewed replay pilots, so a verified A2 export completes this gate.
-        reviewed = _export(exports, "A2")[0] == "verified"
-        status = ("verified" if geometry and replay and reviewed else "partial" if geometry or replay
-                  else "waiting")
-        return status, f"{replay} replay and {geometry} geometry pilot records held"
+        return ("verified" if not complete.empty and complete.all() else "partial"), text
 
     def b0():
         from decisionlift.evaluations.common.cohorts import cohort_name
@@ -537,10 +613,16 @@ def study_status(exports=None):
         missing = [m.split("_")[0] for m in result.get("missing") or []]
         return "waiting", "waiting for " + ", ".join(missing) if missing else str(result["status"])
 
-    readers = {"0": runtime, "FC": features, "A0": a0, "B0": b0, "21": confirmatory}
+    readers = {"0": runtime, "FC": features, "A0": lambda: _a0_status(exports), "B0": b0, "21": confirmatory}
     rows = []
     for group, stage, role, notebook in STAGES:
         status, evidence = _read(readers[stage]) if stage in readers else _export(exports, stage)
+        section = {"A1": "A1/response_bias", "A2": "A2/meaning_swap"}.get(stage)
+        if section and status == "verified":
+            section_status, _ = _export(exports, section)
+            evidence += f". {section.split('/')[1].replace('_', ' ')}: {section_status}"
+            if section_status != "verified":
+                status = "partial"
         rows.append({"group": group, "stage": stage, "role": role, "notebook": notebook,
                      "status": status, "evidence": evidence})
     return pd.DataFrame(rows)

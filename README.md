@@ -1,10 +1,30 @@
 # DecisionLift
 
-A decision model reads a text field and answers a fixed question about the prediction task. Its answer probabilities can become columns in a table. DecisionLift is an extensible evaluation framework for such decision features. It measures what the numbers capture and how reliably they reproduce (evaluations A). It measures when they improve held-out tabular prediction (evaluations B). It qualifies every component before use (gates 0, A0 and B0). Datasets, decision models, embedders, label-trained encoders and predictors are plug-ins, one file each, discovered by a registry. The first study built on it, JEVPFN, is the paper in [`study/`](study).
+DecisionLift is an evaluation framework for turning text in tables into numerical features with decision models. It connects two questions. When several models read the same text and answer the same question, what do their probabilities capture? When those probabilities are added to a table, do predictions on held-out rows improve? A versioned suite defines the datasets, models, comparisons and evidence required to answer both questions.
 
-The first release covers 18 text-rich MulTaBench datasets, 16 open-weight decision models and three frozen text encoders. Each decision model receives the same task description and available text, once per text column and once with all named text columns together. The questions contain no row labels or structured predictor values. Binary tasks produce one positive-class probability, multiclass tasks one probability per class, and regression tasks nine probabilities for ordered evidence levels. An empty input leaves its feature block missing.
+JEVPFN is the first study. Its open-weight release pairs 16 decision models with 18 text-rich MulTaBench datasets. Each model sees the task description and the available text, once per text column and once with the available fields together. Row labels and structured predictors stay outside the request. The stored features are the positive-class probability for binary tasks, the class probabilities for multiclass tasks and nine ordered probabilities for regression. Empty text leaves the corresponding block missing.
 
 The [extractor registry](config/general/2_feature_creation/extractors.yaml) records the model repository, exact checkpoint revision and any separate base-model revision. Each published feature block also records the checksum of the staged checkpoint manifest and its inference settings. Hosted Jev is identified by its API model version.
+
+## Running and verifying a release
+
+From a checkout, install the evaluation and notebook extras with `python -m pip install -e ".[evaluation,notebooks]"`. Use the same environment for these commands.
+
+```bash
+python -m decisionlift list
+python -m decisionlift run --suite decisionlift-v1 --component strands --plan
+python -m decisionlift verify --suite decisionlift-v1
+python -m decisionlift collect --suite decisionlift-v1
+python -m decisionlift report --suite decisionlift-v1 --site output/site
+python -m decisionlift report --notebooks
+```
+
+A suite pins its datasets, components, gates, metrics and aggregation rules. Planning a component checks its required cells, registered owners and scientific versions. Verification reproduces the published measurements from their named evidence. The study's production evaluations retain their own execution gates. `score --suite decisionlift-v1 --evaluation A2` validates the scientific export and reproduces its scores. A1 and A3 use the same command with their evaluation name. For B1, `score` joins saved outer-test predictions to local labels by row ID. Full verification checks the source evidence, reproduces the Group A records from their scientific exports and recomputes available predictive scores using the official folds. The spot re-execution command currently prints a sampling plan. Independently rerunning inference is a separate verification step. A compact evidence file produced on another platform can be supplied under `results/<suite>/artifacts/evidence/sha256/<digest>` to verify its record without installing it as a live runtime acceptance.
+
+The provisional headline averages the paired gain across the selected structured predictors and then weights datasets equally. A structured baseline above 0.98 has too little remaining headroom for a stable relative gain. Its raw difference stays in the downloadable paired-gains table. A partial submission receives a coverage count while it awaits the common comparison panel.
+
+The results have three layers. Bulk evidence stays on project storage. The small JSON records in `results/<suite>/<evaluation>/<component>/` describe each dataset, measured configuration, revision and artifact checksum. `collect` rebuilds the summary tables from these records. The [framework notebook](notebooks/general/5_framework_results.ipynb) and the static results site read those summaries. The generated directory contains a static Hugging Face Space and downloadable CSVs. Only release-approved tables belong there. Raw text, model weights, qualified runtime receipts and private deployment settings stay on their respective storage tiers. [Static Spaces documentation](https://huggingface.co/docs/hub/spaces-sdks-static)
+
 
 ## Layout
 
@@ -19,7 +39,7 @@ The [extractor registry](config/general/2_feature_creation/extractors.yaml) reco
 | [`decisionlift/reporting`](decisionlift/reporting) | Style, `FigureSaver`, every figure, the notebook runner. |
 | [`decisionlift/platform`](decisionlift/platform) | Executors: `local.py` and `vsc/` (Slurm, storage, containers, staging). |
 | [`decisionlift/suites`](decisionlift/suites) | Named, versioned suites (`decisionlift-v1.yaml`). |
-| [`study/`](study) | The JEVPFN paper: audit, exports, synthesis and composite paper figures. Nothing in `decisionlift` imports it. |
+| [`study/`](study) | Study-specific audits, analysis and paper figures for JEVPFN. The framework runs independently of this package. |
 | [`src/jev`](src/jev) | The two byte-frozen tokenizers only. |
 
 [`tests/test_import_boundaries.py`](tests/test_import_boundaries.py) enforces the dependency rules. [`config/structure.yaml`](config/structure.yaml) (layout v6) maps every gate and experiment to its config, notebook and output folder.
@@ -39,25 +59,6 @@ Every model component declares uniform capability flags ([`capabilities.py`](dec
 **Without forking.** Another project adds any of these, as well as evaluations (`EVALUATION`) and suites (`SUITE`), in its own repository. It can declare an entry point in the `decisionlift.plugins` group of its package; each entry point names a module, imported with its submodules. Or it can point `--include <dir>` / `DECISIONLIFT_PLUGINS` at a directory of plug-in files. Name collisions fail loudly, and `list` shows each external component's origin.
 
 The reviewed release configs still fix which decision models and predictors a published run includes. Embedders must also be listed in [`embedding_models.yaml`](config/general/2_feature_creation/embedding_models.yaml). Production extraction for a new decision model requires its signed native Experiment 0 review.
-
-## Running and verifying a release
-
-From a checkout, install the evaluation and notebook extras with `python -m pip install -e ".[evaluation,notebooks]"`. Use the same environment for these commands.
-
-```bash
-python -m decisionlift list
-python -m decisionlift run --suite decisionlift-v1 --component strands --plan
-python -m decisionlift verify --suite decisionlift-v1
-python -m decisionlift collect --suite decisionlift-v1
-python -m decisionlift report --suite decisionlift-v1 --site output/site
-python -m decisionlift report --notebooks
-```
-
-A suite pins its datasets, components, gates, metrics and aggregation rules. Planning a component identifies missing cells. The study's production evaluations retain their own execution gates. `score --suite decisionlift-v1 --evaluation A2` validates the scientific export and reproduces its scores. A1 and A3 use the same command with their evaluation name. For B1, `score` joins saved outer-test predictions to local labels by row ID. Full verification checks the source evidence, reproduces the Group A records from their scientific exports and recomputes available predictive scores using the official folds. The spot re-execution command currently prints a sampling plan. Independently rerunning inference is a separate verification step. A compact evidence file produced on another platform can be supplied under `results/<suite>/artifacts/evidence/sha256/<digest>` to verify its record without installing it as a live runtime acceptance.
-
-The provisional headline averages the paired gain across the selected structured predictors and then weights datasets equally. A structured baseline above 0.98 has too little remaining headroom for a stable relative gain. Its raw difference stays in the downloadable paired-gains table. A partial submission receives a coverage count while it awaits the common comparison panel.
-
-The results have three layers. Bulk evidence stays on project storage. The small JSON records in `results/<suite>/<evaluation>/<component>/` describe each dataset, measured configuration, revision and artifact checksum. `collect` rebuilds the summary tables from these records. The [framework notebook](notebooks/general/5_framework_results.ipynb) and the static results site read those summaries. The generated site directory is also a self-contained Hugging Face Static Space with downloadable CSVs. Build it locally before choosing what to release.
 
 ## The JEVPFN study
 
@@ -82,7 +83,7 @@ The open-weight design specifies 79,539 predictor configurations in B, or 397,69
 
 ## Available evidence
 
-The open-weight cohort has joint and per-column features for all 288 model–dataset combinations and vectors from three encoders on all 18 datasets. Group A covers all 16 models. A2 measures each intervention against the unchanged request executed in the same run. For Strands 2B, 11 datasets reproduced the archived probabilities exactly. On seven datasets some fresh probabilities differed by up to 0.0192. The export retains those differences alongside the paired effects. The earlier B0 campaign was stopped. A fresh qualification run is pending, and the release has no Group B predictive scores yet. Full hosted Jev extraction is incomplete. The [study-status figure](notebooks/general/4_synthesis.ipynb) shows which receipt supports each stage. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay and geometry, and [B0](notebooks/B/B0.ipynb) qualifies predictor fitting. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
+The open-weight cohort has joint and per-column features for all 288 model–dataset combinations and vectors from three encoders on all 18 datasets. Group A covers all 16 models. A2 measures each intervention against the unchanged request executed in the same run. For Strands 2B, 11 datasets reproduced the archived probabilities exactly. On seven datasets some fresh probabilities differed by up to 0.0192. The export retains those differences alongside the paired effects. The earlier B0 campaign was stopped. A fresh qualification run is pending, and the release has no Group B predictive scores yet. Full hosted Jev extraction is incomplete. Two separately versioned extensions measure response bias from the full feature stores (A1) and answer-meaning reversal on binary and regression tasks (A2). Their scores become available when their complete native exports pass verification. Published results from the earlier protocols retain their original identities. The [study-status figure](notebooks/general/4_synthesis.ipynb) shows which receipt supports each stage. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay and geometry, and [B0](notebooks/B/B0.ipynb) qualifies predictor fitting. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
 
 ## Local setup
 
@@ -137,6 +138,4 @@ Prior work evaluates typed decisions on full table rows, and tab-jev already fee
 
 The pinned [decision-model](dm-library/SYNTHESIS.md) and [tabular-model](tfm-library/SYNTHESIS.md) libraries document the research sources. Cite the software using [CITATION.cff](CITATION.cff). The [MIT licence](LICENSE) covers project code. Datasets, weights and vendored code retain their own licences.
 
-## Template
-
-DecisionLift and JEVPFN use the [research project template](https://github.com/andreasgoethals/0.-Template).
+DecisionLift follows the [research project template](https://github.com/andreasgoethals/0.-Template).

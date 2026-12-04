@@ -4,6 +4,8 @@ Pairwise correlations are descriptive: shared endpoints make pairs dependent.
 Any future uncertainty calculation must resample texts/datasets, not pairs.
 """
 
+from itertools import combinations, product
+
 import numpy as np
 from scipy.spatial.distance import pdist
 from scipy.stats import spearmanr
@@ -47,3 +49,30 @@ def distance_agreement(encoder, decision):
     return dict(pairs=len(a), spearman=None if constant else float(spearmanr(a, b).statistic),
                 status="undefined_constant_distances" if constant else "descriptive",
                 independent_pairs=False)
+
+
+def check_geometry_cells(dataset, field_sizes, encoders, providers, comparisons, references):
+    """Every eligible field must have one row per model/encoder and per unordered encoder pair."""
+    eligible = {field: size for field, size in field_sizes.items() if size >= 2}
+    decision_cells = product(eligible, providers, encoders)
+    encoder_cells = ((field, left, right) for field in eligible for left, right in combinations(encoders, 2))
+    artifacts = {}
+    for rows, axes, cells in (
+        (comparisons, ("provider", "encoder"), decision_cells),
+        (references, ("left_encoder", "right_encoder"), encoder_cells),
+    ):
+        missing = set(cells)
+        for row in rows:
+            cell = (row["field"], row[axes[0]], row[axes[1]])
+            if row["dataset"] != dataset or cell not in missing:
+                raise ValueError(f"{dataset}: duplicate or unexpected geometry comparison {cell}")
+            missing.remove(cell)
+            if axes[0] == "provider":
+                artifact = row.get("artifact_id")
+                if not artifact or artifact != artifacts.setdefault(row["provider"], artifact):
+                    raise ValueError(f"{dataset}: inconsistent decision artifact for {row['provider']}")
+            n = eligible[row["field"]]
+            if row["texts"] != n or row["pairs"] != n * (n - 1) // 2:
+                raise ValueError(f"{dataset}: text or pair count differs from the sample for {cell}")
+        if missing:
+            raise ValueError(f"{dataset}: missing geometry comparisons for {sorted(missing)[:3]}")

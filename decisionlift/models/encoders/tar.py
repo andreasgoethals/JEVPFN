@@ -388,6 +388,9 @@ class TarEncoder:
     def read_bundle(self, dataset, split, fold):
         return read_bundle(dataset, split, fold)
 
+    def validate_dataset(self, dataset):
+        return validate_dataset(dataset)
+
     def control(self, estimator, dataset, split, bundles, arm):
         return TarControl(estimator, dataset, split, bundles, arm)
 

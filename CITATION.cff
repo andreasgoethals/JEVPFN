@@ -11,14 +11,13 @@ repository-code: https://github.com/andreasgoethals/DecisionLift
 url: https://github.com/andreasgoethals/DecisionLift
 license: MIT
 abstract: >-
-  DecisionLift studies how task-conditioned decision models represent text fields and
-  when their probabilities improve prediction from structured data. The first
-  release compares 16 open-weight decision models on 18 MulTaBench datasets.
-  Controlled replays test sensitivity to presentation, and matched text pairs
-  compare decision probabilities with frozen encoder representations. Seven
-  downstream predictors share five outer folds. Comparisons include frozen
-  embeddings, supervised text representations and native-text systems. The software retains predictions, feature provenance, timings and
-  qualification evidence.
+  DecisionLift provides a versioned evaluation framework for decision models that
+  turn tabular text into numerical features. The JEVPFN study uses 18 datasets
+  and 16 open-weight decision models to study agreement, presentation sensitivity
+  and the relationship between decision probabilities and frozen text embeddings.
+  Its predictive protocol compares representations with the same structured
+  baseline and outer test folds. The framework binds published scores to their
+  source artifacts and supports independent verification and reporting.
 keywords:
   - tabular prediction
   - decision models

@@ -108,8 +108,24 @@ def test_corrupt_tar_partition_does_not_hide_other_dataset_results(local_preflig
     monkeypatch.setattr("decisionlift.models.encoders.tar.validate_dataset", validate)
     report = preflight.run_preflight(local=True, stage="B0")
     assert report["status"] == "failed"
-    assert "TAR broken: TypeError" in report["failures"]
+    assert "e5_small_v2_tar broken: TypeError: malformed archive receipt" in report["failures"]
     assert report["tar_artifacts"] == [{"dataset_id": "healthy", "status": "passed"}]
+
+
+def test_b0_parallel_partitions_preserve_exclusions_and_check_each_dataset_once(monkeypatch):
+    from concurrent import futures
+    from contextlib import nullcontext
+
+    monkeypatch.setenv("JEVPFN_B0_WORKERS", "3")
+    monkeypatch.setenv("SLURM_CPUS_PER_TASK", "3")
+    monkeypatch.setattr(preflight, "load_catalog", lambda: {"datasets": [{"id": x} for x in "abc"]})
+    monkeypatch.setattr(futures, "ProcessPoolExecutor", lambda **kwargs: nullcontext(SimpleNamespace(map=map)))
+    monkeypatch.setattr(preflight, "_feature_inputs", lambda cfg: [e["id"] for e in preflight.selected_entries(
+        preflight.load_catalog(), cfg)])
+    assert list(preflight._check_feature_inputs({"dataset_selection": {"exclude": ["b"]}})) == [["a"], ["c"]]
+    monkeypatch.setenv("SLURM_CPUS_PER_TASK", "2")
+    with pytest.raises(ValueError, match="allocated CPU"):
+        list(preflight._check_feature_inputs({}))
 
 
 @pytest.mark.parametrize(

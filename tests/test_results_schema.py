@@ -183,6 +183,27 @@ def test_verified_export_checksum_alone_cannot_validate_changed_score(tmp_path, 
     assert cli.main(args) == 1
     assert "differ from the qualified scientific export" in capsys.readouterr().out
 
+    sample.write(tmp_path)
+    second_name = "BIN_TEXT_JIGSAW_TOXICITY"
+    second = dataclasses.replace(sample, dataset=s.DatasetRef(second_name, registry.dataset(second_name).meta.revision))
+    source = dataclasses.replace(source, score_export=lambda suite: [sample, second])
+    assert cli.main(args) == 1
+    assert "missing published score record" in capsys.readouterr().out
+    second.write(tmp_path)
+    assert cli.main(args) == 0
+
+    # A missing entire evaluation has no remaining records to trigger scientific re-scoring.
+    from decisionlift.results import artifacts
+
+    folder = tmp_path / sample.suite / "summaries"
+    folder.mkdir()
+    (folder / "sources.json").write_text(json.dumps({
+        "suite": sample.suite, "records": 1, "record_sha256": {"A3/liquid/BIN_TEXT_FAKE_JOB_POSTING.json": checksum},
+    }), encoding="utf-8")
+    artifacts.write_manifest(folder)
+    assert cli.main(args) == 1
+    assert "missing published score record" in capsys.readouterr().out
+
 
 def test_record_files_follow_the_same_order_on_windows_and_posix(tmp_path):
     from decisionlift.results.store import record_files
@@ -191,3 +212,19 @@ def test_record_files_follow_the_same_order_on_windows_and_posix(tmp_path):
     for name in ("BIN_TEXT", "REG_TEXT", "_all", "MUL_TEXT"):
         (folder / f"{name}.json").write_text("{}", encoding="utf-8")
     assert [p.stem for p in record_files("s", tmp_path)] == ["_all", "BIN_TEXT", "MUL_TEXT", "REG_TEXT"]
+
+
+def test_record_merge_retains_independent_scientific_versions_and_rejects_conflicts():
+    first = record()
+    extra = dataclasses.replace(first.provenance, versions={"B1": 1, "substudy": 2})
+    assert first.merge(dataclasses.replace(first, provenance=extra)).provenance.versions == extra.versions
+    with pytest.raises(s.MergeError, match="scientific provenance"):
+        first.merge(dataclasses.replace(first, provenance=dataclasses.replace(extra, versions={"B1": 2})))
+
+
+@pytest.mark.parametrize("key,value", [("gpu_seconds", -1.0), ("gpu_seconds", float("inf")), ("tokens", -2)])
+def test_cost_records_refuse_impossible_costs(key, value):
+    body = record().to_dict()
+    body["cost"][key] = value
+    with pytest.raises(s.SchemaError, match="finite and nonnegative"):
+        s.validate(body)

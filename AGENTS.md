@@ -131,7 +131,7 @@ staging, ledger, admission) and `suites`. Discovery is by registry only (built-i
 collisions fail), so other projects extend DecisionLift without forking it. Every component
 declares `access`, `training` and optional capabilities; evaluations select by capability,
 never by name (B1 zero-shot decision models, B2 zero-shot embedders, B3 every label-trained
-representation fitted inside outer training partitions). Never hard-code component lists. The paper lives in `study/`, which only selects and arranges standard
+representation fitted inside outer training partitions). Never hard-code component lists. The study analysis lives in `study/`. It selects and arranges standard
 reporting panels and holds the campaign audit; nothing in `decisionlift` imports it. `src/`
 holds only the frozen tokenizers in `src/jev/`, imported solely through
 `decisionlift/models/decision/runtimes/frozen_tokenizers.py`. Run modules as
@@ -142,7 +142,7 @@ and v4 owner-approved 26 November 2026). Every experiment and gate has exactly O
 as its phase ID, config file, output folder and notebook (`B3`: `config/B/B3.yaml`,
 `output/B/B3/`, `notebooks/B/B3.ipynb`); the owner authorized renaming the earlier phase
 IDs. Three top-level groups in study order: `general` (`0`, `1_data_and_questions`,
-`2_feature_creation`, `3_study_audit`, `4_synthesis`), `A` (A0–A3) and `B` (B0–B6),
+`2_feature_creation`, `3_study_audit`, `4_synthesis`, `5_framework_results`), `A` (A0–A3) and `B` (B0–B6),
 each letter group with one `<letter>_synthesis`. The gates are 0 (before feature creation),
 A0 and B0; 0B no longer exists. Notebooks live only in `notebooks/{general,A,B,paper}/`:
 one per experiment or gate with its statistics inside. General stages keep descriptive phase IDs and a config folder

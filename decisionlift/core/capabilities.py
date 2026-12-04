@@ -89,9 +89,10 @@ def validate(plugin, kind: str) -> list[str]:
             problems.append(f"{name}: access must be one of {ACCESS}")
         if getattr(plugin, "training", None) not in TRAINING:
             problems.append(f"{name}: training must be one of {TRAINING}")
-        if (kind in REPRESENTATION_KINDS and getattr(plugin, "training", None) == "label_trained"
-                and not callable(getattr(plugin, "fit", None))):
-            problems.append(f"{name}: a label-trained component needs fit(dataset, fold)")
+        if kind in REPRESENTATION_KINDS and getattr(plugin, "training", None) == "label_trained":
+            for method in ("fit", "read_bundle", "control", "representation", "validate_dataset"):
+                if not callable(getattr(plugin, method, None)):
+                    problems.append(f"{name}: a label-trained component needs {method}()")
         if kind == "encoder" and getattr(plugin, "training", None) != "label_trained":
             problems.append(f"{name}: encoders are label-trained (zero-shot ones are embedders)")
     for capability in sorted(declared(plugin)):

@@ -108,8 +108,20 @@ class ToyAdaptedDecisionModel:
     training = "label_trained"
     variants = ("head", "lora", "head_lora")
 
-    def fit(self, dataset, split, fold):
+    def fit(self, dataset, fold):
         raise RuntimeError("toy encoder is never fitted in tests")
+
+    def read_bundle(self, dataset, split, fold):
+        raise RuntimeError("toy encoder has no trained bundle")
+
+    def control(self, estimator, dataset, split, bundles, arm):
+        return estimator
+
+    def representation(self, arm, cfg):
+        return {"encoder_id": self.name}
+
+    def validate_dataset(self, dataset):
+        return {"encoder_id": self.name, "dataset_id": dataset.metadata.dataset_id}
 
 
 ENCODER = ToyAdaptedDecisionModel()
@@ -304,9 +316,10 @@ def test_a_suite_refuses_unregistered_datasets(tmp_path, monkeypatch):
 
 
 # -- uniform capabilities ------------------------------------------------------------------
+FOLD_METHODS = TOY_ENCODER[TOY_ENCODER.index("    def fit("):TOY_ENCODER.index("ENCODER =")]
 ADAPTED_DECISION_MODEL = TOY_DECISION_MODEL.replace('name = "toy_decider"', 'name = "toy_lora_decider"').replace(
     'training = "zero_shot"', 'training = "label_trained"').replace(
-    "    def counter(self):", "    def fit(self, dataset, fold, **options):\n        raise RuntimeError('never fitted in tests')\n\n    def counter(self):")
+    "    def counter(self):", FOLD_METHODS + "    def counter(self):")
 
 
 def test_every_model_component_declares_access_and_training():
@@ -334,7 +347,7 @@ def test_a_label_trained_decision_model_enters_b3_and_leaves_b1(plugin_folder):
 
 def test_a_label_trained_component_without_fit_fails_the_gates(plugin_folder):
     plugin_folder("encoders", "toy_unfit", TOY_ENCODER.replace("toy_adapted_decider", "toy_unfit").replace(
-        "    def fit(self, dataset, split, fold):", "    def unused(self, dataset, split, fold):"))
+        "    def fit(self, dataset, fold):", "    def unused(self, dataset, fold):"))
     assert any("needs fit" in p for p in checks.run(("encoders",)))
 
 
@@ -504,3 +517,48 @@ def test_group_a_exports_are_first_class_scoring_inputs():
 
     with pytest.raises(ValueError, match="frozen comparison"):
         checked_export(incomplete)("decisionlift-v1")
+
+
+def test_component_plan_distinguishes_stale_failed_and_current_cells(tmp_path):
+    from dataclasses import replace
+
+    from decisionlift.results.schema import Component, DatasetRef
+    from tests.test_results_schema import record
+
+    dataset = "BIN_TEXT_FAKE_JOB_POSTING"
+    row = record(component=Component("decision", "liquid", registry.decision_models()["liquid"].version),
+                 dataset=DatasetRef(dataset, registry.datasets()[dataset].meta.revision))
+
+    def cell():
+        return next(c for c in cli.plan_cells("decisionlift-v1", "liquid", tmp_path, "B1")
+                    if c["dataset"] == dataset)
+
+    assert cell()["state"] == "missing"
+    row.write(tmp_path)
+    assert cell()["present"]
+    replace(row, evaluation_version=0).write(tmp_path)
+    assert cell()["state"] == "stale" and not cell()["present"]
+    replace(row, configurations=(replace(row.configurations[0], status="error"),)).write(tmp_path)
+    assert cell()["state"] == "incomplete" and not cell()["present"]
+
+
+def test_slurm_dependencies_use_the_numeric_id_of_the_selected_cluster():
+    from decisionlift.platform.executors import SlurmExecutor
+
+    executor = SlurmExecutor()
+    assert "--dependency=afterok:42:43_2" in executor.command(
+        ["run.slurm"], resources={"clusters": "mindwell"}, dependencies=["42;mindwell", "43_2"])
+    with pytest.raises(ValueError, match="selected cluster"):
+        executor.command(["run.slurm"], resources={"clusters": "mindwell"}, dependencies=["42;wice"])
+
+
+def test_vsc_custom_cell_uses_sealed_cpu_wrapper_and_preserves_args(tmp_path, monkeypatch):
+    from decisionlift.platform import executors
+
+    monkeypatch.setattr(executors.paths, "outputs_dir", lambda: tmp_path)
+    argv, resources = executors.SlurmExecutor().cell_job(
+        ["/container/internal/python", "-m", "decisionlift", "--root", "/folder with spaces", "cell"], "example")
+    assert argv[0].endswith("framework_cell.slurm")
+    assert argv[1:] == ["--root", "/folder with spaces", "cell"]
+    assert resources["job_name"] == "example" and resources["output"].endswith("%x_%j.log")
+    assert not list(tmp_path.iterdir())

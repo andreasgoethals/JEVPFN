@@ -68,6 +68,11 @@ def load(name: str = DEFAULT) -> Suite:
     unknown = [e for e in (*suite.gates, *suite.evaluations) if e not in known_evaluations]
     if unknown:
         raise ValueError(f"Suite {name} names unregistered evaluations: {unknown}")
+    members = (*suite.gates, *suite.evaluations)
+    if len(set(members)) != len(members):
+        raise ValueError(f"Suite {name} has a duplicate gate or evaluation")
+    if any(known_evaluations[e].group == "gates" for e in suite.evaluations):
+        raise ValueError(f"Suite {name} lists a gate among its experiments")
     if any(known_evaluations[g].group != "gates" for g in suite.gates):
         raise ValueError(f"Suite {name} lists an experiment among its gates")
     missing = [d for d in suite.datasets if d not in registry.datasets()]

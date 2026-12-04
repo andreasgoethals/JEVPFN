@@ -69,6 +69,10 @@ def test_correlations_and_cohort_position():
     frame = pd.DataFrame({"provider": list("abcdef"), "quality_percentile": [0, .2, .4, .6, .8, 1.0],
                           "ece": [6, 5, 4, 3, 2, 1.0], "mean_top_probability": [1, np.nan, 3, 2, 5, 4.0]})
     corr = a_synthesis.correlation_matrix(frame, ["quality_percentile", "ece", "mean_top_probability"], n_boot=200)
+    shared = corr.set_index(["left", "right"]).loc[("quality_percentile", "mean_top_probability")]
+    rho, low, high, n = a_synthesis.model_correlation(
+        frame.iloc[::-1], "mean_top_probability", "quality_percentile", n_boot=200)
+    assert (rho, low, high, n) == pytest.approx((shared.rho, shared.ci_low, shared.ci_high, shared.models))
     first = corr.set_index(["left", "right"]).loc[("quality_percentile", "ece")]
     assert first.rho == pytest.approx(-1) and first.models == 6 and first.ci_high <= -0.99
     assert corr.set_index(["left", "right"]).loc[("quality_percentile", "mean_top_probability")].models == 5

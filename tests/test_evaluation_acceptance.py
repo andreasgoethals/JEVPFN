@@ -174,7 +174,8 @@ def test_version_bumps_not_source_edits_invalidate_exports_and_fit_qualification
     assert all(old != new for old, new in zip(before, after))
 
 
-def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):
+@pytest.mark.parametrize("recorded_root", ["output", "output_JEVPFN"])
+def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path, recorded_root):
     from decisionlift.core.utils.acceptance import evidence_path
 
     manifests = tmp_path / "output" / "general/0" / "manifests"
@@ -187,7 +188,7 @@ def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path):
     imported = manifests / "imported_revisions" / "evidence" / (sha + ".json")
     imported.parent.mkdir(parents=True)
     source.replace(imported)
-    item = {"path": "/data/account/JEVPFN/output/general/0/manifests/question_audit.json", "sha256": sha}
+    item = {"path": f"/data/account/JEVPFN/{recorded_root}/general/0/manifests/question_audit.json", "sha256": sha}
     write_json(review, {"accepted": True, "stage": "before_extraction", "reviewed_by": "reviewer",
                         "evidence": [item]})
     assert evidence_path(review, item) == imported

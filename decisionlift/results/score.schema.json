@@ -49,9 +49,9 @@
    "additionalProperties": false,
    "required": ["gpu_seconds", "requests", "tokens", "hardware"],
    "properties": {
-    "gpu_seconds": {"type": ["number", "null"]},
-    "requests": {"type": ["integer", "null"]},
-    "tokens": {"type": ["integer", "null"]},
+    "gpu_seconds": {"type": ["number", "null"], "minimum": 0},
+    "requests": {"type": ["integer", "null"], "minimum": 0},
+    "tokens": {"type": ["integer", "null"], "minimum": 0},
     "hardware": {"type": ["string", "null"]}
    }
   },

@@ -15,7 +15,11 @@ from decisionlift.core.registry import load_catalog, load_dataset, selected_entr
 from decisionlift.core.utils import paths
 from decisionlift.core.utils.config import load_yaml
 from decisionlift.core.utils.serialization import digest, write_json
-from decisionlift.evaluations.A.geometry import decision_distances, encoder_distances
+from decisionlift.evaluations.A.geometry import (
+    check_geometry_cells,
+    decision_distances,
+    encoder_distances,
+)
 from decisionlift.evaluations.common.decision_comparison import normalize_group, payload_hashes
 from decisionlift.evaluations.common.research_questions import random_probe_requests
 from decisionlift.features.extraction import text_embeddings as em
@@ -103,6 +107,40 @@ def geometry_protocol(dataset_id, source, cfg, main, members):
     }
 
 
+def matches_geometry_protocol(recorded, current):
+    """The pre-DecisionLift geometry/decision-comparison source checksum was verified as A3 v1."""
+    if recorded == current:
+        return True
+    legacy = "378d9c7ba56853255037eb53c85ca312071883b6e91d09e6ece1f46b38c74ada"
+    return current["implementation"] == {"A3": 1} and recorded == {**current, "implementation": legacy}
+
+
+def _text_sample(positions, dataset_id, field, seed, limit):
+    keys = (random_probe_requests(positions, dataset_id=dataset_id, study=field, seed=seed, limit=limit)
+            if positions else [])
+    return {"field": field, "text_keys": keys, "rows": [f"csv:{positions[k]}" for k in keys]}
+
+
+def check_pilot(prior, dataset_id, fields, protocol, cfg, members):
+    """Verify the saved native pilot against its current source, roster and complete comparison grid."""
+    if (prior.get("pilot") is not True or prior.get("dataset") != dataset_id
+            or prior.get("data_identity") != protocol["source"] or prior.get("config") != protocol["config"]
+            or not matches_geometry_protocol(prior.get("protocol"), protocol)
+            or set(prior.get("encoders", {})) != set(cfg["encoders"]) or prior.get("missing_providers") != []
+            or not prior.get("comparisons")):
+        raise ValueError("Geometry pilot differs from the current protocol or is incomplete")
+    samples = prior["samples"]
+    if [sample["field"] for sample in samples] != list(fields):
+        raise ValueError("Geometry pilot fields differ from the frozen source fields")
+    for sample in samples:
+        keys, rows = sample["text_keys"], sample["rows"]
+        if (len(rows) != len(keys) or len(set(rows)) != len(rows) or len(set(keys)) != len(keys)
+                or len(rows) > min(12, cfg["texts_per_group"])):
+            raise ValueError("Geometry pilot contains an invalid distinct-text sample")
+    check_geometry_cells(dataset_id, {s["field"]: len(s["rows"]) for s in samples},
+                         cfg["encoders"], members, prior["comparisons"], prior["encoder_references"])
+
+
 def run(dataset_id, *, pilot=False, cohort=None):
     from decisionlift.evaluations.common.cohorts import cohort_key, cohort_record
 
@@ -122,27 +160,19 @@ def run(dataset_id, *, pilot=False, cohort=None):
         if not pilot_path.is_file():
             raise ValueError("Full geometry requires a current pilot for this dataset")
         prior = json.loads(pilot_path.read_text(encoding="utf-8"))
-        if (prior.get("pilot") is not True or prior.get("protocol") != protocol
-                or prior.get("missing_providers") != [] or not prior.get("comparisons")):
-            raise ValueError("Geometry pilot differs from the current protocol or is incomplete")
+        check_pilot(prior, dataset_id, dataset.metadata.text_columns, protocol, cfg, members)
+        pilot_samples = prior["samples"]
     inventory = notebook_inventory(dataset_id)
     _, columns = em.input_rows(dataset)
     samples, distances, encoder_ids = [], {}, {}
     for name, compressed, _ in columns:
         ids = json.loads(zlib.decompress(compressed))
         positions = {k: i for i, k in enumerate(ids) if k is not None}
-        keys = (
-            random_probe_requests(
-                positions,
-                dataset_id=dataset_id,
-                study=name,
-                seed=cfg["seed"],
-                limit=min(12, cfg["texts_per_group"]) if pilot else cfg["texts_per_group"],
-            )
-            if positions
-            else []
-        )
-        samples.append(dict(field=name, text_keys=keys, rows=[f"csv:{positions[k]}" for k in keys]))
+        pilot_sample = _text_sample(positions, dataset_id, name, cfg["seed"], min(12, cfg["texts_per_group"]))
+        if not pilot and pilot_sample != pilot_samples[len(samples)]:
+            raise ValueError("Geometry pilot sample differs from the frozen source rows")
+        samples.append(pilot_sample if pilot else _text_sample(positions, dataset_id, name, cfg["seed"],
+                                                               cfg["texts_per_group"]))
     for encoder in cfg["encoders"]:
         spec = em.encoder_config(encoder)
         path = em.cache_path(dataset_id, spec)

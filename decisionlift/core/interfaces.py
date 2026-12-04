@@ -142,6 +142,18 @@ class LabelTrainedEncoder(Protocol):
     def fit(self, dataset, fold, **options) -> Any:
         """Train on the outer TRAINING partition of `fold` only and save that fold's bundle."""
 
+    def read_bundle(self, dataset, split, fold) -> Any:
+        """Read a bundle bound to the exact training rows in this outer fold."""
+
+    def control(self, estimator, dataset, split, bundles, arm) -> Any:
+        """Provide the fold-specific features to the downstream predictor."""
+
+    def representation(self, arm, cfg) -> dict:
+        """Describe the scientific feature recipe saved with the predictions."""
+
+    def validate_dataset(self, dataset) -> dict:
+        """Verify every fold and its PCA evidence for B0, returning the dataset receipt."""
+
 
 @runtime_checkable
 class NativeTextSystem(Protocol):

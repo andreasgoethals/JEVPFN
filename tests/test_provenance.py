@@ -18,18 +18,20 @@ GIT = shutil.which("git")
 def test_run_identity_holds_declared_versions_commit_and_dirty_flag():
     run = provenance.run_identity("B1", "B1/protocol", "B1/models", "A2/meaning_swap", "feature_creation")
     assert set(run) == {"versions", "commit", "dirty"}
-    assert run["versions"] == {"B1": 1, "B1/protocol": 1, "B1/models": 1, "A2/meaning_swap": 1,
+    assert run["versions"] == {"B1": 1, "B1/protocol": 1, "B1/models": 1, "A2/meaning_swap": 2,
                                "feature_creation": 1}
     assert run["commit"] is None or len(run["commit"]) == 40
     assert run["dirty"] in (None, True, False)
-    assert provenance.version_label("A2", "A2/meaning_swap") == "A2=1,A2/meaning_swap=1"
+    assert provenance.version_label("A2", "A2/meaning_swap") == "A2=1,A2/meaning_swap=2"
 
 
-def test_every_experiment_and_identity_stage_starts_at_version_one():
+def test_experiment_versions_and_independently_revised_sections():
     for name in ("A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "B4", "B5", "B6", "audit",
                  "feature_creation", "feature_creation/text_embeddings", "synthesis/analysis",
-                 "A1/response_bias", "A2/meaning_swap", "B1/protocol"):
+                 "B1/protocol"):
         assert provenance.config_version(name) == 1
+    assert provenance.config_version("A1/response_bias") == 2
+    assert provenance.config_version("A2/meaning_swap") == 2
 
 
 def test_sections_inherit_the_file_version_and_unversioned_configs_are_refused(monkeypatch):

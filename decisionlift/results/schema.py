@@ -156,7 +156,11 @@ class ScoreRecord:
         for name, value in other.provenance.artifact_checksums.items():
             if checksums.setdefault(name, value) != value:
                 raise MergeError(f"Conflicting checksum for artifact {name!r}")
-        provenance = Provenance(commit=self.provenance.commit, versions=self.provenance.versions,
+        versions = dict(self.provenance.versions)
+        for key, value in other.provenance.versions.items():
+            if versions.setdefault(key, value) != value:
+                raise MergeError(f"Conflicting scientific provenance for {key!r}")
+        provenance = Provenance(commit=self.provenance.commit, versions=versions,
                                 created=max(self.provenance.created, other.provenance.created),
                                 job_ids=jobs, artifact_checksums=checksums)
         cost = Cost(**{k: _add(getattr(self.cost, k), getattr(other.cost, k))
@@ -218,6 +222,10 @@ def validate(data: dict) -> None:
                                    "tokens": (int, type(None)), "hardware": (str, type(None))})
     _object(data["provenance"], "provenance", {"commit": str, "versions": dict, "created": str,
                                                "job_ids": list, "artifact_checksums": dict})
+    for key in ("gpu_seconds", "requests", "tokens"):
+        value = data["cost"][key]
+        _expect(value is None or (math.isfinite(value) and value >= 0),
+                f"Cost {key} must be finite and nonnegative or null")
     keys = set()
     for index, configuration in enumerate(data["configurations"]):
         _object(configuration, f"configurations[{index}]", CONFIGURATION)

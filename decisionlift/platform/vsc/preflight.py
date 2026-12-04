@@ -410,6 +410,53 @@ def embedding_checks(cfg: dict, *, bind_artifact_ids=False) -> list[dict]:
     return results
 
 
+def _feature_inputs(cfg):
+    """Check all representations on the same selected source rows."""
+    from decisionlift.evaluations.common import components
+
+    result = {"decision_artifacts": decision_feature_checks(cfg),
+              "embedding_artifacts": embedding_checks(cfg, bind_artifact_ids=True),
+              "tar_artifacts": [], "failures": []}
+    encoders = [components.label_trained_encoder(n) for n in components.label_trained_encoders()]
+    for entry in selected_entries(load_catalog(), cfg):
+        try:
+            dataset = load_dataset(entry, allow_download=False)
+        except Exception as exc:
+            result["failures"].append(f"Label-trained inputs {entry['id']}: {type(exc).__name__}")
+            continue
+        for encoder in encoders:
+            try:
+                result["tar_artifacts"].append(encoder.validate_dataset(dataset))
+            except Exception as exc:
+                result["failures"].append(f"{encoder.name} {entry['id']}: {type(exc).__name__}: {exc}")
+    return result
+
+
+def _check_feature_inputs(cfg):
+    """Partition only by dataset. The parent applies the same full-cohort acceptance check."""
+    workers = int(os.environ.get("JEVPFN_B0_WORKERS", "1"))
+    if workers < 1:
+        raise ValueError("B0 requires at least one feature-validation worker")
+    if workers == 1:
+        yield _feature_inputs(cfg)
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    if workers > int(os.environ.get("SLURM_CPUS_PER_TASK", "1")):
+        raise ValueError("B0 workers exceed the allocated CPU count")
+    catalog = load_catalog()
+    known = {entry["id"] for entry in catalog["datasets"]}
+    selected = selected_entries(catalog, cfg)
+    if not selected:
+        raise ValueError("No B0 datasets selected")
+    shards = [{**cfg, "dataset_selection": {**cfg.get("dataset_selection", {}),
+                                           "exclude": sorted(known - {entry["id"]})}}
+              for entry in selected]
+    with ProcessPoolExecutor(max_workers=min(workers, len(shards)), mp_context=get_context("spawn")) as pool:
+        yield from pool.map(_feature_inputs, shards)
+
+
 def run_preflight(
     *,
     network: bool = False,
@@ -429,7 +476,7 @@ def run_preflight(
     cfg = load_yaml(config)
     if stage not in cfg["stages"]:
         raise ValueError("Unknown Experiment 0 stage")
-    os.environ["JEVPFN_PHASE"] = "0"
+    os.environ["JEVPFN_PHASE"] = "B0" if stage == "B0" else "0"
     report = {
         "phase": "preflight",
         "stage": stage,
@@ -561,14 +608,9 @@ def run_preflight(
         report["embedding_artifacts"] = []
         report["tar_artifacts"] = []
         if report["datasets"] and all(item["status"] == "passed" for item in report["datasets"]):
-            report["decision_artifacts"] = decision_feature_checks(benchmark_cfg)
-            report["embedding_artifacts"] = embedding_checks(benchmark_cfg, bind_artifact_ids=True)
-            from decisionlift.models.encoders.tar import validate_dataset as validate_tar
-            for entry in selected_entries(load_catalog(), benchmark_cfg):
-                try:
-                    report["tar_artifacts"].append(validate_tar(load_dataset(entry, allow_download=False)))
-                except Exception as exc:
-                    report["failures"].append(f"TAR {entry['id']}: {type(exc).__name__}")
+            for checked in _check_feature_inputs(benchmark_cfg):
+                for key in ("decision_artifacts", "embedding_artifacts", "tar_artifacts", "failures"):
+                    report[key].extend(checked[key])
         report["feature_validation"] = "incomplete"
         try:
             _, decisions, _ = feature_evidence(report)

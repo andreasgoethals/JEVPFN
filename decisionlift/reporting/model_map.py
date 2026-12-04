@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
+from decisionlift.evaluations.A.synthesis import model_correlation
 from decisionlift.reporting import layout, style
 
 #: (x candidates, y candidates, title, x label, log x). The first present column is used.
@@ -34,27 +34,10 @@ PANELS = (
 Y_LABELS = {"quality_percentile": "Quality percentile (mean; higher = better)",
             "classification_auc": "ROC-AUC, classification (median)",
             "ece": "ECE, classification (median; lower = better)"}
-N_BOOT = 2000
 
 
 def _pick(table, candidates):
     return next((c for c in candidates if c in table and table[c].notna().sum() >= 3), None)
-
-
-def _rho(x, y, *, seed=0):
-    x, y = np.asarray(x, float), np.asarray(y, float)
-    rho = float(pd.Series(x).rank().corr(pd.Series(y).rank()))
-    rng = np.random.default_rng(seed)
-    draws = []
-    for _ in range(N_BOOT):
-        take = rng.integers(0, len(x), len(x))
-        xs, ys = pd.Series(x[take]).rank(), pd.Series(y[take]).rank()
-        if xs.nunique() > 1 and ys.nunique() > 1:
-            draws.append(np.corrcoef(xs, ys)[0, 1])
-    if len(x) < 5 or len(draws) < N_BOOT // 2:
-        return rho, np.nan, np.nan
-    low, high = np.quantile(draws, [0.025, 0.975])
-    return rho, float(low), float(high)
 
 
 def _labels(ax, rows, x, y):
@@ -104,7 +87,7 @@ def decision_model_map(table):
             ax.set_xscale("log")
             ax.set_xticks([3, 10, 30], ["3", "10", "30"])
             ax.minorticks_off()
-        rho, low, high = _rho(rows[x], rows[y])
+        rho, low, high, _ = model_correlation(rows, x, y)
         interval = f" [{low:.2f}, {high:.2f}]" if np.isfinite(low) else ""
         ax.text(0.0, 1.015, f"ρ = {rho:.2f}{interval}, {len(rows)} models", transform=ax.transAxes,
                 ha="left", va="bottom", fontsize=7, color=style.MEDIAN_COLOR)
