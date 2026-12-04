@@ -63,14 +63,15 @@ def record_files(suite: str, root: Path | None = None, *, evaluation: str | None
     if not base.is_dir():
         return []
     found = []
-    for evaluation_dir in sorted(p for p in base.iterdir() if p.is_dir() and p.name not in RESERVED):
+    for evaluation_dir in (p for p in base.iterdir() if p.is_dir() and p.name not in RESERVED):
         if evaluation is not None and evaluation_dir.name != evaluation:
             continue
-        for component_dir in sorted(p for p in evaluation_dir.iterdir() if p.is_dir()):
+        for component_dir in (p for p in evaluation_dir.iterdir() if p.is_dir()):
             if component is not None and component_dir.name != component:
                 continue
-            found.extend(sorted(component_dir.glob("*.json")))
-    return found
+            found.extend(component_dir.glob("*.json"))
+    # Path ordering differs between NTFS and POSIX, including the reserved _all row.
+    return sorted(found, key=lambda path: (path.as_posix().casefold(), path.as_posix()))
 
 
 def iter_records(suite: str, root: Path | None = None, **selection) -> Iterator[tuple[Path, ScoreRecord]]:

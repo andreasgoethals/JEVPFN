@@ -179,3 +179,12 @@ def test_verified_export_checksum_alone_cannot_validate_changed_score(tmp_path, 
     dataclasses.replace(sample, configurations=(altered,)).write(tmp_path)
     assert cli.main(args) == 1
     assert "differ from the qualified scientific export" in capsys.readouterr().out
+
+
+def test_record_files_follow_the_same_order_on_windows_and_posix(tmp_path):
+    from decisionlift.results.store import record_files
+    folder = tmp_path / "s" / "A1" / "m"
+    folder.mkdir(parents=True)
+    for name in ("BIN_TEXT", "REG_TEXT", "_all", "MUL_TEXT"):
+        (folder / f"{name}.json").write_text("{}", encoding="utf-8")
+    assert [p.stem for p in record_files("s", tmp_path)] == ["_all", "BIN_TEXT", "MUL_TEXT", "REG_TEXT"]
