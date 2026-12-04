@@ -269,6 +269,28 @@ def response_artifacts(store: Path) -> list[dict]:
     return found
 
 
+def _publish_response(folder: Path, manifest: dict, tables: dict[str, bytes]) -> None:
+    """Expose the complete directory in one rename and check identical retries against their source."""
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(folder.parent / ".locks" / (folder.name + ".lock")):
+        if folder.exists():
+            expected = {*tables, "identity.json", MANIFEST}
+            if (set(p.name for p in folder.iterdir()) != expected or verify_manifest(folder)
+                    or json.loads((folder / "identity.json").read_text(encoding="utf-8")) != manifest
+                    or any(sha256_file(folder / name) != manifest["sha256"][name] for name in tables)):
+                raise FileExistsError(f"Different or incomplete response export already exists: {folder}")
+            return
+        with tempfile.TemporaryDirectory(dir=folder.parent, prefix=".export-") as work:
+            staged = Path(work) / "artifact"
+            staged.mkdir()
+            for name, payload in tables.items():
+                (staged / name).write_bytes(payload)
+            (staged / "identity.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n",
+                                                  encoding="utf-8", newline="\n")
+            write_manifest(staged)
+            staged.rename(folder)
+
+
 def export_responses(store: Path, out_dir: Path, *, components=None, limit: int | None = None) -> list[dict]:
     """Export the feature and request tables of a response store as Parquet (read-only).
 
@@ -281,6 +303,9 @@ def export_responses(store: Path, out_dir: Path, *, components=None, limit: int 
     if limit is not None and limit < 0:
         raise ValueError("The export limit must be nonnegative")
     with _readonly(store) as db:
+        db.execute("BEGIN")
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='feature_artifacts'").fetchone():
+            return []
         rows = db.execute("SELECT artifact_id, manifest_json FROM feature_artifacts ORDER BY artifact_id")
         for artifact_id, manifest in rows:
             identity = json.loads(manifest).get("identity", {})
@@ -291,17 +316,19 @@ def export_responses(store: Path, out_dir: Path, *, components=None, limit: int 
                 break
             features, requests = db.execute("SELECT features_parquet, requests_parquet FROM feature_artifacts "
                                             "WHERE artifact_id = ?", (artifact_id,)).fetchone()
-            for payload in (features, requests):  # each payload must be a readable Parquet table
+            source = json.loads(manifest)
+            if source.get("artifact_id") != artifact_id:
+                raise ValueError(f"Stored response artifact has a different identity: {artifact_id}")
+            tables = {"features.parquet": features, "requests.parquet": requests}
+            for name, payload in tables.items():
+                if sha256_bytes(payload) != source.get("sha256", {}).get(name):
+                    raise ValueError(f"Source checksum mismatch for {artifact_id}/{name}")
                 pd.read_parquet(io.BytesIO(payload))
             folder = (Path(out_dir) / _part(provider, "component") / _part(identity["dataset_id"], "dataset")
-                      / f"{_part(identity.get('representation') or 'all', 'representation')}__{artifact_id[:16]}")
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "features.parquet").write_bytes(features)
-            (folder / "requests.parquet").write_bytes(requests)
-            (folder / "identity.json").write_text(json.dumps({"artifact_id": artifact_id, **json.loads(manifest)},
-                                                             indent=1, sort_keys=True) + "\n", encoding="utf-8")
-            write_manifest(folder)
+                      / f"{_part(identity.get('representation') or 'all', 'representation')}__{_part(artifact_id, 'artifact')[:16]}")
+            _publish_response(folder, source, tables)
             exported.append({"artifact_id": artifact_id, "component": provider, "dataset": identity["dataset_id"],
                              "representation": identity.get("representation"), "folder": str(folder),
-                             "features_sha256": sha256_bytes(features), "requests_sha256": sha256_bytes(requests)})
+                             "features_sha256": source["sha256"]["features.parquet"],
+                             "requests_sha256": source["sha256"]["requests.parquet"]})
     return exported

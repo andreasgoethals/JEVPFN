@@ -1,4 +1,6 @@
 """Cross the public prediction, verification, reporting and storage boundaries."""
+import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from types import SimpleNamespace
@@ -123,3 +125,34 @@ def test_installed_evidence_mirror_is_verified_and_cannot_mask_changed_original(
     original.unlink()
     (mirror / checksum).write_bytes(b"damaged mirror")
     assert "checksum differs" in verify()[0][0]
+
+
+def test_response_export_checks_source_atomically_and_preserves_existing_artifacts(tmp_path):
+    source, output = tmp_path / "store.sqlite3", tmp_path / "public"
+    block = pd.DataFrame({"row_id": ["r0"], "p": [0.2]}).to_parquet(index=False)
+    links = pd.DataFrame({"row_id": ["r0"], "request_key": ["key"]}).to_parquet(index=False)
+    artifact = "c" * 64
+    identity = {"artifact_id": artifact, "identity": {"provider": "p", "dataset_id": "d", "representation": "joint"},
+                "sha256": {name: artifacts.sha256_bytes(data) for name, data in
+                           (("features.parquet", block), ("requests.parquet", links))}}
+    with sqlite3.connect(source) as db:
+        db.execute("CREATE TABLE feature_artifacts (artifact_id TEXT, manifest_json TEXT, "
+                   "features_parquet BLOB, requests_parquet BLOB)")
+        db.execute("INSERT INTO feature_artifacts VALUES (?, ?, ?, ?)", (artifact, json.dumps(identity), block, links))
+
+    with ThreadPoolExecutor(2) as pool:
+        a, b = list(pool.map(lambda _: artifacts.export_responses(source, output), range(2)))
+    assert a == b
+    folder = output / "p" / "d" / ("joint__" + artifact[:16])
+    assert artifacts.verify_manifest(folder) == []
+    with sqlite3.connect(source) as db:
+        db.execute("UPDATE feature_artifacts SET features_parquet=?", (links,))
+    with pytest.raises(ValueError, match="Source checksum"):
+        artifacts.export_responses(source, output)
+    assert (folder / "features.parquet").read_bytes() == block
+    with sqlite3.connect(source) as db:
+        db.execute("UPDATE feature_artifacts SET features_parquet=?", (block,))
+    (folder / "features.parquet").write_bytes(b"damaged destination")
+    with pytest.raises(FileExistsError, match="incomplete response"):
+        artifacts.export_responses(source, output)
+    assert (folder / "features.parquet").read_bytes() == b"damaged destination"
