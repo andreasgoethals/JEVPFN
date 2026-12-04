@@ -74,9 +74,23 @@ def move_special(base, originals, *, data, apply):
             if source.stat().st_dev != target.parent.stat().st_dev or source.is_symlink() or target.parent.is_symlink():
                 raise RuntimeError(f"Unsafe cross-filesystem or linked move: {source}")
             if worktree:
-                git("worktree", "move", source, target)
-                if git("-C", target, "rev-parse", "HEAD") != target.name:
-                    raise RuntimeError(f"Moved checkout changed: {target}")
+                # Git refuses worktree move for any checkout whose index has gitlinks,
+                # including uninitialised library submodules. Its documented repair command
+                # reconnects the administrative backlink after a same-filesystem rename.
+                submodules = git("-C", source, "submodule", "status", "--recursive")
+                if any(line and line[0] != "-" for line in submodules.splitlines()):
+                    raise RuntimeError(f"Initialised library worktree needs separate inspection: {source}")
+                os.rename(source, target)
+                try:
+                    git("worktree", "repair", target)
+                    if (git("-C", target, "rev-parse", "HEAD") != target.name
+                            or git("-C", target, "status", "--porcelain", "--untracked-files=no")
+                            or git("-C", target, "submodule", "status", "--recursive") != submodules):
+                        raise RuntimeError(f"Moved checkout changed: {target}")
+                except BaseException:
+                    os.rename(target, source)
+                    git("worktree", "repair", source)
+                    raise
             else:
                 os.rename(source, target)
     return len(sources)

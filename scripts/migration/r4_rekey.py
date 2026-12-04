@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -113,7 +114,7 @@ def _archive_original(root: Path, file: Path) -> Path:
     return destination
 
 
-def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, apply: bool) -> dict:
+def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, apply: bool, canonical: Path | None = None) -> dict:
     """Rewrite manifest.json only; members keep their bytes. Verified by read-back."""
     from decisionlift.evaluations.common import study_export
 
@@ -126,15 +127,34 @@ def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, 
         raise ValueError("manifest receipt differs before re-keying")
     meta.update(update)
     new = {**meta, "receipt_sha256": digest(meta)}
+    if canonical is not None:
+        with ZipFile(canonical) as archive:
+            exact = json.loads(archive.read("manifest.json"))
+            if sorted(archive.namelist()) != sorted(names) or any(
+                archive.read(name) != payload for name, payload in members.items()
+            ):
+                raise ValueError(f"Scientific table bytes differ: {canonical}")
+        exact_body = dict(exact)
+        if exact_body.pop("receipt_sha256") != digest(exact_body):
+            raise ValueError("Invalid canonical export receipt")
+        if "rekeyed" not in exact_body or not exact_body["rekeyed"].get("utc"):
+            raise ValueError("Canonical export lacks its re-key receipt")
+        meta["rekeyed"]["utc"] = exact_body["rekeyed"]["utc"]
+        if exact_body != meta:
+            raise ValueError("Canonical export differs beyond its verified migration timestamp")
+        new = exact
     result = {"old_sha256": file_sha256(source), "old_receipt_sha256": old_receipt,
               "new_receipt_sha256": new["receipt_sha256"], "target": target.relative_to(root).as_posix()}
     if not apply:
         return result
     with tempfile.TemporaryDirectory(dir=source.parent) as work:
         candidate = Path(work) / target.name
-        with ZipFile(candidate, "w", compression=ZIP_DEFLATED) as out:
-            for name in names:
-                out.writestr(name, json.dumps(new) if name == "manifest.json" else members[name])
+        if canonical is None:
+            with ZipFile(candidate, "w", compression=ZIP_DEFLATED) as out:
+                for name in names:
+                    out.writestr(name, json.dumps(new) if name == "manifest.json" else members[name])
+        else:
+            shutil.copyfile(canonical, candidate)
         tables = tuple(n.removesuffix(".parquet") for n in names if n.endswith(".parquet"))
         study_export.read_export(candidate, schema=new["schema"], tables=tables, identity=new["config_sha256"])
         result["archived_original"] = _archive_original(root, source).as_posix()
@@ -146,7 +166,7 @@ def _rewrite_zip_manifest(root: Path, source: Path, target: Path, update: dict, 
 # ---------------------------------------------------------------- Group A exports and shards
 
 
-def rekey_a_exports(root: Path, old: dict, apply: bool) -> dict:
+def rekey_a_exports(root: Path, old: dict, apply: bool, canonical_dir: Path | None = None) -> dict:
     from decisionlift.core.provenance import versions
     from decisionlift.core.utils.config import load_yaml
     from decisionlift.evaluations.A import comparison_report as cr
@@ -170,7 +190,12 @@ def rekey_a_exports(root: Path, old: dict, apply: bool) -> dict:
         if not path.is_file():
             items.append({**item, "result": "absent"})
             continue
-        meta = json.loads(ZipFile(path).read("manifest.json"))
+        with ZipFile(path) as archive:
+            meta = json.loads(archive.read("manifest.json"))
+        canonical = canonical_dir / (study + ".zip") if canonical_dir and new_identity else None
+        if canonical and meta.get("config_sha256") == new_identity and file_sha256(path) == file_sha256(canonical):
+            items.append({**item, "result": "already_verified", "sha256": file_sha256(path)})
+            continue
         item.update(old_identity=meta.get("config_sha256"), expected_old_identity=old[study],
                     schema=meta.get("schema"))
         if meta.get("config_sha256") != old[study] or new_identity is None:
@@ -184,7 +209,7 @@ def rekey_a_exports(root: Path, old: dict, apply: bool) -> dict:
                               "by": "scripts/migration/r4_rekey.py", "utc": STAMP,
                               "original_commit": "not recorded by the original export"}}
         item.update(new_identity=new_identity, result="verified_rekeyed" if apply else "verified_preview",
-                    **_rewrite_zip_manifest(root, path, path, update, apply))
+                    **_rewrite_zip_manifest(root, path, path, update, apply, canonical))
         items.append(item)
     return {"items": items}
 
@@ -440,6 +465,7 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path, default=None, help="v5 output root (default: this tier's)")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--writers-stopped", action="store_true")
+    parser.add_argument("--canonical-exports", type=Path, help="Local verified A1/A2/A3.zip envelopes")
     parser.add_argument("--only", nargs="*", default=None)
     args = parser.parse_args(argv)
     if args.apply and not args.writers_stopped:
@@ -461,7 +487,7 @@ def main(argv=None) -> int:
         summary[kind] = {"receipt": receipt.relative_to(root).as_posix(), **(counts or {
             k: v for k, v in body.items() if k in ("features", "text_embeddings", "records_with_old_identity")})}
 
-    run("a_exports", lambda: rekey_a_exports(root, old, args.apply))
+    run("a_exports", lambda: rekey_a_exports(root, old, args.apply, args.canonical_exports))
     run("a1_shards", lambda: rekey_a1_shards(root, old, args.apply))
     run("pca", lambda: rekey_pca(root, old, args.apply))
     if not args.only or {"tar", "tar_pca"} & set(args.only):
