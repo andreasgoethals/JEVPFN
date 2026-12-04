@@ -1,0 +1,30 @@
+# DecisionLift v1: the release suite of the first DecisionLift paper.
+# A suite fixes WHICH datasets and evaluations a result belongs to; score records live at
+# results/<suite>/<evaluation>/<component>/<dataset>.json. Components are every registered
+# plug-in of the kinds an evaluation requires, so adding a model never edits this file.
+# Changing membership is a new suite version, never an edit of a published one.
+name: decisionlift-v1
+version: 1
+schema: decisionlift.score/1
+gates: ["0", A0, B0]
+evaluations: [A1, A2, A3, B1, B2, B3, B4, B5, B6]
+components: registered
+datasets:
+  - BIN_TEXT_FAKE_JOB_POSTING
+  - BIN_TEXT_JIGSAW_TOXICITY
+  - BIN_TEXT_KICKSTARTER_FUNDING
+  - MUL_TEXT_DATA_SCIENTIST_SALARY
+  - MUL_TEXT_MICHELIN_RESTAURANTS
+  - MUL_TEXT_PRODUCT_SENTIMENT
+  - MUL_TEXT_US_ACCIDENTS
+  - MUL_TEXT_WINE_REVIEW
+  - MUL_TEXT_WOMEN_CLOTHING_REVIEW
+  - REG_TEXT_BABIES_PRICES
+  - REG_TEXT_BOOK_PRICE
+  - REG_TEXT_BOOK_READABILITY
+  - REG_TEXT_MERCARI_MARKETPLACE
+  - REG_TEXT_MONTGOMERY_SALARIES
+  - REG_TEXT_ROTTEN_TOMATOES
+  - REG_TEXT_SCIMAGOJR_IMPACT
+  - REG_TEXT_VANCOUVER_SALARIES
+  - REG_TEXT_VIDEO_GAMES_SALES

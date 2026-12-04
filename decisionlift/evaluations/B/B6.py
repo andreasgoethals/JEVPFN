@@ -1,0 +1,26 @@
+"""B6: when decision features help (moderators and text-column refits).
+"""
+
+from __future__ import annotations
+
+from decisionlift.evaluations.common import spec
+from decisionlift.evaluations.common.spec import EvaluationSpec
+
+
+def plan() -> dict:
+    """Registered components plus the B6 arms of the campaign plan (configs only)."""
+    from decisionlift.evaluations.common.campaign import benchmark_plan
+
+    arms = [arm for arm in benchmark_plan() if arm["phase"] == "B6"]
+    return {**EVALUATION.components(), "arms": arms}
+
+
+EVALUATION = EvaluationSpec(
+    name="B6",
+    group="B",
+    title="B6: when decision features help",
+    selects=(spec.DATASETS, spec.ZERO_SHOT_DECISION, spec.PREDICTORS),
+    entry_points=("decisionlift.evaluations.common.campaign",),
+    order=26,
+    planner=lambda: plan(),
+)

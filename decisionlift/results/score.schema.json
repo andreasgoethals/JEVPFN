@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "decisionlift.score/1",
+ "title": "DecisionLift score record",
+ "description": "One component on one dataset under one evaluation version: results/<suite>/<evaluation>/<component>/<dataset>.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "evaluation", "evaluation_version", "suite", "component", "dataset", "configurations", "cost", "provenance"],
+ "properties": {
+  "schema": {"const": "decisionlift.score/1"},
+  "evaluation": {"type": "string"},
+  "evaluation_version": {"type": "integer", "minimum": 0},
+  "suite": {"type": "string"},
+  "component": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["kind", "name", "revision"],
+   "properties": {
+    "kind": {"enum": ["decision", "embedder", "encoder", "predictor", "native"]},
+    "name": {"type": "string"},
+    "revision": {"type": "string"}
+   }
+  },
+  "dataset": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["name", "revision"],
+   "properties": {"name": {"type": "string"}, "revision": {"type": "string"}}
+  },
+  "configurations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["arm", "predictor", "feature_set", "status", "metrics", "per_fold", "ci"],
+    "properties": {
+     "arm": {"type": "string"},
+     "predictor": {"type": ["string", "null"]},
+     "feature_set": {"type": ["string", "null"]},
+     "status": {"enum": ["ok", "error", "skipped"]},
+     "metrics": {"type": "object", "additionalProperties": {"type": ["number", "null"]}},
+     "per_fold": {"type": "array"},
+     "ci": {"type": "object"}
+    }
+   }
+  },
+  "cost": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["gpu_seconds", "requests", "tokens", "hardware"],
+   "properties": {
+    "gpu_seconds": {"type": ["number", "null"]},
+    "requests": {"type": ["integer", "null"]},
+    "tokens": {"type": ["integer", "null"]},
+    "hardware": {"type": ["string", "null"]}
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["commit", "versions", "created", "job_ids", "artifact_checksums"],
+   "properties": {
+    "commit": {"type": "string"},
+    "versions": {"type": "object"},
+    "created": {"type": "string"},
+    "job_ids": {"type": "array", "items": {"type": "string"}},
+    "artifact_checksums": {"type": "object", "additionalProperties": {"type": "string"}}
+   }
+  }
+ }
+}
