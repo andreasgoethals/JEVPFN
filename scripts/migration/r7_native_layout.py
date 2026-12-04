@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from decisionlift.core.utils import paths  # noqa: E402
+from decisionlift.core.utils.files import atomic_text  # noqa: E402
 from decisionlift.core.utils.serialization import file_sha256, write_json  # noqa: E402
 from decisionlift.platform.vsc import layout_migration as layout  # noqa: E402
 from decisionlift.platform.vsc.maintenance import require_idle_vsc  # noqa: E402
@@ -48,6 +49,13 @@ def check_file(path, expected):
             and file_sha256(path) == expected["sha256"])
 
 
+def update_backlink(record, key):
+    if record["type"] == "gitdir":
+        atomic_text(Path(record["config"]), record[key] + "\n")
+    else:
+        git("config", "--file", record["config"], "core.worktree", record[key])
+
+
 def relocate_worktree(source, target):
     """Update only Git administrative backlinks; preserve every file inside the checkout."""
     admin = Path(git("-C", source, "rev-parse", "--absolute-git-dir")).resolve()
@@ -59,12 +67,27 @@ def relocate_worktree(source, target):
     for name in names:
         local = source / name
         module = Path(git("-C", local, "rev-parse", "--absolute-git-dir")).resolve()
-        value = git("config", "--file", module / "config", "--get", "core.worktree")
-        if (not module.is_relative_to(admin / "modules") or (module / value).resolve() != local.resolve()
+        if (not module.is_relative_to(REPO / ".git")
                 or Path(git("-C", local, "rev-parse", "--show-toplevel")).resolve() != local.resolve()):
-            raise RuntimeError(f"Non-private library worktree: {local}")
-        settings.append({"config": str(module / "config"), "old": value,
-                         "new": os.path.relpath(target / name, module), "path": name,
+            raise RuntimeError(f"Unverified module location: {local}")
+        # A linked library worktree has its OWN gitdir backlink; its shared config
+        # belongs to another checkout and must never be edited for this move.
+        if (module / "commondir").is_file() and (module / "gitdir").is_file():
+            config = module / "gitdir"
+            value = config.read_text().strip()
+            if (module / value).resolve() != (local / ".git").resolve():
+                raise RuntimeError(f"Unexpected linked library backlink: {config}")
+            new = (target / name / ".git").as_posix() if Path(value).is_absolute() else os.path.relpath(
+                target / name / ".git", module)
+            kind = "gitdir"
+        else:
+            config = module / "config"
+            value = git("config", "--file", config, "--get", "core.worktree")
+            if not module.is_relative_to(admin / "modules") or (module / value).resolve() != local.resolve():
+                raise RuntimeError(f"Non-private library worktree: {local}")
+            new = os.path.relpath(target / name, module)
+            kind = "config"
+        settings.append({"config": str(config), "type": kind, "old": value, "new": new, "path": name,
                          "head": git("-C", local, "rev-parse", "HEAD")})
     journal = REPO / "archive/decisionlift_r7_receipts" / ("worktree_" + target.name + ".json")
     write_json(journal, {"source": str(source), "destination": str(target), "git_head": target.name,
@@ -72,7 +95,7 @@ def relocate_worktree(source, target):
     os.rename(source, target)
     try:
         for record in settings:
-            git("config", "--file", record["config"], "core.worktree", record["new"])
+            update_backlink(record, "new")
         git("worktree", "repair", target)
         for record in settings:
             local = target / record["path"]
@@ -86,7 +109,7 @@ def relocate_worktree(source, target):
     except BaseException:
         os.rename(target, source)
         for record in settings:
-            git("config", "--file", record["config"], "core.worktree", record["old"])
+            update_backlink(record, "old")
         git("worktree", "repair", source)
         raise
     write_json(journal, {"source": str(source), "destination": str(target), "git_head": target.name,
