@@ -43,7 +43,7 @@ def require_idle_vsc(*, allow_current=False):
             in_checkout = directory.startswith("/") and Path(directory).resolve().is_relative_to(
                 checkout
             )
-            if name.lower().startswith("jevpfn") or in_checkout:
+            if name.lower().startswith(("jevpfn", "dl-")) or in_checkout:
                 active.append(cluster + ":" + job)
     if active:
         raise RuntimeError(

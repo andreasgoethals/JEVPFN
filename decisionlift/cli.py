@@ -251,7 +251,7 @@ def _collect(args) -> int:
     return 0
 
 
-def _checksum_problems(record, cache: dict, *, required=False) -> tuple[list[str], int]:
+def _checksum_problems(record, cache: dict, *, required=False, evidence=None) -> tuple[list[str], int]:
     """Verify installed evidence on DATA or PROJECT. Full suite verification requires it."""
     from decisionlift.core.utils import paths
     from decisionlift.results import artifacts
@@ -265,6 +265,9 @@ def _checksum_problems(record, cache: dict, *, required=False) -> tuple[list[str
             continue
         if not path.is_file() and paths.on_vsc() and paths.durable_project_override():
             path = artifacts.relative_member(paths._under(paths.durable_project_override()), name)
+        if not path.is_file() and evidence is not None and isinstance(expected, str) and len(expected) == 64:
+            if all(c in "0123456789abcdef" for c in expected):
+                path = artifacts.relative_member(evidence, expected)
         if not path.is_file():
             if required:
                 problems.append(f"{name}: referenced evidence is unavailable")
@@ -318,7 +321,8 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
             if record.component.name in revisions and revisions[record.component.name] != record.component.revision:
                 problems.append(f"component revision differs from the registered {revisions[record.component.name]!r}")
         found, count = _checksum_problems(
-            record, cache, required=suite is not None and not scoring.has_predictions(record))
+            record, cache, required=suite is not None and not scoring.has_predictions(record),
+            evidence=root / record.suite / "artifacts" / "evidence" / "sha256")
         problems += found
         checked += count
         partition = getattr(registry.evaluation(record.evaluation), "test_folds", None) if suite and record.evaluation in versions else None
