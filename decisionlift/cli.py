@@ -304,15 +304,20 @@ def _checksum_problems(record, cache: dict, *, required=False, evidence=None) ->
     problems, checked = [], 0
     for name, expected in record.provenance.artifact_checksums.items():
         try:
-            path = artifacts.relative_member(paths.REPO_ROOT, name)
+            root = paths.REPO_ROOT
+            if paths.on_vsc() and isinstance(name, str) and name.startswith(paths.OUTPUT_DIR_NAME + "/"):
+                # The signed records on DATA belong to the campaign, also when the job runs
+                # from a separately frozen worktree. Bulk output may live on PROJECT.
+                root = paths.outputs_dir().parent
+            path = artifacts.relative_member(root, name)
+            if not path.is_file() and paths.on_vsc() and (durable := paths.durable_project_override()):
+                path = artifacts.relative_member(paths._under(durable), name)
+            if (not path.is_file() and evidence is not None and isinstance(expected, str)
+                    and len(expected) == 64 and all(c in "0123456789abcdef" for c in expected)):
+                path = artifacts.relative_member(evidence, expected)
         except ValueError as exc:
             problems.append(str(exc))
             continue
-        if not path.is_file() and paths.on_vsc() and paths.durable_project_override():
-            path = artifacts.relative_member(paths._under(paths.durable_project_override()), name)
-        if (not path.is_file() and evidence is not None and isinstance(expected, str)
-                and len(expected) == 64 and all(c in "0123456789abcdef" for c in expected)):
-            path = artifacts.relative_member(evidence, expected)
         if not path.is_file():
             if required:
                 problems.append(f"{name}: referenced evidence is unavailable")

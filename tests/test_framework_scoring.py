@@ -127,6 +127,35 @@ def test_installed_evidence_mirror_is_verified_and_cannot_mask_changed_original(
     assert "checksum differs" in verify()[0][0]
 
 
+def test_frozen_native_checkout_uses_campaign_data_for_compact_receipts(tmp_path, monkeypatch):
+    from decisionlift import cli
+    from decisionlift.core.utils import paths
+
+    release = tmp_path / "source" / ("a" * 40)
+    data = tmp_path / "data" / "JEVPFN" / "output"
+    durable = tmp_path / "project" / "JEVPFN"
+    monkeypatch.setattr(paths, "on_vsc", lambda: True)
+    monkeypatch.setattr(paths, "REPO_ROOT", release)
+    monkeypatch.setattr(paths, "outputs_dir", lambda: data)
+    monkeypatch.setattr(paths, "durable_project_override", lambda: durable)
+    name = "output/general/0/manifests/accepted.json"
+    files = [root / name for root in (data.parent, durable, release)]
+    for path in files:
+        path.parent.mkdir(parents=True)
+    receipt, bulk, stale = files
+    receipt.write_bytes(b"accepted evidence")
+    bulk.write_bytes(receipt.read_bytes())
+    stale.write_bytes(b"old execution copy")
+    record = SimpleNamespace(provenance=SimpleNamespace(artifact_checksums={name: artifacts.sha256_file(receipt)}))
+    assert cli._checksum_problems(record, {}, required=True) == ([], 1)
+    receipt.write_bytes(b"changed")
+    assert "checksum differs" in cli._checksum_problems(record, {}, required=True)[0][0]
+    receipt.unlink()
+    assert cli._checksum_problems(record, {}, required=True) == ([], 1)
+    bulk.unlink()
+    assert "unavailable" in cli._checksum_problems(record, {}, required=True)[0][0]
+
+
 def test_response_export_checks_source_atomically_and_preserves_existing_artifacts(tmp_path):
     source, output = tmp_path / "store.sqlite3", tmp_path / "public"
     block = pd.DataFrame({"row_id": ["r0"], "p": [0.2]}).to_parquet(index=False)
