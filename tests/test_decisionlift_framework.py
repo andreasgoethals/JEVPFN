@@ -489,3 +489,18 @@ def test_the_local_platform_runs_without_a_cluster(monkeypatch):
     assert platform.storage_policy_failures() == []
     with platform.staging_environment("x") as root:
         assert root == "x"
+
+
+def test_group_a_exports_are_first_class_scoring_inputs():
+    from decisionlift.core import registry
+    from decisionlift.evaluations.A.score_exports import checked_export
+
+    assert all(callable(registry.evaluation(name).score_export) for name in ("A1", "A2", "A3"))
+    assert registry.evaluation("B1").score_export is None
+
+    def incomplete(suite, checks):
+        checks.append({"check": "frozen comparison", "equal": False})
+        return []
+
+    with pytest.raises(ValueError, match="frozen comparison"):
+        checked_export(incomplete)("decisionlift-v1")

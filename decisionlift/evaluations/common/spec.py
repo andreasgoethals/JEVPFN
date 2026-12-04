@@ -68,6 +68,9 @@ class EvaluationSpec:
     # Optional independent outer-test-fold source for prediction-based evaluations.
     test_folds: Callable | None = field(default=None, compare=False, repr=False)
 
+    # Optional scoring path for verified scientific exports that do not contain prediction folds.
+    score_export: Callable | None = field(default=None, compare=False, repr=False)
+
     @property
     def requires(self) -> tuple[str, ...]:
         """The registry kinds this evaluation reads (from its selections)."""

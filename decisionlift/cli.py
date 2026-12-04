@@ -225,17 +225,33 @@ def _score(args) -> int:
     suite = suites.load(args.suite)
     if args.evaluation not in suite.evaluations:
         raise SystemExit(f"{args.evaluation} is not an evaluation of {suite.name}")
-    root = Path(args.artifacts) if args.artifacts else _default_artifacts(args.evaluation)
-    records = scoring.score_artifacts(
-        root, suite=suite.name, evaluation=args.evaluation,
-        evaluation_version=registry.evaluation(args.evaluation).version(), revisions=_revisions(),
-        dataset_revisions={n: d.meta.revision for n, d in registry.datasets().items()},
-        commit=git_state()[0] or "unknown", created=store.now_utc(),
-        test_folds=getattr(registry.evaluation(args.evaluation), "test_folds", None))
+    evaluation = registry.evaluation(args.evaluation)
+    export = getattr(evaluation, "score_export", None)
+    if export is not None:
+        if args.artifacts:
+            raise SystemExit("--artifacts selects prediction folds; this evaluation reads its qualified export")
+        records = export(suite)
+        source = "verified scientific export"
+    else:
+        root = Path(args.artifacts) if args.artifacts else _default_artifacts(args.evaluation)
+        records = scoring.score_artifacts(
+            root, suite=suite.name, evaluation=args.evaluation,
+            evaluation_version=evaluation.version(), revisions=_revisions(),
+            dataset_revisions={n: d.meta.revision for n, d in registry.datasets().items()},
+            commit=git_state()[0] or "unknown", created=store.now_utc(),
+            test_folds=getattr(evaluation, "test_folds", None))
+        source = f"prediction artifacts under {root}"
+    if not records:
+        raise SystemExit(f"No complete records could be scored from {source}")
+    for record in records:
+        if ((record.suite, record.evaluation, record.evaluation_version) !=
+                (suite.name, evaluation.name, evaluation.version())
+                or record.dataset.name not in (*suite.datasets, store.ALL_DATASETS)):
+            raise ValueError("The scorer returned a record outside the requested suite or evaluation")
     for record in records:
         path, status = store.write_record(record, Path(args.root), supersede=args.supersede)
         print(f"{status} {path}")
-    print(f"{len(records)} score records from prediction artifacts under {root}")
+    print(f"{len(records)} score records from {source}")
     return 0
 
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 import yaml
 
 from decisionlift.core.utils import paths
+from decisionlift.evaluations.A.score_exports import checked_export, convert_a2
 from decisionlift.evaluations.common import spec
 from decisionlift.evaluations.common.spec import EvaluationSpec
 
@@ -43,6 +44,7 @@ def plan() -> dict:
 
 EVALUATION = EvaluationSpec(
     name="A2",
+    score_export=checked_export(convert_a2),
     group="A",
     title="A2: controlled presentation robustness",
     selects=(spec.DATASETS, spec.ZERO_SHOT_DECISION),
