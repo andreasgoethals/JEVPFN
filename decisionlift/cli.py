@@ -140,7 +140,7 @@ def submission(command: list[str], cell: dict, suite_name: str):
 
     executor = platform.executor("batch")
     if executor.name == "slurm":
-        resources = {"job_name": f"dl-{cell['evaluation']}-{cell['component']}-{cell['dataset']}"[:64],
+        resources = {"job_name": f"decisionlift-{cell['evaluation']}-{cell['component']}-{cell['dataset']}"[:64],
                      "wrap": shlex.join(command)}
         return executor, executor.command([], resources=resources), resources
     return executor, command, None
@@ -265,9 +265,9 @@ def _checksum_problems(record, cache: dict, *, required=False, evidence=None) ->
             continue
         if not path.is_file() and paths.on_vsc() and paths.durable_project_override():
             path = artifacts.relative_member(paths._under(paths.durable_project_override()), name)
-        if not path.is_file() and evidence is not None and isinstance(expected, str) and len(expected) == 64:
-            if all(c in "0123456789abcdef" for c in expected):
-                path = artifacts.relative_member(evidence, expected)
+        if (not path.is_file() and evidence is not None and isinstance(expected, str)
+                and len(expected) == 64 and all(c in "0123456789abcdef" for c in expected)):
+            path = artifacts.relative_member(evidence, expected)
         if not path.is_file():
             if required:
                 problems.append(f"{name}: referenced evidence is unavailable")

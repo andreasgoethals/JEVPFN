@@ -1,6 +1,7 @@
 """Cross the public prediction, verification, reporting and storage boundaries."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -97,3 +98,28 @@ def test_incomplete_submission_does_not_rank_ahead_of_complete_panel():
     assert np.isfinite(board.loc["complete", "utility"])
     assert np.isnan(board.loc["partial", "utility"])
     assert np.isfinite(board.loc["partial", "observed_utility"])
+
+
+def test_installed_evidence_mirror_is_verified_and_cannot_mask_changed_original(tmp_path, monkeypatch):
+    from decisionlift import cli
+    from decisionlift.core.utils import paths
+
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(paths, "on_vsc", lambda: False)
+    mirror = tmp_path / "mirror"
+    mirror.mkdir()
+    original = tmp_path / "pilot.json"
+    original.write_bytes(b"bounded hosted pilot")
+    checksum = artifacts.sha256_file(original)
+    record = SimpleNamespace(provenance=SimpleNamespace(artifact_checksums={"pilot.json": checksum}))
+    original.rename(mirror / checksum)
+
+    def verify():
+        return cli._checksum_problems(record, {}, required=True, evidence=mirror)
+
+    assert verify() == ([], 1)
+    original.write_bytes(b"changed")
+    assert "checksum differs" in verify()[0][0]
+    original.unlink()
+    (mirror / checksum).write_bytes(b"damaged mirror")
+    assert "checksum differs" in verify()[0][0]
