@@ -11,7 +11,6 @@ import pytest
 from decisionlift.core import provenance
 from decisionlift.core.utils import paths
 from decisionlift.core.utils.config import load_yaml
-from study import legacy_identity
 
 GIT = shutil.which("git")
 
@@ -50,7 +49,7 @@ def test_integer_version_is_not_configuration_content():
     assert load_yaml("jev_smoke")["version"] == "1.14.0"
 
 
-def test_identity_is_path_independent_but_the_legacy_formula_was_not(tmp_path):
+def test_pca_identity_survives_moving_the_implementation(tmp_path):
     from decisionlift.features.pca import pca_cache
 
     source = Path(pca_cache.__file__)
@@ -61,14 +60,6 @@ def test_identity_is_path_independent_but_the_legacy_formula_was_not(tmp_path):
     copy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(copy)
     assert copy.implementation_identity() == pca_cache.implementation_identity()
-    # The removed path-keyed identity changed when identical source moved.
-    original = tmp_path / "a" / "src/example.py"
-    relocated = tmp_path / "b" / "decisionlift/evaluations/common/example.py"
-    for path in (original, relocated):
-        path.parent.mkdir(parents=True)
-        path.write_text("x = 1\n", encoding="utf-8")
-    assert (legacy_identity.code_identity(["src/example.py"], root=tmp_path / "a")
-            != legacy_identity.code_identity(["decisionlift/evaluations/common/example.py"], root=tmp_path / "b"))
 
 
 def test_a_copied_checkout_has_the_same_versions(tmp_path, monkeypatch):
@@ -170,20 +161,16 @@ def test_export_manifest_records_run_and_non_blocking_source_changes(tmp_path):
     assert study_export.input_commits([{"run": run}, {}, "x"]) == [run["commit"], None]
 
 
-def test_legacy_identities_are_imported_only_by_tests():
-    users = [p for p in (paths.REPO_ROOT / "src").rglob("*.py")
-             if "legacy_identity" in p.read_text(encoding="utf-8") and p.name != "legacy_identity.py"]
-    assert users == []
+def test_runtime_packages_do_not_import_retired_migration_code():
+    import ast
 
-
-def test_legacy_sources_name_the_historical_paths_of_the_tag():
-    """The removed identity is path-keyed: its source lists must be the pre-restructure paths."""
-    tag = subprocess.run([GIT, "rev-parse", "--verify", "-q", "pre-decisionlift^{commit}"], cwd=paths.REPO_ROOT,
-                         capture_output=True, text=True, check=False) if GIT else None
-    if tag is None or tag.returncode:
-        pytest.skip("The pre-decisionlift tag is not available in this checkout")
-    for name, files in legacy_identity.OLD_SOURCES.items():
-        for file in files:
-            found = subprocess.run([GIT, "cat-file", "-e", f"pre-decisionlift:{file}"], cwd=paths.REPO_ROOT,
-                                   capture_output=True, check=False)
-            assert found.returncode == 0, (name, file)
+    for folder in ("decisionlift", "study"):
+        for source in (paths.REPO_ROOT / folder).rglob("*.py"):
+            if "upstream" in source.parts or "vendor" in source.parts:
+                continue
+            for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    names = [name.name for name in node.names]
+                    if isinstance(node, ast.ImportFrom) and node.module:
+                        names.append(node.module)
+                    assert all("legacy_identity" not in name.split(".") for name in names), source
