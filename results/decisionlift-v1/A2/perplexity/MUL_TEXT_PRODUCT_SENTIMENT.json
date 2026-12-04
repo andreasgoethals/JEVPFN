@@ -1,0 +1,1658 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "perplexity",
+  "revision": "14c9d90137962d300f3de95633f7b6535e80c5ce"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_PRODUCT_SENTIMENT",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04883022025385192,
+    "flip_rate": 0.016260162601626018,
+    "unique_argmax_pairs": 492,
+    "matched_requests": 500,
+    "excess_tv": 0.04883022025385192
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1014,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015151169925072448,
+    "flip_rate": 0.006097560975609756,
+    "unique_argmax_pairs": 492,
+    "matched_requests": 500,
+    "excess_tv": 0.015151169925072448
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1015,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.021383875761247922,
+    "flip_rate": 0.008097165991902834,
+    "unique_argmax_pairs": 494,
+    "matched_requests": 500,
+    "excess_tv": 0.021383875761247922
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1016,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.012142416480367204,
+    "flip_rate": 0.002028397565922921,
+    "unique_argmax_pairs": 493,
+    "matched_requests": 500,
+    "excess_tv": 0.012142416480367204
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1017,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 495,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1018,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 495,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1019,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04883022025385192,
+    "flip_rate": 0.016260162601626018,
+    "unique_argmax_pairs": 492,
+    "matched_requests": 500,
+    "excess_tv": 0.04883022025385192
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1020,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015151169925072448,
+    "flip_rate": 0.006097560975609756,
+    "unique_argmax_pairs": 492,
+    "matched_requests": 500,
+    "excess_tv": 0.015151169925072448
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1021,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.021383875761247922,
+    "flip_rate": 0.008097165991902834,
+    "unique_argmax_pairs": 494,
+    "matched_requests": 500,
+    "excess_tv": 0.021383875761247922
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1022,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.012142416480367204,
+    "flip_rate": 0.002028397565922921,
+    "unique_argmax_pairs": 493,
+    "matched_requests": 500,
+    "excess_tv": 0.012142416480367204
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1023,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 495,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1024,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 495,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1025,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 495,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 537,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 495,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 538,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015151169925072448,
+    "median_tv": 0.012236369540929465,
+    "unique_argmax_pairs": 492,
+    "flip_rate": 0.006097560975609756,
+    "matched_requests": 500.0,
+    "excess_tv": 0.015151169925072448,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 539,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.007748216792991582,
+      0.0031966667640875492,
+      0.011680224010593557,
+      0.007677232282472194
+     ],
+     "mean_signed": [
+      0.0012255031094823815,
+      -0.0007139629162481317,
+      -0.0015505234427051135,
+      0.0010389832494708646
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.021383875761247922,
+    "median_tv": 0.017814908023464464,
+    "unique_argmax_pairs": 494,
+    "flip_rate": 0.008097165991902834,
+    "matched_requests": 500.0,
+    "excess_tv": 0.021383875761247922,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 540,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.012318200294188925,
+      0.004018074705455837,
+      0.017123694867978836,
+      0.009307781654872265
+     ],
+     "mean_signed": [
+      -0.009869652738759508,
+      -0.0021519184890959157,
+      0.0132178651093176,
+      -0.001196293881462183
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.012142416480367204,
+    "median_tv": 0.0105737287844569,
+    "unique_argmax_pairs": 493,
+    "flip_rate": 0.002028397565922921,
+    "matched_requests": 500.0,
+    "excess_tv": 0.012142416480367204,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 541,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.007136518654395295,
+      0.0018924210083348862,
+      0.009362986644905752,
+      0.005892906653098464
+     ],
+     "mean_signed": [
+      -0.00491333244205834,
+      -1.3549255500574457e-05,
+      0.003817695594831467,
+      0.0011091861027274468
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04883022025385192,
+    "median_tv": 0.04468118993314875,
+    "unique_argmax_pairs": 492,
+    "flip_rate": 0.016260162601626018,
+    "matched_requests": 500.0,
+    "excess_tv": 0.04883022025385192,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 542,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "option_order",
+     "mean_absolute_shift": [
+      0.04274326529070322,
+      0.004281825764320706,
+      0.03792441691549009,
+      0.012710932537189844
+     ],
+     "mean_signed": [
+      0.04268511467531633,
+      0.00023968780854345892,
+      -0.03665263832563209,
+      -0.006272164158227765
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 624,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 625,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 626,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 627,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 628,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 629,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/option_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 630,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "variant": "option_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 500,
+    "single_tv": 0.0190440477009953,
+    "averaged_tv": 0.015619672940821217,
+    "averaged_to_single_tv": 0.8201866108539985,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 500,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 174,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 500,
+    "single_tv": 0.0190440477009953,
+    "averaged_tv": 0.015619672940821217,
+    "averaged_to_single_tv": 0.8201866108539985,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 500,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 175,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5591788751499336,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2268,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.1052801897107734,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2269,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0517891734279043,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2270,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.42700756977660875,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2271,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5565438075435484,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2272,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.108373639576782,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2273,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0528461159705191,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2274,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4294223080529495,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2275,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5551898489355626,
+    "requests": 500,
+    "rows": 500,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2276,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.109960904513879,
+    "requests": 500,
+    "rows": 500,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2277,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0531651066979981,
+    "requests": 500,
+    "rows": 500,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2278,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.42959056489855363,
+    "requests": 500,
+    "rows": 500,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2279,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5591788751499336,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2280,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.1052801897107734,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2281,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0517891734279043,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2282,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.42700756977660875,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2283,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5595851060283256,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2284,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.1655222457813754,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2285,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.054219224675718,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2286,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4131334497752192,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2287,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5587875675006354,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2288,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 2.171953424360253,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2289,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0555175964651458,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2290,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.41302011622469903,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2291,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 500,
+    "archive_checked": 500,
+    "archive_exact": 500,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 87,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "file": "83fd07c766edc663c3c27041380bf2ec0b4cbc559401337a6ac5b7d1d22b2ebf.json",
+     "json_sha256": "11a508dfc503962a89616f2aee38fbf9ecaf4500ae46a329a027336ffae35a7f",
+     "design_sha256": "83fd07c766edc663c3c27041380bf2ec0b4cbc559401337a6ac5b7d1d22b2ebf",
+     "model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "version": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+     "settings_sha256": "718b9982bac95d25b24df13614ecafd9200bcb3f418daba1a233aa8b62e8d6c0",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "task": "multiclass_classification",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 87,
+     "dataset": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "provider": "perplexity",
+     "file": "83fd07c766edc663c3c27041380bf2ec0b4cbc559401337a6ac5b7d1d22b2ebf.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "718b9982bac95d25b24df13614ecafd9200bcb3f418daba1a233aa8b62e8d6c0",
+     "recorded_model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "recorded_version": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+     "selected_model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "selected_version": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04883022025385192,
+    "excess_tv": 0.04883022025385192,
+    "flip_rate": 0.016260162601626018,
+    "min_matched_requests_per_variant": 500,
+    "max_matched_requests_per_variant": 500,
+    "matched_presentations": 500
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.01622582072222919,
+    "excess_tv": 0.01622582072222919,
+    "flip_rate": 0.005407708177811836,
+    "min_matched_requests_per_variant": 500,
+    "max_matched_requests_per_variant": 500,
+    "matched_presentations": 1500
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04883022025385192,
+    "excess_tv": 0.04883022025385192,
+    "flip_rate": 0.016260162601626018,
+    "min_matched_requests_per_variant": 500,
+    "max_matched_requests_per_variant": 500,
+    "matched_presentations": 500
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.01622582072222919,
+    "excess_tv": 0.01622582072222919,
+    "flip_rate": 0.005407708177811836,
+    "min_matched_requests_per_variant": 500,
+    "max_matched_requests_per_variant": 500,
+    "matched_presentations": 1500
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/option_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.028614745137025308
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.0014693767989303421
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

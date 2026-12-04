@@ -1,0 +1,2114 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "nimble",
+  "revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_US_ACCIDENTS",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 315,
+    "mean_tv": 0.13750254566677741,
+    "flip_rate": 0.018656716417910446,
+    "unique_argmax_pairs": 268,
+    "matched_requests": 155,
+    "excess_tv": 0.14007410926353786
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1193,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 315,
+    "mean_tv": 0.021284585748244787,
+    "flip_rate": 0.007751937984496124,
+    "unique_argmax_pairs": 258,
+    "matched_requests": 155,
+    "excess_tv": 0.02263835666648623
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1194,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 315,
+    "mean_tv": 0.020964652201389922,
+    "flip_rate": 0.0037593984962406013,
+    "unique_argmax_pairs": 266,
+    "matched_requests": 155,
+    "excess_tv": 0.02151186898793845
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1195,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 315,
+    "mean_tv": 0.0159615991740591,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 261,
+    "matched_requests": 155,
+    "excess_tv": 0.016192809143854726
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1196,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 155,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 134,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1197,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 155,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 134,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1198,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04887385336193256,
+    "flip_rate": 0.016877637130801686,
+    "unique_argmax_pairs": 474,
+    "matched_requests": 258,
+    "excess_tv": 0.05192509422470389
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1199,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 185,
+    "mean_tv": 0.17065899258517234,
+    "flip_rate": 0.15730337078651685,
+    "unique_argmax_pairs": 178,
+    "matched_requests": 87,
+    "excess_tv": 0.17009013742154958
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1200,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 185,
+    "mean_tv": 0.01851104025381328,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 175,
+    "matched_requests": 87,
+    "excess_tv": 0.018364333861939683
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1201,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 185,
+    "mean_tv": 0.0226384562544833,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 178,
+    "matched_requests": 87,
+    "excess_tv": 0.02218861249091516
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1202,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 185,
+    "mean_tv": 0.014098749495020161,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 180,
+    "matched_requests": 87,
+    "excess_tv": 0.014598973051761277
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1203,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 345,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 337,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1204,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 345,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 337,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1205,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 471,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 632,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 471,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 633,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.02025837391530513,
+    "median_tv": 0.02307789830956608,
+    "unique_argmax_pairs": 433,
+    "flip_rate": 0.004618937644341801,
+    "matched_requests": 242.0,
+    "excess_tv": 0.021101827807000487,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 634,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.012902514497749507,
+      0.014801604870241136,
+      0.008637227401777636,
+      0.004175401060841978
+     ],
+     "mean_signed": [
+      -0.006400206263177097,
+      0.0062108917799778285,
+      0.0033406846814905294,
+      -0.0031513680489733817
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.021583959701034473,
+    "median_tv": 0.02375978312920779,
+    "unique_argmax_pairs": 444,
+    "flip_rate": 0.0022522522522522522,
+    "matched_requests": 242.0,
+    "excess_tv": 0.02175516107371933,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 635,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.01406946570565924,
+      0.014640252173412591,
+      0.010624573752575089,
+      0.0038336277704220266
+     ],
+     "mean_signed": [
+      0.0004393980973400176,
+      -0.004328974812757224,
+      0.004536875206686091,
+      -0.0006472975912038237
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015272344792814693,
+    "median_tv": 0.01656912174075842,
+    "unique_argmax_pairs": 441,
+    "flip_rate": 0.0,
+    "matched_requests": 242.0,
+    "excess_tv": 0.015619818482647577,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 636,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.009436362718231976,
+      0.011136418886017053,
+      0.00675119691673899,
+      0.003220711064641364
+     ],
+     "mean_signed": [
+      0.00014123101998120546,
+      0.000232684678863734,
+      0.0005958061445853673,
+      -0.0009697196177439764
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.14977043102658355,
+    "median_tv": 0.15347855538129807,
+    "unique_argmax_pairs": 446,
+    "flip_rate": 0.07399103139013453,
+    "matched_requests": 242.0,
+    "excess_tv": 0.15086499541951728,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 637,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "option_order",
+     "mean_absolute_shift": [
+      0.07523750499263406,
+      0.13578700925270096,
+      0.05999842669942882,
+      0.028517921108403243
+     ],
+     "mean_signed": [
+      -0.05308781212568283,
+      0.1357813341454603,
+      -0.058789261194528084,
+      -0.02390426519175526
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04887385336193256,
+    "median_tv": 0.038927131332457066,
+    "unique_argmax_pairs": 474,
+    "flip_rate": 0.016877637130801686,
+    "matched_requests": 258.0,
+    "excess_tv": 0.05192509422470389,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 638,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.031194453235715628,
+      0.027879912718199194,
+      0.030276690568891353,
+      0.008396650201058946
+     ],
+     "mean_signed": [
+      -0.008760636005550623,
+      -0.009113080038689077,
+      0.016117816183832474,
+      0.0017559029537951574
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 999
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 733,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 734,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 735,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 736,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 737,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 738,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/option_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 739,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "option_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 740,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 315,
+    "single_tv": 0.02044139024995578,
+    "averaged_tv": 0.015303665555880539,
+    "averaged_to_single_tv": 0.7486607010946159,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 155,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 202,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 185,
+    "single_tv": 0.019913964161556528,
+    "averaged_tv": 0.015583570181617098,
+    "averaged_to_single_tv": 0.7825448542134489,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 87,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 203,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6142857517586757,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2736,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9473009567540851,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2737,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5530599878942575,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2738,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1715851959530326,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2739,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6105294907546844,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2740,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9558967285379507,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2741,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5591888755429879,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2742,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1944454857342106,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2743,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6112704415229848,
+    "requests": 185,
+    "rows": 199,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2744,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9564986543720827,
+    "requests": 185,
+    "rows": 199,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2745,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5595436885432981,
+    "requests": 185,
+    "rows": 199,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2746,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1942971477427993,
+    "requests": 185,
+    "rows": 199,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2747,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6142857517586757,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2748,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9473009567540851,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2749,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5530599878942575,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2750,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1715851959530326,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2751,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6259981456216863,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2752,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8326305628986975,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2753,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.46638050024891264,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2754,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12315248162062267,
+    "requests": 185,
+    "rows": 199,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2755,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6085746939840737,
+    "requests": 185,
+    "rows": 199,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2756,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8517864685352241,
+    "requests": 185,
+    "rows": 199,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2757,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4802153003174538,
+    "requests": 185,
+    "rows": 199,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2758,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1696888075909975,
+    "requests": 185,
+    "rows": 199,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2759,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6413665437588101,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2760,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9768659987413647,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2761,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5628086440058993,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2762,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1998496963558554,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2763,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6368793258585496,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2764,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9766032681979908,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2765,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.561784225075277,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2766,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2089257057242676,
+    "requests": 500,
+    "rows": 515,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2767,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6326233383925506,
+    "requests": 500,
+    "rows": 515,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2768,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9791695045748086,
+    "requests": 500,
+    "rows": 515,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2769,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5630888382678518,
+    "requests": 500,
+    "rows": 515,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2770,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20205554789883978,
+    "requests": 500,
+    "rows": 515,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2771,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 999,
+    "archive_checked": 999,
+    "archive_exact": 999,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 101,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "file": "c9fce8f39fc2dd02d1694d1535a0182da447039d2e1b080de1ee316f67d33adb.json",
+     "json_sha256": "18722957fb50e71cc3974fbc8af1bf3e9b2c19c12fe6d709a57cda8aa23141c1",
+     "design_sha256": "c9fce8f39fc2dd02d1694d1535a0182da447039d2e1b080de1ee316f67d33adb",
+     "model": "bespokelabs/Bespoke-Nimble-9B",
+     "version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "settings_sha256": "8ef15c3d8898ce6e26fc0b6fa9ed418cdc9fadb303ac6b274cc9822708b90e26",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "bespokelabs/Bespoke-Nimble-9B",
+     "task": "multiclass_classification",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 101,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "nimble",
+     "file": "c9fce8f39fc2dd02d1694d1535a0182da447039d2e1b080de1ee316f67d33adb.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "8ef15c3d8898ce6e26fc0b6fa9ed418cdc9fadb303ac6b274cc9822708b90e26",
+     "recorded_model": "bespokelabs/Bespoke-Nimble-9B",
+     "recorded_version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "selected_model": "bespokelabs/Bespoke-Nimble-9B",
+     "selected_version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.13750254566677741,
+    "excess_tv": 0.14007410926353786,
+    "flip_rate": 0.018656716417910446,
+    "min_matched_requests_per_variant": 155,
+    "max_matched_requests_per_variant": 155,
+    "matched_presentations": 155
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.019403612374564602,
+    "excess_tv": 0.020114344932759803,
+    "flip_rate": 0.0038371121602455752,
+    "min_matched_requests_per_variant": 155,
+    "max_matched_requests_per_variant": 155,
+    "matched_presentations": 465
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04887385336193256,
+    "excess_tv": 0.05192509422470389,
+    "flip_rate": 0.016877637130801686,
+    "min_matched_requests_per_variant": 258,
+    "max_matched_requests_per_variant": 258,
+    "matched_presentations": 258
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.17065899258517234,
+    "excess_tv": 0.17009013742154958,
+    "flip_rate": 0.15730337078651685,
+    "min_matched_requests_per_variant": 87,
+    "max_matched_requests_per_variant": 87,
+    "matched_presentations": 87
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.018416082001105578,
+    "excess_tv": 0.01838397313487204,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 87,
+    "max_matched_requests_per_variant": 87,
+    "matched_presentations": 261
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.00026895249063065284
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/option_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.1210495915134555
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.009073960838505767
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

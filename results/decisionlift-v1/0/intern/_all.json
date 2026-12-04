@@ -1,0 +1,50 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "0",
+ "evaluation_version": 0,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "intern",
+  "revision": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "input_sets:99a307640ef841dc82dcd1aef40d7a6fe721a122de77fd0871d70852ed22a9da"
+ },
+ "configurations": [
+  {
+   "arm": "before_extraction",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "accepted": 1,
+    "warm_median_request_seconds": 0.031936360988765955,
+    "maximum_observed_aligned_TV": 0.655973040425766
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "0": 0,
+   "stage": "before_extraction"
+  },
+  "created": "2026-10-30T13:23:17.485489+00:00",
+  "job_ids": [
+   "62477630"
+  ],
+  "artifact_checksums": {
+   "output/general/0/manifests/before_extraction/accepted_intern.json": "1ec4d76eaeac4db8469fc7e7792e01669b1e1767127daae0096f472996d6bdfc"
+  }
+ }
+}

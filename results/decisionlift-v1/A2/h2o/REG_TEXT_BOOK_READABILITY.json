@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "h2o",
+  "revision": "e7b32490c9d2a994bd75a4d1ea7e45716080175e"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BOOK_READABILITY",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.03460309509592844,
+    "flip_rate": 0.007894736842105263,
+    "unique_argmax_pairs": 380,
+    "matched_requests": 191,
+    "excess_tv": 0.02795999681582851
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2009,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.04466388674655517,
+    "flip_rate": 0.007894736842105263,
+    "unique_argmax_pairs": 380,
+    "matched_requests": 191,
+    "excess_tv": 0.03793667558598861
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2010,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.03561615815058182,
+    "flip_rate": 0.005263157894736842,
+    "unique_argmax_pairs": 380,
+    "matched_requests": 191,
+    "excess_tv": 0.028415228194278525
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2011,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 191,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2012,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 191,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2013,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.09220040618583777,
+    "flip_rate": 0.074,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 245,
+    "excess_tv": 0.09057404171284172
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2014,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.06631060080982107,
+    "flip_rate": 0.041666666666666664,
+    "unique_argmax_pairs": 120,
+    "matched_requests": 70,
+    "excess_tv": 0.06187117431728137
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2015,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.16374321756122096,
+    "flip_rate": 0.05,
+    "unique_argmax_pairs": 120,
+    "matched_requests": 70,
+    "excess_tv": 0.16909089956269732
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2016,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.12089160356041807,
+    "flip_rate": 0.041666666666666664,
+    "unique_argmax_pairs": 120,
+    "matched_requests": 70,
+    "excess_tv": 0.12777089778531847
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2017,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 309,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2018,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 309,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2019,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1074,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1075,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04221289646726267,
+    "median_tv": 0.011751609843675728,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.016,
+    "matched_requests": 261.0,
+    "excess_tv": 0.03705494863614153,
+    "mean_change": -0.022101819773503104,
+    "variance_change": 0.17436541893688068
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1076,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0013186699124322857,
+      0.009550253743156885,
+      0.0068461253928554745,
+      0.008864229973575995,
+      0.03929882320759512,
+      0.0050049427206718886,
+      0.005306269279466136,
+      0.007771811937644869,
+      0.0004646667671267085
+     ],
+     "mean_signed": [
+      0.0012136789664431225,
+      0.009403596379920134,
+      0.0061804911512125206,
+      0.0047968027361625,
+      -0.03429482592096538,
+      0.0031531144512745653,
+      0.0039879709533833145,
+      0.005244271217700785,
+      0.00031490006486843187
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.07324292614207496,
+    "median_tv": 0.035150518234728985,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.018,
+    "matched_requests": 261.0,
+    "excess_tv": 0.07311213795522084,
+    "mean_change": 0.009528319723387706,
+    "variance_change": -0.2795981793432844
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1077,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0007517030683386643,
+      0.011124233394127568,
+      0.012198535240665543,
+      0.016536175264799585,
+      0.0728957461187643,
+      0.011428951239790132,
+      0.009591648502276078,
+      0.011326370831961854,
+      0.0006324886234262352
+     ],
+     "mean_signed": [
+      -0.0006246471386647978,
+      -0.01111338199007061,
+      -0.012198480282660601,
+      -0.016080919914776597,
+      0.0728957461187643,
+      -0.011423639176480512,
+      -0.00957701691729306,
+      -0.011300020524757837,
+      -0.0005776401740602459
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.05608226504894252,
+    "median_tv": 0.026358211317536663,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.014,
+    "matched_requests": 261.0,
+    "excess_tv": 0.055062342643982715,
+    "mean_change": 0.007802229575453676,
+    "variance_change": -0.21846894415132959
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1078,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.001066130955532998,
+      0.009069595153353134,
+      0.010121077844895167,
+      0.00973935670451849,
+      0.05515222279610852,
+      0.009906151707506592,
+      0.007526537383162757,
+      0.008850565331607406,
+      0.0007328922211999286
+     ],
+     "mean_signed": [
+      -0.000963829989161685,
+      -0.008932814657318539,
+      -0.009709624255950329,
+      -0.007799996558364933,
+      0.052638042993954075,
+      -0.009665058473620881,
+      -0.0068440555480393265,
+      -0.008173044192278591,
+      -0.0005496193192197398
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.09220040618583777,
+    "median_tv": 0.05682471048742861,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.074,
+    "matched_requests": 245.0,
+    "excess_tv": 0.09057404171284172,
+    "mean_change": -0.003039159088799767,
+    "variance_change": 0.10603266630227805
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1079,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0008955795655424416,
+      0.02530037892963427,
+      0.012977466418218099,
+      0.02550220217749822,
+      0.07604531127405577,
+      0.01190549802865455,
+      0.012586900377025043,
+      0.018018371873509804,
+      0.0011691037275373154
+     ],
+     "mean_signed": [
+      0.00038776050167620114,
+      -0.007220377704645306,
+      0.007564042518717002,
+      0.00707629998554144,
+      -0.005580818780375066,
+      -0.0027396209832653735,
+      0.0003945809311526855,
+      -0.0005330598231108659,
+      0.000651193354309285
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 987
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1243,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1244,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1245,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1246,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1247,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1248,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1249,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 380,
+    "single_tv": 0.05416039440305875,
+    "averaged_tv": 0.052950816713658186,
+    "averaged_to_single_tv": 0.977666748871898,
+    "single_emd": 0.11075942635764761,
+    "averaged_emd": 0.10799343471657988,
+    "replay_requests": 191,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 338,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 120,
+    "single_tv": 0.16896651407951377,
+    "averaged_tv": 0.16841376114016188,
+    "averaged_to_single_tv": 0.9967286243528006,
+    "single_emd": 0.34744123685321426,
+    "averaged_emd": 0.3472231674019851,
+    "replay_requests": 70,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 339,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.46336021684450546,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4368,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22285785077733644,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4369,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.44516403491124046,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4370,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23222666394082753,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4371,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4270103917620752,
+    "requests": 120,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4372,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23377766970748104,
+    "requests": 120,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4373,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.3265328575027782,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4374,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2327304356026345,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4375,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.31940991406753083,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4376,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23044444467679123,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4377,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.3143433855654754,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4378,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23136346977547612,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4379,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 987,
+    "archive_checked": 987,
+    "archive_exact": 987,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 169,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "file": "429e9b3d3b4f21384f3afc09d9d92e816b52a397e73ae69c069b0832fac41c43.json",
+     "json_sha256": "ddcccf35105b3781fdb36ddf9e4fda416e8d796269e833ae6e6c8e71e56679b0",
+     "design_sha256": "429e9b3d3b4f21384f3afc09d9d92e816b52a397e73ae69c069b0832fac41c43",
+     "model": "h2oai/h2o-lightning-4b",
+     "version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "settings_sha256": "16055a4435252ebea09cf7d82dabb5331a0930e96c498a64f87ce4ef373f77b6",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "h2oai/h2o-lightning-4b",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 169,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "h2o",
+     "file": "429e9b3d3b4f21384f3afc09d9d92e816b52a397e73ae69c069b0832fac41c43.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "16055a4435252ebea09cf7d82dabb5331a0930e96c498a64f87ce4ef373f77b6",
+     "recorded_model": "h2oai/h2o-lightning-4b",
+     "recorded_version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "selected_model": "h2oai/h2o-lightning-4b",
+     "selected_version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.03829437999768848,
+    "excess_tv": 0.03143730019869855,
+    "flip_rate": 0.007017543859649123,
+    "min_matched_requests_per_variant": 191,
+    "max_matched_requests_per_variant": 191,
+    "matched_presentations": 573
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.09220040618583777,
+    "excess_tv": 0.09057404171284172,
+    "flip_rate": 0.074,
+    "min_matched_requests_per_variant": 245,
+    "max_matched_requests_per_variant": 245,
+    "matched_presentations": 245
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.1169818073104867,
+    "excess_tv": 0.11957765722176572,
+    "flip_rate": 0.044444444444444446,
+    "min_matched_requests_per_variant": 70,
+    "max_matched_requests_per_variant": 70,
+    "matched_presentations": 210
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.00982248376721296
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.042039412705508546
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

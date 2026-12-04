@@ -1,0 +1,1591 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "intern",
+  "revision": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd"
+ },
+ "dataset": {
+  "name": "BIN_TEXT_KICKSTARTER_FUNDING",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 376,
+    "mean_tv": 0.014747539671278837,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 376,
+    "matched_requests": 191,
+    "excess_tv": 0.01500028308620416
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 370,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 376,
+    "mean_tv": 0.015031850026833545,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 376,
+    "matched_requests": 191,
+    "excess_tv": 0.015884941883493434
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 371,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 376,
+    "mean_tv": 0.004973211865182051,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 376,
+    "matched_requests": 191,
+    "excess_tv": 0.005112249238081228
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 372,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 191,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 373,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 191,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 374,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015109229141614186,
+    "flip_rate": 0.004,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 243,
+    "excess_tv": 0.013911210794905706
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 375,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 124,
+    "mean_tv": 0.008310599802652297,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 124,
+    "matched_requests": 66,
+    "excess_tv": 0.00856916863399165
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 376,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 124,
+    "mean_tv": 0.012689115338733004,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 124,
+    "matched_requests": 66,
+    "excess_tv": 0.012942828658421278
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 377,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 124,
+    "mean_tv": 0.005060662164799489,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 124,
+    "matched_requests": 66,
+    "excess_tv": 0.005686477914595796
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 378,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 309,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 379,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 309,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 380,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.015109229141614186,
+    "median_tv": 0.008728888050170566,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.004,
+    "matched_requests": 243.0,
+    "excess_tv": 0.013911210794905706,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 195,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.015109229141614205,
+      0.015109229141614212
+     ],
+     "mean_signed": [
+      0.0025427399705351458,
+      -0.002542739970535149
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.013151178583859459,
+    "median_tv": 0.010794493815790935,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 257.0,
+    "excess_tv": 0.013348712837776043,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 196,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.013151178583859467,
+      0.013151178583859485
+     ],
+     "mean_signed": [
+      0.012841682387103608,
+      -0.01284168238710362
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.014450851824184614,
+    "median_tv": 0.012534692780102956,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 257.0,
+    "excess_tv": 0.015129379732307588,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 197,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.014450851824184601,
+      0.014450851824184615
+     ],
+     "mean_signed": [
+      -0.012389489685472965,
+      0.012389489685472979
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.004994899539487175,
+    "median_tv": 0.0038126255402524817,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 257.0,
+    "excess_tv": 0.0052597165246569535,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 198,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.004994899539487173,
+      0.004994899539487173
+     ],
+     "mean_signed": [
+      0.002564273697412257,
+      -0.0025642736974122596
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 199,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 200,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 999
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 230,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 231,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 232,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 233,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 234,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 235,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 236,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 376,
+    "single_tv": 0.014914690599222525,
+    "averaged_tv": 0.012491427181323901,
+    "averaged_to_single_tv": 0.8375250628380488,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 191,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 70,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 124,
+    "single_tv": 0.010711927610050515,
+    "averaged_tv": 0.008479064250818338,
+    "averaged_to_single_tv": 0.7915535428808179,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 66,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 71,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5218085106382978,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 660,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7195077725929597,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 661,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.21467739039825315,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 662,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17753110546117068,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 663,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5475177304964539,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 664,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7109188535947244,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 665,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.21365932552728403,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 666,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17731356103633622,
+    "requests": 124,
+    "rows": 124,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 667,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5502659574468085,
+    "requests": 124,
+    "rows": 124,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 668,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7136858642329483,
+    "requests": 124,
+    "rows": 124,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 669,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.21375006109674383,
+    "requests": 124,
+    "rows": 124,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 670,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17731356103633608,
+    "requests": 124,
+    "rows": 124,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 671,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5256807896379526,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 672,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8431671857882364,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 673,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2542282943857231,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 674,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22271949971666571,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 675,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5187656054931336,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 676,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8430965873095017,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 677,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.25454790169378894,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 678,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2235101956575838,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 679,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5123819834581773,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 680,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8463474913588702,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 681,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.25481552581607025,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 682,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2237900476612347,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 683,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "task": "binary_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 999,
+    "archive_checked": 999,
+    "archive_exact": 999,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 35,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "file": "89dd4f13608b52c638621b80084b77292965338598f2f372fc1f1772b8768a23.json",
+     "json_sha256": "3969b14c93d7bdacec5f5eb2409c13b8ca31ae8918c2a4d80be7ecf733f810ed",
+     "design_sha256": "89dd4f13608b52c638621b80084b77292965338598f2f372fc1f1772b8768a23",
+     "model": "internlm/Intern-Decision-4B",
+     "version": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd",
+     "settings_sha256": "6900fc27ca98c978a93517b80684aa0a0c48bc0b954637411a0b291a2d0791af",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "internlm/Intern-Decision-4B",
+     "task": "binary_classification",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 35,
+     "dataset": "BIN_TEXT_KICKSTARTER_FUNDING",
+     "provider": "intern",
+     "file": "89dd4f13608b52c638621b80084b77292965338598f2f372fc1f1772b8768a23.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "6900fc27ca98c978a93517b80684aa0a0c48bc0b954637411a0b291a2d0791af",
+     "recorded_model": "internlm/Intern-Decision-4B",
+     "recorded_version": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd",
+     "selected_model": "internlm/Intern-Decision-4B",
+     "selected_version": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.011584200521098145,
+    "excess_tv": 0.011999158069259608,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 191,
+    "max_matched_requests_per_variant": 191,
+    "matched_presentations": 573
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.015109229141614186,
+    "excess_tv": 0.013911210794905706,
+    "flip_rate": 0.004,
+    "min_matched_requests_per_variant": 243,
+    "max_matched_requests_per_variant": 243,
+    "matched_presentations": 243
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.008686792435394929,
+    "excess_tv": 0.00906615840233624,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 66,
+    "max_matched_requests_per_variant": 66,
+    "matched_presentations": 198
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 8.37301070590131e-05
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.011937215031441024
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "mammoth",
+  "revision": "61cec44c281c693992e3d6ebeb44dd3402dfa186"
+ },
+ "dataset": {
+  "name": "REG_TEXT_VIDEO_GAMES_SALES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.032721018072289165,
+    "flip_rate": 0.01606425702811245,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 127,
+    "excess_tv": 0.03359422834645669
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3065,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.04555477710843373,
+    "flip_rate": 0.01606425702811245,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 127,
+    "excess_tv": 0.046932228346456696
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3066,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.2208272048192771,
+    "flip_rate": 0.040160642570281124,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 127,
+    "excess_tv": 0.2216836732283465
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3067,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 127,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 127,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3068,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 127,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 127,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3069,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.041718452,
+    "flip_rate": 0.058,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 248,
+    "excess_tv": 0.04197992943548388
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3070,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 252,
+    "mean_tv": 0.02719871626984127,
+    "flip_rate": 0.027777777777777776,
+    "unique_argmax_pairs": 252,
+    "matched_requests": 127,
+    "excess_tv": 0.027647271653543307
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3071,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 252,
+    "mean_tv": 0.056821305555555555,
+    "flip_rate": 0.1349206349206349,
+    "unique_argmax_pairs": 252,
+    "matched_requests": 127,
+    "excess_tv": 0.055341870078740155
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3072,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 252,
+    "mean_tv": 0.2266011626984127,
+    "flip_rate": 0.0873015873015873,
+    "unique_argmax_pairs": 252,
+    "matched_requests": 127,
+    "excess_tv": 0.2289039015748031
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3073,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 374,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 374,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3074,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 374,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 374,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 3075,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1650,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1651,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.041718452,
+    "median_tv": 0.0371165,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.058,
+    "matched_requests": 248.0,
+    "excess_tv": 0.04197992943548388,
+    "mean_change": -0.0034743379999999987,
+    "variance_change": 1.4782786365998835e-05
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1652,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0017408839999999998,
+      0.010350162000000001,
+      0.008842309999999994,
+      0.012996645999999999,
+      0.027964822000000007,
+      0.012371004000000005,
+      0.004984109999999992,
+      0.003414385999999999,
+      0.0007725800000000007
+     ],
+     "mean_signed": [
+      0.00023314800000000005,
+      -5.840199999999982e-05,
+      0.0007480819999999998,
+      -4.889999999999284e-06,
+      5.1578000000000454e-05,
+      -0.0006924559999999999,
+      -0.00041066999999999954,
+      0.0002465299999999995,
+      -0.00011286799999999999
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.029950531000000002,
+    "median_tv": 0.026291249999999995,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.022,
+    "matched_requests": 253.0,
+    "excess_tv": 0.03063765217391304,
+    "mean_change": 0.020582200000000002,
+    "variance_change": -0.055354857352860005
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1653,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0012415000000000008,
+      0.005667058000000002,
+      0.008497389999999994,
+      0.008947550000000009,
+      0.026664626000000025,
+      0.005412641999999999,
+      0.0019393160000000006,
+      0.0012196059999999996,
+      0.00031137400000000006
+     ],
+     "mean_signed": [
+      -0.00024024800000000012,
+      -0.0029297619999999994,
+      -0.007766837999999996,
+      -0.005232926000000004,
+      0.02260934200000003,
+      -0.004115650000000003,
+      -0.0013761040000000002,
+      -0.0007242819999999998,
+      -0.00022349399999999997
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.051256112,
+    "median_tv": 0.05210125,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.076,
+    "matched_requests": 253.0,
+    "excess_tv": 0.05120457707509882,
+    "mean_change": -0.101716814,
+    "variance_change": 0.09471191154923399
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1654,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0011756719999999998,
+      0.015105648000000006,
+      0.020952274000000014,
+      0.012192210000000004,
+      0.04419668999999999,
+      0.005705247999999999,
+      0.0018229800000000007,
+      0.0010986280000000012,
+      0.00026287399999999996
+     ],
+     "mean_signed": [
+      0.0007984840000000005,
+      0.01460904,
+      0.02092195800000001,
+      0.009944562000000013,
+      -0.043120949999999963,
+      -0.003246679999999996,
+      2.912799999999994e-05,
+      -2.329599999999986e-05,
+      8.775799999999995e-05
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.22373398700000002,
+    "median_tv": 0.2271045,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.064,
+    "matched_requests": 253.0,
+    "excess_tv": 0.2253049347826087,
+    "mean_change": 0.263220634,
+    "variance_change": -0.5843712084270739
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1655,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.004743548000000001,
+      0.04449297,
+      0.04827932400000003,
+      0.08465141400000006,
+      0.22335523999999998,
+      0.022587753999999988,
+      0.011403468000000003,
+      0.006160928000000001,
+      0.0017933279999999992
+     ],
+     "mean_signed": [
+      -0.004718988000000001,
+      -0.04449297,
+      -0.04827932400000003,
+      -0.08463818600000006,
+      0.22335523999999998,
+      -0.02186808599999999,
+      -0.011403440000000003,
+      -0.006160928000000001,
+      -0.0017933279999999992
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 991
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1915,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1916,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1917,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1918,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1919,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1920,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1921,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 249,
+    "single_tv": 0.13288710542168672,
+    "averaged_tv": 0.07820304819277109,
+    "averaged_to_single_tv": 0.5884923743700464,
+    "single_emd": 0.24323891164658634,
+    "averaged_emd": 0.13071540963855421,
+    "replay_requests": 127,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 530,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 252,
+    "single_tv": 0.1412715575396825,
+    "averaged_tv": 0.08027448511904761,
+    "averaged_to_single_tv": 0.5682282160476562,
+    "single_emd": 0.2720650416666667,
+    "averaged_emd": 0.1377456706349206,
+    "replay_requests": 127,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 531,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5393873963994567,
+    "requests": 252,
+    "rows": 359,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5520,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.200840898598062,
+    "requests": 252,
+    "rows": 359,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5521,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5487444006538619,
+    "requests": 252,
+    "rows": 359,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5522,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2039446530320586,
+    "requests": 252,
+    "rows": 359,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5523,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5430274927868386,
+    "requests": 252,
+    "rows": 359,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5524,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2056038624672385,
+    "requests": 252,
+    "rows": 359,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5525,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4981300058028163,
+    "requests": 500,
+    "rows": 695,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5526,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1949622159581746,
+    "requests": 500,
+    "rows": 695,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5527,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5121548467161271,
+    "requests": 500,
+    "rows": 695,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5528,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.19383399922721625,
+    "requests": 500,
+    "rows": 695,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5529,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5032055461254871,
+    "requests": 500,
+    "rows": 695,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5530,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1939651486282289,
+    "requests": 500,
+    "rows": 695,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5531,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 991,
+    "archive_checked": 991,
+    "archive_exact": 991,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 265,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "file": "7aec6e1f5544fa54c2bbd184457578de5a7164ba7f7596a5acef78d81da3155f.json",
+     "json_sha256": "acec0a5fe3143951dea7c4d6a3b032f8967a5cfc01ec2070a9232f686eea8ee2",
+     "design_sha256": "7aec6e1f5544fa54c2bbd184457578de5a7164ba7f7596a5acef78d81da3155f",
+     "model": "baselabs/mammoth-1",
+     "version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "settings_sha256": "ed6aa3df7232ae9b6ef418e7ef8370b0ea4a62681b93b8986cac55f089ed3863",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "baselabs/mammoth-1",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 265,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "provider": "mammoth",
+     "file": "7aec6e1f5544fa54c2bbd184457578de5a7164ba7f7596a5acef78d81da3155f.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "ed6aa3df7232ae9b6ef418e7ef8370b0ea4a62681b93b8986cac55f089ed3863",
+     "recorded_model": "baselabs/mammoth-1",
+     "recorded_version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "selected_model": "baselabs/mammoth-1",
+     "selected_version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.099701,
+    "excess_tv": 0.1007367099737533,
+    "flip_rate": 0.024096385542168672,
+    "min_matched_requests_per_variant": 127,
+    "max_matched_requests_per_variant": 127,
+    "matched_presentations": 381
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.041718452,
+    "excess_tv": 0.04197992943548388,
+    "flip_rate": 0.058,
+    "min_matched_requests_per_variant": 248,
+    "max_matched_requests_per_variant": 248,
+    "matched_presentations": 248
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.10354039484126985,
+    "excess_tv": 0.10396434776902885,
+    "flip_rate": 0.08333333333333333,
+    "min_matched_requests_per_variant": 127,
+    "max_matched_requests_per_variant": 127,
+    "matched_presentations": 381
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.005786848110099313
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.015453796789707016
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

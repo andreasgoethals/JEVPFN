@@ -1,0 +1,50 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "0",
+ "evaluation_version": 0,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "nimble",
+  "revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "input_sets:99a307640ef841dc82dcd1aef40d7a6fe721a122de77fd0871d70852ed22a9da"
+ },
+ "configurations": [
+  {
+   "arm": "before_extraction",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "accepted": 1,
+    "warm_median_request_seconds": 0.055231106001883745,
+    "maximum_observed_aligned_TV": 0.2592862397432327
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "0": 0,
+   "stage": "before_extraction"
+  },
+  "created": "2026-10-30T13:23:17.547577+00:00",
+  "job_ids": [
+   "62477630"
+  ],
+  "artifact_checksums": {
+   "output/general/0/manifests/before_extraction/accepted_nimble.json": "a884fca6e7fdd74546aade0af33abfc67fe7a756b72f386112635575cce436f8"
+  }
+ }
+}

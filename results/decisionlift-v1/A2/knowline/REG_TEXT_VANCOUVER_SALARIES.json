@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "knowline",
+  "revision": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6"
+ },
+ "dataset": {
+  "name": "REG_TEXT_VANCOUVER_SALARIES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 174,
+    "mean_tv": 0.01508626249817812,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 168,
+    "matched_requests": 91,
+    "excess_tv": 0.015027075061252003
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2867,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 174,
+    "mean_tv": 0.02552410673449048,
+    "flip_rate": 0.023529411764705882,
+    "unique_argmax_pairs": 170,
+    "matched_requests": 91,
+    "excess_tv": 0.025894417892190245
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2868,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 174,
+    "mean_tv": 0.09298707007674652,
+    "flip_rate": 0.07100591715976332,
+    "unique_argmax_pairs": 169,
+    "matched_requests": 91,
+    "excess_tv": 0.0931697649821227
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2869,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 91,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 90,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2870,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 91,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 90,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2871,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.13416949506367895,
+    "flip_rate": 0.16203703703703703,
+    "unique_argmax_pairs": 432,
+    "matched_requests": 244,
+    "excess_tv": 0.13175832890165626
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2872,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 326,
+    "mean_tv": 0.048810067531482065,
+    "flip_rate": 0.02464788732394366,
+    "unique_argmax_pairs": 284,
+    "matched_requests": 170,
+    "excess_tv": 0.05100321402806322
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2873,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 326,
+    "mean_tv": 0.07126583916193409,
+    "flip_rate": 0.09965635738831616,
+    "unique_argmax_pairs": 291,
+    "matched_requests": 170,
+    "excess_tv": 0.06799304789998903
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2874,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 326,
+    "mean_tv": 0.15139733884287315,
+    "flip_rate": 0.18439716312056736,
+    "unique_argmax_pairs": 282,
+    "matched_requests": 170,
+    "excess_tv": 0.1566246118404654
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2875,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 409,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 372,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2876,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 409,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 372,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2877,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.03707418337989229,
+    "median_tv": 0.03516724599379671,
+    "unique_argmax_pairs": 452,
+    "flip_rate": 0.015486725663716814,
+    "matched_requests": 261.0,
+    "excess_tv": 0.03845980925419418,
+    "mean_change": 0.02518078749269593,
+    "variance_change": 0.038807704687373046
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1542,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.00023607371432191545,
+      0.005167031591934176,
+      0.005029955899498462,
+      0.011047547531418834,
+      0.015033129786960156,
+      0.012385964215406348,
+      0.015271790072859361,
+      0.009347839105115769,
+      0.0006290348422695616
+     ],
+     "mean_signed": [
+      0.00012118156041957894,
+      0.00019010574908356944,
+      0.0008197811454706528,
+      -0.007523283448378568,
+      -0.0007773022612933266,
+      -0.0010962904841964698,
+      0.003526089741255753,
+      0.004562651164682582,
+      0.0001770668329562317
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.05534771627718371,
+    "median_tv": 0.047925470633240416,
+    "unique_argmax_pairs": 461,
+    "flip_rate": 0.07158351409978309,
+    "matched_requests": 261.0,
+    "excess_tv": 0.053314981498802476,
+    "mean_change": -0.02001653396755389,
+    "variance_change": -0.056405030511493356
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1543,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0002483224807479706,
+      0.0074252873280241894,
+      0.007211408280889968,
+      0.012261958752066199,
+      0.0319857064665405,
+      0.017063825252329953,
+      0.022375377953907524,
+      0.010967484502448348,
+      0.0011560615374127561
+     ],
+     "mean_signed": [
+      -0.00014643727638101082,
+      -0.004698773060613341,
+      -0.005620025352285904,
+      0.0010806626626296023,
+      0.02786077235722213,
+      0.0018117193543370652,
+      -0.015337439863167672,
+      -0.0038070853621015983,
+      -0.0011433934596392723
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.1310705653122611,
+    "median_tv": 0.10892756388716107,
+    "unique_argmax_pairs": 451,
+    "flip_rate": 0.1419068736141907,
+    "matched_requests": 261.0,
+    "excess_tv": 0.13450050814656048,
+    "mean_change": 0.0034078321465320213,
+    "variance_change": -0.19978581356741223
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1544,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0005001070166005628,
+      0.018083656976510883,
+      0.023276805696261928,
+      0.022559927062206716,
+      0.1079723690508448,
+      0.029739033425147807,
+      0.04110763282661902,
+      0.017829108299892742,
+      0.0010724902704376798
+     ],
+     "mean_signed": [
+      -0.00046063866725238906,
+      -0.01796578052639774,
+      -0.023264387855363743,
+      -0.013113250021972268,
+      0.10756411455740046,
+      -0.004847597524289383,
+      -0.03756773570023753,
+      -0.009387876137943988,
+      -0.000956848123943489
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 462,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1545,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 462,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1546,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.13416949506367895,
+    "median_tv": 0.11284117198399003,
+    "unique_argmax_pairs": 432,
+    "flip_rate": 0.16203703703703703,
+    "matched_requests": 244.0,
+    "excess_tv": 0.13175832890165626,
+    "mean_change": -0.04402567294631331,
+    "variance_change": -0.20310234439044172
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1547,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.00035275646741512513,
+      0.012507124471576137,
+      0.018744338955532742,
+      0.02027882091938721,
+      0.1033248497127396,
+      0.040665487570347214,
+      0.050138975247558455,
+      0.021857370654889054,
+      0.0004692661279124104
+     ],
+     "mean_signed": [
+      -0.00020649589732007077,
+      -0.010452352119281024,
+      -0.01785431556354153,
+      -0.008565319766144948,
+      0.10111157326097076,
+      -0.014858418245571348,
+      -0.04218342426798467,
+      -0.006707592599383899,
+      -0.0002836548017430648
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 990
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1789,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1790,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1791,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1792,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1793,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1794,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1795,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 174,
+    "single_tv": 0.06145011166822507,
+    "averaged_tv": 0.05825264747875881,
+    "averaged_to_single_tv": 0.9479665031899426,
+    "single_emd": 0.11839359906442708,
+    "averaged_emd": 0.11423486606883232,
+    "replay_requests": 91,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 494,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 326,
+    "single_tv": 0.11349081251880094,
+    "averaged_tv": 0.10070780235458816,
+    "averaged_to_single_tv": 0.8873652423442193,
+    "single_emd": 0.21408874650764168,
+    "averaged_emd": 0.18991385734787114,
+    "replay_requests": 170,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 495,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5618201946777123,
+    "requests": 326,
+    "rows": 861,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5304,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17439185077232447,
+    "requests": 326,
+    "rows": 861,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5305,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5630445538572761,
+    "requests": 326,
+    "rows": 861,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5306,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1763011142988411,
+    "requests": 326,
+    "rows": 861,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5307,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5600395487500351,
+    "requests": 326,
+    "rows": 861,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5308,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17735581247119386,
+    "requests": 326,
+    "rows": 861,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5309,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6124568340537024,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5310,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17413315163680415,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5311,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6014794810505669,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5312,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17885364804775236,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5313,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5822764046859794,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5314,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18029359561692793,
+    "requests": 500,
+    "rows": 1246,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5315,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 990,
+    "archive_checked": 990,
+    "archive_exact": 990,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 247,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "file": "fb9f4e6f34202a5cae83d0999d40b6be14b9594189f1a74e60a6c49cf72030c9.json",
+     "json_sha256": "35858699f517d03ba80b841a4bd4834878cdc32278abec2cf854ecad1ca33be3",
+     "design_sha256": "fb9f4e6f34202a5cae83d0999d40b6be14b9594189f1a74e60a6c49cf72030c9",
+     "model": "PelaAI/KnowLine-31B-Gen1",
+     "version": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6",
+     "settings_sha256": "8c497aa4181ac8c5c6e20efd4b72822ba280019de00729f20b899dfa9f65e4f6",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "PelaAI/KnowLine-31B-Gen1",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 247,
+     "dataset": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "knowline",
+     "file": "fb9f4e6f34202a5cae83d0999d40b6be14b9594189f1a74e60a6c49cf72030c9.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "8c497aa4181ac8c5c6e20efd4b72822ba280019de00729f20b899dfa9f65e4f6",
+     "recorded_model": "PelaAI/KnowLine-31B-Gen1",
+     "recorded_version": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6",
+     "selected_model": "PelaAI/KnowLine-31B-Gen1",
+     "selected_version": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04453247976980504,
+    "excess_tv": 0.04469708597852165,
+    "flip_rate": 0.0315117763081564,
+    "min_matched_requests_per_variant": 91,
+    "max_matched_requests_per_variant": 91,
+    "matched_presentations": 273
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.13416949506367895,
+    "excess_tv": 0.13175832890165626,
+    "flip_rate": 0.16203703703703703,
+    "min_matched_requests_per_variant": 244,
+    "max_matched_requests_per_variant": 244,
+    "matched_presentations": 244
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.09049108184542977,
+    "excess_tv": 0.09187362458950588,
+    "flip_rate": 0.10290046927760906,
+    "min_matched_requests_per_variant": 170,
+    "max_matched_requests_per_variant": 170,
+    "matched_presentations": 510
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.027108545194162233
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.010948123539380576
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

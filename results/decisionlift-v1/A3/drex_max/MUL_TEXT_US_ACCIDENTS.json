@@ -1,0 +1,680 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "drex_max",
+  "revision": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_US_ACCIDENTS",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.28837160191218153,
+    "neighbour_overlap": 0.13756666666666664,
+    "null_mean": -0.001585520249013341,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2731770871495765,
+    "text_block_spearman_max": 0.29693316567933586
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1146,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Description",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2648177905287928,
+    "neighbour_overlap": 0.14506666666666665,
+    "null_mean": 0.001222276094646933,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2532750954055323,
+    "text_block_spearman_max": 0.2742956740770751
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1147,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Description",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.27323822953998533,
+    "neighbour_overlap": 0.14413333333333334,
+    "null_mean": 0.004908536871209625,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2623662340346449,
+    "text_block_spearman_max": 0.2879995719035188
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1148,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Description",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Street",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.31078222984859905,
+    "neighbour_overlap": 0.06977380952380952,
+    "null_mean": -0.009196469985041098,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.298427688069491,
+    "text_block_spearman_max": 0.3256364780593338
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1149,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Street",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Street",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.3593415661871564,
+    "neighbour_overlap": 0.0703452380952381,
+    "null_mean": -0.008266824719608878,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.34669987671219127,
+    "text_block_spearman_max": 0.3824997268717471
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1150,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Street",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Street",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2740692054850807,
+    "neighbour_overlap": 0.06565190476190476,
+    "null_mean": -0.010730855902406362,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2631488197164235,
+    "text_block_spearman_max": 0.2881139570744975
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1151,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Street",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "City",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.039913269519079635,
+    "neighbour_overlap": 0.027545714285714284,
+    "null_mean": -0.002219987796081334,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.029726754057957945,
+    "text_block_spearman_max": 0.049037422494651456
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1152,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "City",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "City",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.05822172336400237,
+    "neighbour_overlap": 0.029831111111111114,
+    "null_mean": -0.006435322746854275,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.046995817352667155,
+    "text_block_spearman_max": 0.06592660665269856
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1153,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "City",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "City",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.06521077545580195,
+    "neighbour_overlap": 0.02424888888888889,
+    "null_mean": 0.0018669137392240912,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.05325582923639913,
+    "text_block_spearman_max": 0.07450584306500138
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1154,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "City",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "County",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.004561046581411182,
+    "neighbour_overlap": 0.024493333333333332,
+    "null_mean": -0.0045369102863661755,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.0027131862008909747,
+    "text_block_spearman_max": 0.011850188144670417
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1155,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "County",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "County",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.022146813905108115,
+    "neighbour_overlap": 0.028409999999999998,
+    "null_mean": -0.004101251158795536,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.010950563449552059,
+    "text_block_spearman_max": 0.0337096108358767
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1156,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "County",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "County",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09075431558138643,
+    "neighbour_overlap": 0.026533333333333332,
+    "null_mean": 0.002457856515686493,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07390192762463034,
+    "text_block_spearman_max": 0.10291405963563255
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1157,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "County",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Zipcode",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.14493193867360973,
+    "neighbour_overlap": 0.04084108295385385,
+    "null_mean": 0.00034054545127236283,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1385730034025414,
+    "text_block_spearman_max": 0.15149953237412842
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1158,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Zipcode",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Zipcode",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.13257646589304842,
+    "neighbour_overlap": 0.04161152362601279,
+    "null_mean": 0.0009127328884744095,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.12337487431157265,
+    "text_block_spearman_max": 0.14508446826013724
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1159,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Zipcode",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Zipcode",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08796979095739547,
+    "neighbour_overlap": 0.03584309278784511,
+    "null_mean": 0.012871517437612563,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07691965896005264,
+    "text_block_spearman_max": 0.09645488007624141
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1160,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Zipcode",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Airport_Code",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": -0.01991852583236021,
+    "neighbour_overlap": 0.03391492061601969,
+    "null_mean": -0.0012831807128831012,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.03653538249253514,
+    "text_block_spearman_max": -0.009872342829145054
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1161,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Airport_Code",
+     "encoder": "e5_small_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Airport_Code",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.008492031756908146,
+    "neighbour_overlap": 0.03981855796851927,
+    "null_mean": -0.0019637044980920877,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.002471816953812239,
+    "text_block_spearman_max": 0.014450360558035896
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1162,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Airport_Code",
+     "encoder": "e5_large_v2",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Airport_Code",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09175197539598179,
+    "neighbour_overlap": 0.03656366122181912,
+    "null_mean": 0.0019639455874239766,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07294821550946523,
+    "text_block_spearman_max": 0.10550526254302704
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1163,
+     "dataset": "MUL_TEXT_US_ACCIDENTS",
+     "field": "Airport_Code",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "drex_max",
+     "artifact_id": "25ffe7fea9612f4dd736474af6a9ad89c0c2e13a9b8eec6a25adeae6ac86087f",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.1281069267837535,
+    "null_mean": -0.003080253929685448,
+    "neighbour_overlap": 0.05568925456323289,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.14093273193916936,
+    "null_mean": -0.0031053490233715723,
+    "neighbour_overlap": 0.059180516244591315,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.14716571540260528,
+    "null_mean": 0.0022229857081250645,
+    "neighbour_overlap": 0.05549570238785409,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

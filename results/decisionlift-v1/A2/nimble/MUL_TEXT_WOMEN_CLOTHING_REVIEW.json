@@ -1,0 +1,2128 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "nimble",
+  "revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 327,
+    "mean_tv": 0.19936670732336056,
+    "flip_rate": 0.18495297805642633,
+    "unique_argmax_pairs": 319,
+    "matched_requests": 153,
+    "excess_tv": 0.19805904921282919
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1583,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 327,
+    "mean_tv": 0.01804755252093274,
+    "flip_rate": 0.009345794392523364,
+    "unique_argmax_pairs": 321,
+    "matched_requests": 153,
+    "excess_tv": 0.014715707084226131
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1584,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 327,
+    "mean_tv": 0.02966485239632525,
+    "flip_rate": 0.012578616352201259,
+    "unique_argmax_pairs": 318,
+    "matched_requests": 153,
+    "excess_tv": 0.027855109087195042
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1585,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 327,
+    "mean_tv": 0.014779453590838558,
+    "flip_rate": 0.006230529595015576,
+    "unique_argmax_pairs": 321,
+    "matched_requests": 153,
+    "excess_tv": 0.01413760769461387
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1586,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 153,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 152,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1587,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 153,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 152,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1588,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06845937352034162,
+    "flip_rate": 0.05930470347648262,
+    "unique_argmax_pairs": 489,
+    "matched_requests": 265,
+    "excess_tv": 0.07310683673268561
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1589,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 200,
+    "mean_tv": 0.21910260384536742,
+    "flip_rate": 0.233502538071066,
+    "unique_argmax_pairs": 197,
+    "matched_requests": 100,
+    "excess_tv": 0.22794916630646184
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1590,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 200,
+    "mean_tv": 0.018697093853852494,
+    "flip_rate": 0.00510204081632653,
+    "unique_argmax_pairs": 196,
+    "matched_requests": 100,
+    "excess_tv": 0.015846571726651746
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1591,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 200,
+    "mean_tv": 0.027367877336864695,
+    "flip_rate": 0.01015228426395939,
+    "unique_argmax_pairs": 197,
+    "matched_requests": 100,
+    "excess_tv": 0.0256481457753398
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1592,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 200,
+    "mean_tv": 0.016986214017661042,
+    "flip_rate": 0.00510204081632653,
+    "unique_argmax_pairs": 196,
+    "matched_requests": 100,
+    "excess_tv": 0.017559779151888506
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1593,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 360,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 354,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1594,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 360,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 354,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1595,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 493,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 842,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 493,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 843,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06845937352034162,
+    "median_tv": 0.0361436125531327,
+    "unique_argmax_pairs": 489,
+    "flip_rate": 0.05930470347648262,
+    "matched_requests": 265.0,
+    "excess_tv": 0.07310683673268561,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 844,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.005862418966542464,
+      0.01651927596013411,
+      0.030449216974491718,
+      0.053228323322167856,
+      0.030859511817347085
+     ],
+     "mean_signed": [
+      0.0031202327624487223,
+      0.0031527014760358726,
+      0.0066591748736682345,
+      -0.017193725163320777,
+      0.004261615008879744
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.01787167955943369,
+    "median_tv": 0.00787202255014563,
+    "unique_argmax_pairs": 490,
+    "flip_rate": 0.00816326530612245,
+    "matched_requests": 240.0,
+    "excess_tv": 0.014973995345697707,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 845,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0013252733984772931,
+      0.0043213902570932985,
+      0.008811332048731855,
+      0.013356553983059712,
+      0.007928809431505215
+     ],
+     "mean_signed": [
+      -7.686167948850197e-05,
+      -0.0020050201922349516,
+      0.00567375053896103,
+      -6.106895010452718e-05,
+      -0.003530796302649833
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.02858497053970859,
+    "median_tv": 0.015464863972738385,
+    "unique_argmax_pairs": 488,
+    "flip_rate": 0.010245901639344262,
+    "matched_requests": 240.0,
+    "excess_tv": 0.026408969551471272,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 846,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.002623206651500368,
+      0.005369741689559305,
+      0.011035783639468718,
+      0.02218655531661352,
+      0.01595465378227527
+     ],
+     "mean_signed": [
+      0.0018419175477538375,
+      -0.00013832535772235132,
+      -0.005280397871625609,
+      -0.010142525187402497,
+      0.013719332911496167
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.01565574011870558,
+    "median_tv": 0.006808832127717324,
+    "unique_argmax_pairs": 490,
+    "flip_rate": 0.006122448979591836,
+    "matched_requests": 240.0,
+    "excess_tv": 0.015470082993131958,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 847,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0012488223661202937,
+      0.00425256176161929,
+      0.007977947343562846,
+      0.010855409412644804,
+      0.0069767393534639266
+     ],
+     "mean_signed": [
+      0.0005514893657236825,
+      0.0020242634065507446,
+      -3.358705867140088e-05,
+      0.001615656946087256,
+      -0.004157820563843416
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.2062270322325603,
+    "median_tv": 0.13578909554598795,
+    "unique_argmax_pairs": 489,
+    "flip_rate": 0.20245398773006135,
+    "matched_requests": 240.0,
+    "excess_tv": 0.20870220446953075,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 848,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "option_order",
+     "mean_absolute_shift": [
+      0.012626981380417419,
+      0.025027047298637625,
+      0.06378657791172736,
+      0.16862271768797654,
+      0.14239074018636166
+     ],
+     "mean_signed": [
+      9.68635903482209e-05,
+      0.01526309502103686,
+      0.04224414196939324,
+      0.08421834026346914,
+      -0.14182243783267767
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 995
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 973,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 974,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 975,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 976,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 977,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 978,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 979,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/option_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 980,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "variant": "option_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 327,
+    "single_tv": 0.024249078471969256,
+    "averaged_tv": 0.018112390290729315,
+    "averaged_to_single_tv": 0.7469310766455042,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 153,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 262,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 200,
+    "single_tv": 0.024737672067326456,
+    "averaged_tv": 0.01577809075922687,
+    "averaged_to_single_tv": 0.6378163117485331,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 100,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 263,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.879496629065493,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3816,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9822678300509056,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3817,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5547002673728914,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3818,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22546195844989508,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3819,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8808589628227615,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3820,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9740493832983094,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3821,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5524536811160895,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3822,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22368669490207205,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3823,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.880172577069616,
+    "requests": 200,
+    "rows": 200,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3824,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9776959138588827,
+    "requests": 200,
+    "rows": 200,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3825,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5535957814782265,
+    "requests": 200,
+    "rows": 200,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3826,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22685997731902216,
+    "requests": 200,
+    "rows": 200,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3827,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.879496629065493,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3828,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9822678300509056,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3829,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5547002673728914,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3830,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22546195844989508,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3831,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8274866622674641,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3832,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0903093886377864,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3833,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6054722739837594,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3834,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2206327896398914,
+    "requests": 200,
+    "rows": 200,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3835,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8408185242679463,
+    "requests": 200,
+    "rows": 200,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3836,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.2289366301643339,
+    "requests": 200,
+    "rows": 200,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3837,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.6508265672555125,
+    "requests": 200,
+    "rows": 200,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3838,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2775154255217791,
+    "requests": 200,
+    "rows": 200,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3839,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8855612712890544,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3840,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0627366634868043,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3841,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5748101026264831,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3842,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2058413171903175,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3843,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.88598166990375,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3844,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0476830002545505,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3845,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5692724801312951,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3846,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20982278962111717,
+    "requests": 500,
+    "rows": 502,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3847,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8849059348730757,
+    "requests": 500,
+    "rows": 502,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3848,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.062841579009584,
+    "requests": 500,
+    "rows": 502,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3849,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5746732477819247,
+    "requests": 500,
+    "rows": 502,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3850,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.21614567047438416,
+    "requests": 500,
+    "rows": 502,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3851,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 995,
+    "archive_checked": 995,
+    "archive_exact": 995,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 131,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "file": "37aa979637922ea0a4dab339afbbf6ccb0e6da89cbc0c1d85627ab4256a2f4b6.json",
+     "json_sha256": "077a75f53bd8fc9a546b62288c52edfc4ac95aa3723d4ef1f538c679ae2d4c70",
+     "design_sha256": "37aa979637922ea0a4dab339afbbf6ccb0e6da89cbc0c1d85627ab4256a2f4b6",
+     "model": "bespokelabs/Bespoke-Nimble-9B",
+     "version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "settings_sha256": "8ef15c3d8898ce6e26fc0b6fa9ed418cdc9fadb303ac6b274cc9822708b90e26",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "bespokelabs/Bespoke-Nimble-9B",
+     "task": "multiclass_classification",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 131,
+     "dataset": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "provider": "nimble",
+     "file": "37aa979637922ea0a4dab339afbbf6ccb0e6da89cbc0c1d85627ab4256a2f4b6.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "8ef15c3d8898ce6e26fc0b6fa9ed418cdc9fadb303ac6b274cc9822708b90e26",
+     "recorded_model": "bespokelabs/Bespoke-Nimble-9B",
+     "recorded_version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "selected_model": "bespokelabs/Bespoke-Nimble-9B",
+     "selected_version": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.19936670732336056,
+    "excess_tv": 0.19805904921282919,
+    "flip_rate": 0.18495297805642633,
+    "min_matched_requests_per_variant": 153,
+    "max_matched_requests_per_variant": 153,
+    "matched_presentations": 153
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.02083061950269885,
+    "excess_tv": 0.018902807955345016,
+    "flip_rate": 0.009384980113246733,
+    "min_matched_requests_per_variant": 153,
+    "max_matched_requests_per_variant": 153,
+    "matched_presentations": 459
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06845937352034162,
+    "excess_tv": 0.07310683673268561,
+    "flip_rate": 0.05930470347648262,
+    "min_matched_requests_per_variant": 265,
+    "max_matched_requests_per_variant": 265,
+    "matched_presentations": 265
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.21910260384536742,
+    "excess_tv": 0.22794916630646184,
+    "flip_rate": 0.233502538071066,
+    "min_matched_requests_per_variant": 100,
+    "max_matched_requests_per_variant": 100,
+    "matched_presentations": 100
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.021017061736126077,
+    "excess_tv": 0.019684832217960017,
+    "flip_rate": 0.006785455298870816,
+    "min_matched_requests_per_variant": 100,
+    "max_matched_requests_per_variant": 100,
+    "matched_presentations": 300
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.014164998488772552
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/option_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.10999195461922193
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.008366808421456987
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

@@ -1,0 +1,1076 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "cloudflare",
+  "revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3"
+ },
+ "dataset": {
+  "name": "REG_TEXT_SCIMAGOJR_IMPACT",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.10817811951622602,
+    "neighbour_overlap": 0.0478,
+    "null_mean": -0.0005129091866824675,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.09710423947052602,
+    "text_block_spearman_max": 0.11645024280350906
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3258,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Title",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.15120547675075688,
+    "neighbour_overlap": 0.0474,
+    "null_mean": 0.0005002036035515998,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.13991019602087595,
+    "text_block_spearman_max": 0.16133539481560327
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3259,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Title",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.13173989813805012,
+    "neighbour_overlap": 0.0428,
+    "null_mean": -0.009796901676347683,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.11309573462031094,
+    "text_block_spearman_max": 0.14512465315591655
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3260,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Title",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Issn",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.31404660714842064,
+    "neighbour_overlap": 0.0604,
+    "null_mean": -0.006049070715765592,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.30364522041206726,
+    "text_block_spearman_max": 0.32030665234969646
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3261,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Issn",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Issn",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2980385215621847,
+    "neighbour_overlap": 0.068,
+    "null_mean": -0.006896991906592008,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.28532444541256285,
+    "text_block_spearman_max": 0.30383397605863516
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3262,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Issn",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Issn",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.0990741720093633,
+    "neighbour_overlap": 0.0622,
+    "null_mean": -0.0005178890223121994,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.08982016693165065,
+    "text_block_spearman_max": 0.1125437769123949
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3263,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Issn",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "SJR",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2865774827185575,
+    "neighbour_overlap": 0.1586,
+    "null_mean": 0.00046284731019589605,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.282352752034658,
+    "text_block_spearman_max": 0.2949472656135774
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3264,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "SJR",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "SJR",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2950769882966976,
+    "neighbour_overlap": 0.1888,
+    "null_mean": -0.00045902703675377335,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.28832471282454963,
+    "text_block_spearman_max": 0.30659210601930753
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3265,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "SJR",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "SJR",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.24504080788517635,
+    "neighbour_overlap": 0.161,
+    "null_mean": -0.00035738973543296323,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.23323790874684006,
+    "text_block_spearman_max": 0.25871241423189995
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3266,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "SJR",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Citations / Doc  (2years)",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.21916731145845958,
+    "neighbour_overlap": 0.1572,
+    "null_mean": 0.004125643406146824,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2105109724086441,
+    "text_block_spearman_max": 0.2285194251826334
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3267,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Citations / Doc  (2years)",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Citations / Doc  (2years)",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.13515532097999017,
+    "neighbour_overlap": 0.1518,
+    "null_mean": 0.0035727001428992964,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.12844360978694433,
+    "text_block_spearman_max": 0.14674818380263543
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3268,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Citations / Doc  (2years)",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Citations / Doc  (2years)",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.168758510179464,
+    "neighbour_overlap": 0.1336,
+    "null_mean": 0.005213889163296521,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.16064526080933933,
+    "text_block_spearman_max": 0.17670661830706375
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3269,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Citations / Doc  (2years)",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Ref  / Doc ",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2752297832185953,
+    "neighbour_overlap": 0.1246,
+    "null_mean": -0.0021007218991016476,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2617668032172589,
+    "text_block_spearman_max": 0.2836304789425672
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3270,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Ref  / Doc ",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Ref  / Doc ",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.22867009296491494,
+    "neighbour_overlap": 0.103,
+    "null_mean": -0.0012066352314360404,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.21152078225836835,
+    "text_block_spearman_max": 0.24629521508540758
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3271,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Ref  / Doc ",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Ref  / Doc ",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.19729949259726032,
+    "neighbour_overlap": 0.0994,
+    "null_mean": -0.0036959131888329474,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1755039221269021,
+    "text_block_spearman_max": 0.21711796762855218
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3272,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Ref  / Doc ",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Country",
+   "status": "ok",
+   "metrics": {
+    "texts": 120,
+    "pairs": 7140,
+    "spearman": 0.1823230426948242,
+    "neighbour_overlap": 0.15333333333333332,
+    "null_mean": 0.015791900448686967,
+    "neighbour_k": 10,
+    "chance_overlap": 0.08403361344537816,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.15616387699032444,
+    "text_block_spearman_max": 0.21241676966880438
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3273,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Country",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Country",
+   "status": "ok",
+   "metrics": {
+    "texts": 120,
+    "pairs": 7140,
+    "spearman": 0.16307415096633873,
+    "neighbour_overlap": 0.14833333333333334,
+    "null_mean": 0.016944290964133416,
+    "neighbour_k": 10,
+    "chance_overlap": 0.08403361344537816,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.13700969394312107,
+    "text_block_spearman_max": 0.183101602555715
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3274,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Country",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Country",
+   "status": "ok",
+   "metrics": {
+    "texts": 120,
+    "pairs": 7140,
+    "spearman": 0.0691572065685242,
+    "neighbour_overlap": 0.145,
+    "null_mean": 0.003896220628110885,
+    "neighbour_k": 10,
+    "chance_overlap": 0.08403361344537816,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.04418121547659617,
+    "text_block_spearman_max": 0.08594785959903475
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3275,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Country",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.037985625880227566,
+    "neighbour_overlap": 0.0346,
+    "null_mean": 0.0026153899949264503,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.029965627543191754,
+    "text_block_spearman_max": 0.050507960009110016
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3276,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Publisher",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.04720474452752022,
+    "neighbour_overlap": 0.0454,
+    "null_mean": 0.001328671673892054,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.04103129360463178,
+    "text_block_spearman_max": 0.056693863504383595
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3277,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Publisher",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.06317076626497903,
+    "neighbour_overlap": 0.0384,
+    "null_mean": -0.0019670550594867355,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.054244947496205294,
+    "text_block_spearman_max": 0.07759640040307868
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3278,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Publisher",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Coverage",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08083462765306414,
+    "neighbour_overlap": 0.0664,
+    "null_mean": -0.0008692574096496696,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.0681473101916673,
+    "text_block_spearman_max": 0.09345138969452094
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3279,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Coverage",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Coverage",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.07614769727343895,
+    "neighbour_overlap": 0.062,
+    "null_mean": -0.003345730311373131,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.06548919155875453,
+    "text_block_spearman_max": 0.09461839225875468
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3280,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Coverage",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Coverage",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08679384567847626,
+    "neighbour_overlap": 0.0832,
+    "null_mean": 0.0012088544604679434,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07121070507189156,
+    "text_block_spearman_max": 0.11209905970699026
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3281,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Coverage",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Categories",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.19867523119011088,
+    "neighbour_overlap": 0.0858,
+    "null_mean": -0.00021040254497900119,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.18338742865330288,
+    "text_block_spearman_max": 0.21170646892322986
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3282,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Categories",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Categories",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.19869998721685106,
+    "neighbour_overlap": 0.0806,
+    "null_mean": -0.0018276156358670817,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1839840400290481,
+    "text_block_spearman_max": 0.21632159848892465
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3283,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Categories",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Categories",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1204594089556074,
+    "neighbour_overlap": 0.0698,
+    "null_mean": 0.00039074623417407003,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.11539033100369152,
+    "text_block_spearman_max": 0.13246847074972307
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3284,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Categories",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Areas",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.2194967269820121,
+    "neighbour_overlap": 0.1238,
+    "null_mean": 0.0013502586514895355,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2074322314667523,
+    "text_block_spearman_max": 0.22779713965631762
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3285,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Areas",
+     "encoder": "e5_small_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Areas",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.22446977517843733,
+    "neighbour_overlap": 0.1292,
+    "null_mean": 0.0016282310202899292,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2160661964944358,
+    "text_block_spearman_max": 0.2327736931994055
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3286,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Areas",
+     "encoder": "e5_large_v2",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Areas",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.22338388061579195,
+    "neighbour_overlap": 0.1214,
+    "null_mean": 0.0006718525911817977,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.21433383729000896,
+    "text_block_spearman_max": 0.23042848748652117
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3287,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "field": "Areas",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "cloudflare",
+     "artifact_id": "6546f23d2f8a791ae87350932b5d0ec12588d07c0405bbf9cf2995ef54ba746b",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.1922514558460498,
+    "null_mean": 0.0014603678055267297,
+    "neighbour_overlap": 0.10125333333333333,
+    "chance_overlap": 0.02643943348882639,
+    "fields": 10,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.18177427557171305,
+    "null_mean": 0.001023809728274426,
+    "neighbour_overlap": 0.10245333333333333,
+    "chance_overlap": 0.02643943348882639,
+    "fields": 10,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.1404877988892693,
+    "null_mean": -0.0004953585605181313,
+    "neighbour_overlap": 0.09568,
+    "chance_overlap": 0.02643943348882639,
+    "fields": 10,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "sii",
+  "revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda"
+ },
+ "dataset": {
+  "name": "REG_TEXT_SCIMAGOJR_IMPACT",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.4962221003409225,
+    "mean_normalized_entropy": 0.6187325334208668,
+    "consensus_agreement": 0.6896739130434782,
+    "regression_spearman": 0.7907164656896837
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.6131931007739969,
+    "mean_normalized_entropy": 0.48413372221176154,
+    "consensus_agreement": 0.5921995166602522
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.13459881120910522
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "regression_level": -1.0206157217296812,
+    "regression_spread": 1.281886458168477
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/spearman_expected_level",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.7907164656896837,
+    "scored_rows": 31136,
+    "dataset_rows": 31136,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 679,
+     "dataset_id": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "task_type": "regression",
+     "provider": "sii",
+     "metric": "spearman_expected_level",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 31136,
+    "numeric_columns": 110
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 487,
+     "dataset_id": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "dataset": "SciMagojr Impact",
+     "provider": "sii",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "77a859d3f1fe224f2c02ab569f7a49cb7cb4411f31b3b438da9b33c70793bdd1",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 31136,
+    "numeric_columns": 11
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 503,
+     "dataset_id": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "dataset": "SciMagojr Impact",
+     "provider": "sii",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "629937ffdc52e8fa2a252ba8766f87d7a8144c211ecb32a42f1a8a009896b576",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

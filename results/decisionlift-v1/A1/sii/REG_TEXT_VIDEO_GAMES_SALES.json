@@ -1,0 +1,175 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "sii",
+  "revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda"
+ },
+ "dataset": {
+  "name": "REG_TEXT_VIDEO_GAMES_SALES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.6574459918435416,
+    "mean_normalized_entropy": 0.47353790132209383,
+    "consensus_agreement": 0.9230242901128977,
+    "regression_spearman": 0.48811738258450205
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.6535742791854156,
+    "mean_normalized_entropy": 0.44092818127396954,
+    "consensus_agreement": 0.9252556453862966
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.03260972004812429
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "regression_level": -0.1459921842209583,
+    "regression_spread": 0.985002474549351
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/spearman_expected_level",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.48811738258450205,
+    "scored_rows": 16598,
+    "dataset_rows": 16598,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 711,
+     "dataset_id": "REG_TEXT_VIDEO_GAMES_SALES",
+     "task_type": "regression",
+     "provider": "sii",
+     "metric": "spearman_expected_level",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 16598,
+    "numeric_columns": 22
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 551,
+     "dataset_id": "REG_TEXT_VIDEO_GAMES_SALES",
+     "dataset": "Video Games Sales",
+     "provider": "sii",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "513ecf76cd1ea3fc708f48915ba406073d783f78ba50caaf676acc36388865c6",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 16598,
+    "numeric_columns": 11
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 567,
+     "dataset_id": "REG_TEXT_VIDEO_GAMES_SALES",
+     "dataset": "Video Games Sales",
+     "provider": "sii",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "8fcb85729b5283bfd1c62613398eb3674a9b27f4b7916afcdd26126d9a4b0ea0",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

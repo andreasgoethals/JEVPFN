@@ -1,0 +1,175 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "drex_max",
+  "revision": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BOOK_PRICE",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.23525549834423973,
+    "mean_normalized_entropy": 0.8684385597360924,
+    "consensus_agreement": 0.6264236902050114,
+    "regression_spearman": 0.3687149951719221
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.47813758428067976,
+    "mean_normalized_entropy": 0.7147905179001002,
+    "consensus_agreement": 0.9825964343335052
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.15364804183599223
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "regression_level": -0.7620720369799823,
+    "regression_spread": 1.7710421848245501
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/spearman_expected_level",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.3687149951719221,
+    "scored_rows": 4989,
+    "dataset_rows": 4989,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 605,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "task_type": "regression",
+     "provider": "drex_max",
+     "metric": "spearman_expected_level",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 4989,
+    "numeric_columns": 55
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 333,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "dataset": "Book Price",
+     "provider": "drex_max",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "92afb66d40bc6941ef459c935c64f085607268920e5a94f801bc080e0afb7205",
+     "settings_sha256": "1b09577bae8ba4f6e11a7cc6e7d41d9f4dba48f6f8f25c8edcc5c55a80d912e2",
+     "model": "nace-ai/drex-max-v1",
+     "version": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 4989,
+    "numeric_columns": 11
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 349,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "dataset": "Book Price",
+     "provider": "drex_max",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "0a87e6b18c17aaf330995051d7f92b3410bff936de0161d1f3f17ef391af8e6e",
+     "settings_sha256": "1b09577bae8ba4f6e11a7cc6e7d41d9f4dba48f6f8f25c8edcc5c55a80d912e2",
+     "model": "nace-ai/drex-max-v1",
+     "version": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

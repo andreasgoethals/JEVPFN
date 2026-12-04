@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "cloudflare",
+  "revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3"
+ },
+ "dataset": {
+  "name": "REG_TEXT_MERCARI_MARKETPLACE",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.0245137451633764,
+    "flip_rate": 0.0031545741324921135,
+    "unique_argmax_pairs": 317,
+    "matched_requests": 165,
+    "excess_tv": 0.025797182668677785
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2130,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.04124329997922884,
+    "flip_rate": 0.0031545741324921135,
+    "unique_argmax_pairs": 317,
+    "matched_requests": 165,
+    "excess_tv": 0.042420141700881
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2131,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.046797211349527544,
+    "flip_rate": 0.012618296529968454,
+    "unique_argmax_pairs": 317,
+    "matched_requests": 165,
+    "excess_tv": 0.0454936402313637
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2132,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 165,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 165,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2133,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 165,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 165,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2134,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06068232400575653,
+    "flip_rate": 0.028,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 241,
+    "excess_tv": 0.06132593217568619
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2135,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.025022263702290142,
+    "flip_rate": 0.01092896174863388,
+    "unique_argmax_pairs": 183,
+    "matched_requests": 95,
+    "excess_tv": 0.027574529484110443
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2136,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.06605224229670206,
+    "flip_rate": 0.01092896174863388,
+    "unique_argmax_pairs": 183,
+    "matched_requests": 95,
+    "excess_tv": 0.06731125622203475
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2137,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.0462273614572697,
+    "flip_rate": 0.00546448087431694,
+    "unique_argmax_pairs": 183,
+    "matched_requests": 95,
+    "excess_tv": 0.046041703444758525
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2138,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 335,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 335,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2139,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 335,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 335,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2140,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1140,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1141,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06068232400575653,
+    "median_tv": 0.05228415410965681,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.028,
+    "matched_requests": 241.0,
+    "excess_tv": 0.06132593217568619,
+    "mean_change": -0.023563129365444184,
+    "variance_change": -0.05694709802059617
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1142,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.00580121131055057,
+      0.013067725453525782,
+      0.013730223916471005,
+      0.00943197850883007,
+      0.04222700978815556,
+      0.010931677706539631,
+      0.014047704353928566,
+      0.00820437703281641,
+      0.003922739940695465
+     ],
+     "mean_signed": [
+      0.0015047125313431024,
+      0.0019440132118761539,
+      -0.0076808233410120014,
+      -0.002305428422987461,
+      0.021549738511443137,
+      -0.0034278418496251108,
+      -0.008959974125027657,
+      -0.0024660653918981553,
+      -0.00015833210851997137
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.02469986294861883,
+    "median_tv": 0.020527084358036518,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.006,
+    "matched_requests": 260.0,
+    "excess_tv": 0.026446597851239716,
+    "mean_change": -0.004097806373611092,
+    "variance_change": 0.0364721338238956
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1143,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.002201835922896862,
+      0.005184143539518118,
+      0.004721185971051455,
+      0.004632230654358864,
+      0.020126420997083186,
+      0.004516843929886818,
+      0.003840794611722231,
+      0.0026507277805358173,
+      0.0015255424901843072
+     ],
+     "mean_signed": [
+      -0.0012743560038506985,
+      0.004381916183978319,
+      0.0019247899167239666,
+      0.0036323410421609877,
+      -0.01592355676740408,
+      0.0035645195096731187,
+      0.0025751676671206952,
+      0.0017591130938380956,
+      -0.0006399387717247009
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.05032337286742404,
+    "median_tv": 0.045651243068277836,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.006,
+    "matched_requests": 260.0,
+    "excess_tv": 0.05151497200668718,
+    "mean_change": 0.018475806135684253,
+    "variance_change": -0.2202405723287194
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1144,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.003637022718787193,
+      0.009172627206891775,
+      0.010339564722031356,
+      0.005143798179924488,
+      0.04747379194200039,
+      0.007782923057675362,
+      0.01006740563735366,
+      0.005198566298931837,
+      0.0018310459712520242
+     ],
+     "mean_signed": [
+      -0.0029322874508798122,
+      -0.008602596241980792,
+      -0.009984194207936526,
+      -0.0034548826441168786,
+      0.04680331026017666,
+      -0.006857733197510242,
+      -0.009913706857711077,
+      -0.0044323656670749185,
+      -0.0006255398849025369
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04658864628896117,
+    "median_tv": 0.045698922127485275,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.01,
+    "matched_requests": 260.0,
+    "excess_tv": 0.04569389409779643,
+    "mean_change": 0.00390737983211875,
+    "variance_change": -0.15181928432834219
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1145,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0028755270820111038,
+      0.00949347846955061,
+      0.008029913619160653,
+      0.00564905508607626,
+      0.04192845469713211,
+      0.009862976811826228,
+      0.008946073342114686,
+      0.004440411515533924,
+      0.0019514019545167685
+     ],
+     "mean_signed": [
+      -0.001069558659568429,
+      -0.007647033520042896,
+      -0.006126441784203052,
+      -0.0028482276275753975,
+      0.039582557201385496,
+      -0.00951793796569109,
+      -0.008489984717220069,
+      -0.003618352856487036,
+      -0.0002650251481682062
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 998
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1320,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1321,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1322,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1323,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1324,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1325,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1326,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 317,
+    "single_tv": 0.05205138259543817,
+    "averaged_tv": 0.049495465906956804,
+    "averaged_to_single_tv": 0.9508962766974538,
+    "single_emd": 0.11264478236037286,
+    "averaged_emd": 0.10613445041419156,
+    "replay_requests": 165,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 360,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 183,
+    "single_tv": 0.0646191446983403,
+    "averaged_tv": 0.06206419529098142,
+    "averaged_to_single_tv": 0.9604614171344099,
+    "single_emd": 0.14015452796593308,
+    "averaged_emd": 0.1315822287416849,
+    "replay_requests": 95,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 361,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.3903285097404401,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4500,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17664347161351804,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4501,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39351386481051276,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4502,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1789167468036097,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4503,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.38516602928110466,
+    "requests": 183,
+    "rows": 183,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4504,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17913507966527561,
+    "requests": 183,
+    "rows": 183,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4505,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.43958077348678093,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4506,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18609029449426137,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4507,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4601542485453341,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4508,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18610848669992533,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4509,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4492193919634073,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4510,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18639803970499386,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4511,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 998,
+    "archive_checked": 998,
+    "archive_exact": 998,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 180,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "file": "6a982a6ec6d708ced12a7dbfdd662d463e1bf55064845cfd361a21d0f4e71d17.json",
+     "json_sha256": "5fff11eac2359e6745a93ac831ce7fffc006103ccf2b6c1a81290df3207b8ad8",
+     "design_sha256": "6a982a6ec6d708ced12a7dbfdd662d463e1bf55064845cfd361a21d0f4e71d17",
+     "model": "Cloudflare/clef-flash",
+     "version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "settings_sha256": "86b1e364f2eeb5e72edab2414b329214c1e970fde73b5ee6a12ced9159021d41",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "Cloudflare/clef-flash",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 180,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "cloudflare",
+     "file": "6a982a6ec6d708ced12a7dbfdd662d463e1bf55064845cfd361a21d0f4e71d17.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "86b1e364f2eeb5e72edab2414b329214c1e970fde73b5ee6a12ced9159021d41",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "selected_model": "Cloudflare/clef-flash",
+     "selected_version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.0375180854973776,
+    "excess_tv": 0.03790365486697416,
+    "flip_rate": 0.006309148264984227,
+    "min_matched_requests_per_variant": 165,
+    "max_matched_requests_per_variant": 165,
+    "matched_presentations": 495
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06068232400575653,
+    "excess_tv": 0.06132593217568619,
+    "flip_rate": 0.028,
+    "min_matched_requests_per_variant": 241,
+    "max_matched_requests_per_variant": 241,
+    "matched_presentations": 241
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.045767289152087304,
+    "excess_tv": 0.046975829716967905,
+    "flip_rate": 0.009107468123861566,
+    "min_matched_requests_per_variant": 95,
+    "max_matched_requests_per_variant": 95,
+    "matched_presentations": 285
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -9.776009927545847e-05
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.01286928505948639
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

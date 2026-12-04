@@ -1,0 +1,52 @@
+component,axis,label,better,value,ci_low,ci_high,datasets,status,source
+cloudflare,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+decision3,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+drex_max,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+glide,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+h2o,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+intern,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+jev,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+kev,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+knowline,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+liquid,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+liquid_lfm3,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+mammoth,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+nimble,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+perplexity,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+sieve,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+sii,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+strands,validity,Meaning-following (A2 meaning reversal),higher,,,,0,not_measured,A2/meaning_swap/joint/meaning_following
+cloudflare,stability,Wording excess change over replay (A2),lower,0.0324713611892756,0.022195473583935917,0.04310805338107906,18,measured,A2/stability/wording/joint/excess_tv
+decision3,stability,Wording excess change over replay (A2),lower,0.02852691141818146,0.01997736972359995,0.03769358383034439,18,measured,A2/stability/wording/joint/excess_tv
+drex_max,stability,Wording excess change over replay (A2),lower,0.035152027937029706,0.02446367938387535,0.0467972385731068,18,measured,A2/stability/wording/joint/excess_tv
+glide,stability,Wording excess change over replay (A2),lower,0.02779262309052335,0.019423974496786837,0.03718333512825982,18,measured,A2/stability/wording/joint/excess_tv
+h2o,stability,Wording excess change over replay (A2),lower,0.0384723490568787,0.02002003948260105,0.0639401794665825,18,measured,A2/stability/wording/joint/excess_tv
+intern,stability,Wording excess change over replay (A2),lower,0.03851119809669197,0.026595345944691467,0.05227743383511699,18,measured,A2/stability/wording/joint/excess_tv
+jev,stability,Wording excess change over replay (A2),lower,,,,0,not_measured,A2/stability/wording/joint/excess_tv
+kev,stability,Wording excess change over replay (A2),lower,0.026562955443220196,0.021189478043380994,0.03336401006957378,18,measured,A2/stability/wording/joint/excess_tv
+knowline,stability,Wording excess change over replay (A2),lower,0.04672721707141116,0.03164765264788919,0.06344279902359981,18,measured,A2/stability/wording/joint/excess_tv
+liquid,stability,Wording excess change over replay (A2),lower,0.04515660372572772,0.03119047399348319,0.06080446126979999,18,measured,A2/stability/wording/joint/excess_tv
+liquid_lfm3,stability,Wording excess change over replay (A2),lower,0.03062127916386019,0.023835969892508788,0.038620878948113425,18,measured,A2/stability/wording/joint/excess_tv
+mammoth,stability,Wording excess change over replay (A2),lower,0.03243300510288345,0.02057276521397735,0.04539674477954434,18,measured,A2/stability/wording/joint/excess_tv
+nimble,stability,Wording excess change over replay (A2),lower,0.032243375282926576,0.023114759991695415,0.04411021685092486,18,measured,A2/stability/wording/joint/excess_tv
+perplexity,stability,Wording excess change over replay (A2),lower,0.03433459035786335,0.026522050048977626,0.04249502182651681,18,measured,A2/stability/wording/joint/excess_tv
+sieve,stability,Wording excess change over replay (A2),lower,0.04104460100304372,0.028389980477227243,0.05551699572508671,18,measured,A2/stability/wording/joint/excess_tv
+sii,stability,Wording excess change over replay (A2),lower,0.05438244521440765,0.0408486942617755,0.0676788488484921,18,measured,A2/stability/wording/joint/excess_tv
+strands,stability,Wording excess change over replay (A2),lower,0.018767743968687932,0.01602008779000399,0.02193556222650972,18,measured,A2/stability/wording/joint/excess_tv
+cloudflare,calibration,Expected calibration error (A1),lower,0.16992240645226547,0.10029700927392425,0.2638907261543105,9,measured,A1/calibration/joint/ece
+decision3,calibration,Expected calibration error (A1),lower,0.12705679264300154,0.05047514111202651,0.23663895669577173,9,measured,A1/calibration/joint/ece
+drex_max,calibration,Expected calibration error (A1),lower,0.129069514772365,0.044358777907082085,0.2427687606028541,9,measured,A1/calibration/joint/ece
+glide,calibration,Expected calibration error (A1),lower,0.12493563986746123,0.04438366749756746,0.22560340887844385,9,measured,A1/calibration/joint/ece
+h2o,calibration,Expected calibration error (A1),lower,0.20044550748266327,0.12073271183819723,0.30375508103652243,9,measured,A1/calibration/joint/ece
+intern,calibration,Expected calibration error (A1),lower,0.17975491125502424,0.09983329781332914,0.26612146516192436,9,measured,A1/calibration/joint/ece
+jev,calibration,Expected calibration error (A1),lower,,,,0,not_measured,A1/calibration/joint/ece
+kev,calibration,Expected calibration error (A1),lower,0.14116649084062377,0.07704619804358641,0.24225756495008688,9,measured,A1/calibration/joint/ece
+knowline,calibration,Expected calibration error (A1),lower,0.13388714447709532,0.0489604854902688,0.23261587885584847,9,measured,A1/calibration/joint/ece
+liquid,calibration,Expected calibration error (A1),lower,0.13101246640094272,0.06912508965685871,0.20430767948677572,9,measured,A1/calibration/joint/ece
+liquid_lfm3,calibration,Expected calibration error (A1),lower,0.15601915169062583,0.08360939188074011,0.2374170080361977,9,measured,A1/calibration/joint/ece
+mammoth,calibration,Expected calibration error (A1),lower,0.14125365371212537,0.05764525577869784,0.25166536267588324,9,measured,A1/calibration/joint/ece
+nimble,calibration,Expected calibration error (A1),lower,0.16246071946155258,0.08536362514586654,0.2613525047883009,9,measured,A1/calibration/joint/ece
+perplexity,calibration,Expected calibration error (A1),lower,0.1876319344366427,0.0627389649283749,0.35017144863265987,9,measured,A1/calibration/joint/ece
+sieve,calibration,Expected calibration error (A1),lower,0.13784428874440785,0.03960025462639247,0.2602250668482591,9,measured,A1/calibration/joint/ece
+sii,calibration,Expected calibration error (A1),lower,0.19709820581242363,0.11187643607892668,0.3051126166829147,9,measured,A1/calibration/joint/ece
+strands,calibration,Expected calibration error (A1),lower,0.18162208399250812,0.09299923580610601,0.2893106945514145,9,measured,A1/calibration/joint/ece

@@ -1,0 +1,175 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "sii",
+  "revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda"
+ },
+ "dataset": {
+  "name": "REG_TEXT_MERCARI_MARKETPLACE",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.47838640428830526,
+    "mean_normalized_entropy": 0.65873061312269,
+    "consensus_agreement": 0.34080214865022046,
+    "regression_spearman": 0.3387781481663048
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.746740812880339,
+    "mean_normalized_entropy": 0.3542826116170432,
+    "consensus_agreement": 0.8082167420063066
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.30444800150564677
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "regression_level": 0.521992807053852,
+    "regression_spread": 1.6661881333535733
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/spearman_expected_level",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.3387781481663048,
+    "scored_rows": 100000,
+    "dataset_rows": 100000,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 631,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "task_type": "regression",
+     "provider": "sii",
+     "metric": "spearman_expected_level",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100000,
+    "numeric_columns": 66
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 391,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "dataset": "Mercari Marketplace",
+     "provider": "sii",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "37e8ff3691bfcff73f5c475824bb25cda6471ba48be829d8b03c1d331953ca83",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100000,
+    "numeric_columns": 11
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 407,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "dataset": "Mercari Marketplace",
+     "provider": "sii",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "45146166590cafb9a5895f5069054c3dfe2cebada3d42db5dc06255767547787",
+     "settings_sha256": "fb4b44b8f0442a8a81238f9a693817a7839d64c1468717464be482266f5036e2",
+     "model": "jylin001206/SII-Decision-27B-Full",
+     "version": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

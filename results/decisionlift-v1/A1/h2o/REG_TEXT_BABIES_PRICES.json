@@ -1,0 +1,175 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "h2o",
+  "revision": "e7b32490c9d2a994bd75a4d1ea7e45716080175e"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BABIES_PRICES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.9601297369271863,
+    "mean_normalized_entropy": 0.1114585563720879,
+    "consensus_agreement": 1.0,
+    "regression_spearman": 0.1097927553642444
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.9571125140930049,
+    "mean_normalized_entropy": 0.11684632196316005,
+    "consensus_agreement": 0.9998499399759904
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.005387765591072152
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "regression_level": -0.0045101351918738755,
+    "regression_spread": 0.457786261138174
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/spearman_expected_level",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.1097927553642444,
+    "scored_rows": 5085,
+    "dataset_rows": 5085,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 582,
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "task_type": "regression",
+     "provider": "h2o",
+     "metric": "spearman_expected_level",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 5085,
+    "numeric_columns": 44
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 294,
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "dataset": "Baby Products",
+     "provider": "h2o",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "d44e3b1c873d9f8ef8279e937441635ffbf8c3bdb5025fb3a1f77d9a5c4cdc34",
+     "settings_sha256": "9afb83c8d3e1347fe9b58572cd9ff13a2dc6b248ef4fee3bfaf07ec24759e7bc",
+     "model": "h2oai/h2o-lightning-4b",
+     "version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 5085,
+    "numeric_columns": 11
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 310,
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "dataset": "Baby Products",
+     "provider": "h2o",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "271c24abf6d83ad2539b6dbad44451cbc88ab16085984885e8447cba5169ffe4",
+     "settings_sha256": "9afb83c8d3e1347fe9b58572cd9ff13a2dc6b248ef4fee3bfaf07ec24759e7bc",
+     "model": "h2oai/h2o-lightning-4b",
+     "version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

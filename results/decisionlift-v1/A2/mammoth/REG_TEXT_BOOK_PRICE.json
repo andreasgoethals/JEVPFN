@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "mammoth",
+  "revision": "61cec44c281c693992e3d6ebeb44dd3402dfa186"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BOOK_PRICE",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 385,
+    "mean_tv": 0.03176961948051948,
+    "flip_rate": 0.05714285714285714,
+    "unique_argmax_pairs": 385,
+    "matched_requests": 189,
+    "excess_tv": 0.03254960582010582
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1910,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 385,
+    "mean_tv": 0.028553997402597404,
+    "flip_rate": 0.06233766233766234,
+    "unique_argmax_pairs": 385,
+    "matched_requests": 189,
+    "excess_tv": 0.028366166666666665
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1911,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 385,
+    "mean_tv": 0.11126992337662338,
+    "flip_rate": 0.12727272727272726,
+    "unique_argmax_pairs": 385,
+    "matched_requests": 189,
+    "excess_tv": 0.11340504761904763
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1912,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 189,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 189,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1913,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 189,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 189,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1914,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.045941077999999996,
+    "flip_rate": 0.064,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 264,
+    "excess_tv": 0.04501088825757576
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1915,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 115,
+    "mean_tv": 0.029924647826086958,
+    "flip_rate": 0.008695652173913044,
+    "unique_argmax_pairs": 115,
+    "matched_requests": 57,
+    "excess_tv": 0.029884561403508775
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1916,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 115,
+    "mean_tv": 0.022823408695652178,
+    "flip_rate": 0.02608695652173913,
+    "unique_argmax_pairs": 115,
+    "matched_requests": 57,
+    "excess_tv": 0.022731956140350878
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1917,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 115,
+    "mean_tv": 0.08879601739130434,
+    "flip_rate": 0.14782608695652175,
+    "unique_argmax_pairs": 115,
+    "matched_requests": 57,
+    "excess_tv": 0.08648803508771931
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1918,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 311,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 311,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1919,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 311,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 311,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1920,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.031345276000000005,
+    "median_tv": 0.028660249999999957,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.046,
+    "matched_requests": 246.0,
+    "excess_tv": 0.03193209552845529,
+    "mean_change": -0.004787254000000001,
+    "variance_change": 0.092390730183666
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1020,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.00043749000000000007,
+      0.004258772000000002,
+      0.005992783999999995,
+      0.008152248000000004,
+      0.02830393399999999,
+      0.008228596000000006,
+      0.0044168279999999985,
+      0.0023862460000000016,
+      0.0005136540000000001
+     ],
+     "mean_signed": [
+      0.0004164099999999996,
+      0.0038306320000000026,
+      0.004617992000000003,
+      0.0032259040000000025,
+      -0.023886430000000007,
+      0.005736243999999993,
+      0.0035300240000000027,
+      0.002081433999999999,
+      0.00044789399999999995
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.027235962,
+    "median_tv": 0.024980500000000003,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.054,
+    "matched_requests": 246.0,
+    "excess_tv": 0.027060678861788617,
+    "mean_change": -0.009788154,
+    "variance_change": 0.06871977175656199
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1021,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0002490240000000001,
+      0.003077308,
+      0.006883548000000004,
+      0.011034050000000007,
+      0.019818232000000022,
+      0.007731731999999998,
+      0.003781556000000003,
+      0.0015296599999999989,
+      0.0003668140000000002
+     ],
+     "mean_signed": [
+      0.000186288,
+      0.0018356,
+      0.0063829800000000025,
+      -0.0007105699999999988,
+      -0.012026711999999997,
+      0.0012650040000000008,
+      0.00213344,
+      0.0007487359999999993,
+      0.00018527400000000014
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.10610092499999998,
+    "median_tv": 0.101843,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.132,
+    "matched_requests": 246.0,
+    "excess_tv": 0.10716817886178863,
+    "mean_change": 0.038996935999999996,
+    "variance_change": -0.268115446868076
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1022,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0009203000000000011,
+      0.009270754000000008,
+      0.018102667999999995,
+      0.03683786400000004,
+      0.10540431600000003,
+      0.023624577999999986,
+      0.012664026,
+      0.004208348,
+      0.0011689960000000005
+     ],
+     "mean_signed": [
+      -0.0009203000000000011,
+      -0.009148014000000006,
+      -0.018102667999999995,
+      -0.03663344400000004,
+      0.10540431600000003,
+      -0.022644081999999992,
+      -0.012664026,
+      -0.004171976000000001,
+      -0.0011197560000000002
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.045941077999999996,
+    "median_tv": 0.042121999999999986,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.064,
+    "matched_requests": 264.0,
+    "excess_tv": 0.04501088825757576,
+    "mean_change": 0.038427782,
+    "variance_change": -0.06340165910618599
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1023,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0004984579999999999,
+      0.008566054000000005,
+      0.011416989999999985,
+      0.016193768,
+      0.03208614799999999,
+      0.011312576,
+      0.007029334,
+      0.003970968,
+      0.0008078600000000002
+     ],
+     "mean_signed": [
+      -0.0002778539999999999,
+      -0.003527890000000002,
+      -0.0074153180000000015,
+      -0.009198272000000006,
+      0.01708955999999999,
+      0.003268343999999999,
+      0.0007072740000000001,
+      -0.0006042080000000009,
+      -4.161999999999992e-05
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1024,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1025,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 982
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1180,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1181,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1182,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1183,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1184,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1185,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1186,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 385,
+    "single_tv": 0.07820434155844155,
+    "averaged_tv": 0.06193544545454546,
+    "averaged_to_single_tv": 0.7919693999119158,
+    "single_emd": 0.12525105454545454,
+    "averaged_emd": 0.09522745974025973,
+    "replay_requests": 189,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 320,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 115,
+    "single_tv": 0.0624119847826087,
+    "averaged_tv": 0.051481276086956525,
+    "averaged_to_single_tv": 0.8248620239570069,
+    "single_emd": 0.11705003043478258,
+    "averaged_emd": 0.09547525217391303,
+    "replay_requests": 57,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 321,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4134852302927642,
+    "requests": 115,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4260,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20020260166122014,
+    "requests": 115,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4261,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4176698465382628,
+    "requests": 115,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4262,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20061151994420856,
+    "requests": 115,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4263,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4198263998066898,
+    "requests": 115,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4264,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20083168219094544,
+    "requests": 115,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4265,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.49527233573602386,
+    "requests": 500,
+    "rows": 546,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4266,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20068052666425976,
+    "requests": 500,
+    "rows": 546,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4267,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.5065556531539654,
+    "requests": 500,
+    "rows": 546,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4268,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.20073196970900295,
+    "requests": 500,
+    "rows": 546,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4269,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.49810870484710335,
+    "requests": 500,
+    "rows": 546,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4270,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2008510972609731,
+    "requests": 500,
+    "rows": 546,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4271,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 982,
+    "archive_checked": 982,
+    "archive_exact": 982,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 160,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "file": "f9b61487c7122a3cf57a8a30076a4274728cdcce5f9b8876e50ff5fb93dae6ba.json",
+     "json_sha256": "a2a09e56740f043a235dd6c69bcbc36aa4807bf95434e60889c85ab27b924c7f",
+     "design_sha256": "f9b61487c7122a3cf57a8a30076a4274728cdcce5f9b8876e50ff5fb93dae6ba",
+     "model": "baselabs/mammoth-1",
+     "version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "settings_sha256": "ed6aa3df7232ae9b6ef418e7ef8370b0ea4a62681b93b8986cac55f089ed3863",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "baselabs/mammoth-1",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 160,
+     "dataset": "REG_TEXT_BOOK_PRICE",
+     "provider": "mammoth",
+     "file": "f9b61487c7122a3cf57a8a30076a4274728cdcce5f9b8876e50ff5fb93dae6ba.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "ed6aa3df7232ae9b6ef418e7ef8370b0ea4a62681b93b8986cac55f089ed3863",
+     "recorded_model": "baselabs/mammoth-1",
+     "recorded_version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "selected_model": "baselabs/mammoth-1",
+     "selected_version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.05719784675324676,
+    "excess_tv": 0.05810694003527337,
+    "flip_rate": 0.08225108225108224,
+    "min_matched_requests_per_variant": 189,
+    "max_matched_requests_per_variant": 189,
+    "matched_presentations": 567
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.045941077999999996,
+    "excess_tv": 0.04501088825757576,
+    "flip_rate": 0.064,
+    "min_matched_requests_per_variant": 264,
+    "max_matched_requests_per_variant": 264,
+    "matched_presentations": 264
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04718135797101449,
+    "excess_tv": 0.04636818421052632,
+    "flip_rate": 0.06086956521739131,
+    "min_matched_requests_per_variant": 57,
+    "max_matched_requests_per_variant": 57,
+    "matched_presentations": 171
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.0002563429825418894
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.002042522322863636
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

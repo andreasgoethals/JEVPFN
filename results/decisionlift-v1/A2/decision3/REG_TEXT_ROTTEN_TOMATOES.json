@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "decision3",
+  "revision": "a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb"
+ },
+ "dataset": {
+  "name": "REG_TEXT_ROTTEN_TOMATOES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 430,
+    "mean_tv": 0.0342966444950096,
+    "flip_rate": 0.0069767441860465115,
+    "unique_argmax_pairs": 430,
+    "matched_requests": 208,
+    "excess_tv": 0.034610007301055776
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2471,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 430,
+    "mean_tv": 0.02788758767571782,
+    "flip_rate": 0.013953488372093023,
+    "unique_argmax_pairs": 430,
+    "matched_requests": 208,
+    "excess_tv": 0.028795358446097034
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2472,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 430,
+    "mean_tv": 0.04182984500106148,
+    "flip_rate": 0.011627906976744186,
+    "unique_argmax_pairs": 430,
+    "matched_requests": 208,
+    "excess_tv": 0.040218332965685895
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2473,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 208,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 208,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2474,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 208,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 208,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2475,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.08206791317497845,
+    "flip_rate": 0.15,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 259,
+    "excess_tv": 0.0824745225135334
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2476,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 70,
+    "mean_tv": 0.024644588205098572,
+    "flip_rate": 0.1,
+    "unique_argmax_pairs": 70,
+    "matched_requests": 36,
+    "excess_tv": 0.024756330424376454
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2477,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 70,
+    "mean_tv": 0.031200375576736404,
+    "flip_rate": 0.08571428571428572,
+    "unique_argmax_pairs": 70,
+    "matched_requests": 36,
+    "excess_tv": 0.03273430574174401
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2478,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 70,
+    "mean_tv": 0.10959333979574565,
+    "flip_rate": 0.17142857142857143,
+    "unique_argmax_pairs": 70,
+    "matched_requests": 36,
+    "excess_tv": 0.10698779077695993
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2479,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 292,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 292,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2480,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 292,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 292,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2481,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.08206791317497845,
+    "median_tv": 0.07584804948419333,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.15,
+    "matched_requests": 259.0,
+    "excess_tv": 0.0824745225135334,
+    "mean_change": -0.07324192005302757,
+    "variance_change": -0.15194234926432584
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1326,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0012715459128376095,
+      0.006297880854457617,
+      0.01226353287883103,
+      0.01343321038223803,
+      0.05926501178741455,
+      0.018436766974627972,
+      0.027622124075889588,
+      0.022638987366110086,
+      0.002906766117550433
+     ],
+     "mean_signed": [
+      -0.0006940261560957879,
+      -0.002333254214376211,
+      -0.0055568441692739725,
+      8.441382087767124e-05,
+      0.04373232090473175,
+      0.0021554814353585243,
+      -0.018074268862605096,
+      -0.01720127397403121,
+      -0.0021125459065660834
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.03294535661442205,
+    "median_tv": 0.02427374364924617,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.02,
+    "matched_requests": 244.0,
+    "excess_tv": 0.03315618612252932,
+    "mean_change": -0.0020244236236903815,
+    "variance_change": -0.023949323332918916
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1327,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0005420983696822077,
+      0.00233590940432623,
+      0.0030084461038932205,
+      0.007541932659223676,
+      0.030006387650966644,
+      0.01203417224995792,
+      0.005991940775420517,
+      0.0038339067816268654,
+      0.0005959192337468267
+     ],
+     "mean_signed": [
+      -0.00031407263246364893,
+      -0.0006875194949097931,
+      -0.0011277928287163376,
+      0.002065151644870639,
+      0.0026573835611343384,
+      0.00026000249572098256,
+      -0.0027278366736136375,
+      -0.000163223396288231,
+      3.7908597383648154e-05
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.028351377981860423,
+    "median_tv": 0.024279490462504327,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.024,
+    "matched_requests": 244.0,
+    "excess_tv": 0.029376514604471177,
+    "mean_change": -0.003973166867624969,
+    "variance_change": 0.06045291086433662
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1328,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0007680323366075755,
+      0.0026435482199303807,
+      0.0026985730072483422,
+      0.006840310974046588,
+      0.02336054575443268,
+      0.008597338911145926,
+      0.0057643303922377525,
+      0.0049105152112897486,
+      0.001119561156781856
+     ],
+     "mean_signed": [
+      0.0006291708864737302,
+      0.0018639789666049181,
+      0.0005001718392595648,
+      0.000988604286685586,
+      -0.0029767176508903505,
+      -0.0032662927880883217,
+      -0.0018270102734677493,
+      0.0033076598059851676,
+      0.0007804338650894352
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.05131673427231726,
+    "median_tv": 0.03841986134648323,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.034,
+    "matched_requests": 244.0,
+    "excess_tv": 0.0500695644460378,
+    "mean_change": -0.020351464876905083,
+    "variance_change": -0.13761656930003296
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1329,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0009824133557267487,
+      0.003999275976326317,
+      0.004789005336351693,
+      0.010592632308602332,
+      0.04867127768695354,
+      0.013998964291065931,
+      0.009442536865826696,
+      0.008795027635758743,
+      0.0013623350880225189
+     ],
+     "mean_signed": [
+      -0.000969492752570659,
+      -0.0031363127999939023,
+      -0.003833259721286595,
+      -0.010009683676064014,
+      0.044679568961262704,
+      -0.011464934181421995,
+      -0.007225543116685003,
+      -0.006762829486047849,
+      -0.0012775171332177705
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1330,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1331,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 996
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1537,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1538,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1539,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1540,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1541,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1542,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1543,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 430,
+    "single_tv": 0.04219710721030593,
+    "averaged_tv": 0.03150088196673815,
+    "averaged_to_single_tv": 0.7465175707363322,
+    "single_emd": 0.07389962326404964,
+    "averaged_emd": 0.05241333064785617,
+    "replay_requests": 208,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 422,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 70,
+    "single_tv": 0.07400727023694864,
+    "averaged_tv": 0.06818344518209675,
+    "averaged_to_single_tv": 0.9213073926898562,
+    "single_emd": 0.16408105572419507,
+    "averaged_emd": 0.151052619593351,
+    "replay_requests": 36,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 423,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.84085776164172,
+    "requests": 70,
+    "rows": 70,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4872,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16558000901522069,
+    "requests": 70,
+    "rows": 70,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4873,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8450597743597064,
+    "requests": 70,
+    "rows": 70,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4874,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16918135427160114,
+    "requests": 70,
+    "rows": 70,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4875,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8428843573588322,
+    "requests": 70,
+    "rows": 70,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4876,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16962797418010386,
+    "requests": 70,
+    "rows": 70,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4877,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.754468391254857,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4878,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16268801867870833,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4879,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.76633046042701,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4880,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16522175745787535,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4881,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7571397232197739,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4882,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1656543774694373,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4883,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 996,
+    "archive_checked": 996,
+    "archive_exact": 996,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 211,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "file": "0874840e3a4e55179b7dd3003f4af0a4c22d800d47c98baa9ed2e9904f775756.json",
+     "json_sha256": "de8a759dc16f5ab49b7277a8e9268e6d64f4877e4a4f24f16159beb24c0db7da",
+     "design_sha256": "0874840e3a4e55179b7dd3003f4af0a4c22d800d47c98baa9ed2e9904f775756",
+     "model": "vllm-sr/d3-turbo",
+     "version": "a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb",
+     "settings_sha256": "1d91a85b599a23ef11c748b5b044216fa815d3d44ac4ead0405abe7da4d109b1",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "vllm-sr/d3-turbo",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 211,
+     "dataset": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "decision3",
+     "file": "0874840e3a4e55179b7dd3003f4af0a4c22d800d47c98baa9ed2e9904f775756.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "1d91a85b599a23ef11c748b5b044216fa815d3d44ac4ead0405abe7da4d109b1",
+     "recorded_model": "vllm-sr/d3-turbo",
+     "recorded_version": "a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb",
+     "selected_model": "vllm-sr/d3-turbo",
+     "selected_version": "a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.034671359057262964,
+    "excess_tv": 0.034541232904279566,
+    "flip_rate": 0.010852713178294573,
+    "min_matched_requests_per_variant": 208,
+    "max_matched_requests_per_variant": 208,
+    "matched_presentations": 624
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.08206791317497845,
+    "excess_tv": 0.0824745225135334,
+    "flip_rate": 0.15,
+    "min_matched_requests_per_variant": 259,
+    "max_matched_requests_per_variant": 259,
+    "matched_presentations": 259
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.05514610119252688,
+    "excess_tv": 0.054826142314360136,
+    "flip_rate": 0.11904761904761905,
+    "min_matched_requests_per_variant": 36,
+    "max_matched_requests_per_variant": 36,
+    "matched_presentations": 108
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.015574218677841808
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.021749879576642626
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

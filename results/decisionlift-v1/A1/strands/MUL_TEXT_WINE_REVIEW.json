@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "strands",
+  "revision": "216d1ccb46a9e9b036eb9187b248db98480f77d4"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_WINE_REVIEW",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.274327001877756,
+    "mean_normalized_entropy": 0.789283528925158,
+    "consensus_agreement": 0.37803843084601063,
+    "classification_auc": 0.9129292002244167,
+    "overconfidence": -0.09326031663952386
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.1895235144148995,
+    "mean_normalized_entropy": 0.8618114288651533,
+    "consensus_agreement": 0.2652645909927962
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.07252789993999531
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.09326031663952386,
+    "overconfidence": -0.09326031663952386
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.9129292002244167,
+    "scored_rows": 84123,
+    "dataset_rows": 84123,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 464,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 2.180141811070142,
+    "scored_rows": 84123,
+    "dataset_rows": 84123,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 465,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.7427250525732122,
+    "scored_rows": 84123,
+    "dataset_rows": 84123,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 466,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.09326031663952386,
+    "scored_rows": 84123,
+    "dataset_rows": 84123,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 467,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 84123,
+    "numeric_columns": 62
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 228,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "dataset": "Wine Review",
+     "provider": "strands",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "03b4fce5bc6a1efc23d64e6c26f8a3d6cae0a0d0f911df437addd0c3bde60852",
+     "settings_sha256": "3a195c92a8bbb40085a09d906276717eabfb0cda6b2fcf6bbda83895ddbe740d",
+     "model": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
+     "version": "216d1ccb46a9e9b036eb9187b248db98480f77d4",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 84123,
+    "numeric_columns": 31
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 244,
+     "dataset_id": "MUL_TEXT_WINE_REVIEW",
+     "dataset": "Wine Review",
+     "provider": "strands",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "a5ce0c608204e4f75dab9ed9b31bcacc7e6b3a60e3f8040c601111c27efe9cd7",
+     "settings_sha256": "3a195c92a8bbb40085a09d906276717eabfb0cda6b2fcf6bbda83895ddbe740d",
+     "model": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
+     "version": "216d1ccb46a9e9b036eb9187b248db98480f77d4",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

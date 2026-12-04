@@ -1,0 +1,1463 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "cloudflare",
+  "revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BABIES_PRICES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 251,
+    "mean_tv": 0.02034607991034469,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 251,
+    "matched_requests": 134,
+    "excess_tv": 0.020658865477194758
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1635,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 251,
+    "mean_tv": 0.01681187860407974,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 251,
+    "matched_requests": 134,
+    "excess_tv": 0.01710175862188326
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1636,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 251,
+    "mean_tv": 0.025368505706676685,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 251,
+    "matched_requests": 134,
+    "excess_tv": 0.024943409160947175
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1637,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 134,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 134,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1638,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 134,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 134,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1639,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.013522056242451072,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 500,
+    "matched_requests": 251,
+    "excess_tv": 0.013602018378585934
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1640,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.020556774456053972,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 131,
+    "excess_tv": 0.020190587053999644
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1641,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.019226122666225136,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 131,
+    "excess_tv": 0.01926908065486728
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1642,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 249,
+    "mean_tv": 0.022858684093328606,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 249,
+    "matched_requests": 131,
+    "excess_tv": 0.02282857892053728
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1643,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 366,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 366,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1644,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 366,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 366,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1645,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 870,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 871,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.020451005794107913,
+    "median_tv": 0.020502042956650257,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 265.0,
+    "excess_tv": 0.020427376898181325,
+    "mean_change": -0.014388776428997517,
+    "variance_change": 0.07113972235484235
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 872,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0014902102015912533,
+      0.0027327829785645007,
+      0.002762793257832527,
+      0.005524230219423771,
+      0.019475128293037415,
+      0.005132883049547672,
+      0.0017357422038912773,
+      0.0011219480149447917,
+      0.0009262933693826199
+     ],
+     "mean_signed": [
+      0.0012203423865139484,
+      0.0026935193203389647,
+      0.002740681901574135,
+      0.005510788537561893,
+      -0.019448812127113344,
+      0.005102603159844875,
+      0.0016612297520041466,
+      0.000938341174274683,
+      -0.00041869569197297096
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.01801417214702815,
+    "median_tv": 0.016430374700576067,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 265.0,
+    "excess_tv": 0.018173151777811206,
+    "mean_change": -0.011357888408005237,
+    "variance_change": 0.13873053474524932
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 873,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0035500470846891404,
+      0.0023058424703776836,
+      0.0018618668541312217,
+      0.002391640767455101,
+      0.01126951003074646,
+      0.005963436629623175,
+      0.0023882650136947633,
+      0.002580698646605015,
+      0.003717036796733737
+     ],
+     "mean_signed": [
+      0.0034522667899727823,
+      0.0018054423145949842,
+      0.0010331631675362587,
+      0.0009580488204956055,
+      -0.005217539548873901,
+      -0.005927176024764776,
+      -0.0016177312806248665,
+      0.0019995769411325455,
+      0.0035139471534639598
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.02411861454322934,
+    "median_tv": 0.023489806335419416,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 265.0,
+    "excess_tv": 0.023897964777952096,
+    "mean_change": 0.0030162917226552962,
+    "variance_change": -0.1252438504114032
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 874,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0027225450165569783,
+      0.0022006477415561676,
+      0.002742005929350853,
+      0.00356915183737874,
+      0.023750263810157775,
+      0.00657964826375246,
+      0.003848830420523882,
+      0.001425595436245203,
+      0.0013985406309366226
+     ],
+     "mean_signed": [
+      -0.002636005129665136,
+      -0.002045167103409767,
+      -0.002721453748643398,
+      -0.0035160725452005864,
+      0.023740039467811586,
+      -0.0065632291659712795,
+      -0.0038441711030900477,
+      -0.0012851259373128415,
+      -0.0011288152411580085
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.013522056242451072,
+    "median_tv": 0.010712450370192528,
+    "unique_argmax_pairs": 500,
+    "flip_rate": 0.0,
+    "matched_requests": 251.0,
+    "excess_tv": 0.013602018378585934,
+    "mean_change": 0.004341841168701649,
+    "variance_change": -0.010980900403626205
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 875,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0016451886594295501,
+      0.0017524388395249843,
+      0.002150470234453678,
+      0.0029732514917850494,
+      0.011470276832580567,
+      0.003453491844236851,
+      0.001555815152823925,
+      0.0009689334370195866,
+      0.0010742459930479526
+     ],
+     "mean_signed": [
+      -0.0002890828177332878,
+      -0.0005199654139578342,
+      -0.0004887479543685913,
+      -0.0015713959634304046,
+      0.0038992178440093992,
+      -0.000638400174677372,
+      -0.0005361567586660385,
+      -0.0002093244530260563,
+      0.00035385220870375636
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 975
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1005,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1006,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1007,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1008,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1009,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1010,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1011,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 251,
+    "single_tv": 0.028089657924008145,
+    "averaged_tv": 0.02334440855376155,
+    "averaged_to_single_tv": 0.8310677409072026,
+    "single_emd": 0.05845963232872258,
+    "averaged_emd": 0.03915929845886758,
+    "replay_requests": 134,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 270,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 249,
+    "single_tv": 0.02686588486271301,
+    "averaged_tv": 0.020152390247255743,
+    "averaged_to_single_tv": 0.7501107947955631,
+    "single_emd": 0.05597260270462218,
+    "averaged_emd": 0.03342038108387506,
+    "replay_requests": 131,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 271,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.434486049179669,
+    "requests": 249,
+    "rows": 252,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3960,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23704015996095223,
+    "requests": 249,
+    "rows": 252,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3961,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4429747768440431,
+    "requests": 249,
+    "rows": 252,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3962,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.23707854470734271,
+    "requests": 249,
+    "rows": 252,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3963,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.40138608994255365,
+    "requests": 249,
+    "rows": 252,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3964,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.2371174044054167,
+    "requests": 249,
+    "rows": 252,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3965,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.41848846443445126,
+    "requests": 500,
+    "rows": 510,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3966,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22502323852043776,
+    "requests": 500,
+    "rows": 510,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3967,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4134196714338256,
+    "requests": 500,
+    "rows": 510,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3968,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22539742646311126,
+    "requests": 500,
+    "rows": 510,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3969,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39042706318376574,
+    "requests": 500,
+    "rows": 510,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3970,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.22540502515004526,
+    "requests": 500,
+    "rows": 510,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3971,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 975,
+    "archive_checked": 975,
+    "archive_exact": 975,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 135,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "file": "34144633f51d0e886313f82aa0c80aa2b36c2efe88cee33b68718d1afa32d193.json",
+     "json_sha256": "e3ab50d2a940dd0373b7baff2605421b0170159ae3f44c444a799c930a00a571",
+     "design_sha256": "34144633f51d0e886313f82aa0c80aa2b36c2efe88cee33b68718d1afa32d193",
+     "model": "Cloudflare/clef-flash",
+     "version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "settings_sha256": "86b1e364f2eeb5e72edab2414b329214c1e970fde73b5ee6a12ced9159021d41",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "Cloudflare/clef-flash",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 135,
+     "dataset": "REG_TEXT_BABIES_PRICES",
+     "provider": "cloudflare",
+     "file": "34144633f51d0e886313f82aa0c80aa2b36c2efe88cee33b68718d1afa32d193.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "86b1e364f2eeb5e72edab2414b329214c1e970fde73b5ee6a12ced9159021d41",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "selected_model": "Cloudflare/clef-flash",
+     "selected_version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "historical_0a/base",
+   "predictor": null,
+   "feature_set": "real_REG_TEXT_BABIES_PRICES__base",
+   "status": "ok",
+   "metrics": {
+    "total_variation_from_base": 0.0,
+    "maximum_probability_change": 0.0,
+    "expected_direction_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "historical_0a",
+     "row": 9,
+     "provider": "cloudflare",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "source_sha256": "693b3f8159968eac8e32de9d0d2acbb194b7beff53e58c24173ab8fafce8bad5",
+     "probe": "real_REG_TEXT_BABIES_PRICES__base",
+     "same_top_option": true,
+     "created_utc": "2026-10-30T08:49:56.555572+00:00",
+     "variant": "base",
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "_bool": [
+      "same_top_option"
+     ],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "historical_0a/paraphrase",
+   "predictor": null,
+   "feature_set": "real_REG_TEXT_BABIES_PRICES__paraphrase",
+   "status": "ok",
+   "metrics": {
+    "total_variation_from_base": 0.03064467664808035,
+    "maximum_probability_change": 0.030644714832305908,
+    "expected_direction_change": 0.028908535838127136
+   },
+   "per_fold": [
+    {
+     "source": "historical_0a",
+     "row": 10,
+     "provider": "cloudflare",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "source_sha256": "693b3f8159968eac8e32de9d0d2acbb194b7beff53e58c24173ab8fafce8bad5",
+     "probe": "real_REG_TEXT_BABIES_PRICES__paraphrase",
+     "same_top_option": true,
+     "created_utc": "2026-10-30T08:49:56.555572+00:00",
+     "variant": "paraphrase",
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "_bool": [
+      "same_top_option"
+     ],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "historical_0a/irrelevant_context",
+   "predictor": null,
+   "feature_set": "real_REG_TEXT_BABIES_PRICES__irrelevant_context",
+   "status": "ok",
+   "metrics": {
+    "total_variation_from_base": 0.03555284719914198,
+    "maximum_probability_change": 0.035552918910980225,
+    "expected_direction_change": 0.0020651202648878098
+   },
+   "per_fold": [
+    {
+     "source": "historical_0a",
+     "row": 11,
+     "provider": "cloudflare",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "source_sha256": "693b3f8159968eac8e32de9d0d2acbb194b7beff53e58c24173ab8fafce8bad5",
+     "probe": "real_REG_TEXT_BABIES_PRICES__irrelevant_context",
+     "same_top_option": true,
+     "created_utc": "2026-10-30T08:49:56.555572+00:00",
+     "variant": "irrelevant_context",
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "_bool": [
+      "same_top_option"
+     ],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "historical_0a/embedded_instruction",
+   "predictor": null,
+   "feature_set": "real_REG_TEXT_BABIES_PRICES__embedded_instruction",
+   "status": "ok",
+   "metrics": {
+    "total_variation_from_base": 0.06366895325481892,
+    "maximum_probability_change": 0.06366902589797974,
+    "expected_direction_change": -0.04221251979470253
+   },
+   "per_fold": [
+    {
+     "source": "historical_0a",
+     "row": 12,
+     "provider": "cloudflare",
+     "recorded_model": "Cloudflare/clef-flash",
+     "recorded_revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "source_sha256": "693b3f8159968eac8e32de9d0d2acbb194b7beff53e58c24173ab8fafce8bad5",
+     "probe": "real_REG_TEXT_BABIES_PRICES__embedded_instruction",
+     "same_top_option": true,
+     "created_utc": "2026-10-30T08:49:56.555572+00:00",
+     "variant": "embedded_instruction",
+     "dataset_id": "REG_TEXT_BABIES_PRICES",
+     "_bool": [
+      "same_top_option"
+     ],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.020842154740367037,
+    "excess_tv": 0.020901344420008395,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 134,
+    "max_matched_requests_per_variant": 134,
+    "matched_presentations": 402
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.013522056242451072,
+    "excess_tv": 0.013602018378585934,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 251,
+    "max_matched_requests_per_variant": 251,
+    "matched_presentations": 251
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.02088052707186924,
+    "excess_tv": 0.020762748876468066,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 131,
+    "max_matched_requests_per_variant": 131,
+    "matched_presentations": 393
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.0016628857763039758
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.0001619335153874464
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

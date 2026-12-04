@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "glide",
+  "revision": "4d32743ae96b74f0116f050d37742bbd43c04e7d"
+ },
+ "dataset": {
+  "name": "REG_TEXT_BOOK_READABILITY",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.032868847311080744,
+    "flip_rate": 0.013404825737265416,
+    "unique_argmax_pairs": 373,
+    "matched_requests": 191,
+    "excess_tv": 0.036075888925955334
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1998,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.030603332176870814,
+    "flip_rate": 0.021333333333333333,
+    "unique_argmax_pairs": 375,
+    "matched_requests": 191,
+    "excess_tv": 0.03143971872834653
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1999,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 380,
+    "mean_tv": 0.029543506595886827,
+    "flip_rate": 0.0106951871657754,
+    "unique_argmax_pairs": 374,
+    "matched_requests": 191,
+    "excess_tv": 0.029885704610765243
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2000,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 190,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2001,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 191,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 190,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2002,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04615163769804678,
+    "flip_rate": 0.06223175965665236,
+    "unique_argmax_pairs": 466,
+    "matched_requests": 245,
+    "excess_tv": 0.04698950068136551
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2003,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.021667516965774833,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 115,
+    "matched_requests": 70,
+    "excess_tv": 0.021406475756146456
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2004,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.02497101976295292,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 111,
+    "matched_requests": 70,
+    "excess_tv": 0.02461398887046566
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2005,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 120,
+    "mean_tv": 0.02934111245102434,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 112,
+    "matched_requests": 70,
+    "excess_tv": 0.027943840254129756
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2006,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 301,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2007,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 309,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 301,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2008,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 491,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1068,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 491,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1069,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.030180528028207327,
+    "median_tv": 0.023531744573255624,
+    "unique_argmax_pairs": 488,
+    "flip_rate": 0.010245901639344262,
+    "matched_requests": 261.0,
+    "excess_tv": 0.03214156355474223,
+    "mean_change": 0.003573688293346341,
+    "variance_change": 0.0014058002277462238
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1070,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0011139651842941628,
+      0.007319255640871132,
+      0.004090805642307161,
+      0.006879214221882599,
+      0.021880990839816393,
+      0.008150823697605468,
+      0.005929486185503909,
+      0.004008901958056013,
+      0.0009876126860777937
+     ],
+     "mean_signed": [
+      0.0004104479148250143,
+      -0.0017835975163991494,
+      -0.0016638815217393053,
+      -0.002252809716092337,
+      0.008770839395184714,
+      -0.001185441926868108,
+      -0.002166164362951254,
+      -0.0003194543604869106,
+      0.00019006209452733538
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.02925157719753052,
+    "median_tv": 0.023792168311494027,
+    "unique_argmax_pairs": 486,
+    "flip_rate": 0.01646090534979424,
+    "matched_requests": 261.0,
+    "excess_tv": 0.029609063210907213,
+    "mean_change": 0.012592396240183615,
+    "variance_change": -0.032548985614542655
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1071,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.0012062331459853424,
+      0.007101218188560343,
+      0.004687477711661101,
+      0.006769246149678086,
+      0.01853239182198151,
+      0.00752644662756476,
+      0.006470886894515203,
+      0.005430453921056865,
+      0.0007787999340578166
+     ],
+     "mean_signed": [
+      6.750423443669356e-05,
+      -0.0013948739488402967,
+      -0.00345663209746852,
+      -0.004924385753451744,
+      0.014447089739298887,
+      -0.0038642418058651216,
+      -0.0034951779752785883,
+      0.00278813128923182,
+      -0.00016741368206311434
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.029494932001119828,
+    "median_tv": 0.026676231887689604,
+    "unique_argmax_pairs": 486,
+    "flip_rate": 0.00823045267489712,
+    "matched_requests": 261.0,
+    "excess_tv": 0.029364898078334267,
+    "mean_change": 0.0018719558639962812,
+    "variance_change": -0.03510317726743573
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1072,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.001005390500619052,
+      0.006978006976382181,
+      0.005623567416064275,
+      0.006600256268857126,
+      0.019939851378703858,
+      0.006875449716113816,
+      0.006576128991136595,
+      0.0041615051235948915,
+      0.0012297076307678627
+     ],
+     "mean_signed": [
+      -0.0007188893385238614,
+      -0.0005045975133500601,
+      -0.004464183870307408,
+      -0.004120902493121548,
+      0.018316298843682906,
+      -0.0032126897669322173,
+      -0.004374087942645423,
+      -7.799306354694342e-05,
+      -0.0008429548552554551
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04615163769804678,
+    "median_tv": 0.03826611324831232,
+    "unique_argmax_pairs": 466,
+    "flip_rate": 0.06223175965665236,
+    "matched_requests": 245.0,
+    "excess_tv": 0.04698950068136551,
+    "mean_change": 0.029382558303683536,
+    "variance_change": -0.06061391208917354
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1073,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0017431665708985671,
+      0.02149072955332165,
+      0.010858992609819602,
+      0.006026426666701714,
+      0.008304356940872117,
+      0.007635713969211449,
+      0.01788467595194535,
+      0.01653636568288677,
+      0.0018228474504363675
+     ],
+     "mean_signed": [
+      -0.0005748029182594882,
+      0.0007772083709458756,
+      -0.001642189487446697,
+      -0.001949911762974282,
+      -0.0025416210457049632,
+      -0.0035039061285322285,
+      0.000584724244018505,
+      0.008886856265702405,
+      -3.635753774911793e-05
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 987
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1236,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1237,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1238,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1239,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1240,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1241,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1242,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 380,
+    "single_tv": 0.030829087090752973,
+    "averaged_tv": 0.022073595488761293,
+    "averaged_to_single_tv": 0.7159989987307199,
+    "single_emd": 0.05958058066990482,
+    "averaged_emd": 0.04150717630361283,
+    "replay_requests": 191,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 336,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 120,
+    "single_tv": 0.02972206675859963,
+    "averaged_tv": 0.022129419937245206,
+    "averaged_to_single_tv": 0.7445451259153233,
+    "single_emd": 0.07936506470270682,
+    "averaged_emd": 0.0525958058451528,
+    "replay_requests": 70,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 337,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7846339496883616,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4356,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12616222542118496,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4357,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7867765153854656,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4358,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12594146420308283,
+    "requests": 120,
+    "rows": 120,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4359,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7867035917555802,
+    "requests": 120,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4360,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12603240335226848,
+    "requests": 120,
+    "rows": 120,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4361,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7821084820937955,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4362,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1253843545449181,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4363,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7853857666421564,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4364,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12418581390204539,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4365,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.7836832836560228,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4366,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.12442131126487688,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4367,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 987,
+    "archive_checked": 987,
+    "archive_exact": 987,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 168,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "file": "4dd76bd0bb59986d778b1534858569255ad6df6b7d45ce718ee9c64ff10dd3b1.json",
+     "json_sha256": "5ea50aed38be07b6c67be85ffed5371c6b88fd4bb0c59625c33475e8f9ac9bcf",
+     "design_sha256": "4dd76bd0bb59986d778b1534858569255ad6df6b7d45ce718ee9c64ff10dd3b1",
+     "model": "fastino/GLiDE-27B",
+     "version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "fastino/GLiDE-27B",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 168,
+     "dataset": "REG_TEXT_BOOK_READABILITY",
+     "provider": "glide",
+     "file": "4dd76bd0bb59986d778b1534858569255ad6df6b7d45ce718ee9c64ff10dd3b1.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "recorded_model": "fastino/GLiDE-27B",
+     "recorded_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "selected_model": "fastino/GLiDE-27B",
+     "selected_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.031005228694612794,
+    "excess_tv": 0.0324671040883557,
+    "flip_rate": 0.015144448745458049,
+    "min_matched_requests_per_variant": 191,
+    "max_matched_requests_per_variant": 191,
+    "matched_presentations": 573
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04615163769804678,
+    "excess_tv": 0.04698950068136551,
+    "flip_rate": 0.06223175965665236,
+    "min_matched_requests_per_variant": 245,
+    "max_matched_requests_per_variant": 245,
+    "matched_presentations": 245
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.02532654972658403,
+    "excess_tv": 0.024654768293580626,
+    "flip_rate": 0.0,
+    "min_matched_requests_per_variant": 70,
+    "max_matched_requests_per_variant": 70,
+    "matched_presentations": 210
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.009558932988272699
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.0017498202601066639
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

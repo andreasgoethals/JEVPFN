@@ -1,0 +1,284 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "intern",
+  "revision": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd"
+ },
+ "dataset": {
+  "name": "REG_TEXT_VIDEO_GAMES_SALES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1003287267984598,
+    "neighbour_overlap": 0.0462,
+    "null_mean": 0.0071137423520635235,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.0798687657421544,
+    "text_block_spearman_max": 0.11166545818370083
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3774,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Name",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.11375699401136477,
+    "neighbour_overlap": 0.0452,
+    "null_mean": 0.003840982295747714,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.09902319341928811,
+    "text_block_spearman_max": 0.12306273845546771
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3775,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Name",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.14776292612801484,
+    "neighbour_overlap": 0.0326,
+    "null_mean": 0.014896856766889625,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.12726677519296473,
+    "text_block_spearman_max": 0.16798184660089718
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3776,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Name",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.010184327843490609,
+    "neighbour_overlap": 0.0288,
+    "null_mean": -0.0028904220395662874,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.00031427721931505013,
+    "text_block_spearman_max": 0.018779951274116958
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3777,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Publisher",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.016133415208871224,
+    "neighbour_overlap": 0.031,
+    "null_mean": -0.004183793363253342,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 5.014790323715058e-05,
+    "text_block_spearman_max": 0.02960596399313526
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3778,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Publisher",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Publisher",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08188175479032314,
+    "neighbour_overlap": 0.03,
+    "null_mean": 0.002461602703588102,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.06595921817955229,
+    "text_block_spearman_max": 0.10671435378856253
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 3779,
+     "dataset": "REG_TEXT_VIDEO_GAMES_SALES",
+     "field": "Publisher",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "121bf6b8e881ed2abe6e5db180e617b51c73f92123ecaec56ceb05620f15a303",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.055256527320975204,
+    "null_mean": 0.002111660156248618,
+    "neighbour_overlap": 0.0375,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.06494520461011799,
+    "null_mean": -0.0001714055337528142,
+    "neighbour_overlap": 0.038099999999999995,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.11482234045916899,
+    "null_mean": 0.008679229735238863,
+    "neighbour_overlap": 0.031299999999999994,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

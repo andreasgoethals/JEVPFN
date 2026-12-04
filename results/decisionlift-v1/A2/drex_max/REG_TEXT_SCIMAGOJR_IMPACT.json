@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "drex_max",
+  "revision": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17"
+ },
+ "dataset": {
+  "name": "REG_TEXT_SCIMAGOJR_IMPACT",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 400,
+    "mean_tv": 0.04337536852534729,
+    "flip_rate": 0.03713527851458886,
+    "unique_argmax_pairs": 377,
+    "matched_requests": 201,
+    "excess_tv": 0.0448710662393423
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2647,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 400,
+    "mean_tv": 0.036848576679239284,
+    "flip_rate": 0.042440318302387266,
+    "unique_argmax_pairs": 377,
+    "matched_requests": 201,
+    "excess_tv": 0.036917411010725425
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2648,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 400,
+    "mean_tv": 0.126538169867389,
+    "flip_rate": 0.07571801566579635,
+    "unique_argmax_pairs": 383,
+    "matched_requests": 201,
+    "excess_tv": 0.12852958660315655
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2649,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 201,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 195,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2650,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 201,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 195,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2651,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06515975896680785,
+    "flip_rate": 0.2123456790123457,
+    "unique_argmax_pairs": 405,
+    "matched_requests": 253,
+    "excess_tv": 0.06264636346687355
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2652,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 100,
+    "mean_tv": 0.018491931131892247,
+    "flip_rate": 0.025,
+    "unique_argmax_pairs": 80,
+    "matched_requests": 47,
+    "excess_tv": 0.017286935554295637
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2653,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 100,
+    "mean_tv": 0.031040933844590533,
+    "flip_rate": 0.05128205128205128,
+    "unique_argmax_pairs": 78,
+    "matched_requests": 47,
+    "excess_tv": 0.03144624777863695
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2654,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 100,
+    "mean_tv": 0.04510049282922566,
+    "flip_rate": 0.20481927710843373,
+    "unique_argmax_pairs": 83,
+    "matched_requests": 47,
+    "excess_tv": 0.04565786670965009
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2655,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 299,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 263,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2656,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 299,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 263,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2657,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.03839868104665628,
+    "median_tv": 0.03471534602756489,
+    "unique_argmax_pairs": 457,
+    "flip_rate": 0.0350109409190372,
+    "matched_requests": 248.0,
+    "excess_tv": 0.03964342856919233,
+    "mean_change": 0.04962554524436054,
+    "variance_change": -0.1774105756715108
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1422,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.003483863790204574,
+      0.014937584352272144,
+      0.007744029242358806,
+      0.008307805466481995,
+      0.02837722254446089,
+      0.005072539948297771,
+      0.003306528145681042,
+      0.003704395016198528,
+      0.0018633935873568041
+     ],
+     "mean_signed": [
+      -0.0029180245927023,
+      -0.012274013241465695,
+      -0.006320682696239048,
+      0.0006464880363296726,
+      0.022844804695976006,
+      0.002288834093280839,
+      -0.0011196646486686184,
+      -0.0016779915831057262,
+      -0.0014697500634051346
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.035687048112309536,
+    "median_tv": 0.03155429303693344,
+    "unique_argmax_pairs": 455,
+    "flip_rate": 0.04395604395604396,
+    "matched_requests": 248.0,
+    "excess_tv": 0.035880537333676396,
+    "mean_change": 0.01155281646896528,
+    "variance_change": -0.05316852549261988
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1423,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.002901227339989378,
+      0.012951852319799109,
+      0.007563346121796107,
+      0.008248691377768255,
+      0.02462591480555841,
+      0.005908546411311435,
+      0.0037470044164055268,
+      0.0039853385403442335,
+      0.001442174891646638
+     ],
+     "mean_signed": [
+      0.00018017680004073168,
+      -0.004422583458880106,
+      -0.005641977368252573,
+      -0.002071170943249623,
+      0.019617948949846864,
+      -0.0029722810524226585,
+      -0.0030103007036936494,
+      -0.001362778966099001,
+      -0.0003170332572899764
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.11025063445975636,
+    "median_tv": 0.10869799569794389,
+    "unique_argmax_pairs": 466,
+    "flip_rate": 0.09871244635193133,
+    "matched_requests": 248.0,
+    "excess_tv": 0.11282405904269362,
+    "mean_change": 0.12202046146533968,
+    "variance_change": -0.5237824268236463
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1424,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.006860026304109211,
+      0.03262071584032587,
+      0.02387868072250381,
+      0.023673350111461378,
+      0.10027413563555658,
+      0.012664328817472825,
+      0.008461881731512615,
+      0.008693830268948984,
+      0.003374319487621457
+     ],
+     "mean_signed": [
+      -0.0065372524977558135,
+      -0.028706190894983497,
+      -0.02375999950338428,
+      -0.018165657482676543,
+      0.10020570921814302,
+      -0.004195664449910437,
+      -0.007832555734204187,
+      -0.007961552839152529,
+      -0.0030468358160757
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06515975896680785,
+    "median_tv": 0.053824282782233404,
+    "unique_argmax_pairs": 405,
+    "flip_rate": 0.2123456790123457,
+    "matched_requests": 253.0,
+    "excess_tv": 0.06264636346687355,
+    "mean_change": -0.06150113093537924,
+    "variance_change": -0.0018136269849492077
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1425,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.006518975251814055,
+      0.03657555066869393,
+      0.022092173143751705,
+      0.019942690596996333,
+      0.015357054302622897,
+      0.009502590961647182,
+      0.009873990884058046,
+      0.007688716341502273,
+      0.0027677757825293097
+     ],
+     "mean_signed": [
+      -2.4055149657502258e-05,
+      0.013756848872568757,
+      0.004766700611133613,
+      -0.0059386478241238464,
+      -0.003905760305698067,
+      -0.004821240985799337,
+      -0.0014320723212844497,
+      -0.0005604256987653787,
+      -0.0018413471983737923
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 458,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1426,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 458,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1427,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 999
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1649,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1650,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1651,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1652,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1653,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1654,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1655,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 400,
+    "single_tv": 0.07578007043448434,
+    "averaged_tv": 0.062344752755872486,
+    "averaged_to_single_tv": 0.8227064503690669,
+    "single_emd": 0.1699086740482376,
+    "averaged_emd": 0.13168782843955804,
+    "replay_requests": 201,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 454,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 100,
+    "single_tv": 0.03816786212638985,
+    "averaged_tv": 0.026989595616471324,
+    "averaged_to_single_tv": 0.7071288280988183,
+    "single_emd": 0.09050750807137295,
+    "averaged_emd": 0.0539747497827877,
+    "replay_requests": 47,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 455,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8204457468932426,
+    "requests": 100,
+    "rows": 100,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5064,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16809840223589925,
+    "requests": 100,
+    "rows": 100,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5065,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8198755427411718,
+    "requests": 100,
+    "rows": 100,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5066,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.16762640643052162,
+    "requests": 100,
+    "rows": 100,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5067,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8230431768596492,
+    "requests": 100,
+    "rows": 100,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5068,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1677687189231664,
+    "requests": 100,
+    "rows": 100,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5069,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8376263729346939,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5070,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17021533782652315,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5071,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8521640768019797,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5072,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17202022950986523,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5073,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8431428000418316,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5074,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1724142471633216,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 5075,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 999,
+    "archive_checked": 999,
+    "archive_exact": 999,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 227,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "file": "fcab1bef79c656d75c866e839c3f3fb059e5c17d86af76eafdc2b4c2659bb74f.json",
+     "json_sha256": "2bf5780dce38b43a7b5e85d89abae76013077c25b8ce239c97b6f1155c778f8e",
+     "design_sha256": "fcab1bef79c656d75c866e839c3f3fb059e5c17d86af76eafdc2b4c2659bb74f",
+     "model": "nace-ai/drex-max-v1",
+     "version": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17",
+     "settings_sha256": "e70a44664e456ed84e853c1ec434968e0e5a20356fb6e87007e7c44d479adc0a",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "nace-ai/drex-max-v1",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 227,
+     "dataset": "REG_TEXT_SCIMAGOJR_IMPACT",
+     "provider": "drex_max",
+     "file": "fcab1bef79c656d75c866e839c3f3fb059e5c17d86af76eafdc2b4c2659bb74f.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "e70a44664e456ed84e853c1ec434968e0e5a20356fb6e87007e7c44d479adc0a",
+     "recorded_model": "nace-ai/drex-max-v1",
+     "recorded_version": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17",
+     "selected_model": "nace-ai/drex-max-v1",
+     "selected_version": "005d4eb46cd2f2f56ae0e82c6444fba8363c9c17",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06892070502399185,
+    "excess_tv": 0.07010602128440808,
+    "flip_rate": 0.05176453749425749,
+    "min_matched_requests_per_variant": 201,
+    "max_matched_requests_per_variant": 201,
+    "matched_presentations": 603
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06515975896680785,
+    "excess_tv": 0.06264636346687355,
+    "flip_rate": 0.2123456790123457,
+    "min_matched_requests_per_variant": 253,
+    "max_matched_requests_per_variant": 253,
+    "matched_presentations": 253
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.03154445260190281,
+    "excess_tv": 0.03146368334752756,
+    "flip_rate": 0.09370044279682833,
+    "min_matched_requests_per_variant": 47,
+    "max_matched_requests_per_variant": 47,
+    "matched_presentations": 141
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.010603578422418993
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.00280785420384459
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

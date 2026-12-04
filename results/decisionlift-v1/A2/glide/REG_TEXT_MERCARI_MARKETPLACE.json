@@ -1,0 +1,1339 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "glide",
+  "revision": "4d32743ae96b74f0116f050d37742bbd43c04e7d"
+ },
+ "dataset": {
+  "name": "REG_TEXT_MERCARI_MARKETPLACE",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.036206490223217626,
+    "flip_rate": 0.026490066225165563,
+    "unique_argmax_pairs": 302,
+    "matched_requests": 165,
+    "excess_tv": 0.03491826804412273
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2163,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.031783743827076764,
+    "flip_rate": 0.019672131147540985,
+    "unique_argmax_pairs": 305,
+    "matched_requests": 165,
+    "excess_tv": 0.030426513756195584
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2164,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 317,
+    "mean_tv": 0.06123627516812293,
+    "flip_rate": 0.04950495049504951,
+    "unique_argmax_pairs": 303,
+    "matched_requests": 165,
+    "excess_tv": 0.05643549058913014
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2165,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 165,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 162,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2166,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 165,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 162,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2167,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06593817910449261,
+    "flip_rate": 0.10786516853932585,
+    "unique_argmax_pairs": 445,
+    "matched_requests": 241,
+    "excess_tv": 0.0662061441841893
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2168,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.025571440888923557,
+    "flip_rate": 0.04790419161676647,
+    "unique_argmax_pairs": 167,
+    "matched_requests": 95,
+    "excess_tv": 0.024753403545056906
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2169,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.03193830184418566,
+    "flip_rate": 0.047337278106508875,
+    "unique_argmax_pairs": 169,
+    "matched_requests": 95,
+    "excess_tv": 0.032759995006644047
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2170,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 183,
+    "mean_tv": 0.04297892115272175,
+    "flip_rate": 0.041916167664670656,
+    "unique_argmax_pairs": 167,
+    "matched_requests": 95,
+    "excess_tv": 0.0449095864953347
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2171,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 335,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 320,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2172,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 335,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 320,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 2173,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 482,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1158,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 482,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": 0.0,
+    "variance_change": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1159,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06593817910449261,
+    "median_tv": 0.054907781958918114,
+    "unique_argmax_pairs": 445,
+    "flip_rate": 0.10786516853932585,
+    "matched_requests": 241.0,
+    "excess_tv": 0.0662061441841893,
+    "mean_change": 0.011611302153561319,
+    "variance_change": -0.027540401743182983
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1160,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.0014946383497735868,
+      0.011514669982110783,
+      0.009284414487219153,
+      0.009941307979599927,
+      0.032805228792551336,
+      0.022988264640070012,
+      0.02164656991608427,
+      0.020630026179397506,
+      0.0015712378821786076
+     ],
+     "mean_signed": [
+      -0.00021186551730820015,
+      -0.0024013297647972717,
+      -0.0008028680885165423,
+      -0.003066450567358194,
+      0.0054507868623376865,
+      0.0013852717818216747,
+      0.0010340863937851723,
+      -0.000984743876010717,
+      -0.00040288722395360967
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.032314062166866,
+    "median_tv": 0.02724941915289592,
+    "unique_argmax_pairs": 469,
+    "flip_rate": 0.03411513859275053,
+    "matched_requests": 260.0,
+    "excess_tv": 0.031204182938694824,
+    "mean_change": -0.011399343811550722,
+    "variance_change": 0.0495184610125699
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1161,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.0009145021185813516,
+      0.006696876524558153,
+      0.004346202493574188,
+      0.005843210310041381,
+      0.0197231925840262,
+      0.010376039902453402,
+      0.008868861547932271,
+      0.007125113078047,
+      0.0007341257745180253
+     ],
+     "mean_signed": [
+      0.000542686174204495,
+      0.003266000646995275,
+      -0.00015273235587380055,
+      0.0035672897908547337,
+      -0.010430826900042095,
+      0.004504674254848387,
+      -0.0029483898041982844,
+      0.0013818595139368606,
+      0.0002694386792744505
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.031840312061338624,
+    "median_tv": 0.0283989353126054,
+    "unique_argmax_pairs": 474,
+    "flip_rate": 0.029535864978902954,
+    "matched_requests": 260.0,
+    "excess_tv": 0.03127913190539791,
+    "mean_change": -0.006633755687311794,
+    "variance_change": -0.020158365469347926
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1162,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.000910520652807957,
+      0.005827513386412512,
+      0.004163397815820681,
+      0.004954652870227406,
+      0.019359922117123982,
+      0.011481972224851521,
+      0.008679437335769547,
+      0.007432575059717098,
+      0.000870632659946534
+     ],
+     "mean_signed": [
+      -4.869552179983295e-05,
+      -0.0026050781455943728,
+      -0.0017930877654683491,
+      -0.00060470651145282,
+      0.012517946939484373,
+      0.0001593092622910809,
+      -0.004241541299569234,
+      -0.0030257069147270237,
+      -0.00035844004316382155
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.054554083598486104,
+    "median_tv": 0.04531109110243582,
+    "unique_argmax_pairs": 470,
+    "flip_rate": 0.04680851063829787,
+    "matched_requests": 260.0,
+    "excess_tv": 0.05222410255485874,
+    "mean_change": 0.04812019143437964,
+    "variance_change": -0.12923460415960483
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 1163,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.001215074077727669,
+      0.011186263979490971,
+      0.008603315112484388,
+      0.010329587527970661,
+      0.03779521094832766,
+      0.013958502283035839,
+      0.012650441915106269,
+      0.012291404083609483,
+      0.00107836726921927
+     ],
+     "mean_signed": [
+      -0.0009277771482068332,
+      -0.00944772057549716,
+      -0.007210443976035126,
+      -0.007403700620167232,
+      0.03129193340806793,
+      -0.0035580461104075833,
+      -0.006382447637227812,
+      0.003988536710208702,
+      -0.00035033405073488125
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 998
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1341,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1342,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1343,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1344,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1345,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1346,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 1347,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 317,
+    "single_tv": 0.05690474111918192,
+    "averaged_tv": 0.05124497898694631,
+    "averaged_to_single_tv": 0.9005397086267075,
+    "single_emd": 0.1277037365614045,
+    "averaged_emd": 0.11591158835244805,
+    "replay_requests": 165,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 366,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 183,
+    "single_tv": 0.04038904817142807,
+    "averaged_tv": 0.03307340699903328,
+    "averaged_to_single_tv": 0.8188706715408558,
+    "single_emd": 0.09483027396503153,
+    "averaged_emd": 0.07652431367833472,
+    "replay_requests": 95,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 367,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.32870610071869316,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4536,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1772704577499888,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4537,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.323989814996481,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4538,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17796334662981492,
+    "requests": 183,
+    "rows": 183,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4539,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.32459674765098645,
+    "requests": 183,
+    "rows": 183,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4540,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.17810440043342293,
+    "requests": 183,
+    "rows": 183,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4541,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.4734291734657988,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4542,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18314812402503372,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4543,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.46891052018850865,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4544,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.18311963336532613,
+    "requests": 500,
+    "rows": 500,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4545,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "spearman_expected_level",
+   "status": "ok",
+   "metrics": {
+    "value": 0.46544309406401796,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4546,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "spearman_expected_level",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ranked_probability_score",
+   "status": "ok",
+   "metrics": {
+    "value": 0.1834812444883674,
+    "requests": 500,
+    "rows": 500,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 4547,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "task": "regression",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ranked_probability_score",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 998,
+    "archive_checked": 998,
+    "archive_exact": 998,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 183,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "file": "46dcff264e623d31cefad0e984138e473bf82ca315b267a1debd6f8df9601aa8.json",
+     "json_sha256": "0989850d83e52ae5390981a29f816510a6e139dae8da4be997d2f3d00749bc56",
+     "design_sha256": "46dcff264e623d31cefad0e984138e473bf82ca315b267a1debd6f8df9601aa8",
+     "model": "fastino/GLiDE-27B",
+     "version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "fastino/GLiDE-27B",
+     "task": "regression",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 183,
+     "dataset": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "glide",
+     "file": "46dcff264e623d31cefad0e984138e473bf82ca315b267a1debd6f8df9601aa8.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "recorded_model": "fastino/GLiDE-27B",
+     "recorded_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "selected_model": "fastino/GLiDE-27B",
+     "selected_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.043075503072805776,
+    "excess_tv": 0.040593424129816154,
+    "flip_rate": 0.03188904928925202,
+    "min_matched_requests_per_variant": 165,
+    "max_matched_requests_per_variant": 165,
+    "matched_presentations": 495
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06593817910449261,
+    "excess_tv": 0.0662061441841893,
+    "flip_rate": 0.10786516853932585,
+    "min_matched_requests_per_variant": 241,
+    "max_matched_requests_per_variant": 241,
+    "matched_presentations": 241
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.03349622129527699,
+    "excess_tv": 0.03414099501567855,
+    "flip_rate": 0.04571921246264867,
+    "min_matched_requests_per_variant": 95,
+    "max_matched_requests_per_variant": 95,
+    "matched_presentations": 285
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.00015556075094545863
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": -0.003908653977772826
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

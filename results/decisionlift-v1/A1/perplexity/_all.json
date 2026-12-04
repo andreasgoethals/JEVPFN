@@ -1,0 +1,85 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "perplexity",
+  "revision": "14c9d90137962d300f3de95633f7b6535e80c5ce"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "suite:decisionlift-v1"
+ },
+ "configurations": [
+  {
+   "arm": "model_profile",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "parameters_billion": 26.085,
+    "successful_gpu_hours": 32.08,
+    "distinct_requests": 1698127.0,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_hours_per_1000_requests": 0.018891402115389484
+   },
+   "per_fold": [
+    {
+     "source": "model_profile",
+     "row": 2,
+     "provider": "perplexity",
+     "display_name": "pplx-decider-v1.1-27b",
+     "readout_type": "linear_readout",
+     "architecture_family": "bidirectional_encoder",
+     "request_audit_id": "7ba012fb09b3191e6866a88815bf6f1ba6e96c60bb3525a345b3778ab6a9fb5a",
+     "compute_status": "measured",
+     "dataset_id": "_all",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "compute",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "successful_gpu_hours": 32.08,
+    "distinct_requests": 1698127.0,
+    "gpu_hours_per_1000_requests": 0.018891402115389484,
+    "parameters_billion": 26.085,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_seconds_per_1000_requests": 68.00904761540214
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 115488.0,
+  "requests": 1698127,
+  "tokens": null,
+  "hardware": "b200"
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

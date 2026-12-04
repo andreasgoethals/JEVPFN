@@ -1,0 +1,85 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "cloudflare",
+  "revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "suite:decisionlift-v1"
+ },
+ "configurations": [
+  {
+   "arm": "model_profile",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "parameters_billion": 9.41,
+    "successful_gpu_hours": 25.298055555555557,
+    "distinct_requests": 1698127.0,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_hours_per_1000_requests": 0.014897622825357325
+   },
+   "per_fold": [
+    {
+     "source": "model_profile",
+     "row": 3,
+     "provider": "cloudflare",
+     "display_name": "clef-flash",
+     "readout_type": "pointer_head",
+     "architecture_family": "decoder_pointer_head",
+     "request_audit_id": "d4aefbf84bcf0b8330ec51b217fa304eccd2fc5544e86c2d48634536dfa649aa",
+     "compute_status": "measured",
+     "dataset_id": "_all",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "compute",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "successful_gpu_hours": 25.298055555555557,
+    "distinct_requests": 1698127.0,
+    "gpu_hours_per_1000_requests": 0.014897622825357325,
+    "parameters_billion": 9.41,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_seconds_per_1000_requests": 53.63144217128637
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 91073.0,
+  "requests": 1698127,
+  "tokens": null,
+  "hardware": "b200"
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

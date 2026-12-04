@@ -1,0 +1,284 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "sii",
+  "revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_WINE_REVIEW",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.18068643146822805,
+    "neighbour_overlap": 0.1188,
+    "null_mean": -0.0034241119367579534,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1625352670240127,
+    "text_block_spearman_max": 0.1953018020314015
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1242,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "description",
+     "encoder": "e5_small_v2",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.16048359085895683,
+    "neighbour_overlap": 0.1328,
+    "null_mean": -0.0005456485235410813,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.14006502627949463,
+    "text_block_spearman_max": 0.18212000742860043
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1243,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "description",
+     "encoder": "e5_large_v2",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.25127395007986136,
+    "neighbour_overlap": 0.1592,
+    "null_mean": 0.008895100877786834,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.23777113922305435,
+    "text_block_spearman_max": 0.27485291210604235
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1244,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "description",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "province",
+   "status": "ok",
+   "metrics": {
+    "texts": 361,
+    "pairs": 64980,
+    "spearman": 0.028551270948055964,
+    "neighbour_overlap": 0.12742382271468145,
+    "null_mean": 0.008898298756410234,
+    "neighbour_k": 10,
+    "chance_overlap": 0.027777777777777776,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.014267673654191373,
+    "text_block_spearman_max": 0.0473996599863618
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1245,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "province",
+     "encoder": "e5_small_v2",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "province",
+   "status": "ok",
+   "metrics": {
+    "texts": 361,
+    "pairs": 64980,
+    "spearman": -0.017839317373324698,
+    "neighbour_overlap": 0.16481994459833796,
+    "null_mean": 0.008896584832078414,
+    "neighbour_k": 10,
+    "chance_overlap": 0.027777777777777776,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.031270464165134196,
+    "text_block_spearman_max": -0.0033826543175266696
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1246,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "province",
+     "encoder": "e5_large_v2",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "province",
+   "status": "ok",
+   "metrics": {
+    "texts": 361,
+    "pairs": 64980,
+    "spearman": 0.12273171971709458,
+    "neighbour_overlap": 0.16842105263157894,
+    "null_mean": -0.0055324427446343145,
+    "neighbour_k": 10,
+    "chance_overlap": 0.027777777777777776,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1104761554427933,
+    "text_block_spearman_max": 0.15639788801571788
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 1247,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "field": "province",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "sii",
+     "artifact_id": "187e889c9b8379499422083f6f3d05ecef7064cb5d022ff05ea6c291b9092f62",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.104618851208142,
+    "null_mean": 0.0027370934098261404,
+    "neighbour_overlap": 0.12311191135734073,
+    "chance_overlap": 0.02390892896904921,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.07132213674281607,
+    "null_mean": 0.004175468154268666,
+    "neighbour_overlap": 0.14880997229916898,
+    "chance_overlap": 0.02390892896904921,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.18700283489847797,
+    "null_mean": 0.0016813290665762598,
+    "neighbour_overlap": 0.16381052631578946,
+    "chance_overlap": 0.02390892896904921,
+    "fields": 2,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

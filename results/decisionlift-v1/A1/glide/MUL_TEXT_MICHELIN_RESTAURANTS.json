@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "glide",
+  "revision": "4d32743ae96b74f0116f050d37742bbd43c04e7d"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_MICHELIN_RESTAURANTS",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.5883074733333497,
+    "mean_normalized_entropy": 0.6231284822348905,
+    "consensus_agreement": 0.5825936349859276,
+    "classification_auc": 0.808517064419455,
+    "overconfidence": 0.2232382168455293
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.4545844724838033,
+    "mean_normalized_entropy": 0.778965263772259,
+    "consensus_agreement": 0.42121155258814325
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.15583678153736857
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.2232382168455293,
+    "overconfidence": 0.2232382168455293
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.808517064419455,
+    "scored_rows": 18843,
+    "dataset_rows": 18843,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 300,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "task_type": "multiclass_classification",
+     "provider": "glide",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 1.4316339780852678,
+    "scored_rows": 18843,
+    "dataset_rows": 18843,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 301,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "task_type": "multiclass_classification",
+     "provider": "glide",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.7831572809537732,
+    "scored_rows": 18843,
+    "dataset_rows": 18843,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 302,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "task_type": "multiclass_classification",
+     "provider": "glide",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.2232382168455293,
+    "scored_rows": 18843,
+    "dataset_rows": 18843,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 303,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "task_type": "multiclass_classification",
+     "provider": "glide",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 18843,
+    "numeric_columns": 36
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 139,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "dataset": "Michelin Guide",
+     "provider": "glide",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "4ca2d1fc83086cdc682c1929c9ff214bcd6a9988595ec600de857659d8f378b5",
+     "settings_sha256": "381f93d7bf9e5ae747ccb6789ddf3fb5d571f48ddc52769d25f6b59b59465548",
+     "model": "fastino/GLiDE-27B",
+     "version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 18843,
+    "numeric_columns": 6
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 155,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "dataset": "Michelin Guide",
+     "provider": "glide",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "d4dea536c69058ae7e3711557239a98c4901e941d06a7c69a399d5b514af9c5c",
+     "settings_sha256": "381f93d7bf9e5ae747ccb6789ddf3fb5d571f48ddc52769d25f6b59b59465548",
+     "model": "fastino/GLiDE-27B",
+     "version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

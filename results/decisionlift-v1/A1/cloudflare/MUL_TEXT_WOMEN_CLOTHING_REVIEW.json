@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "cloudflare",
+  "revision": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.7454412010034074,
+    "mean_normalized_entropy": 0.44672394771257873,
+    "consensus_agreement": 0.8742888704777686,
+    "classification_auc": 0.8861270503515633,
+    "overconfidence": 0.08548658937732348
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.7025008497445218,
+    "mean_normalized_entropy": 0.49472583758289956,
+    "consensus_agreement": 0.8206293543950935
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.048001889870320835
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.09408078902609472,
+    "overconfidence": 0.08548658937732348
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.8861270503515633,
+    "scored_rows": 18122,
+    "dataset_rows": 18788,
+    "coverage": 0.9645518416010219
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 524,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "cloudflare",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.8524730043356509,
+    "scored_rows": 18122,
+    "dataset_rows": 18788,
+    "coverage": 0.9645518416010219
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 525,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "cloudflare",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.4557300976548256,
+    "scored_rows": 18122,
+    "dataset_rows": 18788,
+    "coverage": 0.9645518416010219
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 526,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "cloudflare",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.09408078902609472,
+    "scored_rows": 18122,
+    "dataset_rows": 18788,
+    "coverage": 0.9645518416010219
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 527,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "task_type": "multiclass_classification",
+     "provider": "cloudflare",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 18788,
+    "numeric_columns": 12
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 259,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "dataset": "Women's Clothing",
+     "provider": "cloudflare",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "ac2ecfb5082381c57f5fc6ceb40a02987809f53f4c4ecd9491383ee96eabca6d",
+     "settings_sha256": "a255ce6d98b8c0c095bf516028082c5da53cd6c9f9098863df83107946e36bd3",
+     "model": "Cloudflare/clef-flash",
+     "version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 18788,
+    "numeric_columns": 6
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 275,
+     "dataset_id": "MUL_TEXT_WOMEN_CLOTHING_REVIEW",
+     "dataset": "Women's Clothing",
+     "provider": "cloudflare",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "3fdb91abb8a17dafe94024be054676d003867e99e8161be89646a5047e6b243e",
+     "settings_sha256": "a255ce6d98b8c0c095bf516028082c5da53cd6c9f9098863df83107946e36bd3",
+     "model": "Cloudflare/clef-flash",
+     "version": "8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

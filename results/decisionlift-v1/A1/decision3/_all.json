@@ -1,0 +1,85 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "decision3",
+  "revision": "a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "suite:decisionlift-v1"
+ },
+ "configurations": [
+  {
+   "arm": "model_profile",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "parameters_billion": 26.09,
+    "successful_gpu_hours": 48.785555555555554,
+    "distinct_requests": 1698127.0,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_hours_per_1000_requests": 0.02872903826130528
+   },
+   "per_fold": [
+    {
+     "source": "model_profile",
+     "row": 9,
+     "provider": "decision3",
+     "display_name": "d3-turbo",
+     "readout_type": null,
+     "architecture_family": "bidirectional_encoder",
+     "request_audit_id": "0ebf38be28e054643993dd10ef8808e00236c8f720bc0bc22e1cf5b26eb3aa97",
+     "compute_status": "measured",
+     "dataset_id": "_all",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "compute",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "successful_gpu_hours": 48.785555555555554,
+    "distinct_requests": 1698127.0,
+    "gpu_hours_per_1000_requests": 0.02872903826130528,
+    "parameters_billion": 26.09,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_seconds_per_1000_requests": 103.42453774069901
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 175628.0,
+  "requests": 1698127,
+  "tokens": null,
+  "hardware": "b200"
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

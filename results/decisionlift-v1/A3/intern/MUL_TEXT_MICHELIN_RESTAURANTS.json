@@ -1,0 +1,680 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "intern",
+  "revision": "0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_MICHELIN_RESTAURANTS",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.05329826513461968,
+    "neighbour_overlap": 0.03793333333333333,
+    "null_mean": 0.0015922000864847464,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.048230032084989986,
+    "text_block_spearman_max": 0.061373782109166566
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 666,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Name",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.046584048298447756,
+    "neighbour_overlap": 0.0402,
+    "null_mean": 0.0037184280469431726,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.0431007476345593,
+    "text_block_spearman_max": 0.04917071476073489
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 667,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Name",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.06377692134249194,
+    "neighbour_overlap": 0.0326,
+    "null_mean": -0.0023805347608597265,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.05534551976257444,
+    "text_block_spearman_max": 0.08184263811390646
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 668,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Name",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Address",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.040704944151005486,
+    "neighbour_overlap": 0.0443,
+    "null_mean": -0.0019033688963241637,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.03363503597630406,
+    "text_block_spearman_max": 0.054094861672695775
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 669,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Address",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Address",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.03636733568486973,
+    "neighbour_overlap": 0.0457,
+    "null_mean": -0.003350162360407939,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.030939759185078342,
+    "text_block_spearman_max": 0.04769462264779021
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 670,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Address",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Address",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.035360638353742556,
+    "neighbour_overlap": 0.0435,
+    "null_mean": 0.004082709739173757,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.026759072210239893,
+    "text_block_spearman_max": 0.042560925027336854
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 671,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Address",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.05026170016169011,
+    "neighbour_overlap": 0.0324,
+    "null_mean": -0.008121954962302847,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.04073667891699501,
+    "text_block_spearman_max": 0.06176039027044621
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 672,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Location",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08204387537549075,
+    "neighbour_overlap": 0.0366,
+    "null_mean": -0.001261133784605711,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07220014875229704,
+    "text_block_spearman_max": 0.0967130376433165
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 673,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Location",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09908256726055503,
+    "neighbour_overlap": 0.0353,
+    "null_mean": -0.007190072877161333,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.08943972771421979,
+    "text_block_spearman_max": 0.1171681544262397
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 674,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Location",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Cuisine",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.15780826585807056,
+    "neighbour_overlap": 0.074,
+    "null_mean": -0.004712458801212569,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1458782468047591,
+    "text_block_spearman_max": 0.16910792218679896
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 675,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Cuisine",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Cuisine",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1671057949423757,
+    "neighbour_overlap": 0.0783,
+    "null_mean": -0.006709899772097815,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.14885324715641382,
+    "text_block_spearman_max": 0.1826639494441768
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 676,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Cuisine",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Cuisine",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.13412429641118864,
+    "neighbour_overlap": 0.0795,
+    "null_mean": -0.004165475092256295,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.12210147564129704,
+    "text_block_spearman_max": 0.14847071225374914
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 677,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Cuisine",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "FacilitiesAndServices",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.19798822158538343,
+    "neighbour_overlap": 0.07322000000000001,
+    "null_mean": 0.0018960693973592423,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.18502535320818783,
+    "text_block_spearman_max": 0.2174005263845406
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 678,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "FacilitiesAndServices",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "FacilitiesAndServices",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.19106063079887983,
+    "neighbour_overlap": 0.07114,
+    "null_mean": 0.0014324851426832728,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.17916940114350646,
+    "text_block_spearman_max": 0.21043560942641226
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 679,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "FacilitiesAndServices",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "FacilitiesAndServices",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1785812918742097,
+    "neighbour_overlap": 0.06054,
+    "null_mean": 0.00042205616824090545,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1693243344294079,
+    "text_block_spearman_max": 0.1928890002319305
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 680,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "FacilitiesAndServices",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.027109298110874213,
+    "neighbour_overlap": 0.0302,
+    "null_mean": -0.0048452597049428656,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.02267971987613718,
+    "text_block_spearman_max": 0.03755434863965267
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 681,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Description",
+     "encoder": "e5_small_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.04623616292526834,
+    "neighbour_overlap": 0.0418,
+    "null_mean": -0.0027874499916325313,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.03978936672893532,
+    "text_block_spearman_max": 0.050585703518584664
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 682,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Description",
+     "encoder": "e5_large_v2",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "Description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.048837137569876544,
+    "neighbour_overlap": 0.0316,
+    "null_mean": 0.0022160515405520312,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.03874477893450371,
+    "text_block_spearman_max": 0.058134759141612286
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 683,
+     "dataset": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "field": "Description",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "intern",
+     "artifact_id": "2fd5c51ee2f277607d9ce502d623c7d5eaef35add24dd8b2081f8fc46ebf0528",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.08786178250027392,
+    "null_mean": -0.002682462146823076,
+    "neighbour_overlap": 0.048675555555555555,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.09489964133755535,
+    "null_mean": -0.0014929554531862583,
+    "neighbour_overlap": 0.052289999999999996,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.09329380880201073,
+    "null_mean": -0.00116921088038511,
+    "neighbour_overlap": 0.047173333333333324,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 6,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

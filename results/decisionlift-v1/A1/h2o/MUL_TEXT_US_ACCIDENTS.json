@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "h2o",
+  "revision": "e7b32490c9d2a994bd75a4d1ea7e45716080175e"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_US_ACCIDENTS",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.5606943149670318,
+    "mean_normalized_entropy": 0.7153028989130088,
+    "consensus_agreement": 0.7480768235233214,
+    "classification_auc": 0.6028633831281847,
+    "overconfidence": 0.03455779772888095
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.4163021155049435,
+    "mean_normalized_entropy": 0.8679704104861784,
+    "consensus_agreement": 0.6888301022117503
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.1526675115731696
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.2334109735018675,
+    "overconfidence": 0.03455779772888095
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.6028633831281847,
+    "scored_rows": 100001,
+    "dataset_rows": 100001,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 408,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "task_type": "multiclass_classification",
+     "provider": "h2o",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 1.0382280011118143,
+    "scored_rows": 100001,
+    "dataset_rows": 100001,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 409,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "task_type": "multiclass_classification",
+     "provider": "h2o",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.622459295886685,
+    "scored_rows": 100001,
+    "dataset_rows": 100001,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 410,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "task_type": "multiclass_classification",
+     "provider": "h2o",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.2334109735018675,
+    "scored_rows": 100001,
+    "dataset_rows": 100001,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 411,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "task_type": "multiclass_classification",
+     "provider": "h2o",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100001,
+    "numeric_columns": 30
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 198,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "dataset": "US Accidents",
+     "provider": "h2o",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "261008e9d22f3dc1fded3f9b605792d2be1aa87911f6bf18cd2eff62cd472713",
+     "settings_sha256": "9afb83c8d3e1347fe9b58572cd9ff13a2dc6b248ef4fee3bfaf07ec24759e7bc",
+     "model": "h2oai/h2o-lightning-4b",
+     "version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100001,
+    "numeric_columns": 5
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 214,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "dataset": "US Accidents",
+     "provider": "h2o",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "d4fa0898546c92b82346619e3b4c9f9ef97d95f8a47ad6fc447cce3290016563",
+     "settings_sha256": "9afb83c8d3e1347fe9b58572cd9ff13a2dc6b248ef4fee3bfaf07ec24759e7bc",
+     "model": "h2oai/h2o-lightning-4b",
+     "version": "e7b32490c9d2a994bd75a4d1ea7e45716080175e",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

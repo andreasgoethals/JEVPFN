@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "mammoth",
+  "revision": "61cec44c281c693992e3d6ebeb44dd3402dfa186"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_PRODUCT_SENTIMENT",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.7859783544335528,
+    "mean_normalized_entropy": 0.430317591965309,
+    "consensus_agreement": 0.9036191974822974,
+    "classification_auc": 0.5563210144825529,
+    "overconfidence": 0.526158689486399
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.7859783544335528,
+    "mean_normalized_entropy": 0.430317591965309,
+    "consensus_agreement": 0.9036191974822974
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.5261586894863989,
+    "overconfidence": 0.526158689486399
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.5563210144825529,
+    "scored_rows": 5091,
+    "dataset_rows": 5091,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 368,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "task_type": "multiclass_classification",
+     "provider": "mammoth",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 2.8072054446720696,
+    "scored_rows": 5091,
+    "dataset_rows": 5091,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 369,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "task_type": "multiclass_classification",
+     "provider": "mammoth",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 1.1897069616215543,
+    "scored_rows": 5091,
+    "dataset_rows": 5091,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 370,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "task_type": "multiclass_classification",
+     "provider": "mammoth",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.5261586894863989,
+    "scored_rows": 5091,
+    "dataset_rows": 5091,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 371,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "task_type": "multiclass_classification",
+     "provider": "mammoth",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 5091,
+    "numeric_columns": 5
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 172,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "dataset": "Product Sentiment",
+     "provider": "mammoth",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "20a52c187aee237ee95426eb36d86aa5ca800197d26e6acdd95c14f51ae78106",
+     "settings_sha256": "31b4b36b8dd2c98bac34a9fa5ccc88b4f8b00aa4a1e6d7e51281decb0eb6afff",
+     "model": "baselabs/mammoth-1",
+     "version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 5091,
+    "numeric_columns": 5
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 188,
+     "dataset_id": "MUL_TEXT_PRODUCT_SENTIMENT",
+     "dataset": "Product Sentiment",
+     "provider": "mammoth",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "6ce36f34c6206faf402ecf6afb775b1a455a265035328b75c9fbf376d908780b",
+     "settings_sha256": "31b4b36b8dd2c98bac34a9fa5ccc88b4f8b00aa4a1e6d7e51281decb0eb6afff",
+     "model": "baselabs/mammoth-1",
+     "version": "61cec44c281c693992e3d6ebeb44dd3402dfa186",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

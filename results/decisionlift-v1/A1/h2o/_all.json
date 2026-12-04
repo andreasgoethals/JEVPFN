@@ -1,0 +1,85 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "h2o",
+  "revision": "e7b32490c9d2a994bd75a4d1ea7e45716080175e"
+ },
+ "dataset": {
+  "name": "_all",
+  "revision": "suite:decisionlift-v1"
+ },
+ "configurations": [
+  {
+   "arm": "model_profile",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "parameters_billion": 4.66,
+    "successful_gpu_hours": 30.44361111111111,
+    "distinct_requests": 1698127.0,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_hours_per_1000_requests": 0.017927758707747484
+   },
+   "per_fold": [
+    {
+     "source": "model_profile",
+     "row": 6,
+     "provider": "h2o",
+     "display_name": "h2o-lightning-4b",
+     "readout_type": "lm_label_tokens",
+     "architecture_family": "bidirectional_encoder",
+     "request_audit_id": "ca21f695e5c96ab01ce15023820ae0a725a0013374cf1654bfe5a9ef86821883",
+     "compute_status": "measured",
+     "dataset_id": "_all",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "compute",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "successful_gpu_hours": 30.44361111111111,
+    "distinct_requests": 1698127.0,
+    "gpu_hours_per_1000_requests": 0.017927758707747484,
+    "parameters_billion": 4.66,
+    "successful_datasets": 18.0,
+    "audited_datasets": 18.0,
+    "gpu_seconds_per_1000_requests": 64.53993134789094
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 109597.0,
+  "requests": 1698127,
+  "tokens": null,
+  "hardware": "b200"
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

@@ -1,0 +1,383 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "nimble",
+  "revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858"
+ },
+ "dataset": {
+  "name": "REG_TEXT_MONTGOMERY_SALARIES",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "full_name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.00791646756827519,
+    "neighbour_overlap": 0.0358,
+    "null_mean": 0.0047752158073176435,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.0011550750344532775,
+    "text_block_spearman_max": 0.014525795472092555
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2490,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "full_name",
+     "encoder": "e5_small_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "full_name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.02761726131161501,
+    "neighbour_overlap": 0.0328,
+    "null_mean": 0.0012908136448789489,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.021991053429493264,
+    "text_block_spearman_max": 0.04140792918294594
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2491,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "full_name",
+     "encoder": "e5_large_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "full_name",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.04447080946707033,
+    "neighbour_overlap": 0.032,
+    "null_mean": -0.0034743788415461515,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.030703163158544905,
+    "text_block_spearman_max": 0.05484510844197001
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2492,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "full_name",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "division",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.12144508132964121,
+    "neighbour_overlap": 0.0924,
+    "null_mean": -0.0019498536749473607,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.102317748123095,
+    "text_block_spearman_max": 0.13947182470373046
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2493,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "division",
+     "encoder": "e5_small_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "division",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1527024445467649,
+    "neighbour_overlap": 0.0912,
+    "null_mean": 0.000907482018152198,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1334303233366013,
+    "text_block_spearman_max": 0.1692542675807523
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2494,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "division",
+     "encoder": "e5_large_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "division",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.041301315935185635,
+    "neighbour_overlap": 0.096,
+    "null_mean": 0.0018719442156577954,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.029295048651879072,
+    "text_block_spearman_max": 0.05195058854340429
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2495,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "division",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "employee_position_title",
+   "status": "ok",
+   "metrics": {
+    "texts": 385,
+    "pairs": 73920,
+    "spearman": 0.3286931535314165,
+    "neighbour_overlap": 0.09896103896103896,
+    "null_mean": 0.006335735244434893,
+    "neighbour_k": 10,
+    "chance_overlap": 0.026041666666666668,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.31207639284300354,
+    "text_block_spearman_max": 0.34238682011853305
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2496,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "employee_position_title",
+     "encoder": "e5_small_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "employee_position_title",
+   "status": "ok",
+   "metrics": {
+    "texts": 385,
+    "pairs": 73920,
+    "spearman": 0.40007020976104385,
+    "neighbour_overlap": 0.10233766233766234,
+    "null_mean": 0.00406065822755208,
+    "neighbour_k": 10,
+    "chance_overlap": 0.026041666666666668,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.382433489529134,
+    "text_block_spearman_max": 0.4116350176686119
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2497,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "employee_position_title",
+     "encoder": "e5_large_v2",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "employee_position_title",
+   "status": "ok",
+   "metrics": {
+    "texts": 385,
+    "pairs": 73920,
+    "spearman": 0.14630705019028656,
+    "neighbour_overlap": 0.0864935064935065,
+    "null_mean": -0.0008297786723151707,
+    "neighbour_k": 10,
+    "chance_overlap": 0.026041666666666668,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.13218521608362388,
+    "text_block_spearman_max": 0.16743279597204197
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 2498,
+     "dataset": "REG_TEXT_MONTGOMERY_SALARIES",
+     "field": "employee_position_title",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "nimble",
+     "artifact_id": "0d143be053f3e025324a0448caa0e23d9ef3aabf9c74c995d1194d7779b815d1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.15268490080977762,
+    "null_mean": 0.003053699125601725,
+    "neighbour_overlap": 0.07572034632034631,
+    "chance_overlap": 0.022040608995769317,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.1934633052064746,
+    "null_mean": 0.0020863179635277423,
+    "neighbour_overlap": 0.07544588744588744,
+    "chance_overlap": 0.022040608995769317,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.07735972519751418,
+    "null_mean": -0.0008107377660678423,
+    "neighbour_overlap": 0.0714978354978355,
+    "chance_overlap": 0.022040608995769317,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

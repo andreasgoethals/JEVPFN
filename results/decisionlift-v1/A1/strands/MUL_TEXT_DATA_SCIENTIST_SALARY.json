@@ -1,0 +1,257 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "strands",
+  "revision": "216d1ccb46a9e9b036eb9187b248db98480f77d4"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.3922184708188394,
+    "mean_normalized_entropy": 0.8361521797763944,
+    "consensus_agreement": 0.2941663904540935,
+    "classification_auc": 0.6915810249290758,
+    "overconfidence": 0.13836171853628773
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.3173231184247672,
+    "mean_normalized_entropy": 0.9091044438035277,
+    "consensus_agreement": 0.2912864225809097
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": -0.07295226402713328
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.13836171853628773,
+    "overconfidence": 0.13836171853628773
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc_ovr_macro",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.6915810249290758,
+    "scored_rows": 15841,
+    "dataset_rows": 15841,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 208,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "roc_auc_ovr_macro",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 1.7311017291513804,
+    "scored_rows": 15841,
+    "dataset_rows": 15841,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 209,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.8295810032926163,
+    "scored_rows": 15841,
+    "dataset_rows": 15841,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 210,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.13836171853628773,
+    "scored_rows": 15841,
+    "dataset_rows": 15841,
+    "coverage": 1.0
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 211,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "task_type": "multiclass_classification",
+     "provider": "strands",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 15841,
+    "numeric_columns": 35
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 100,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "dataset": "Data Scientist Salary",
+     "provider": "strands",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "e8eb579843ca8f2cd16c7a086c81e1d759e88117de9f355719caa49b458fe34c",
+     "settings_sha256": "3a195c92a8bbb40085a09d906276717eabfb0cda6b2fcf6bbda83895ddbe740d",
+     "model": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
+     "version": "216d1ccb46a9e9b036eb9187b248db98480f77d4",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 15841,
+    "numeric_columns": 7
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 116,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "dataset": "Data Scientist Salary",
+     "provider": "strands",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "f9700f597c7d2395fc1f049aea41ae24eb26f926c22b97c7313b771f51550365",
+     "settings_sha256": "3a195c92a8bbb40085a09d906276717eabfb0cda6b2fcf6bbda83895ddbe740d",
+     "model": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
+     "version": "216d1ccb46a9e9b036eb9187b248db98480f77d4",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}

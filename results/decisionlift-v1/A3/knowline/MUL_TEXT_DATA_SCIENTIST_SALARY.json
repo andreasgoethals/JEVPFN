@@ -1,0 +1,581 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "knowline",
+  "revision": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "experience",
+   "status": "ok",
+   "metrics": {
+    "texts": 128,
+    "pairs": 8128,
+    "spearman": 0.600912227958956,
+    "neighbour_overlap": 0.39453125,
+    "null_mean": 0.005698529854000836,
+    "neighbour_k": 10,
+    "chance_overlap": 0.07874015748031496,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.584402761419534,
+    "text_block_spearman_max": 0.6204119589806281
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 546,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "experience",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "experience",
+   "status": "ok",
+   "metrics": {
+    "texts": 128,
+    "pairs": 8128,
+    "spearman": 0.6357731853934754,
+    "neighbour_overlap": 0.35625,
+    "null_mean": 0.004071981010541021,
+    "neighbour_k": 10,
+    "chance_overlap": 0.07874015748031496,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.624752942647639,
+    "text_block_spearman_max": 0.6562529071921674
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 547,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "experience",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "experience",
+   "status": "ok",
+   "metrics": {
+    "texts": 128,
+    "pairs": 8128,
+    "spearman": 0.7026605737808208,
+    "neighbour_overlap": 0.409375,
+    "null_mean": 0.004293097397648636,
+    "neighbour_k": 10,
+    "chance_overlap": 0.07874015748031496,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.6879188265868522,
+    "text_block_spearman_max": 0.7150321820303216
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 548,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "experience",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "job_description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.011199973535194864,
+    "neighbour_overlap": 0.0542,
+    "null_mean": 0.009277118376479536,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": -0.003577175297455205,
+    "text_block_spearman_max": 0.026036904875898655
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 549,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_description",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "job_description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.02980234910119522,
+    "neighbour_overlap": 0.0605,
+    "null_mean": 0.005601316194401999,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.019604470645431735,
+    "text_block_spearman_max": 0.046738653181478074
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 550,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_description",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "job_description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.04625576674973563,
+    "neighbour_overlap": 0.0458,
+    "null_mean": 0.0046508722313051256,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.03484198758743197,
+    "text_block_spearman_max": 0.0549070701777497
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 551,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_description",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "job_desig",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.06991324383902979,
+    "neighbour_overlap": 0.0628,
+    "null_mean": 0.0017550929691987679,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.05853087055312356,
+    "text_block_spearman_max": 0.0792346395648696
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 552,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_desig",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "job_desig",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09119023519937208,
+    "neighbour_overlap": 0.0656,
+    "null_mean": 0.002023718942717076,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.08364182450986717,
+    "text_block_spearman_max": 0.10205306158092096
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 553,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_desig",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "job_desig",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.08174034751086366,
+    "neighbour_overlap": 0.0564,
+    "null_mean": -0.0006170856233535393,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07350435846729274,
+    "text_block_spearman_max": 0.09471988517738245
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 554,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "job_desig",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "key_skills",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.12199256630492002,
+    "neighbour_overlap": 0.0661,
+    "null_mean": 0.0012465954480984965,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.11341395883511199,
+    "text_block_spearman_max": 0.13234978888531335
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 555,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "key_skills",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "key_skills",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.11726557074209826,
+    "neighbour_overlap": 0.0638,
+    "null_mean": 0.001455310312624478,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.11155605723454848,
+    "text_block_spearman_max": 0.12480819841667688
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 556,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "key_skills",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "key_skills",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.10237814344470869,
+    "neighbour_overlap": 0.067,
+    "null_mean": 0.000861034175322832,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.09568634056914144,
+    "text_block_spearman_max": 0.10873764271317635
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 557,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "key_skills",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.3521566549386017,
+    "neighbour_overlap": 0.11553214285714285,
+    "null_mean": 0.0015620910321020485,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.3430002874813761,
+    "text_block_spearman_max": 0.36147207608265763
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 558,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "location",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.3067689693436262,
+    "neighbour_overlap": 0.124075,
+    "null_mean": 0.0035046693339035053,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.2990249563770165,
+    "text_block_spearman_max": 0.3199216172367459
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 559,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "location",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "location",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.24145912504870262,
+    "neighbour_overlap": 0.12330357142857142,
+    "null_mean": -0.013691324366621965,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.22056999090312798,
+    "text_block_spearman_max": 0.2523601519768161
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 560,
+     "dataset": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "field": "location",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "c0cc3ae28a5ab0fae83abbee6780c7b7c1aff52dcdd3db19cac5c1d80a162adc",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.23123493331534045,
+    "null_mean": 0.003907885535975937,
+    "neighbour_overlap": 0.13863267857142855,
+    "chance_overlap": 0.03178009562431951,
+    "fields": 5,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.23616006195595346,
+    "null_mean": 0.0033313991588376163,
+    "neighbour_overlap": 0.13404500000000003,
+    "chance_overlap": 0.03178009562431951,
+    "fields": 5,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.23489879130696628,
+    "null_mean": -0.0009006812371397822,
+    "neighbour_overlap": 0.14037571428571427,
+    "chance_overlap": 0.03178009562431951,
+    "fields": 5,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

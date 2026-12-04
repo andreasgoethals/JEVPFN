@@ -1,0 +1,21 @@
+kind,component,revision,model,provider,family,access,training,gate_0,gate_A0,gate_B0
+decision,cloudflare,8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3,Cloudflare/clef-flash,Cloudflare,open,open_weight,zero_shot,accepted,no_record,no_record
+decision,decision3,a0f3e9e59ebd1202fe1d4de1c4c0f9a986758cbb,vllm-sr/d3-turbo,vLLM Semantic Router,extended,open_weight,zero_shot,accepted,no_record,no_record
+decision,drex_max,005d4eb46cd2f2f56ae0e82c6444fba8363c9c17,nace-ai/drex-max-v1,Nace AI,frontier,open_weight,zero_shot,accepted,no_record,no_record
+decision,glide,4d32743ae96b74f0116f050d37742bbd43c04e7d,fastino/GLiDE-27B,Fastino,glide,open_weight,zero_shot,accepted,no_record,no_record
+decision,h2o,e7b32490c9d2a994bd75a4d1ea7e45716080175e,h2oai/h2o-lightning-4b,H2O.ai,extended,open_weight,zero_shot,accepted,no_record,no_record
+decision,intern,0e5e6aa7d6d750e2b1504ba11a8136cb58aeb3cd,internlm/Intern-Decision-4B,Shanghai AI Laboratory (InternLM),open,open_weight,zero_shot,accepted,no_record,no_record
+decision,jev,1.14.0,jev-1.14.0,Typesafe,hosted,api,zero_shot,not_accepted,no_record,no_record
+decision,kev,af0e6d551bdc2cc724f3e9d7a8bee1cd4fb8f7bf,jaredpalmer/kev-27b,Jared Palmer,extended,open_weight,zero_shot,accepted,no_record,no_record
+decision,knowline,a45b64060e1d6928e7e20bdffd2c482e4ebf7de6,PelaAI/KnowLine-31B-Gen1,Pela AI,arena,open_weight,zero_shot,accepted,no_record,no_record
+decision,liquid,051bcc464b01b9f92942b364d9586b0ef5912432,LiquidAI/d1-3B,Liquid AI,liquid,open_weight,zero_shot,accepted,no_record,no_record
+decision,liquid_lfm3,cfe5760ff5d5998f91d9ac56bd4b2dbd96996d41,LiquidAI/d1-2B,Liquid AI,liquid,open_weight,zero_shot,accepted,no_record,no_record
+decision,mammoth,61cec44c281c693992e3d6ebeb44dd3402dfa186,baselabs/mammoth-1,Base Labs,frontier,open_weight,zero_shot,accepted,no_record,no_record
+decision,nimble,bd792f44ec8e265be861bfcdf4e05967ffe0e858,bespokelabs/Bespoke-Nimble-9B,Bespoke Labs,extended,open_weight,zero_shot,accepted,no_record,no_record
+decision,perplexity,14c9d90137962d300f3de95633f7b6535e80c5ce,perplexity-ai/pplx-decider-v1.1-27b,Perplexity,perplexity,open_weight,zero_shot,accepted,no_record,no_record
+decision,sieve,ed0a046788205f0457918af8dbae3c6e8c3ee9f5,sthanika-ai/Sieve-31B-v3,Sthanika AI,arena,open_weight,zero_shot,accepted,no_record,no_record
+decision,sii,8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda,jylin001206/SII-Decision-27B-Full,SII,extended,open_weight,zero_shot,accepted,no_record,no_record
+decision,strands,216d1ccb46a9e9b036eb9187b248db98480f77d4,StrandsAgents/strands-decider-2B-qwen3.5-v1-2610,Strands Agents,strands,open_weight,zero_shot,accepted,no_record,no_record
+embedder,e5_large_v2,f169b11e22de13617baa190a028a32f3493550b6,intfloat/e5-large-v2,,,open_weight,zero_shot,accepted,no_record,no_record
+embedder,e5_small_v2,ffb93f3bd4047442299a41ebb6fa998a38507c52,intfloat/e5-small-v2,,,open_weight,zero_shot,accepted,no_record,no_record
+embedder,qwen3_embedding_0_6b,97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3,Qwen/Qwen3-Embedding-0.6B,,,open_weight,zero_shot,accepted,no_record,no_record

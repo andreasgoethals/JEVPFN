@@ -1,0 +1,383 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A3",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "knowline",
+  "revision": "a45b64060e1d6928e7e20bdffd2c482e4ebf7de6"
+ },
+ "dataset": {
+  "name": "BIN_TEXT_FAKE_JOB_POSTING",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.1393301807539941,
+    "neighbour_overlap": 0.03197666666666667,
+    "null_mean": -0.002708133456010373,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1285004458944588,
+    "text_block_spearman_max": 0.1522076661713829
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 126,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "title",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.14614812524231696,
+    "neighbour_overlap": 0.034126666666666666,
+    "null_mean": -0.0009673072904387236,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.1345760598339848,
+    "text_block_spearman_max": 0.1556764774346035
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 127,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "title",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "title",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.12975664954005686,
+    "neighbour_overlap": 0.033826666666666665,
+    "null_mean": -0.010310857064548123,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.12262810017913053,
+    "text_block_spearman_max": 0.14791459614745067
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 128,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "title",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "salary_range",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.033577483964761956,
+    "neighbour_overlap": 0.04847005173189384,
+    "null_mean": 0.005467362959168175,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.02289544504697959,
+    "text_block_spearman_max": 0.04616239334386072
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 129,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "salary_range",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "salary_range",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.04370203717905421,
+    "neighbour_overlap": 0.05263770156743841,
+    "null_mean": 0.003664935350295892,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.031946123306111227,
+    "text_block_spearman_max": 0.05654703801522887
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 130,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "salary_range",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "salary_range",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.14339383229846994,
+    "neighbour_overlap": 0.05814106105882421,
+    "null_mean": 0.00698857273294462,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.11735718086256791,
+    "text_block_spearman_max": 0.1637415747515761
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 131,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "salary_range",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_small_v2",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09422094293488216,
+    "neighbour_overlap": 0.029016666666666663,
+    "null_mean": -0.0024279147264184933,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.06649365037391548,
+    "text_block_spearman_max": 0.11049632292635565
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 132,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "description",
+     "encoder": "e5_small_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "e5_large_v2",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.09585506526148507,
+    "neighbour_overlap": 0.029616666666666663,
+    "null_mean": -0.0019815796286136314,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.07297055491326879,
+    "text_block_spearman_max": 0.10964244741705502
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 133,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "description",
+     "encoder": "e5_large_v2",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": "description",
+   "status": "ok",
+   "metrics": {
+    "texts": 500,
+    "pairs": 124750,
+    "spearman": 0.021092210072476473,
+    "neighbour_overlap": 0.027966666666666664,
+    "null_mean": -0.0009545980246969147,
+    "neighbour_k": 10,
+    "chance_overlap": 0.02004008016032064,
+    "null_permutations": 19,
+    "text_block_spearman_min": 0.009952303384361118,
+    "text_block_spearman_max": 0.03363581857160453
+   },
+   "per_fold": [
+    {
+     "source": "comparisons",
+     "row": 134,
+     "dataset": "BIN_TEXT_FAKE_JOB_POSTING",
+     "field": "description",
+     "encoder": "qwen3_embedding_0_6b",
+     "provider": "knowline",
+     "artifact_id": "a852de7e7850bfc7781509ea5486ba663a72b2e9ad7b5431dd8b554184b736ed",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_small_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.0890428692178794,
+    "null_mean": 0.00011043825891310308,
+    "neighbour_overlap": 0.03648779502174239,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/e5_large_v2",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.09523507589428541,
+    "null_mean": 0.00023868281041451232,
+    "neighbour_overlap": 0.03879367830025725,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "geometry/qwen3_embedding_0_6b",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "spearman": 0.09808089730366776,
+    "null_mean": -0.0014256274521001393,
+    "neighbour_overlap": 0.03997813146405251,
+    "chance_overlap": 0.02004008016032064,
+    "fields": 3,
+    "undefined_fields": 0
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A3": 1,
+   "export_schema": "jevpfn.rq1c.export.v2",
+   "run:A3": 1
+  },
+  "created": "2026-11-30T09:52:31.449325+00:00",
+  "job_ids": [
+   "11917448"
+  ],
+  "artifact_checksums": {
+   "output/A/A3/results/geometry/open_weight-5baeccd37d70d034/geometry.zip": "9e97010525477a812f5fa4e5a16dd4847c3c5b13ad89dbe7be67bac493f40e08"
+  }
+ }
+}

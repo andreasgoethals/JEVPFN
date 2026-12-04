@@ -1,0 +1,2478 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A2",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "glide",
+  "revision": "4d32743ae96b74f0116f050d37742bbd43c04e7d"
+ },
+ "dataset": {
+  "name": "MUL_TEXT_WINE_REVIEW",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 263,
+    "mean_tv": 0.0644368969051012,
+    "flip_rate": 0.05813953488372093,
+    "unique_argmax_pairs": 258,
+    "matched_requests": 141,
+    "excess_tv": 0.06591681790144507
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1284,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 263,
+    "mean_tv": 0.018374553167437573,
+    "flip_rate": 0.007692307692307693,
+    "unique_argmax_pairs": 260,
+    "matched_requests": 141,
+    "excess_tv": 0.018236299567936213
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1285,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 263,
+    "mean_tv": 0.023806187208688254,
+    "flip_rate": 0.019230769230769232,
+    "unique_argmax_pairs": 260,
+    "matched_requests": 141,
+    "excess_tv": 0.02434299343030875
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1286,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 263,
+    "mean_tv": 0.019170267737099612,
+    "flip_rate": 0.007633587786259542,
+    "unique_argmax_pairs": 262,
+    "matched_requests": 141,
+    "excess_tv": 0.019527409951926443
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1287,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 141,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 141,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1288,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "measured": 141,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 141,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1289,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "per_column",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04730997661670949,
+    "flip_rate": 0.0465587044534413,
+    "unique_argmax_pairs": 494,
+    "matched_requests": 243,
+    "excess_tv": 0.046267984320616413
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1290,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "field_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 237,
+    "mean_tv": 0.06977560694229082,
+    "flip_rate": 0.08583690987124463,
+    "unique_argmax_pairs": 233,
+    "matched_requests": 117,
+    "excess_tv": 0.06941720186230216
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1291,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "option_order",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 237,
+    "mean_tv": 0.016854466193247975,
+    "flip_rate": 0.01702127659574468,
+    "unique_argmax_pairs": 235,
+    "matched_requests": 117,
+    "excess_tv": 0.01702595395168413
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1292,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 237,
+    "mean_tv": 0.02126835488833078,
+    "flip_rate": 0.02553191489361702,
+    "unique_argmax_pairs": 235,
+    "matched_requests": 117,
+    "excess_tv": 0.020263127251534136
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1293,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 237,
+    "mean_tv": 0.017549249747522144,
+    "flip_rate": 0.004291845493562232,
+    "unique_argmax_pairs": 233,
+    "matched_requests": 117,
+    "excess_tv": 0.017049978296937638
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1294,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "paraphrase_3",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 359,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 356,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1295,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_1",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "measured": 359,
+    "mean_tv": 0.0,
+    "flip_rate": 0.0,
+    "unique_argmax_pairs": 356,
+    "matched_requests": 0,
+    "excess_tv": null
+   },
+   "per_fold": [
+    {
+     "source": "mode_effects",
+     "row": 1296,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "mode": "joint",
+     "variant": "repeat_2",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 497,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 681,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "replay/repeat_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.0,
+    "median_tv": 0.0,
+    "unique_argmax_pairs": 497,
+    "flip_rate": 0.0,
+    "matched_requests": null,
+    "excess_tv": null,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 682,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "mean_absolute_shift": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean_signed": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "field_order/field_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.04730997661670949,
+    "median_tv": 0.026528208251156656,
+    "unique_argmax_pairs": 494,
+    "flip_rate": 0.0465587044534413,
+    "matched_requests": 243.0,
+    "excess_tv": 0.046267984320616413,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 683,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "field_order",
+     "mean_absolute_shift": [
+      0.008598454798065739,
+      0.0014057113979923776,
+      0.0027629943616005927,
+      0.009802070282629178,
+      0.0030120012743599803,
+      0.004292735842746846,
+      0.0016410334469847314,
+      0.0011705506338090556,
+      0.0021919171435516994,
+      0.001812752473938422,
+      0.002940336666675899,
+      0.003119454860544734,
+      0.0008552648763431028,
+      0.0020227114793353418,
+      0.007857680526243074,
+      0.0009393365162452435,
+      0.0004239297298752963,
+      0.006470576799343233,
+      0.0019908196983007696,
+      0.003449248172039984,
+      0.003585481366214787,
+      0.004668599071489114,
+      0.0026610340952797538,
+      0.0019276816044203038,
+      0.001264534018467225,
+      0.0037404909951522067,
+      0.0032966565380481015,
+      0.0013690030041300747,
+      0.002921887805428035,
+      0.0024250037541640773
+     ],
+     "mean_signed": [
+      -0.0003450302427841255,
+      0.00012020447323768864,
+      -0.0014396799558083762,
+      -0.003530547559067715,
+      0.0025097475454332876,
+      -0.0017717615739226422,
+      0.00036646668078440934,
+      5.149193388133998e-06,
+      -0.0013147018887547208,
+      0.0005008895983637765,
+      -0.0007177314766563818,
+      0.0001834626199507057,
+      -0.0002581232261824065,
+      0.00037621812085753025,
+      0.00039910016831325585,
+      -0.00045607455150208765,
+      -0.00030287813646292995,
+      -0.0014696792619281417,
+      -0.0008304915675096227,
+      0.0012916339678152515,
+      0.000858381198639697,
+      0.003116638521001358,
+      -0.0005776783264891388,
+      0.0005380428415783297,
+      -0.0007198713061822723,
+      -0.0007466945362968555,
+      0.002683721054737589,
+      0.0003908413200238001,
+      -0.00010077144914339515,
+      0.0012412177545660043
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_1",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.017654031941671703,
+    "median_tv": 0.014922844060469863,
+    "unique_argmax_pairs": 495,
+    "flip_rate": 0.012121212121212121,
+    "matched_requests": 258.0,
+    "excess_tv": 0.017687421904752133,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 684,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "mean_absolute_shift": [
+      0.003007326159225054,
+      0.00036478723177875487,
+      0.0014317247216015282,
+      0.003739974301679183,
+      0.00043082650682229923,
+      0.0019397850433415234,
+      0.00043425885794401496,
+      0.0006876046059640478,
+      0.0005312112916317544,
+      0.0008225916904480262,
+      0.0010605114714256655,
+      0.0007456904654070094,
+      0.000966954736101136,
+      0.00097052686355672,
+      0.003075986523753059,
+      0.0007062590217888704,
+      0.00039491915492637813,
+      0.0023537575784570264,
+      0.0009277967577365829,
+      0.001382503625721721,
+      0.0004431204002985972,
+      0.0010792257738450075,
+      0.0014398412571032615,
+      0.0006976977409083988,
+      0.0006224541073462001,
+      0.001759884359166127,
+      0.0005988238507589426,
+      0.000929589333459471,
+      0.0010736195454314926,
+      0.0006888109057155558
+     ],
+     "mean_signed": [
+      -0.0001178694282105435,
+      -0.00025744442946058483,
+      -0.00020161801211096556,
+      0.001341594835123278,
+      -0.00022836434337259335,
+      0.0011142260351878898,
+      -0.00024772685831762605,
+      -2.0613060841613168e-05,
+      -6.061425574181017e-05,
+      -0.00021477433652072154,
+      -0.00046901978985951177,
+      0.00011489016247912921,
+      -0.00022031161415409056,
+      -3.7550053228003505e-05,
+      0.0007199747832260898,
+      -4.147266418218139e-05,
+      -0.0002274464418909592,
+      -0.0009522136038157852,
+      -0.0004014714343770087,
+      -0.00012131924480943918,
+      -2.398751640620901e-06,
+      0.00019891145957534156,
+      0.0005593816419365282,
+      8.232545014941809e-05,
+      -0.0002708990477180267,
+      0.00013206152222135196,
+      1.3324249862854682e-05,
+      1.4673532031755113e-05,
+      -0.00029189278166447217,
+      9.365648012291537e-05
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_2",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.022603254688838812,
+    "median_tv": 0.018872352826831407,
+    "unique_argmax_pairs": 495,
+    "flip_rate": 0.022222222222222223,
+    "matched_requests": 258.0,
+    "excess_tv": 0.02249282155853887,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 685,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "mean_absolute_shift": [
+      0.004104136921067782,
+      0.00041816268958345113,
+      0.0018434713864073434,
+      0.005039619294094155,
+      0.0007726770479240177,
+      0.002467670574767163,
+      0.0005981547440207394,
+      0.000761161144563625,
+      0.0005813542836782602,
+      0.0009418947527835271,
+      0.0016812289836628494,
+      0.0010420351195299723,
+      0.0009388757994042929,
+      0.0012716039356471822,
+      0.003468333941627811,
+      0.0007828012368886925,
+      0.0004123033290597194,
+      0.002918833116343349,
+      0.001317961797560979,
+      0.0017546334210387124,
+      0.0009246183613579021,
+      0.0013846734101789467,
+      0.001701893193136256,
+      0.0007766656531950035,
+      0.0011421804761956615,
+      0.0020997777831818876,
+      0.000877221516959606,
+      0.0011482585927412158,
+      0.0012123415498204258,
+      0.0008219653212570875
+     ],
+     "mean_signed": [
+      -0.0019987177979350584,
+      -4.56944507857683e-06,
+      4.7083424614428426e-05,
+      0.0020435724064986178,
+      0.00023906293966153137,
+      0.001367215673625197,
+      7.59138963878552e-05,
+      0.00045055007059977226,
+      -0.00010582034629581134,
+      0.00037793470862502234,
+      0.0003818571560215339,
+      -0.00030447260820740704,
+      -0.00028078460926212357,
+      -9.498043208864849e-06,
+      0.0001700869682922488,
+      0.0003180613787492523,
+      2.479260889093655e-05,
+      -0.000665346544200323,
+      -0.0004182799246328895,
+      -0.0002612826275319188,
+      1.963073493900282e-05,
+      -0.00013013199206332596,
+      0.0002519485178725866,
+      -0.00010955310076290217,
+      -0.0005394571773755006,
+      0.0002013382761571909,
+      -0.00029338257814587836,
+      -0.00041893195675748605,
+      -0.0006896762514005334,
+      0.0002608562419234282
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording/paraphrase_3",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.01840190521003989,
+    "median_tv": 0.01585558417232317,
+    "unique_argmax_pairs": 495,
+    "flip_rate": 0.006060606060606061,
+    "matched_requests": 258.0,
+    "excess_tv": 0.018403923503733845,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 686,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "mean_absolute_shift": [
+      0.0032968619750707593,
+      0.0004218906072341068,
+      0.0013870021140247309,
+      0.003778312108913492,
+      0.0005112231204070936,
+      0.0019928887535996353,
+      0.0004981194607082173,
+      0.0007802798133366414,
+      0.00047410413170662774,
+      0.0009593438196943607,
+      0.0011904826778564176,
+      0.0009196959134234042,
+      0.0008969988360655521,
+      0.0010176164864838615,
+      0.002832157039641243,
+      0.0005921990563721517,
+      0.00030441343026143815,
+      0.0020830376836281214,
+      0.001189141842719636,
+      0.0011805375400758518,
+      0.0007242579933518378,
+      0.001283845056935235,
+      0.001412320607543654,
+      0.0007986420090774245,
+      0.0008209505938058914,
+      0.001772056380073245,
+      0.0008257996389922098,
+      0.0009238121222627692,
+      0.0010905873346985784,
+      0.0008452322721156064
+     ],
+     "mean_signed": [
+      -0.0021029472142750382,
+      -0.00014870106431736128,
+      -7.047169249397488e-05,
+      0.0007641069315408945,
+      -0.0002469458441581169,
+      0.0009560873221362384,
+      9.346672093277152e-05,
+      0.00032461076927620884,
+      1.055504603972344e-05,
+      0.00041601148759840874,
+      -1.1561638373436952e-05,
+      -6.718879502790985e-05,
+      -0.00014387708779427718,
+      -0.00016053211581591463,
+      0.0007490356028553965,
+      0.0002863824196524746,
+      -2.1610234776417418e-05,
+      -0.001045377359403254,
+      -0.00043300785814719166,
+      0.0002402105140234166,
+      0.00018147922649431903,
+      -8.780052168158991e-05,
+      0.000355418342312767,
+      0.00032856778273557437,
+      -0.00015879829231732874,
+      0.0008182711309393311,
+      -0.00019832948071709787,
+      -0.00013131000325655425,
+      -0.0008272913748636867,
+      0.0003315472808816272
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "option_order/option_order",
+   "predictor": null,
+   "feature_set": "all_modes",
+   "status": "ok",
+   "metrics": {
+    "measured": 500,
+    "mean_tv": 0.06696744546272908,
+    "median_tv": 0.05297519423390193,
+    "unique_argmax_pairs": 491,
+    "flip_rate": 0.07128309572301425,
+    "matched_requests": 258.0,
+    "excess_tv": 0.06750420132555468,
+    "mean_change": null,
+    "variance_change": null
+   },
+   "per_fold": [
+    {
+     "source": "effects",
+     "row": 687,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "option_order",
+     "mean_absolute_shift": [
+      0.009398442059652038,
+      0.0021394971701776642,
+      0.005535724147763798,
+      0.014740839526894272,
+      0.002113728934655676,
+      0.005246480758412034,
+      0.002849963161349114,
+      0.0017061256526291792,
+      0.002371732294628763,
+      0.0030873650467750074,
+      0.004493014248478212,
+      0.0022297401761224,
+      0.003615533679357637,
+      0.003341083677967176,
+      0.010087604740690417,
+      0.0023021866731954155,
+      0.0013993504883712635,
+      0.006617480885778698,
+      0.004013805370441508,
+      0.004449794303610889,
+      0.0016640353644950209,
+      0.003986043133047356,
+      0.0034174685091121425,
+      0.0033193165385934425,
+      0.0027363359870257375,
+      0.013914935844450778,
+      0.0024959027671605932,
+      0.002668788076231232,
+      0.0027796993420971306,
+      0.005212872366293574
+     ],
+     "mean_signed": [
+      -0.0065230287520698085,
+      -0.0003405515590500467,
+      0.0003384887662977854,
+      -0.008326565681977139,
+      0.0006158455203587286,
+      -1.830002585437122e-05,
+      0.002003872328677941,
+      0.0009624078021647346,
+      0.0013545457246112085,
+      0.0002702025952760422,
+      0.0011751086197673544,
+      -9.891958568790137e-05,
+      0.002159025410138245,
+      -0.0011994006641675252,
+      -0.005266866994929403,
+      0.001234086153071276,
+      -0.0010391684406434335,
+      -0.004448642995982709,
+      0.002471421216345749,
+      -0.0032684297113059805,
+      -0.00046177501279391614,
+      0.001771077197324519,
+      -0.0007767263423172907,
+      0.0021674316806266705,
+      -0.0017902275597009465,
+      0.013261740035750761,
+      -0.00014397107367531393,
+      0.00029702043103357005,
+      -0.0009177148971529138,
+      0.004538015815864117
+     ],
+     "_bool": [],
+     "_array": [
+      "mean_absolute_shift",
+      "mean_signed"
+     ]
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/original",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 998
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 789,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "original",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 790,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "repeat_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/repeat_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 791,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "repeat_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/field_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 792,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "field_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_1",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 793,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_1",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_2",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 794,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_2",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/paraphrase_3",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 795,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "paraphrase_3",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "coverage/option_order",
+   "predictor": null,
+   "feature_set": "measured",
+   "status": "ok",
+   "metrics": {
+    "count": 500
+   },
+   "per_fold": [
+    {
+     "source": "coverage",
+     "row": 796,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "variant": "option_order",
+     "status": "measured",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "requests": 263,
+    "single_tv": 0.022552733664643686,
+    "averaged_tv": 0.017946982385621493,
+    "averaged_to_single_tv": 0.7957785806585962,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 141,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 216,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "mode": "per_column",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "wording_averaging",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "requests": 237,
+    "single_tv": 0.020499157140142676,
+    "averaged_tv": 0.016413570989388664,
+    "averaged_to_single_tv": 0.8006949201460887,
+    "single_emd": null,
+    "averaged_emd": null,
+    "replay_requests": 117,
+    "replay_tv": 0.0
+   },
+   "per_fold": [
+    {
+     "source": "wording_averaging",
+     "row": 217,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "mode": "joint",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2988,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0178604485993716,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2989,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39146187026631674,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2990,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.040360845588901524,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2991,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2992,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.017607919538211,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2993,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39155020102106286,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2994,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.0583127803283601,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2995,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2996,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0185221540075913,
+    "requests": 237,
+    "rows": 260,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2997,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39185663562670603,
+    "requests": 237,
+    "rows": 260,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2998,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/wording/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.042568431114680144,
+    "requests": 237,
+    "rows": 260,
+    "versions": 4,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 2999,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "wording",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3000,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0178604485993716,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3001,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.39146187026631674,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3002,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.040360845588901524,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3003,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3004,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0072268169036538,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3005,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.38854829734125906,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3006,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.03595064456909623,
+    "requests": 237,
+    "rows": 260,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3007,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": null,
+    "requests": 237,
+    "rows": 260,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3008,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 1.0145213428289437,
+    "requests": 237,
+    "rows": 260,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3009,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.3908204710166028,
+    "requests": 237,
+    "rows": 260,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3010,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/option_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.0442863178437933,
+    "requests": 237,
+    "rows": 260,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3011,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "option_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.977727360338663,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3012,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8942280991784946,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3013,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.3712295349625667,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3014,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/original",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.03920843312520683,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3015,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "original",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9783106281485444,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3016,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.872067647217682,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3017,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.36137887553714704,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3018,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/average",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.04533836288985876,
+    "requests": 500,
+    "rows": 534,
+    "versions": 1,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3019,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "average",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "roc_auc_ovr_macro",
+   "status": "ok",
+   "metrics": {
+    "value": 0.9783553419265842,
+    "requests": 500,
+    "rows": 534,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3020,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "roc_auc_ovr_macro",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "log_loss",
+   "status": "ok",
+   "metrics": {
+    "value": 0.8777585983181044,
+    "requests": 500,
+    "rows": 534,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3021,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "log_loss",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "brier",
+   "status": "ok",
+   "metrics": {
+    "value": 0.36357181017965684,
+    "requests": 500,
+    "rows": 534,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3022,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "brier",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "averaging/field_order/mean_single",
+   "predictor": null,
+   "feature_set": "ece",
+   "status": "ok",
+   "metrics": {
+    "value": 0.041850316103367466,
+    "requests": 500,
+    "rows": 534,
+    "versions": 2,
+    "field_order_canonicalized": 0
+   },
+   "per_fold": [
+    {
+     "source": "averaging_quality",
+     "row": 3023,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "factor": "field_order",
+     "presentation": "mean_single",
+     "metric": "ece",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "source",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "requests": 998,
+    "archive_checked": 998,
+    "archive_exact": 998,
+    "archive_above_tolerance": null,
+    "archive_max_difference": 0.0,
+    "archive_tolerance": 0.001
+   },
+   "per_fold": [
+    {
+     "source": "sources",
+     "row": 108,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "file": "eb9c8549b74d1fc7050dd9738abed7e3a912b088852349f720634019b84ebab5.json",
+     "json_sha256": "004addddae4724ca86fdaa50484042a6c4693812efd8049303f4639280aa5f4c",
+     "design_sha256": "eb9c8549b74d1fc7050dd9738abed7e3a912b088852349f720634019b84ebab5",
+     "model": "fastino/GLiDE-27B",
+     "version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "release_evidence": "reviewed_replay_parity",
+     "reported_model": "fastino/GLiDE-27B",
+     "task": "multiclass_classification",
+     "effect_reference": "fresh_original_same_run",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "release_evidence",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "release_evidence",
+     "row": 108,
+     "dataset": "MUL_TEXT_WINE_REVIEW",
+     "provider": "glide",
+     "file": "eb9c8549b74d1fc7050dd9738abed7e3a912b088852349f720634019b84ebab5.json",
+     "status": "reviewed_replay_parity",
+     "settings_sha256": "63f50c52b98bfc8d1fdc97de732d1f05a3a1e4393c370970c18a3405023e3ac2",
+     "recorded_model": "fastino/GLiDE-27B",
+     "recorded_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "selected_model": "fastino/GLiDE-27B",
+     "selected_version": "4d32743ae96b74f0116f050d37742bbd43c04e7d",
+     "store_sha256": null,
+     "verification_sha256": null,
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.0644368969051012,
+    "excess_tv": 0.06591681790144507,
+    "flip_rate": 0.05813953488372093,
+    "min_matched_requests_per_variant": 141,
+    "max_matched_requests_per_variant": 141,
+    "matched_presentations": 141
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.020450336037741813,
+    "excess_tv": 0.020702234316723803,
+    "flip_rate": 0.011518888236445488,
+    "min_matched_requests_per_variant": 141,
+    "max_matched_requests_per_variant": 141,
+    "matched_presentations": 423
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/field_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.04730997661670949,
+    "excess_tv": 0.046267984320616413,
+    "flip_rate": 0.0465587044534413,
+    "min_matched_requests_per_variant": 243,
+    "max_matched_requests_per_variant": 243,
+    "matched_presentations": 243
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/option_order",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.06977560694229082,
+    "excess_tv": 0.06941720186230216,
+    "flip_rate": 0.08583690987124463,
+    "min_matched_requests_per_variant": 117,
+    "max_matched_requests_per_variant": 117,
+    "matched_presentations": 117
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "stability/wording",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_tv": 0.018557356943033634,
+    "excess_tv": 0.018113019833385303,
+    "flip_rate": 0.01561501232764131,
+    "min_matched_requests_per_variant": 117,
+    "max_matched_requests_per_variant": 117,
+    "matched_presentations": 351
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/field_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.024781654682033336
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/option_order",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.01044704282433832
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "averaging_skill/wording",
+   "predictor": null,
+   "feature_set": "average_vs_original",
+   "status": "ok",
+   "metrics": {
+    "skill": 0.00024809792099503514
+   },
+   "per_fold": [],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A2": 1,
+   "export_schema": "jevpfn.rq1b.export.v5",
+   "run:A2": 1
+  },
+  "created": "2026-12-02T14:01:07.044722+00:00",
+  "job_ids": [
+   "11955867"
+  ],
+  "artifact_checksums": {
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+  }
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "schema": "decisionlift.score/1",
+ "evaluation": "A1",
+ "evaluation_version": 1,
+ "suite": "decisionlift-v1",
+ "component": {
+  "kind": "decision",
+  "name": "perplexity",
+  "revision": "14c9d90137962d300f3de95633f7b6535e80c5ce"
+ },
+ "dataset": {
+  "name": "BIN_TEXT_JIGSAW_TOXICITY",
+  "revision": "version 1; upstream 3bb95079a6146ed35d45187e98bcad5b063273a1"
+ },
+ "configurations": [
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.9223157755727037,
+    "mean_normalized_entropy": 0.28571614403430073,
+    "consensus_agreement": 0.9242128558495121,
+    "classification_auc": 0.9587561428878695,
+    "overconfidence": -0.027225314741765438
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "profile",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_top_probability": 0.9223157755727037,
+    "mean_normalized_entropy": 0.28571614403430073,
+    "consensus_agreement": 0.9242128558495121
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "mode_shift",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "normalized_entropy_joint_minus_per_column": 0.0
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "answer_preference",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "binary_p_positive": 0.022325181302621264
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "ece": 0.027225314741765438,
+    "overconfidence": -0.027225314741765438
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "quality/roc_auc",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.9587561428878695,
+    "scored_rows": 99999,
+    "dataset_rows": 100000,
+    "coverage": 0.99999
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 72,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "task_type": "binary_classification",
+     "provider": "perplexity",
+     "metric": "roc_auc",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/log_loss",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.13554214098405828,
+    "scored_rows": 99999,
+    "dataset_rows": 100000,
+    "coverage": 0.99999
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 73,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "task_type": "binary_classification",
+     "provider": "perplexity",
+     "metric": "log_loss",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/brier",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.03814965372143453,
+    "scored_rows": 99999,
+    "dataset_rows": 100000,
+    "coverage": 0.99999
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 74,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "task_type": "binary_classification",
+     "provider": "perplexity",
+     "metric": "brier",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "quality/ece",
+   "predictor": null,
+   "feature_set": null,
+   "status": "ok",
+   "metrics": {
+    "value": 0.027225314741765438,
+    "scored_rows": 99999,
+    "dataset_rows": 100000,
+    "coverage": 0.99999
+   },
+   "per_fold": [
+    {
+     "source": "quality",
+     "row": 75,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "task_type": "binary_classification",
+     "provider": "perplexity",
+     "metric": "ece",
+     "status": "descriptive",
+     "label": "Reference only \u2014 decision models are not tabular predictors",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100000,
+    "numeric_columns": 1
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 34,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "dataset": "Jigsaw Toxicity",
+     "provider": "perplexity",
+     "representation": "per_column",
+     "status": "available",
+     "artifact_id": "ef27fbf7aa176928df5acc8e2da049aaf102d5edb38f08814c5c3b9ade879040",
+     "settings_sha256": "cf668264b7d2d6bd03413162ae8f26b9b675c9ed02078d48ae5e90ce631936a1",
+     "model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "version": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "row_count": 100000,
+    "numeric_columns": 1
+   },
+   "per_fold": [
+    {
+     "source": "inventory",
+     "row": 50,
+     "dataset_id": "BIN_TEXT_JIGSAW_TOXICITY",
+     "dataset": "Jigsaw Toxicity",
+     "provider": "perplexity",
+     "representation": "joint",
+     "status": "available",
+     "artifact_id": "f5591cacdf300249dfc596291ee96c67e5d4760668467819b4fbdc05dd7da83d",
+     "settings_sha256": "cf668264b7d2d6bd03413162ae8f26b9b675c9ed02078d48ae5e90ce631936a1",
+     "model": "perplexity-ai/pplx-decider-v1.1-27b",
+     "version": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+     "question_bank_id": "a81d6e9c60687b64530924c4c429909423941e5ca363b5f2fb4bae0465df2ed5",
+     "question_variant": "documented",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  }
+ ],
+ "cost": {
+  "gpu_seconds": null,
+  "requests": null,
+  "tokens": null,
+  "hardware": null
+ },
+ "provenance": {
+  "commit": "unknown",
+  "versions": {
+   "A1": 1,
+   "export_schema": "jevpfn.rq1a.report.v2",
+   "run:A1": 1
+  },
+  "created": "2026-12-01T11:36:42.379270+00:00",
+  "job_ids": [
+   "11924008"
+  ],
+  "artifact_checksums": {
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+  }
+ }
+}
