@@ -48,6 +48,51 @@ def check_file(path, expected):
             and file_sha256(path) == expected["sha256"])
 
 
+def relocate_worktree(source, target):
+    """Update only Git administrative backlinks; preserve every file inside the checkout."""
+    admin = Path(git("-C", source, "rev-parse", "--absolute-git-dir")).resolve()
+    if not admin.is_relative_to(REPO / ".git/worktrees"):
+        raise ValueError(f"Unexpected worktree admin root: {admin}")
+    submodules = git("-C", source, "submodule", "status", "--recursive")
+    names = git("-C", source, "submodule", "foreach", "--quiet", "--recursive", 'echo "$displaypath"').splitlines()
+    settings = []
+    for name in names:
+        local = source / name
+        module = Path(git("-C", local, "rev-parse", "--absolute-git-dir")).resolve()
+        value = git("config", "--file", module / "config", "--get", "core.worktree")
+        if (not module.is_relative_to(admin / "modules") or (module / value).resolve() != local.resolve()
+                or Path(git("-C", local, "rev-parse", "--show-toplevel")).resolve() != local.resolve()):
+            raise RuntimeError(f"Non-private library worktree: {local}")
+        settings.append({"config": str(module / "config"), "old": value,
+                         "new": os.path.relpath(target / name, module), "path": name,
+                         "head": git("-C", local, "rev-parse", "HEAD")})
+    journal = REPO / "archive/decisionlift_r7_receipts" / ("worktree_" + target.name + ".json")
+    write_json(journal, {"source": str(source), "destination": str(target), "git_head": target.name,
+                         "module_backlinks": settings, "status": "moving"})
+    os.rename(source, target)
+    try:
+        for record in settings:
+            git("config", "--file", record["config"], "core.worktree", record["new"])
+        git("worktree", "repair", target)
+        for record in settings:
+            local = target / record["path"]
+            if (Path(git("-C", local, "rev-parse", "--show-toplevel")).resolve() != local.resolve()
+                    or git("-C", local, "rev-parse", "HEAD") != record["head"]):
+                raise RuntimeError(f"Library relocation failed: {local}")
+        if (git("-C", target, "rev-parse", "HEAD") != target.name
+                or git("-C", target, "status", "--porcelain", "--untracked-files=no")
+                or git("-C", target, "submodule", "status", "--recursive") != submodules):
+            raise RuntimeError(f"Moved checkout changed: {target}")
+    except BaseException:
+        os.rename(target, source)
+        for record in settings:
+            git("config", "--file", record["config"], "core.worktree", record["old"])
+        git("worktree", "repair", source)
+        raise
+    write_json(journal, {"source": str(source), "destination": str(target), "git_head": target.name,
+                         "module_backlinks": settings, "status": "verified"})
+
+
 def move_special(base, originals, *, data, apply):
     old = base / "output_JEVPFN"
     sources = []
@@ -74,23 +119,7 @@ def move_special(base, originals, *, data, apply):
             if source.stat().st_dev != target.parent.stat().st_dev or source.is_symlink() or target.parent.is_symlink():
                 raise RuntimeError(f"Unsafe cross-filesystem or linked move: {source}")
             if worktree:
-                # Git refuses worktree move for any checkout whose index has gitlinks,
-                # including uninitialised library submodules. Its documented repair command
-                # reconnects the administrative backlink after a same-filesystem rename.
-                submodules = git("-C", source, "submodule", "status", "--recursive")
-                if any(line and line[0] != "-" for line in submodules.splitlines()):
-                    raise RuntimeError(f"Initialised library worktree needs separate inspection: {source}")
-                os.rename(source, target)
-                try:
-                    git("worktree", "repair", target)
-                    if (git("-C", target, "rev-parse", "HEAD") != target.name
-                            or git("-C", target, "status", "--porcelain", "--untracked-files=no")
-                            or git("-C", target, "submodule", "status", "--recursive") != submodules):
-                        raise RuntimeError(f"Moved checkout changed: {target}")
-                except BaseException:
-                    os.rename(target, source)
-                    git("worktree", "repair", source)
-                    raise
+                relocate_worktree(source, target)
             else:
                 os.rename(source, target)
     return len(sources)
