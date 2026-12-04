@@ -131,8 +131,10 @@ def models_table(records, gates) -> pd.DataFrame:
     gate_status = {}
     for record in records:
         if record.evaluation in gates:
-            accepted = all(c.status == "ok" and c.metrics.get("accepted", 1) == 1 for c in record.configurations)
-            gate_status[(record.component.name, record.evaluation)] = "accepted" if accepted else "not_accepted"
+            accepted = (record.dataset.name == store.ALL_DATASETS and bool(record.configurations)
+                        and all(c.status == "ok" and c.metrics.get("accepted") == 1 for c in record.configurations))
+            key = record.component.name, record.evaluation
+            gate_status[key] = gate_status.get(key, True) and accepted
     rows = []
     for (kind, name), revision in sorted(seen.items()):
         try:
@@ -144,9 +146,12 @@ def models_table(records, gates) -> pd.DataFrame:
                "family": getattr(plugin, "family", None), "access": getattr(plugin, "access", None),
                "training": getattr(plugin, "training", None)}
         for gate in gates:
-            row[f"gate_{gate}"] = gate_status.get((name, gate), "no_record")
+            accepted = gate_status.get((name, gate))
+            row[f"gate_{gate}"] = "no_record" if accepted is None else ("accepted" if accepted else "not_accepted")
         rows.append(row)
-    return pd.DataFrame(rows)
+    columns = ["kind", "component", "revision", "model", "provider", "family", "access", "training",
+               *(f"gate_{gate}" for gate in gates)]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def site_per_dataset(per_dataset: pd.DataFrame, gains: pd.DataFrame, strong: list[str], behaviour_cfg: dict):

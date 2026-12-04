@@ -121,3 +121,33 @@ def test_cli_verify_checks_every_record_and_its_location(tmp_path, capsys):
     misplaced.write_text(json.dumps(record().to_dict()), encoding="utf-8")
     assert cli.main(["verify", str(tmp_path)]) == 1
     assert "expected" in capsys.readouterr().out
+
+
+def test_strict_verification_requires_a_registered_type_and_measurement_evidence(tmp_path, capsys):
+    sample = record(evaluation="A1")
+    args = ["--root", str(tmp_path), "verify", "--suite", sample.suite]
+    assert cli.main(args) == 1
+    assert "No matching records" in capsys.readouterr().out
+    for name, kind, expected in (("liquid", "predictor", "component kind"),
+                                 ("unregistered-model", "decision", "unregistered component")):
+        row = dataclasses.replace(sample, component=s.Component(kind, name, sample.component.revision),
+                                  provenance=dataclasses.replace(sample.provenance, artifact_checksums={}))
+        row.write(tmp_path)
+        assert cli.main([*args, "--component", name]) == 1
+        report = capsys.readouterr().out
+        assert expected in report and "checksummed evidence" in report
+
+
+def test_gate_acceptance_requires_explicit_component_wide_approval():
+    from decisionlift.results import store, summaries
+
+    base = record(evaluation="0", dataset=s.DatasetRef(store.ALL_DATASETS, "suite"))
+    cfg = s.Configuration(arm="pilot", predictor=None, feature_set=None, status="ok", metrics={"accepted": 1})
+    def status(row):
+        return summaries.models_table([row], ["0"]).iloc[0].gate_0
+
+    assert status(dataclasses.replace(base, configurations=(cfg,))) == "accepted"
+    assert status(dataclasses.replace(base, configurations=(dataclasses.replace(cfg, metrics={"pilot_accepted": 1}),))) == "not_accepted"
+    assert status(dataclasses.replace(base, configurations=())) == "not_accepted"
+    assert status(dataclasses.replace(record(evaluation="0"), configurations=(cfg,))) == "not_accepted"
+    assert "gate_0" in summaries.models_table([], ["0"]).columns

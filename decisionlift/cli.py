@@ -318,8 +318,15 @@ def verify_records(root: Path, suite_name: str | None, component: str | None, ar
                                 f"{versions.get(record.evaluation)} (supersede the stale record)")
             if record.dataset.name in datasets and datasets[record.dataset.name] != record.dataset.revision:
                 problems.append(f"dataset revision differs from the registered {datasets[record.dataset.name]!r}")
-            if record.component.name in revisions and revisions[record.component.name] != record.component.revision:
-                problems.append(f"component revision differs from the registered {revisions[record.component.name]!r}")
+            if record.component.name not in revisions:
+                problems.append(f"unregistered component {record.component.name!r}; install its plug-in to verify the suite")
+            else:
+                if _component_kind(record.component.name) != record.component.kind:
+                    problems.append("component kind differs from its registered plug-in")
+                if revisions[record.component.name] != record.component.revision:
+                    problems.append(f"component revision differs from the registered {revisions[record.component.name]!r}")
+            if any(c.status == "ok" for c in record.configurations) and not record.provenance.artifact_checksums:
+                problems.append("a measured result requires checksummed evidence")
         found, count = _checksum_problems(
             record, cache, required=suite is not None and not scoring.has_predictions(record),
             evidence=root / record.suite / "artifacts" / "evidence" / "sha256")
@@ -380,9 +387,12 @@ def _verify(args) -> int:
         print(json.dumps({"planned_spot_reexecution": plan}, indent=1))
         raise NotImplementedError("verify --reexecute: spot re-execution of the planned sample is not "
                                   "implemented yet; the plan above is what it will re-run")
-    _, failures, messages = verify_records(root, args.suite, args.component,
-                                           Path(args.artifacts) if args.artifacts else None)
+    count, failures, messages = verify_records(root, args.suite, args.component,
+                                               Path(args.artifacts) if args.artifacts else None)
     print("\n".join(messages))
+    if args.suite and not count:
+        print("No matching records to verify.")
+        return 1
     return int(bool(failures))
 
 
