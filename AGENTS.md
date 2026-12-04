@@ -36,7 +36,7 @@ Start with the [README](README.md) and [study configuration](config/). When work
   lexical baselines or selected-winner combinations. Microsoft remains excluded.
 - Decision requests are deterministic and label-free: no generated questions, non-text
   row values, true row targets, class frequencies, target statistics or model feedback.
-  Keep original class vocabularies and sourced meanings in `dataset_semantics.yaml`.
+  Keep original class vocabularies and sourced meanings in each `decisionlift/datasets/` module.
   Regression uses all nine ordered probabilities; no mean-readout ablation is included.
   Empty text retains missing features. Never silently truncate decision inputs, drop
   rows/classes/features or cap training rows.
@@ -63,7 +63,7 @@ Start with the [README](README.md) and [study configuration](config/). When work
   and examples; keep project-specific choices in `docs/VSC.md`.
 - Record library pins when evidence depends on them. Cite implementation snapshots by
   symbol. Shared corrections belong in the canonical libraries under `0. Literature`.
-- Frozen data-source snapshots in `src/benchmark/data/upstream/` are inspected, not executed.
+- Frozen data-source snapshots in `decisionlift/datasets/upstream/` are inspected, not executed.
 
 ## VSC access and campaign continuity
 
@@ -117,16 +117,28 @@ Retirement requires consumer checks, verified publication/recovery and scoped au
 Preserve resumable failures, referenced images and other projects. Check byte/file quotas;
 never wipe shared scratch. Historical retention exceptions are documented in the VSC runbook.
 
-Reusable Python belongs in `src/`, in flat level-one packages whose dependency rules
-`tests/test_import_boundaries.py` enforces: `benchmark` (hardware- and study-independent; it
-reaches VSC only through the hooks of `src/benchmark/platform.py`), `platform` (VSC: Slurm,
-storage, containers, staging, ledger, admission), `models` (plug-ins: one file per decision
-model, encoder and predictor, discovered by `src.benchmark.registry`), `A` and `B` (study
-analyses that never import each other), `stages` (audit, synthesis, exports), `reporting`
-(figures, notebooks, reports) and generic `utils`; `src/jev/` holds only the frozen
-tokenizers.
-`config/structure.yaml` is the one layout registry (v5, 3 December 2026, after v4 owner-approved
-26 November 2026). Every experiment and gate has exactly ONE name, used literally
+Reusable Python belongs in the DecisionLift framework `decisionlift/` (layout v6,
+owner-approved 4 December 2026; distribution `decisionlift`), whose dependency rules
+`tests/test_import_boundaries.py` enforces: `core` (interfaces, registry, capabilities,
+provenance, utilities; imports nothing else), `datasets` (one file per dataset with its
+`DatasetMeta`; replaces datasets.yaml and dataset_semantics.yaml), `models` (one file per
+decision model, embedder, label-trained encoder, predictor and native system), `features`
+(questions, requests, stores, extraction, PCA), `evaluations` (`A`, `B` and `gates` modules
+that never import across A/B, plus `common`), `results` (score schema), `reporting` (all
+figures; no models or platform), `platform` (`local.py`, `vsc/`: Slurm, storage, containers,
+staging, ledger, admission) and `suites`. Discovery is by registry only (built-in packages,
+`decisionlift.plugins` entry points, `--include`/`DECISIONLIFT_PLUGINS` directories; name
+collisions fail), so other projects extend DecisionLift without forking it. Every component
+declares `access`, `training` and optional capabilities; evaluations select by capability,
+never by name (B1 zero-shot decision models, B2 zero-shot embedders, B3 every label-trained
+representation fitted inside outer training partitions). Never hard-code component lists. The paper lives in `study/`, which only selects and arranges standard
+reporting panels and holds the campaign audit; nothing in `decisionlift` imports it. `src/`
+holds only the frozen tokenizers in `src/jev/`, imported solely through
+`decisionlift/models/decision/runtimes/frozen_tokenizers.py`. Run modules as
+`python -m decisionlift...` from the checkout root; never use PYTHONPATH or name a top-level
+package after a standard-library module.
+`config/structure.yaml` is the one layout registry (v6, 4 December 2026, after v5 of 3 December
+and v4 owner-approved 26 November 2026). Every experiment and gate has exactly ONE name, used literally
 as its phase ID, config file, output folder and notebook (`B3`: `config/B/B3.yaml`,
 `output/B/B3/`, `notebooks/B/B3.ipynb`); the owner authorized renaming the earlier phase
 IDs. Three top-level groups in study order: `general` (`0`, `1_data_and_questions`,
@@ -139,7 +151,7 @@ named configurations (`B1/models`). Earlier names live only in the checksummed
 `config/layout_aliases.yaml`, consulted for recorded paths, migration and re-keying; never
 reintroduce them elsewhere or edit an alias version. Add folders and notebooks only through the
 registry, and record paper placement under its `paper:` mapping, never in folder names. Move
-existing output trees only with `src.platform.layout_migration` at a verified idle handover.
+existing output trees only with `decisionlift.platform.vsc.layout_migration` at a verified idle handover.
 Do not create empty phase folders or duplicate question files. Permanent questions and
 response/features use per-dataset SQLite stores. PowerShell must work on Windows
 PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
@@ -148,7 +160,7 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
 
 - All notebooks run locally. Put functions/classes in source modules, not notebook cells.
   End each notebook with the complete printed report in section order.
-- `src/reporting/style.py` owns colors/sizes. Use `FigureSaver`, PDF and inline display;
+- `decisionlift/reporting/style.py` owns colors/sizes. Use `FigureSaver`, PDF and inline display;
   inspect figures at final A4 widths and split dense views into readable panels.
   Captions describe the figure without repeating the title.
 - Save figures to the one `output/figures/<notebook group>/<name>/` (grouping:
@@ -156,8 +168,8 @@ PowerShell 5.1; Bash/Slurm files use LF. Editable text is UTF-8.
   `output/All_Results.md` and other notebook records to `[<group>/]<folder>/<kind>/notebook/`;
   no per-folder copies. Previous-layout
   records go to the git-ignored `archive/` beside the output root (`paths.archive_dir`).
-- Run `python -m pytest -q` before finishing. If notebooks or `src/reporting/` change,
-  also run `python -m src.reporting.run_notebooks` and inspect every affected figure.
+- Run `python -m pytest -q` before finishing. If notebooks or `decisionlift/reporting/` change,
+  also run `python -m decisionlift.reporting.run_notebooks` and inspect every affected figure.
   Check lint and relevant shell syntax. Separate local checks from real VSC acceptance.
 - Keep the README an orientation page; `docs/EXPERIMENTS.md` owns the scientific design,
   VSC the operational procedure, and AGENTS_MEMORY dated evidence. Link rather than repeat.

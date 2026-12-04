@@ -1,12 +1,58 @@
-# JEVPFN
+# DecisionLift
 
-A decision model reads a text field and answers a fixed question about the prediction task. Its answer probabilities can become columns in a table. JEVPFN studies what these numbers capture, how reliably they can be reproduced, and whether they help predict held-out outcomes.
+A decision model reads a text field and answers a fixed question about the prediction task. Its answer probabilities can become columns in a table. DecisionLift is an extensible evaluation framework for such decision features. It measures what the numbers capture and how reliably they reproduce (evaluations A). It measures when they improve held-out tabular prediction (evaluations B). It qualifies every component before use (gates 0, A0 and B0). Datasets, decision models, embedders, label-trained encoders and predictors are plug-ins, one file each, discovered by a registry. The first study built on it, JEVPFN, is the paper in [`study/`](study).
 
 The first release covers 18 text-rich MulTaBench datasets, 16 open-weight decision models and three frozen text encoders. Each decision model receives the same task description and available text, once per text column and once with all named text columns together. The questions contain no row labels or structured predictor values. Binary tasks produce one positive-class probability, multiclass tasks one probability per class, and regression tasks nine probabilities for ordered evidence levels. An empty input leaves its feature block missing.
 
 The [extractor registry](config/general/2_feature_creation/extractors.yaml) records the model repository, exact checkpoint revision and any separate base-model revision. Each published feature block also records the checksum of the staged checkpoint manifest and its inference settings. Hosted Jev is identified by its API model version.
 
-## Repository navigation
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`decisionlift/core`](decisionlift/core) | Interfaces, registry, capabilities, versions and provenance, shared utilities. Imports nothing else in the package. |
+| [`decisionlift/datasets`](decisionlift/datasets) | One file per dataset (`DATASET`), plus the shared MulTaBench loader. |
+| [`decisionlift/models`](decisionlift/models) | `decision/` (`MODEL`), `embedders/` (`EMBEDDER`), `encoders/` (label-trained, `ENCODER`), `predictors/` (`PREDICTOR`), `native/` (raw-text systems, `SYSTEM`). |
+| [`decisionlift/features`](decisionlift/features) | Questions, decision requests, per-dataset SQLite stores, extraction and PCA. |
+| [`decisionlift/evaluations`](decisionlift/evaluations) | `A/` (A1-A3), `B/` (B1-B6), `gates/` (0, A0, B0), `common/` (shared protocol). One `EVALUATION` per gate or experiment. |
+| [`decisionlift/results`](decisionlift/results) | The `decisionlift.score/1` record schema. |
+| [`decisionlift/reporting`](decisionlift/reporting) | Style, `FigureSaver`, every figure, the notebook runner. |
+| [`decisionlift/platform`](decisionlift/platform) | Executors: `local.py` and `vsc/` (Slurm, storage, containers, staging). |
+| [`decisionlift/suites`](decisionlift/suites) | Named, versioned suites (`decisionlift-v1.yaml`). |
+| [`study/`](study) | The JEVPFN paper: audit, exports, synthesis and composite paper figures. Nothing in `decisionlift` imports it. |
+| [`src/jev`](src/jev) | The two byte-frozen tokenizers only. |
+
+[`tests/test_import_boundaries.py`](tests/test_import_boundaries.py) enforces the dependency rules. [`config/structure.yaml`](config/structure.yaml) (layout v6) maps every gate and experiment to its config, notebook and output folder.
+
+## Adding a component
+
+Add one module to the matching package and define its attribute. The registry discovers it, `python -m decisionlift list` shows it, and the gate checks (interface conformance, unique names, capability declarations, dataset metadata) cover it. No dispatch code changes.
+
+Every model component declares uniform capability flags ([`capabilities.py`](decisionlift/core/capabilities.py)): `access` (`open_weight` or `api`), `training` (`zero_shot` or `label_trained`) and optional extras such as `hidden_states`. A label-trained representation exposes `fit(dataset, fold)` and is fitted inside each outer training partition. Evaluations select by these flags, never by name. B1 reads zero-shot decision models, B2 every zero-shot embedder, and B3 every label-trained representation, whether an encoder, an embedder or an adapted decision model.
+
+- **Dataset**: `decisionlift/datasets/<name>.py` with `DATASET`, whose `meta` is a `DatasetMeta` (source and revision, task, target, text columns, original classes with sourced meanings, licence, split protocol) and whose `load()` returns the rows.
+- **Decision model**: `decisionlift/models/decision/<name>.py` with `MODEL`, usually an instance of a shared runtime family in `_families.py`. The optional `hidden_states` capability (`decisionlift/core/capabilities.py`) declares exposed internal states; no release model declares it.
+- **Embedder**: `decisionlift/models/embedders/<name>.py` with `EMBEDDER`. B2 plans every registered embedder, and B3 adds a label-trained classifier on each one.
+- **Label-trained encoder**: `decisionlift/models/encoders/<name>.py` with `ENCODER` (`source` embedder or decision_model). B3 fits every registered one inside each outer training partition through its `fit` interface. TAR is the release encoder.
+- **Predictor**: `decisionlift/models/predictors/<name>.py` with `PREDICTOR`, or `decisionlift/models/native/<name>.py` with `SYSTEM` for raw-text systems.
+
+**Without forking.** Another project adds any of these, as well as evaluations (`EVALUATION`) and suites (`SUITE`), in its own repository. It can declare an entry point in the `decisionlift.plugins` group of its package; each entry point names a module, imported with its submodules. Or it can point `--include <dir>` / `DECISIONLIFT_PLUGINS` at a directory of plug-in files. Name collisions fail loudly, and `list` shows each external component's origin.
+
+The reviewed release configs still fix which decision models and predictors a published run includes. Embedders must also be listed in [`embedding_models.yaml`](config/general/2_feature_creation/embedding_models.yaml). Production extraction for a new decision model requires its signed native Experiment 0 review.
+
+## Running
+
+```powershell
+.\.venv\Scripts\python.exe -m decisionlift list                 # registered components, evaluations, suites
+.\.venv\Scripts\python.exe -m decisionlift run B2 --plan        # what B2 would run; runs nothing
+.\.venv\Scripts\python.exe -m decisionlift run A2 -- --help     # the evaluation's own entry point
+.\.venv\Scripts\python.exe -m decisionlift verify results       # validate score records
+.\.venv\Scripts\python.exe -m decisionlift report               # execute the notebooks
+```
+
+`run` adds no behaviour of its own: each entry point keeps its preview defaults, authorisation checks and receipts. `collect` (turning stores into score records) is not implemented yet. Select the platform with `DECISIONLIFT_PLATFORM` (default `decisionlift.platform.vsc`; `decisionlift.platform.local` runs on one machine without a cluster).
+
+## The JEVPFN study
 
 Use the [study registry](config/structure.yaml) to find each experiment's configuration, notebook and output folder. The general notebooks cover [data and questions](notebooks/general/1_data_and_questions.ipynb), [feature creation](notebooks/general/2_feature_creation.ipynb), [study coverage](notebooks/general/3_study_audit.ipynb) and [synthesis](notebooks/general/4_synthesis.ipynb).
 
@@ -16,8 +62,6 @@ Use the [study registry](config/structure.yaml) to find each experiment's config
 | **B. When do decision features improve prediction?** | Seven fixed predictors compare [decision features](notebooks/B/B1.ipynb), [frozen embeddings and combined inputs](notebooks/B/B2.ipynb) and [supervised text representations](notebooks/B/B3.ipynb). [B4](notebooks/B/B4.ipynb) compares three native-text systems. [B5](notebooks/B/B5.ipynb) varies the amount of labelled training data. [B6](notebooks/B/B6.ipynb) examines when and why gains occur. |
 
 The former Group C (Strands hidden states and adaptation) lives in the separate DecisionSubtext repository.
-
-The code is organised by responsibility. [`src/benchmark`](src/benchmark) holds the hardware-independent benchmark: data, questions, stores, extraction, behaviour protocols and utility evaluation. [`src/models`](src/models) holds one plug-in file per decision model, encoder and predictor; [`src/benchmark/registry.py`](src/benchmark/registry.py) discovers them through the interfaces in [`src/benchmark/interfaces.py`](src/benchmark/interfaces.py). [`src/platform`](src/platform) holds the VSC-specific execution, [`src/A`](src/A) and [`src/B`](src/B) the study analyses, [`src/stages`](src/stages) the audit, synthesis and exports, and [`src/reporting`](src/reporting) the figures and notebook reports.
 
 ## Evaluation design
 
@@ -33,7 +77,7 @@ The open-weight cohort has joint and per-column features for all 288 model–dat
 
 ## Local setup
 
-From the local repository root in Windows PowerShell, initialize the pinned submodules and create a Python 3.12 environment. The editable install reads configuration from the checkout. Model runtimes are separate.
+From the local repository root in Windows PowerShell, initialize the pinned submodules and create a Python 3.12 environment. The editable install (distribution `decisionlift`) reads configuration from the checkout; run commands from the repository root. Model runtimes are separate.
 
 ```powershell
 git submodule update --init
@@ -47,27 +91,27 @@ does not fail on the cluster because of the environment. Rerun it after any othe
 `tests/test_environment_parity.py` fails with the differing packages when the venv drifts.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install @(.\.venv\Scripts\python.exe -c "from src.utils.config import load_yaml; [print(f'{k}=={v}') for k,v in load_yaml('0/control_runtime')['packages'].items()]")
+.\.venv\Scripts\python.exe -m pip install @(.\.venv\Scripts\python.exe -c "from decisionlift.core.utils.config import load_yaml; [print(f'{k}=={v}') for k,v in load_yaml('0/control_runtime')['packages'].items()]")
 ```
 
 Prepare the pinned data and questions, audit the inputs, and run the notebooks.
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.benchmark.data.prepare
-.\.venv\Scripts\python.exe -m src.benchmark.questions.preparation
-.\.venv\Scripts\python.exe -m src.benchmark.questions.question_audit
-.\.venv\Scripts\python.exe -m src.reporting.run_notebooks
+.\.venv\Scripts\python.exe -m decisionlift.datasets.support.prepare
+.\.venv\Scripts\python.exe -m decisionlift.features.questions.preparation
+.\.venv\Scripts\python.exe -m decisionlift.features.questions.question_audit
+.\.venv\Scripts\python.exe -m decisionlift.reporting.run_notebooks
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
 Check `$LASTEXITCODE` after each command and stop on failure. These commands do not launch
 paid API calls or VSC inference. Preparation reuses verified downloads.
-`src.benchmark.questions.preparation --rebuild` regenerates the question stores transactionally while
+`decisionlift.features.questions.preparation --rebuild` regenerates the question stores transactionally while
 preserving paid responses and features. The [CPU runtime specification](config/general/0/control_runtime.yaml) records the shared dependencies.
 
 ## Results and storage
 
-Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `src/reporting/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output/figures/<group>/<name>/`. Captions are in `output/figures/CAPTIONS.md` and collected summaries in `output/All_Results.md`.
+Each notebook opens with its research question and an index of sections and figures. Each `<letter>_synthesis` notebook combines its group's experiments. Decision models keep one colour family per architecture throughout, with darker shades for larger models; `decisionlift/reporting/style.py` defines every colour. The local notebook runner executes fresh kernels and ends each notebook with its full printed summary. Use `--only GROUP/NAME` to execute one notebook or `--summaries-only` to rebuild the aggregate from saved reports. Paper figures are under `output/figures/<group>/<name>/`. Captions are in `output/figures/CAPTIONS.md` and collected summaries in `output/All_Results.md`.
 
 | Artifact | Location relative to the appropriate storage root |
 |---|---|
@@ -76,7 +120,7 @@ Each notebook opens with its research question and an index of sections and figu
 | Operational logs and receipts | `output/<group>/<folder>/{logs,manifests}/` |
 | Retained scientific records and compact exports | `output/<group>/<folder>/results/` |
 
-VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](src/platform/transfer.py)
+VSC uses DATA for Git and compact records, GPFS PROJECT for persistent inputs, sealed runtimes and results, and native scratch for temporary working stores. Large joins and model runs execute on VSC. Local notebooks render verified results. [Transfer and validation tools](decisionlift/platform/vsc/transfer.py)
 
 ## Sources and citation
 
@@ -86,4 +130,4 @@ The pinned [decision-model](dm-library/SYNTHESIS.md) and [tabular-model](tfm-lib
 
 ## Template
 
-JEVPFN uses the [research project template](https://github.com/andreasgoethals/0.-Template).
+DecisionLift and JEVPFN use the [research project template](https://github.com/andreasgoethals/0.-Template).
