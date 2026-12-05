@@ -22,6 +22,9 @@ esac
 case "$DECISIONLIFT_BUILD_MODE" in wrap|new) ;; *) echo 'Mode must be wrap or new.' >&2; exit 2 ;; esac
 [[ -n "${SLURM_JOB_ID:-}" ]] || { echo 'Build in a compute allocation.' >&2; exit 2; }
 DECISIONLIFT_BUILD_REPO="${VSC_DATA:?}/DecisionLift"
+# Install the reviewed package from its permanent, commit-pinned DATA checkout.
+source "${DECISIONLIFT_EXECUTION_ROOT:-$DECISIONLIFT_BUILD_REPO}/scripts/slurm/_execution_checkout.sh"
+DECISIONLIFT_PACKAGE_REPO="$PWD"
 export DECISIONLIFT_STAGING_ROOT="${DECISIONLIFT_STAGING_ROOT:-${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}}"
 export DECISIONLIFT_CONDA_ENV=DecisionLift
 cd "$DECISIONLIFT_BUILD_REPO"
@@ -112,8 +115,8 @@ else
     # Fail before building/copying an environment if the allocation has no index access.
     "$DECISIONLIFT_BUILD_PYTHON" -m decisionlift.platform.vsc.build_network
     "$DECISIONLIFT_BUILD_PYTHON" -m decisionlift.platform.vsc.runtime_profiles --check-wheels --provider "$DECISIONLIFT_BUILD_PROVIDER"
-    "$DECISIONLIFT_BUILD_PYTHON" - "$DECISIONLIFT_BUILD_WORK" "$DECISIONLIFT_BUILD_REPO" "$DECISIONLIFT_BUILD_PROVIDER" "$DECISIONLIFT_STAGING_ROOT" "$DECISIONLIFT_TORCH_INDEX" "$DECISIONLIFT_RUNTIME_PROFILE" <<'PY'
-import sys,shlex
+    "$DECISIONLIFT_BUILD_PYTHON" - "$DECISIONLIFT_BUILD_WORK" "$DECISIONLIFT_PACKAGE_REPO" "$DECISIONLIFT_BUILD_PROVIDER" "$DECISIONLIFT_STAGING_ROOT" "$DECISIONLIFT_TORCH_INDEX" "$DECISIONLIFT_RUNTIME_PROFILE" <<'PY'
+import os,sys,shlex
 from pathlib import Path
 work,repo,provider,root,index,profile=sys.argv[1:]
 q=shlex.quote
@@ -121,7 +124,7 @@ Path(work,'environment.yaml').write_text('channels: [conda-forge]\ndependencies:
 extra={'cloudflare':'clef','intern':'intern','liquid':'liquid','liquid_lfm3':'liquid-lfm3','strands':'strands','perplexity':'token-audit','h2o':'decision-open','sii':'decision-open','kev':'decision-open','decision3':'decision-open','nimble':'decision-open','glide':'glide','mammoth':'mammoth','drex_max':'drex-max','knowline':'arena-decisions','sieve':'arena-decisions','tabstar':'tabstar','e5_tar':'tar','catboost':'baselines','linear':'baselines','lightgbm':'baselines','tabpfn_3_5':'models','tabicl_v2':'tabicl','limix_2':'limix','kumo_tabular':'kumo','contexttab':'contexttab','ag_mm':'ag-mm'}[provider]
 prefix_check='import os,sys; from pathlib import Path; expected=Path(os.environ["env_root"]).resolve(); actual=Path(sys.prefix).resolve(); print(f"Image interpreter: {actual}; expected: {expected}"); assert actual==expected, "Conda escaped the container installation root"; assert sys.version_info[:2]==(3,12), "Expected Python 3.12"'
 lines=['set -euo pipefail','export PYTHONNOUSERSITE=1',f'python -I -c {q(prefix_check)}', f'cd {q(repo)}',
-       f'export DECISIONLIFT_STAGING_ROOT={q(root)}', f'export VSC_DATA={q(str(Path(repo).parent))}',
+       f'export DECISIONLIFT_STAGING_ROOT={q(root)}', f'export VSC_DATA={q(os.environ["VSC_DATA"])}',
        f'export DECISIONLIFT_RUNTIME_PROFILE={q(profile)}']
 if provider=='perplexity':
     requirements=Path(root,'DecisionLift/checkpoints/decision_models/perplexity/requirements.txt')

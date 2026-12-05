@@ -44,3 +44,19 @@ def test_controller_checks_run_from_source_while_image_tools_run_in_scratch():
     scope = 'decisionlift_assemble_image() (\n    cd "$DECISIONLIFT_BUILD_WORK"\n    bash "$@"\n)'
     assert scope in script and 'cd "$DECISIONLIFT_BUILD_WORK"' not in script.replace(scope, "")
     assert script.count('decisionlift_assemble_image "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/') == 2
+
+
+def test_ag_mm_arrow_pin_agrees_with_framework_and_publisher():
+    import tomllib
+
+    from packaging.requirements import Requirement
+    from packaging.specifiers import SpecifierSet
+
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    base, = (Requirement(s) for s in project["dependencies"] if s.startswith("pyarrow"))
+    extra, = (Requirement(s) for s in project["optional-dependencies"]["ag-mm"] if s.startswith("pyarrow"))
+    version = load_yaml("B1/models")["models"]["ag_mm"]["runtime"]["packages"]["pyarrow"]
+    assert str(extra.specifier) == f"=={version}"
+    assert version in base.specifier and version in SpecifierSet(">=23.0.1,<25.0.0")
+    assert "25.0.1" in base.specifier  # Sealed controller runtime.

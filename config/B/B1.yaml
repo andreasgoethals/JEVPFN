@@ -485,6 +485,7 @@ sections:
         runtime:
           packages:
             autogluon.multimodal: 1.6.1
+            pyarrow: 24.0.0
           seed: 20260929
           device: cuda
           threads: 8  # capped to the actual Slurm CPU allocation
