@@ -210,7 +210,7 @@ def collect_for_notebook(phases=("B1", "B2", "B3", "B4")):
     from decisionlift.core.utils.locking import file_lock
     from decisionlift.core.utils.serialization import file_sha256
 
-    if not os.environ.get("JEVPFN_NOTEBOOK_SCRATCH"):
+    if not os.environ.get("DECISIONLIFT_NOTEBOOK_SCRATCH"):
         return collect(phases)
     # Legacy fold files have external prediction paths. Always verify their complete chain.
     if any(any(paths.results_dir("cv_folds", phase=p).glob("*.json")) for p in phases):

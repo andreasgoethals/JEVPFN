@@ -67,7 +67,7 @@ def test_reset_requires_stopped_writers_and_refuses_busy_scheduler(
     monkeypatch.setattr(
         maintenance.subprocess,
         "check_output",
-        lambda *a, **kw: "CLUSTER: wice\n123|jevpfn-exp0-tokens|/elsewhere\n",
+        lambda *a, **kw: "CLUSTER: wice\n123|decisionlift-exp0-tokens|/elsewhere\n",
     )
     with pytest.raises(RuntimeError, match="123"):
         fresh_start.run(apply=True, writers_stopped=True, delete=delete)

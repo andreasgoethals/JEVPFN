@@ -180,7 +180,7 @@ def test_release_uses_verified_unmasked_control_image_not_its_executing_bin(root
     native = work / "containers/control-v1/bin/_debug_exec"
     native.parent.mkdir(parents=True)
     native.write_bytes(b"host-only wrapper")
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", str(source))
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", str(source))
     monkeypatch.setattr(control, "HOST_VIEW", unmasked)
     assert cap.release("intern")["status"] == "preview"
     (unmasked / "deps.sqfs").write_bytes(b"corrupt authoritative image")
@@ -206,10 +206,10 @@ def test_queued_consumers_are_protected_and_other_runtime_does_not_block(
     def output(argv, **kwargs):
         if argv[0] == "squeue":
             return (
-                "123|jevpfn-exp0-contracts|/data/JEVPFN\n" if "--clusters=mindwell" in argv else ""
+                "123|decisionlift-exp0-contracts|/data/DecisionLift\n" if "--clusters=mindwell" in argv else ""
             )
         return (
-            "SubmitLine=sbatch scripts/slurm/test.slurm " + (owner or "") + " WorkDir=/data/JEVPFN"
+            "SubmitLine=sbatch scripts/slurm/test.slurm " + (owner or "") + " WorkDir=/data/DecisionLift"
         )
 
     monkeypatch.setattr(cap.subprocess, "check_output", output)
@@ -235,7 +235,7 @@ def test_release_defers_when_slurm_cannot_verify_idle(roots, monkeypatch, failin
     def output(argv, **kwargs):
         if argv[0] == failing_command:
             raise subprocess.CalledProcessError(1, argv)
-        return "123|jevpfn-exp0-contracts|/data/JEVPFN\n"
+        return "123|decisionlift-exp0-contracts|/data/DecisionLift\n"
 
     monkeypatch.setattr(cap.subprocess, "check_output", output)
     assert cap.main() == cap.QUEUE_CHECK_UNAVAILABLE
@@ -246,7 +246,7 @@ def test_capacity_limits_count_resident_sets_not_just_active_copies(roots, monke
     durable, work = roots
     marker(durable, work)
     for runtime in ("liquid", "strands"):
-        (work.parent.parent / runtime / "JEVPFN/checkpoints").mkdir(parents=True)
+        (work.parent.parent / runtime / "DecisionLift/checkpoints").mkdir(parents=True)
     with pytest.raises(OSError, match="slots"):
         cap.check_capacity(work, {}, durable / "containers/blackwell-cu130/intern")
 
@@ -254,7 +254,7 @@ def test_capacity_limits_count_resident_sets_not_just_active_copies(roots, monke
 def test_shared_asset_workspaces_still_consume_resident_slots(roots):
     durable, work = roots
     for runtime in ("liquid", "strands"):
-        other = work.parent.parent / runtime / "JEVPFN"
+        other = work.parent.parent / runtime / "DecisionLift"
         marker(durable, other)
     with pytest.raises(OSError, match="slots"):
         cap.check_capacity(work, {}, durable / "containers/blackwell-cu130/intern", shared_assets=True)
@@ -353,9 +353,9 @@ def test_independent_job_does_not_block_runtime_release(monkeypatch, entrypoint)
         cap.subprocess,
         "check_output",
         lambda argv, **kw: (
-            "321|jevpfn-exp0-cpu|/data/JEVPFN\n"
+            "321|decisionlift-exp0-cpu|/data/DecisionLift\n"
             if argv[0] == "squeue"
-            else f"Command=/data/JEVPFN/scripts/slurm/{entrypoint} SubmitLine=sbatch script"
+            else f"Command=/data/DecisionLift/scripts/slurm/{entrypoint} SubmitLine=sbatch script"
         ),
     )
     cap.require_runtime_idle("intern")
@@ -468,8 +468,8 @@ def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
     def scheduler(command):
         calls.append(command)
         if command[0] == "squeue":
-            return "12345_7|jevpfn-benchmark|/data/JEVPFN\n" if "mindwell" in command[1] else ""
-        return "JobId=12345 Command=/data/JEVPFN/scripts/slurm/benchmark_array.slurm"
+            return "12345_7|decisionlift-benchmark|/data/DecisionLift\n" if "mindwell" in command[1] else ""
+        return "JobId=12345 Command=/data/DecisionLift/scripts/slurm/benchmark_array.slurm"
 
     monkeypatch.setattr(capacity.paths, "on_vsc", lambda: True)
     monkeypatch.setattr(capacity, "_scheduler_read", scheduler)
@@ -483,7 +483,7 @@ def test_release_lists_array_tasks_and_defers_on_active_consumers(monkeypatch):
 def test_nested_unpublished_store_blocks_retirement(tmp_path):
     from decisionlift.platform.vsc.scratch_capacity import retire_published_mutable
 
-    work = tmp_path / "JEVPFN"
+    work = tmp_path / "DecisionLift"
     nested = work / "data/jev_cache/merge_backups/backup.sqlite3"
     nested.parent.mkdir(parents=True)
     nested.write_bytes(b"x")

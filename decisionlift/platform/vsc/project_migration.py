@@ -34,8 +34,8 @@ def sha(path):
 def roots(source, destination):
     source, destination = Path(source).absolute(), Path(destination).absolute()
     for p in (source, destination):
-        if p.name != "JEVPFN" or p.is_symlink():
-            raise ValueError("Migration requires exact real JEVPFN project directories")
+        if p.name != "DecisionLift" or p.is_symlink():
+            raise ValueError("Migration requires exact real DecisionLift project directories")
         for parent in p.parents:
             if parent.is_symlink():
                 raise ValueError("A migration ancestor is a symlink")
@@ -78,7 +78,7 @@ def verify_sqlite(root, *, integrity=True, temporary_root=None, workers=1, expec
                for s in ("-wal", "-journal")):
             raise ValueError("SQLite has uncheckpointed pages; snapshot it first: " + str(p))
         if integrity:
-            with tempfile.TemporaryDirectory(prefix="jevpfn-sqlite-check-", dir=temporary_root) as temp:
+            with tempfile.TemporaryDirectory(prefix="decisionlift-sqlite-check-", dir=temporary_root) as temp:
                 checked = p
                 if temporary_root:
                     if shutil.disk_usage(temporary_root).free < p.stat().st_size + 512 * 2**20:

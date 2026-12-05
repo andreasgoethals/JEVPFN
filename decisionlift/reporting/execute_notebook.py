@@ -52,7 +52,7 @@ class LocalKernelSpecs(KernelSpecManager):
     def get_kernel_spec(self, kernel_name):
         return KernelSpec(
             argv=[sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
-            display_name="JEVPFN",
+            display_name="DecisionLift",
             language="python",
         )
 

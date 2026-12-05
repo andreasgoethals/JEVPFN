@@ -149,6 +149,273 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 352,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "representation": "per_column",
+     "artifact_id": "6492111c98efd2921fffb1489e3a5c1d4b6603ca75097fb3bdb02968d05fe1e4",
+     "input_set_id": "4ae2ee890f6a568f757efecd9aa63ec05215b75162d0a21644380d10d9ba0636",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 353,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "representation": "joint",
+     "artifact_id": "3ede5514df9323da05fdc74b8c03e04eb5dae6c646d863432d8854ec733e9d19",
+     "input_set_id": "4ae2ee890f6a568f757efecd9aa63ec05215b75162d0a21644380d10d9ba0636",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 2409,
+    "spearman_length_scalar": 0.16665531268787673,
+    "spearman_length_confidence": -0.06263113028127178,
+    "median_length": 17.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 784,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4658,
+    "spearman_length_scalar": 0.21395581797773625,
+    "spearman_length_confidence": -0.03346809732931586,
+    "median_length": 22.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 785,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 290,
+    "spearman_length_scalar": -0.18935917864039145,
+    "spearman_length_confidence": -0.21303229132230014,
+    "median_length": 39.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 786,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 3688,
+    "spearman_length_scalar": -0.1998813982799337,
+    "spearman_length_confidence": -0.250183530539454,
+    "median_length": 59.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 787,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4723,
+    "spearman_length_scalar": 0.3934675402385822,
+    "spearman_length_confidence": 0.29682895815757976,
+    "median_length": 975.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 788,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 250,
+    "spearman_length_scalar": -0.09412287025511402,
+    "spearman_length_confidence": -0.05956274525330474,
+    "median_length": 10.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 789,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4724,
+    "spearman_length_scalar": 0.35678468547154096,
+    "spearman_length_confidence": 0.09719235814116407,
+    "median_length": 1099.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 790,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": 0.048452537288126006,
+    "spearman_length_confidence": -0.05367480609467779,
+    "median_length": 187.0,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 4724,
+    "spearman_joint_vs_columns": 0.7035053615245134,
+    "mean_absolute_difference": 0.1392962492869949,
+    "mean_signed_difference": -0.10724996673154888,
+    "mean_tv_joint_vs_columns": null
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 144,
+     "dataset_id": "REG_TEXT_BOOK_READABILITY",
+     "provider": "liquid",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -162,14 +429,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

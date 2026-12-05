@@ -191,7 +191,7 @@ def test_fixed_paid_extension_has_its_own_archive_and_never_changes_by_measured_
     from decisionlift.evaluations.A import comparison_report, robustness_export
     from decisionlift.evaluations.common import study_export
 
-    monkeypatch.delenv("JEVPFN_DECISION_COHORT", raising=False)
+    monkeypatch.delenv("DECISIONLIFT_DECISION_COHORT", raising=False)
     open_models = benchmark_export.decision_roster()
     assert len(open_models) == 16 and benchmark_export.decision_roster("with_jev") == [*open_models, "jev"]
     assert benchmark_export.export_path("B1") != benchmark_export.export_path("B1", "all")

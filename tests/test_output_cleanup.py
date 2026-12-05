@@ -100,10 +100,10 @@ def test_full_cleanup_removes_archives_preserves_inputs(output):
 def test_failed_gpfs_stage_output_cleaned_without_touching_assets(output, monkeypatch):
     scratch = output / "gpfs_scratch"
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
-    work = scratch / "jevpfn-work/liquid/JEVPFN"
+    work = scratch / "decisionlift-work/liquid/DecisionLift"
     token = work / "output/general/0/results/token_audit/partial.sqlite3"
     weight = work / "checkpoints/model.safetensors"
-    foreign = scratch / "jevpfn-work/another_project/JEVPFN/output/log.txt"
+    foreign = scratch / "decisionlift-work/another_project/DecisionLift/output/log.txt"
     for path in (token, weight, foreign):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("keep unless explicitly selected output")

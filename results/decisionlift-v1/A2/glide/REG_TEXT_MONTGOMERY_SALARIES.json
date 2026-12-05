@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.02596647794287124,
+    "mean_absolute_expected_level_shift_realigned": 0.0389001728755166,
+    "mean_expected_level_shift_realigned": -0.028396406232701697,
+    "mean_tv_realigned": 0.024261300716769667,
+    "mean_tv_unrealigned": 0.10183732798219865,
+    "meaning_following": 0.7617641664654576,
+    "measured": 500,
+    "median_tv_realigned": 0.017521798613234295,
+    "replay_matched": 264
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986591",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MONTGOMERY_SALARIES/glide/bb188ecf7c77a60e9d02b46195401a55cef35eea19f182134d8b6e1aa46b5eb3.json": "f753e40fb7ed883f839bb2c94de4f5b2182ebf4b034d5d8f9ab32e600d83fb41",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MONTGOMERY_SALARIES/glide/bb188ecf7c77a60e9d02b46195401a55cef35eea19f182134d8b6e1aa46b5eb3.sqlite3": "5445b053d2b89594eda46b48bae6d42cae675f7da06f08f7ad7123940c84d6e6"
   }
  }
 }

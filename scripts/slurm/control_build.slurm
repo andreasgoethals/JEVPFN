@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=jevpfn-control-build
+#SBATCH --job-name=decisionlift-control-build
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -10,6 +10,6 @@
 #SBATCH --output="output/general/0/logs/%x_%j.log"
 #SBATCH --error="output/general/0/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
-cd "${VSC_DATA:?}/JEVPFN"
+source "${VSC_DATA:?}/DecisionLift/scripts/storage_environment.sh"
+cd "${VSC_DATA:?}/DecisionLift"
 bash scripts/build_control_container.sh

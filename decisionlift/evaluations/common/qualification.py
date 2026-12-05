@@ -80,11 +80,11 @@ def execution_runtime():
     from decisionlift.core.platform import active_identity
 
     image = active_identity() or {}
-    if not image and os.environ.get("JEVPFN_CONTROL_IMAGE"):
+    if not image and os.environ.get("DECISIONLIFT_CONTROL_IMAGE"):
         from decisionlift.core.platform import control_runtime_marker
 
         image = json.loads(
-            (Path(os.environ["JEVPFN_CONTROL_IMAGE"]) / control_runtime_marker()).read_text(encoding="utf-8")
+            (Path(os.environ["DECISIONLIFT_CONTROL_IMAGE"]) / control_runtime_marker()).read_text(encoding="utf-8")
         )
     packages = {
         d.metadata["Name"].lower().replace("_", "-"): d.version

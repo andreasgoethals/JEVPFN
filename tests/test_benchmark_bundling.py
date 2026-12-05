@@ -65,7 +65,7 @@ def test_linear_array_uses_the_qualified_sealed_image(two_datasets, tmp_path, mo
     monkeypatch.setattr(qualification, "acceptance_for", lambda *args: "approved")
     body = benchmark_jobs.plan("B1", "linear")
     body["route"]["staging_root"] = str(tmp_path)
-    marker = tmp_path / "JEVPFN/containers/control.active.json"
+    marker = tmp_path / "DecisionLift/containers/control.active.json"
     marker.parent.mkdir(parents=True)
     marker.write_text(json.dumps({"container_id": "controller-seal"}))
 
@@ -73,12 +73,12 @@ def test_linear_array_uses_the_qualified_sealed_image(two_datasets, tmp_path, mo
         command = benchmark_jobs.write_plan(body)["submissions"][0]["submission_command"]
         return shlex.split(command)[-3]
 
-    for approved, expected in [("controller-seal", "JEVPFN"), ("predictor-seal", "linear")]:
+    for approved, expected in [("controller-seal", "DecisionLift"), ("predictor-seal", "linear")]:
         monkeypatch.setattr(qualification, "benchmark_evidence",
                             lambda *args, seal=approved: (None, {"container_id": seal}))
         assert environment() == expected
     body["profile_fold"] = True
-    assert environment() == "JEVPFN"
+    assert environment() == "DecisionLift"
     submission = benchmark_jobs.write_plan(body)["submissions"][0]
     args = shlex.split(submission["submission_command"])
     expected_hash = args[-4]
@@ -90,14 +90,14 @@ def test_linear_array_uses_the_qualified_sealed_image(two_datasets, tmp_path, mo
     image = tmp_path / "controller"
     image.mkdir()
     (image / "_JEVPFN_CONTAINER.json").write_text(json.dumps({"container_id": "controller-seal"}))
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", str(image))
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", str(image))
     manifest, _ = benchmark_jobs.array_item(submission["manifest"], expected_hash, 0)
     assert manifest["control_container_id"] == "controller-seal"
     monkeypatch.setattr(benchmark_jobs.paths, "on_vsc", lambda: False)
     body["profile_runtime"] = "linear"
     assert environment() == "linear"
     marker.unlink()
-    body["profile_runtime"] = "JEVPFN"
+    body["profile_runtime"] = "DecisionLift"
     with pytest.raises(ValueError, match="active sealed"):
         environment()
 
@@ -242,9 +242,9 @@ def test_workers_keep_the_reviewed_thread_count_and_record_sharing():
     env = benchmark_jobs.worker_environment({"SLURM_CPUS_PER_TASK": "24"}, threads=8, workers=3,
                                             worker=1, gpu=True)
     assert env["SLURM_CPUS_PER_TASK"] == "8" and env["OMP_NUM_THREADS"] == "8"
-    assert env["JEVPFN_WORKERS_PER_DEVICE"] == "3" and env["JEVPFN_WORKER_INDEX"] == "1"
+    assert env["DECISIONLIFT_WORKERS_PER_DEVICE"] == "3" and env["DECISIONLIFT_WORKER_INDEX"] == "1"
     cpu = benchmark_jobs.worker_environment({}, threads=8, workers=3, worker=0, gpu=False)
-    assert cpu["JEVPFN_WORKERS_PER_DEVICE"] == "1"  # Disjoint pinned cores, no shared device.
+    assert cpu["DECISIONLIFT_WORKERS_PER_DEVICE"] == "1"  # Disjoint pinned cores, no shared device.
 
 
 def test_a_failed_arm_does_not_stop_the_rest_of_the_task(monkeypatch):
@@ -296,7 +296,7 @@ def test_multi_worker_task_launches_one_process_per_worker(monkeypatch):
     monkeypatch.setattr(benchmark_jobs.os, "sched_getaffinity", lambda _: set(range(16)))
     benchmark_jobs.execute("manifest.json", "sha", 0)
     assert [c[c.index("--worker") + 1] for c, _ in launched] == ["0", "1"]
-    assert all(env["JEVPFN_WORKERS_PER_DEVICE"] == "2" for _, env in launched)
+    assert all(env["DECISIONLIFT_WORKERS_PER_DEVICE"] == "2" for _, env in launched)
 
 
 def test_task_cache_hands_each_arm_an_independent_copy():
@@ -335,9 +335,9 @@ def test_mindwell_benchmark_reads_representations_from_project_then_restores_scr
     from decisionlift.evaluations.common import campaign
 
     project = Path("/gpfs1/project/prj_00013")
-    scratch = Path("/gpfs1/scratch/jevpfn-work/tabpfn_3_5")
+    scratch = Path("/gpfs1/scratch/decisionlift-work/tabpfn_3_5")
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(scratch))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(scratch))
     monkeypatch.setattr(campaign.paths, "durable_project_override", lambda: project)
     with campaign._representation_storage():
         assert campaign.paths.staging_root() == project
@@ -362,11 +362,11 @@ def test_verified_hash_is_reused_only_while_the_file_is_unchanged(tmp_path, monk
 def test_device_workers_recorded_and_validated(monkeypatch):
     from decisionlift.evaluations.common import records
 
-    monkeypatch.delenv("JEVPFN_WORKERS_PER_DEVICE", raising=False)
+    monkeypatch.delenv("DECISIONLIFT_WORKERS_PER_DEVICE", raising=False)
     assert records.device_workers() == 1
-    monkeypatch.setenv("JEVPFN_WORKERS_PER_DEVICE", "3")
+    monkeypatch.setenv("DECISIONLIFT_WORKERS_PER_DEVICE", "3")
     assert records.device_workers() == 3
-    monkeypatch.setenv("JEVPFN_WORKERS_PER_DEVICE", "0")
+    monkeypatch.setenv("DECISIONLIFT_WORKERS_PER_DEVICE", "0")
     with pytest.raises(ValueError):
         records.device_workers()
 
@@ -407,7 +407,7 @@ def test_multi_gpu_workers_receive_the_devices_slurm_granted(monkeypatch, two_da
     grants = {"CUDA_VISIBLE_DEVICES": "GPU-x,GPU-y,GPU-z"}
     for i, device in enumerate(grants["CUDA_VISIBLE_DEVICES"].split(",")):
         env = benchmark_jobs.worker_environment(grants, threads=8, workers=3, worker=i, gpu=True, devices=3)
-        assert env["CUDA_VISIBLE_DEVICES"] == device and env["JEVPFN_WORKERS_PER_DEVICE"] == "1"
+        assert env["CUDA_VISIBLE_DEVICES"] == device and env["DECISIONLIFT_WORKERS_PER_DEVICE"] == "1"
     with pytest.raises(RuntimeError, match="Slurm-visible"):
         benchmark_jobs.worker_environment({}, threads=8, workers=3, worker=0, gpu=True, devices=3)
 

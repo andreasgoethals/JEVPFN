@@ -100,7 +100,7 @@ def test_embedding_transfer_is_in_combined_bundle(isolated_output, tmp_path, mon
     embeddings.build(dataset, recipe, Encoder())
     bundle = export_bundle()
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT")
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT")
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path / "local")
     result = import_bundle(bundle)
     assert result["embedding_caches"][0]["status"] == "copied"

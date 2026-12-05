@@ -1,16 +1,16 @@
 #!/bin/bash
-# Source at the start of a B/C job. Git stays on DATA and concurrent releases keep separate freezes.
-jevpfn_main="$(realpath -e -- "${VSC_DATA:?}/JEVPFN")" || return 2
-jevpfn_run_root="$(realpath -e -- "${JEVPFN_EXECUTION_ROOT:-$jevpfn_main}")" || return 2
-if [[ "$jevpfn_run_root" != "$jevpfn_main" ]]; then
-    jevpfn_commit="${jevpfn_run_root##*/}"
-    if [[ "${jevpfn_run_root%/*}" != "$jevpfn_main/output/manifests/execution_sources" ||
-          ! "$jevpfn_commit" =~ ^[0-9a-f]{40}$ ||
-          "$(git -C "$jevpfn_run_root" rev-parse HEAD)" != "$jevpfn_commit" ]]; then
-        echo "Expected a frozen JEVPFN DATA release" >&2
+# Source at the start of a qualification or benchmark job. Git stays on DATA and concurrent releases keep separate freezes.
+decisionlift_main="$(realpath -e -- "${VSC_DATA:?}/DecisionLift")" || return 2
+decisionlift_run_root="$(realpath -e -- "${DECISIONLIFT_EXECUTION_ROOT:-$decisionlift_main}")" || return 2
+if [[ "$decisionlift_run_root" != "$decisionlift_main" ]]; then
+    decisionlift_commit="${decisionlift_run_root##*/}"
+    if [[ "${decisionlift_run_root%/*}" != "$decisionlift_main/output/manifests/execution_sources" ||
+          ! "$decisionlift_commit" =~ ^[0-9a-f]{40}$ ||
+          "$(git -C "$decisionlift_run_root" rev-parse HEAD)" != "$decisionlift_commit" ]]; then
+        echo "Expected a frozen DecisionLift DATA release" >&2
         return 2
     fi
 fi
-cd "$jevpfn_run_root" || return 2
-export JEVPFN_STORAGE_CONFIG="${JEVPFN_STORAGE_CONFIG:-$jevpfn_main/.vsc-storage.local.json}"
+cd "$decisionlift_run_root" || return 2
+export DECISIONLIFT_STORAGE_CONFIG="${DECISIONLIFT_STORAGE_CONFIG:-$decisionlift_main/.vsc-storage.local.json}"
 source scripts/storage_environment.sh

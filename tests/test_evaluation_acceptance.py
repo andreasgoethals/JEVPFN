@@ -188,7 +188,7 @@ def test_imported_absolute_vsc_receipt_reopens_the_exact_signed_bytes(tmp_path, 
     imported = manifests / "imported_revisions" / "evidence" / (sha + ".json")
     imported.parent.mkdir(parents=True)
     source.replace(imported)
-    item = {"path": f"/data/account/JEVPFN/{recorded_root}/general/0/manifests/question_audit.json", "sha256": sha}
+    item = {"path": f"/data/account/DecisionLift/{recorded_root}/general/0/manifests/question_audit.json", "sha256": sha}
     write_json(review, {"accepted": True, "stage": "before_extraction", "reviewed_by": "reviewer",
                         "evidence": [item]})
     assert evidence_path(review, item) == imported

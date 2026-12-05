@@ -31,19 +31,19 @@ def _isolate_routing_environment(tmp_path, monkeypatch):
     allocations. Cluster-path tests explicitly set their own temporary variables.
     """
     for variable in (
-        "JEVPFN_PHASE",
-        "JEVPFN_DECISION_COHORT",
-        "JEVPFN_STAGING_ROOT",
-        "JEVPFN_PROJECT_ROOT",
+        "DECISIONLIFT_PHASE",
+        "DECISIONLIFT_DECISION_COHORT",
+        "DECISIONLIFT_STAGING_ROOT",
+        "DECISIONLIFT_PROJECT_ROOT",
         "VSC_PROJECT_ROOT",
-        "JEVPFN_DURABLE_ROOT",
-        "JEVPFN_STORAGE_MODE",
-        "JEVPFN_SHARED_IMMUTABLES",
-        "JEVPFN_STORAGE_CONFIG",
-        "JEVPFN_SCRATCH_RUNTIME",
+        "DECISIONLIFT_DURABLE_ROOT",
+        "DECISIONLIFT_STORAGE_MODE",
+        "DECISIONLIFT_SHARED_IMMUTABLES",
+        "DECISIONLIFT_STORAGE_CONFIG",
+        "DECISIONLIFT_SCRATCH_RUNTIME",
         "VSC_STAGING_ROOT",
-        "JEVPFN_LOCAL_STORAGE_ROOT",
-        "JEVPFN_NOTEBOOK_SCRATCH",
+        "DECISIONLIFT_LOCAL_STORAGE_ROOT",
+        "DECISIONLIFT_NOTEBOOK_SCRATCH",
         "VSC_DATA",
         "VSC_SCRATCH",
         "VSC_SCRATCH_NODE",
@@ -54,18 +54,18 @@ def _isolate_routing_environment(tmp_path, monkeypatch):
         "SLURM_CLUSTER_NAME",
         "SLURM_JOB_GPUS",
         "SLURM_JOB_PARTITION",
-        "JEVPFN_CONTAINER_PROVIDER",
-        "JEVPFN_CONTROL_TEST",
-        "JEVPFN_CONTROL_LEGACY",
-        "JEVPFN_CONTROL_IMAGE",
-        "JEVPFN_CONTAINER_ID",
-        "JEVPFN_RUNTIME_PROFILE",
-        "JEVPFN_MONITOR_PYTHON",
-        "JEVPFN_NVIDIA_SMI",
+        "DECISIONLIFT_CONTAINER_PROVIDER",
+        "DECISIONLIFT_CONTROL_TEST",
+        "DECISIONLIFT_CONTROL_LEGACY",
+        "DECISIONLIFT_CONTROL_IMAGE",
+        "DECISIONLIFT_CONTAINER_ID",
+        "DECISIONLIFT_RUNTIME_PROFILE",
+        "DECISIONLIFT_MONITOR_PYTHON",
+        "DECISIONLIFT_NVIDIA_SMI",
         "TYPESAFE_API_KEY",
     ):
         monkeypatch.delenv(variable, raising=False)
-    monkeypatch.setenv("JEVPFN_STORAGE_CONFIG", str(tmp_path / "absent_storage.json"))
+    monkeypatch.setenv("DECISIONLIFT_STORAGE_CONFIG", str(tmp_path / "absent_storage.json"))
 
 
 @pytest.fixture(autouse=True)
@@ -85,8 +85,8 @@ def _isolate_repository_outputs(request, tmp_path, monkeypatch, _isolate_routing
     local = tmp_path / "repo_outputs" / paths.PROJECT_NAME
     monkeypatch.setattr(paths, "data_root", lambda: paths._env_path("VSC_DATA") or local)
     monkeypatch.setattr(paths, "scratch_root", lambda: paths._env_path("VSC_SCRATCH") or local)
-    monkeypatch.setenv("JEVPFN_LOCAL_STORAGE_ROOT", str(local))
-    monkeypatch.setenv("JEVPFN_NOTEBOOK_SCRATCH", str(tmp_path / "notebook_scratch"))
+    monkeypatch.setenv("DECISIONLIFT_LOCAL_STORAGE_ROOT", str(local))
+    monkeypatch.setenv("DECISIONLIFT_NOTEBOOK_SCRATCH", str(tmp_path / "notebook_scratch"))
     return local
 
 
@@ -119,7 +119,7 @@ def isolated_output(tmp_path, monkeypatch, _isolate_routing_environment):
 
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "vsc_data"))
     monkeypatch.setenv(paths.STAGING_ENV_VARS[0], str(tmp_path / "staging"))
-    monkeypatch.setenv("JEVPFN_LOCAL_STORAGE_ROOT", str(tmp_path / "local"))
+    monkeypatch.setenv("DECISIONLIFT_LOCAL_STORAGE_ROOT", str(tmp_path / "local"))
     # Tests may switch this fixture from VSC to local mode. Keep their compact
     # manifests local too, rather than reading the owner's real paid-call ledger.
     vsc_outputs = paths.outputs_dir

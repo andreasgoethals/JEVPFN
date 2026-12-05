@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.0512156278229449,
+    "mean_absolute_expected_level_shift_realigned": 0.15502439999999998,
+    "mean_expected_level_shift_realigned": 0.15502439999999998,
+    "mean_tv_realigned": 0.050941266666666665,
+    "mean_tv_unrealigned": 0.017028955555555555,
+    "meaning_following": -1.9914498573018764,
+    "measured": 500,
+    "median_tv_realigned": 0.04762777777777778,
+    "replay_matched": 246
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986964",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BOOK_PRICE/strands/1be1f18102cb3c6c43b9c96f38f2b5c2d4c91f23218f32b406d4acbc41e66a56.json": "61ce72df7ac5f6a46070255faaddeec2c1acb4ac07c480bdd53e08dc626014a0",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BOOK_PRICE/strands/1be1f18102cb3c6c43b9c96f38f2b5c2d4c91f23218f32b406d4acbc41e66a56.sqlite3": "ad91710167926f0d72bdca2238823c2d7e853adeab372ef8c3ccd8875fa5a2d3"
   }
  }
 }

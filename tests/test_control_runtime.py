@@ -44,18 +44,18 @@ def test_nested_child_preserves_allocation_and_clears_parent_container_state(mon
 
 
 def test_controller_reuses_its_interpreter_but_preserves_model_wrapper(monkeypatch):
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", "/project/JEVPFN/containers/control-v1")
-    command = ["/project/JEVPFN/containers/control-v1/bin/python", "-m", "decisionlift.platform.vsc.monitor"]
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", "/project/DecisionLift/containers/control-v1")
+    command = ["/project/DecisionLift/containers/control-v1/bin/python", "-m", "decisionlift.platform.vsc.monitor"]
     assert control.child_command(command) == [control.sys.executable, "-m", "decisionlift.platform.vsc.monitor"]
     model = ["/gpfs/work/containers/liquid/bin/python", "-m", "decisionlift.features.extraction.self_hosted"]
     assert control.child_command(model) == model
 
 
 def test_original_model_build_probe_uses_existing_host_allocation_only(monkeypatch):
-    image = "/project/JEVPFN/containers/control-v1"
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", image)
+    image = "/project/DecisionLift/containers/control-v1"
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", image)
     monkeypatch.setattr(control.sys, "executable", image + "/bin/python")
-    model = ["/project/JEVPFN/containers/blackwell-cu130/new-model/bin/python", "-I", "-c", "probe"]
+    model = ["/project/DecisionLift/containers/blackwell-cu130/new-model/bin/python", "-I", "-c", "probe"]
     with pytest.raises(RuntimeError, match="Slurm allocation"):
         control.host_step_command(model)
     monkeypatch.setenv("SLURM_JOB_ID", "123")
@@ -67,7 +67,7 @@ def test_original_model_build_probe_uses_existing_host_allocation_only(monkeypat
     assert command[-len(model):] == model
     own = [image + "/bin/python", "-I", "-c", "own probe"]
     assert control.host_step_command(own) == own
-    monkeypatch.delenv("JEVPFN_CONTROL_IMAGE")
+    monkeypatch.delenv("DECISIONLIFT_CONTROL_IMAGE")
     assert control.host_step_command(model) == model
 
 
@@ -85,7 +85,7 @@ def test_integrity_checks_use_the_readonly_unmasked_host_view(tmp_path, monkeypa
     body["container_id"] = control.digest(body)
     (source / control.MARKER).write_text(json.dumps(body))
     (source / "_bin/python").write_bytes(b"image-masked executable")
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", str(source))
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", str(source))
     monkeypatch.setattr(control, "HOST_VIEW", unmasked)
     assert control.verify(source)["container_id"] == body["container_id"]
     (unmasked / "env.sqfs").write_bytes(b"changed host image")
@@ -103,7 +103,7 @@ def test_install_allocation_can_ignore_only_its_own_cluster_job(isolated_output,
         maintenance.subprocess,
         "check_output",
         lambda command, **k: (
-            "123|jevpfn-input-install|/JEVPFN\n"
+            "123|decisionlift-input-install|/DecisionLift\n"
             if "--clusters=wice" in command
             else "456|creditpfn|/other\n"
         ),
@@ -113,9 +113,9 @@ def test_install_allocation_can_ignore_only_its_own_cluster_job(isolated_output,
         maintenance.subprocess,
         "check_output",
         lambda command, **k: (
-            "123|jevpfn-input-install|/JEVPFN\n"
+            "123|decisionlift-input-install|/DecisionLift\n"
             if "--clusters=wice" in command
-            else "123|jevpfn-features|/JEVPFN\n"
+            else "123|decisionlift-features|/DecisionLift\n"
         ),
     )
     with pytest.raises(RuntimeError, match="123"):
@@ -131,7 +131,7 @@ def test_retirement_requires_matching_b200_evidence_and_preserves_other_environm
 
     monkeypatch.setattr(maintenance, "require_idle_vsc", lambda: None)
     data = isolated_output / "personal-data"
-    legacy = data / "conda_envs/JEVPFN"
+    legacy = data / "conda_envs/DecisionLift"
     (legacy / "conda-meta").mkdir(parents=True)
     (legacy / "conda-meta/history").write_text("recorded bootstrap")
     other = data / "conda_envs/other-project"

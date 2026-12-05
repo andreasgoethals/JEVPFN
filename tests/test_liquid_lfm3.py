@@ -79,7 +79,7 @@ def test_new_container_avoids_conflicting_historical_tokenizer_extra():
 
 @pytest.fixture
 def actual_counter(monkeypatch):
-    folder = os.environ.get("JEVPFN_TEST_LIQUID_LFM3")
+    folder = os.environ.get("DECISIONLIFT_TEST_LIQUID_LFM3")
     if not folder:
         pytest.skip("Explicitly staged publisher tokenizer; no download in tests")
     monkeypatch.setattr(paths, "tokenizer_dir", lambda p: Path(folder))

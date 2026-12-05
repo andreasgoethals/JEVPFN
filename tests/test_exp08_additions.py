@@ -334,7 +334,7 @@ def test_saved_predictions_to_complementarity_export(isolated_output, monkeypatc
     assert all(g["rows"] == rows and g["providers"] == ["jev"] for g in body["data_map"])
     pairs, grids = comp.summaries(cohort="all")
     assert len(pairs) == 3 and len(grids) == 2 and grids.dataset_id.eq(name).all()
-    monkeypatch.setenv("JEVPFN_DECISION_COHORT", "all")
+    monkeypatch.setenv("DECISIONLIFT_DECISION_COHORT", "all")
     monkeypatch.setattr(benchmark_export, "coverage", lambda *args, **kwargs: pd.DataFrame())
     monkeypatch.setattr(benchmark_export.study_export, "require_mindwell_cpu", lambda study: None)
     monkeypatch.setattr(benchmark_export.study_export, "job_origin", lambda: "synthetic")

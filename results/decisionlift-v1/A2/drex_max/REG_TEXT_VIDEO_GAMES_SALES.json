@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.09836013731369612,
+    "mean_absolute_expected_level_shift_realigned": 0.2507257190604498,
+    "mean_expected_level_shift_realigned": 0.2507199539261492,
+    "mean_tv_realigned": 0.09849558325105832,
+    "mean_tv_unrealigned": 0.38858578822648204,
+    "meaning_following": 0.746528086627678,
+    "measured": 500,
+    "median_tv_realigned": 0.09757809340455031,
+    "replay_matched": 253
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986593",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/drex_max/db2ce5eb3d856363af5f8f23ac70f0e231507cfcbfe20d77d2af91e1f8cd704a.json": "3cfb27bd4deaa0424bbfc4f7bb7105581b4b25045f353e4a28bb02cc9611de11",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/drex_max/db2ce5eb3d856363af5f8f23ac70f0e231507cfcbfe20d77d2af91e1f8cd704a.sqlite3": "b4ed8e96a9f3b04edac7733c70ee3563810a3dd705f1e1c865cc43ca1687b412"
   }
  }
 }

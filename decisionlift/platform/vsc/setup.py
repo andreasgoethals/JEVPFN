@@ -1,4 +1,4 @@
-"""Create/probe the two JEVPFN storage trees from a VSC login shell; no jobs or installs.
+"""Create/probe the two DecisionLift storage trees from a VSC login shell; no jobs or installs.
 
 python -m decisionlift.platform.vsc.setup --cluster wice
 The allocation parent must already exist. This never creates a missing mount, changes Git,

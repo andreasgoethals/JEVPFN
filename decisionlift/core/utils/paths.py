@@ -35,7 +35,7 @@ from decisionlift.core.utils import structure
 _NOTEBOOK_SCRATCH = None
 
 #: The per-project folder name on BOTH shared tiers.
-PROJECT_NAME = "JEVPFN"
+PROJECT_NAME = structure.PROJECT_NAME
 
 #: `parents[3]` because this file is `<root>/decisionlift/core/utils/paths.py`. From __file__, not the working
 #: directory, so a script, a test and a notebook agree wherever they were launched from.
@@ -44,7 +44,7 @@ REPO_ROOT = (Path.cwd() if structure.REGISTRY.parent.name == "_config" else Path
 #: Explicit native working sets take precedence over the durable PROJECT aliases.
 #: B200 publication/staging temporarily sets STAGING_ROOT; inheriting PROJECT_ROOT must
 #: never redirect its bulk I/O back to cross-mounted Lustre. Every value is a shared root.
-STAGING_ENV_VARS = ("JEVPFN_STAGING_ROOT", "JEVPFN_PROJECT_ROOT", "VSC_PROJECT_ROOT", "VSC_STAGING_ROOT")
+STAGING_ENV_VARS = ("DECISIONLIFT_STAGING_ROOT", "DECISIONLIFT_PROJECT_ROOT", "VSC_PROJECT_ROOT", "VSC_STAGING_ROOT")
 
 
 def _env_path(name: str) -> Path | None:
@@ -82,9 +82,9 @@ def staging_override() -> Path | None:
     """
     # A working override is distinct from durable authority. The selected
     # durable root takes priority over older PROJECT aliases, as activation does.
-    if p := _env_path("JEVPFN_STAGING_ROOT"):
+    if p := _env_path("DECISIONLIFT_STAGING_ROOT"):
         return p
-    if (on_vsc() or os.environ.get("JEVPFN_DURABLE_ROOT")) and (p := durable_project_override()):
+    if (on_vsc() or os.environ.get("DECISIONLIFT_DURABLE_ROOT")) and (p := durable_project_override()):
         return p
     for var in STAGING_ENV_VARS[1:]:
         p = _env_path(var)
@@ -169,7 +169,7 @@ def layout():
 
 def phase_name(phase: str | None = None) -> str:
     """Validate an internal phase ID; an entry's folder or path names its owning phase."""
-    value = phase or os.environ.get("JEVPFN_PHASE", "exploration")
+    value = phase or os.environ.get("DECISIONLIFT_PHASE", "exploration")
     if value in PHASES:
         return value
     owners = {e.owner_phase for e in layout().entries
@@ -308,16 +308,16 @@ def tar_results_dir(*parts: str) -> Path:
 
 def notebook_outputs_dir() -> Path:
     """Notebooks always run locally, regardless of experiment storage variables."""
-    return (_env_path("JEVPFN_LOCAL_STORAGE_ROOT") or REPO_ROOT) / OUTPUT_DIR_NAME
+    return (_env_path("DECISIONLIFT_LOCAL_STORAGE_ROOT") or REPO_ROOT) / OUTPUT_DIR_NAME
 
 
 def notebook_cache_dir(*parts: str) -> Path:
     """Disposable audit/budget intermediates; shared by kernels in a runner invocation."""
     global _NOTEBOOK_SCRATCH
-    root = _env_path("JEVPFN_NOTEBOOK_SCRATCH")
+    root = _env_path("DECISIONLIFT_NOTEBOOK_SCRATCH")
     if root is None:
         if _NOTEBOOK_SCRATCH is None:
-            _NOTEBOOK_SCRATCH = tempfile.TemporaryDirectory(prefix="jevpfn-notebooks-")
+            _NOTEBOOK_SCRATCH = tempfile.TemporaryDirectory(prefix="decisionlift-notebooks-")
         root = Path(_NOTEBOOK_SCRATCH.name)
     return root.joinpath(*parts)
 
@@ -474,7 +474,7 @@ def dataset_cache_path(dataset_id: str) -> Path:
 
 
 def decision_inputs_dir() -> Path:
-    if os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1" and durable_project_override():
+    if os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1" and durable_project_override():
         return _under(durable_project_override(), "data", "decision_inputs")
     return jev_cache_path("decision_inputs")
 
@@ -492,7 +492,7 @@ def dataset_question_path(dataset_id: str) -> Path:
 def raw_dir(*parts: str) -> Path:
     """`data/raw/` — never modified, never committed, never deleted by the cleaner."""
     if _use_staging():
-        root = (durable_project_override() if os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1"
+        root = (durable_project_override() if os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1"
                 else None) or staging_root()
         return _under(root, "data", "raw", *parts)
     return REPO_ROOT.joinpath("data", "raw", *parts)
@@ -510,7 +510,7 @@ def data_search_paths(*parts: str) -> list[Path]:
     out works unconfigured, and the same code finds it on the cluster."""
     roots = [REPO_ROOT.joinpath("data", *parts)]
     if _use_staging():
-        staged = _under((durable_project_override() if os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1" else None) or staging_root(), "data", *parts)
+        staged = _under((durable_project_override() if os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1" else None) or staging_root(), "data", *parts)
         if staged not in roots:
             roots.append(staged)
     return roots
@@ -528,7 +528,7 @@ def checkpoints_dir(*parts: str) -> Path:
     """Model weights. Big -> project storage. Never deleted by the cleaner: downloaded from
     upstream, or a training run to reproduce."""
     if _use_staging():
-        root = (durable_project_override() if os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1"
+        root = (durable_project_override() if os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1"
                 else None) or staging_root()
         return _under(root, "checkpoints", *parts)
     return REPO_ROOT.joinpath("checkpoints", *parts)
@@ -539,7 +539,7 @@ def tokenizer_dir(provider: str) -> Path:
 
 
 def token_audit_dir() -> Path:
-    if os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1" and durable_project_override():
+    if os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1" and durable_project_override():
         return _under(durable_project_override(), OUTPUT_DIR_NAME, phase_folder("0"),
                       "results", "token_audit")
     return results_dir("token_audit", phase="0")

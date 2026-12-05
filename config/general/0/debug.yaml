@@ -10,7 +10,7 @@ cluster:
   account: lp_verbekelab  # Same account as CreditPFN; verify current association on VSC.
   cpu: {name: mindwell, partition: batch_graniterapids}
   gpu: {name: mindwell, partition: gpu_b200, gpus: 1}
-environment: JEVPFN
+environment: DecisionLift
 feature_artifacts: []  # Optional exact cross-check of the benchmark's immutable feature selectors.
 requires: []  # Infrastructure and tokenizer checks must run BEFORE features exist.
 stages:

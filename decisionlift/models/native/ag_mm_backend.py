@@ -49,7 +49,7 @@ class AutoMMBackend:
         # Intermediate fine-tuning checkpoints are ephemeral, not thousands of
         # permanent PROJECT files. Predictions/metrics use the common result store.
         scratch = os.environ.get("SLURM_TMPDIR") or os.environ.get("TMPDIR")
-        self.workspace = tempfile.TemporaryDirectory(prefix="jevpfn-agmm-", dir=scratch)
+        self.workspace = tempfile.TemporaryDirectory(prefix="decisionlift-agmm-", dir=scratch)
         self.model = MultiModalPredictor(
             label=self.label,
             eval_metric={"binary_classification": "roc_auc",

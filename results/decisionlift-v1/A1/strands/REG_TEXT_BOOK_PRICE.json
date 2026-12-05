@@ -149,6 +149,247 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 328,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "representation": "per_column",
+     "artifact_id": "3b0dc337ffc599d0c7784d303bcadf9786ed09ec9741044ba12b248ae5d3e69b",
+     "input_set_id": "46a0f18da0dd2bc38ecb30f1add6ce30de4b83ab124ac7ceb0952d6b234dbf51",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 329,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "representation": "joint",
+     "artifact_id": "62767e64c4b4914e1f2a99afcdffda3af1668bc1e7e7e98666f89e32d96a8aa2",
+     "input_set_id": "46a0f18da0dd2bc38ecb30f1add6ce30de4b83ab124ac7ceb0952d6b234dbf51",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4574,
+    "spearman_length_scalar": -0.04501601151516595,
+    "spearman_length_confidence": -0.5756055534465312,
+    "median_length": 38.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 712,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 3102,
+    "spearman_length_scalar": 0.41472343199511724,
+    "spearman_length_confidence": 0.08696160156117717,
+    "median_length": 13.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 713,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 2934,
+    "spearman_length_scalar": -0.038275596087293334,
+    "spearman_length_confidence": 0.143732037851155,
+    "median_length": 23.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 714,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4556,
+    "spearman_length_scalar": 0.4932972488253336,
+    "spearman_length_confidence": -0.6428790794846059,
+    "median_length": 910.5
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 715,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 320,
+    "spearman_length_scalar": 0.173655498239953,
+    "spearman_length_confidence": -0.2107983112897998,
+    "median_length": 21.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 716,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4614,
+    "spearman_length_scalar": 0.5199472897318975,
+    "spearman_length_confidence": -0.5366407707183184,
+    "median_length": 1007.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 717,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": 0.1996769142915889,
+    "spearman_length_confidence": -0.23971786096172093,
+    "median_length": 201.1,
+    "text_groups": 5
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 4614,
+    "spearman_joint_vs_columns": 0.6001018176437197,
+    "mean_absolute_difference": 0.01958959687906373,
+    "mean_signed_difference": 0.018588461205028186,
+    "mean_tv_joint_vs_columns": null
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 132,
+     "dataset_id": "REG_TEXT_BOOK_PRICE",
+     "provider": "strands",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -162,14 +403,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

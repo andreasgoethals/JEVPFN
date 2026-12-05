@@ -231,6 +231,445 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 102,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "representation": "per_column",
+     "artifact_id": "1b1bd9e72e1b2dd9df899f4058bd0a44ee0aba7a6fbf77b06585627af2861cc4",
+     "input_set_id": "0a548be2ac252daf7d050ef70f4da69f15f3207b23f67529be76dbe877d3d165",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 103,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "representation": "joint",
+     "artifact_id": "2a8e6d09dc7b54f007d6ac48a9786d1d2256989b67b1cfa7b9db3d355967681f",
+     "input_set_id": "0a548be2ac252daf7d050ef70f4da69f15f3207b23f67529be76dbe877d3d165",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.20716921606568592,
+    "first_listed_mass": 0.024832775843999615,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.13879325786599345
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 178,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 12333,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.25612800179458095,
+    "first_listed_mass": 0.07990988887445498,
+    "first_listed_observed": 0.11003000081083272,
+    "first_listed_bias": -0.030120111936377744
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 179,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.17707507047238008,
+    "first_listed_mass": 0.11222678458285275,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.05139924912714032
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 180,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15840,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.2522652607715496,
+    "first_listed_mass": 0.1336680613518292,
+    "first_listed_observed": 0.16363636363636364,
+    "first_listed_bias": -0.029968302284534426
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 181,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.19530997512509357,
+    "first_listed_mass": 0.02320411116550116,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.1404219225444919
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 182,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.1979479522733548,
+    "first_listed_mass": 0.10295217897980855,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.06067385473018452
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 183,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.21758950484585804,
+    "first_listed_mass": 0.07476832436372753,
+    "first_listed_observed": 0.15290889311543512,
+    "first_listed_bias": -0.07814056875170758,
+    "text_groups": 5
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 128,
+    "spearman_length_scalar": 0.1916575816132695,
+    "spearman_length_confidence": 0.4397030566848479,
+    "median_length": 9.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 178,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 7859,
+    "spearman_length_scalar": -0.12043387416695608,
+    "spearman_length_confidence": -0.029824116914470303,
+    "median_length": 104.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 179,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 10097,
+    "spearman_length_scalar": 0.020629835580704817,
+    "spearman_length_confidence": -0.014194312293296386,
+    "median_length": 40.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 180,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 11155,
+    "spearman_length_scalar": -0.026097831269059804,
+    "spearman_length_confidence": -0.02903587461477252,
+    "median_length": 70.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 181,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 1355,
+    "spearman_length_scalar": -0.22306871173293977,
+    "spearman_length_confidence": -0.27384246814572566,
+    "median_length": 22.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 182,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 12074,
+    "spearman_length_scalar": -0.212322514027237,
+    "spearman_length_confidence": -0.17918669382337057,
+    "median_length": 216.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 183,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": -0.03146259999499627,
+    "spearman_length_confidence": 0.018561256943316607,
+    "median_length": 49.0,
+    "text_groups": 5
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 12074,
+    "spearman_joint_vs_columns": null,
+    "mean_absolute_difference": null,
+    "mean_signed_difference": null,
+    "mean_tv_joint_vs_columns": 0.22876919016805453
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 35,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "cloudflare",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -244,14 +683,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

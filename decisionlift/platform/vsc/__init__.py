@@ -39,7 +39,7 @@ def configured_root() -> Path | None:
 
 # -- execution policy ----------------------------------------------------------------------
 #: Variable naming the frozen execution-source worktree of a job (scripts/slurm/_execution_checkout.sh).
-EXECUTION_ROOT_VARIABLE = "JEVPFN_EXECUTION_ROOT"
+EXECUTION_ROOT_VARIABLE = "DECISIONLIFT_EXECUTION_ROOT"
 
 
 def import_origin_failure(module_file: str | None = None, *, cwd: Path | None = None,
@@ -48,7 +48,7 @@ def import_origin_failure(module_file: str | None = None, *, cwd: Path | None = 
 
     The package is imported from the working directory (flat layout, no PYTHONPATH). A job
     must run the checkout it was submitted from, or the frozen execution-source worktree named
-    by `JEVPFN_EXECUTION_ROOT`, never a stale installed copy or another checkout.
+    by `DECISIONLIFT_EXECUTION_ROOT`, never a stale installed copy or another checkout.
     """
     if module_file is None:
         import decisionlift

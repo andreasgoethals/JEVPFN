@@ -4,7 +4,7 @@ The publisher's prompt and recurrent-depth implementation are used unchanged.
 Its 40,000-token serving limit reserves eight positions internally; our exact
 audit therefore permits at most 39,992 actual prompt tokens. Probabilities and
 native confidence are retained. Only the score summary is mapped from the
-publisher's modal level to JEVPFN's probability-weighted level, with the original
+publisher's modal level to DecisionLift's probability-weighted level, with the original
 response retained alongside it.
 """
 
@@ -156,7 +156,7 @@ class Counter(HistoricalCounter):
         require_nonempty_text(payload)
         state, images = self.renderer.split_state(payload["state"])
         if images:
-            raise ValueError("JEVPFN GLiDE accepts text only")
+            raise ValueError("DecisionLift GLiDE accepts text only")
         question = semantic_question(payload["question"])
         options = self.renderer.options_for(question)
         if not 2 <= len(options) <= 255:
@@ -216,10 +216,10 @@ class Runtime:
         # actual publisher serialization too, before a possible batch runs at all.
         for request in requests:
             if request.get("images"):
-                raise ValueError("JEVPFN GLiDE accepts text only")
+                raise ValueError("DecisionLift GLiDE accepts text only")
             entries, images = self.model._prepare(request)
             if images:
-                raise ValueError("JEVPFN GLiDE accepts text only")
+                raise ValueError("DecisionLift GLiDE accepts text only")
             ids = self.model.tokenizer(
                 [entry[3] for entry in entries], add_special_tokens=False, truncation=False,
             )["input_ids"]

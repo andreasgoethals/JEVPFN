@@ -38,7 +38,7 @@ def native_root():
 def create():
     current = identity()
     root = native_root()
-    target = Path(tempfile.mkdtemp(prefix="jevpfn-runtime-" + current["job_id"] + "-", dir=root))
+    target = Path(tempfile.mkdtemp(prefix="decisionlift-runtime-" + current["job_id"] + "-", dir=root))
     (target / MARKER).write_text(json.dumps(dict(**current, path=str(target))), encoding="utf-8")
     return target
 
@@ -46,7 +46,7 @@ def create():
 def cleanup(target):
     current = identity()
     target = Path(target).absolute()
-    if target.is_symlink() or target.parent != native_root() or not target.name.startswith("jevpfn-runtime-" + current["job_id"] + "-"):
+    if target.is_symlink() or target.parent != native_root() or not target.name.startswith("decisionlift-runtime-" + current["job_id"] + "-"):
         raise ValueError("Runtime cleanup escaped this allocation's native scratch leaf")
     if not target.exists():
         return

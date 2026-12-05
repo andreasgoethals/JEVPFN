@@ -68,22 +68,22 @@ def roots(runtime):
     )):
         raise ValueError("B200 needs native GPFS scratch and an allocated GPFS/Lustre PROJECT root")
     return (
-        reject_links(durable / "JEVPFN"),
-        reject_links(scratch / "jevpfn-work" / runtime / "JEVPFN"),
+        reject_links(durable / "DecisionLift"),
+        reject_links(scratch / "decisionlift-work" / runtime / "DecisionLift"),
     )
 
 
 @contextmanager
 def staging_environment(root):
-    previous = os.environ.get("JEVPFN_STAGING_ROOT")
-    os.environ["JEVPFN_STAGING_ROOT"] = str(root.parent)
+    previous = os.environ.get("DECISIONLIFT_STAGING_ROOT")
+    os.environ["DECISIONLIFT_STAGING_ROOT"] = str(root.parent)
     try:
         yield
     finally:
         if previous is None:
-            os.environ.pop("JEVPFN_STAGING_ROOT", None)
+            os.environ.pop("DECISIONLIFT_STAGING_ROOT", None)
         else:
-            os.environ["JEVPFN_STAGING_ROOT"] = previous
+            os.environ["DECISIONLIFT_STAGING_ROOT"] = previous
 
 
 @contextmanager
@@ -386,7 +386,7 @@ def _union_bytes(incoming_bytes, destination):
     return 2 * (incoming_bytes + existing) + 512 * 2**20
 
 
-FALLBACK_PARTS = ("jevpfn-transfers", "publication-temporary")
+FALLBACK_PARTS = ("decisionlift-transfers", "publication-temporary")
 TERMINAL_STATES = ("BOOT_FAIL", "CANCELLED", "COMPLETED", "DEADLINE", "FAILED", "NODE_FAIL",
                    "OUT_OF_MEMORY", "PREEMPTED", "TIMEOUT")
 
@@ -495,7 +495,7 @@ def _merge_native_decision(incoming, destination, work, periodic=False):
         file_lock(destination.with_suffix(".extraction.lock"), timeout=0 if periodic else LOCK_WAIT_SECONDS),
         tempfile.TemporaryDirectory(prefix=".union-", dir=temporary_root) as temporary,
     ):
-        native_root = Path(temporary) / "JEVPFN"
+        native_root = Path(temporary) / "DecisionLift"
         native = native_root / "data/jev_cache" / destination.name
         native.parent.mkdir(parents=True)
         existed = destination.exists()
@@ -879,7 +879,7 @@ def stage(runtime, *, datasets=None):
     from decisionlift.platform.vsc.scratch_capacity import capacity_lease, check_capacity
 
     if selected() != BLACKWELL:
-        raise ValueError("B200 staging requires JEVPFN_RUNTIME_PROFILE=blackwell-cu130")
+        raise ValueError("B200 staging requires DECISIONLIFT_RUNTIME_PROFILE=blackwell-cu130")
 
     durable, work = roots(runtime)
     require_cpu_staging()
@@ -893,7 +893,7 @@ def stage(runtime, *, datasets=None):
         ):
             raise ValueError("Staging datasets must be distinct prepared dataset IDs")
         datasets = sorted(datasets)
-    shared_assets = str(durable).startswith("/gpfs") or os.environ.get("JEVPFN_SHARED_IMMUTABLES") == "1"
+    shared_assets = str(durable).startswith("/gpfs") or os.environ.get("DECISIONLIFT_SHARED_IMMUTABLES") == "1"
     with capacity_lease(work), workspace_lease(work):
         previous = {}
         if (work / MARKER).exists():
@@ -1175,7 +1175,7 @@ def run(runtime, command):
     from decisionlift.platform.vsc.runtime_profiles import selected
 
     durable, work = roots(runtime)
-    if Path(os.environ["JEVPFN_STAGING_ROOT"]).resolve() != work.parent.resolve():
+    if Path(os.environ["DECISIONLIFT_STAGING_ROOT"]).resolve() != work.parent.resolve():
         raise ValueError("GPU job did not select its native working set")
     with workspace_lease(work, shared=True):
         # Read after acquiring the lease: a CPU restage can otherwise replace the
@@ -1190,7 +1190,7 @@ def run(runtime, command):
             raise ValueError("Wrong scratch workspace identity")
         from decisionlift.platform.vsc.control_runtime import child_command, child_environment
 
-        dataset_id = os.environ.get("JEVPFN_PUBLISH_DATASET")
+        dataset_id = os.environ.get("DECISIONLIFT_PUBLISH_DATASET")
         if marker.get("datasets") is not None and dataset_id not in marker["datasets"]:
             raise ValueError("Requested dataset is outside the staged recovery scope")
         process = subprocess.Popen(child_command(command), env=child_environment())

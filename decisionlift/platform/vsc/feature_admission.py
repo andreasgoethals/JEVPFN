@@ -118,7 +118,7 @@ def partition_encoders(steps, selected):
             child.update(name=name, encoder_group=step["name"], dataset=dataset)
             child["command"].append(dataset)  # Existing Slurm script's fourth argument.
             exports = [i for i, arg in enumerate(child["command"]) if arg.startswith("--export=")]
-            assignment = "JEVPFN_PUBLISH_DATASET=" + dataset
+            assignment = "DECISIONLIFT_PUBLISH_DATASET=" + dataset
             if exports:
                 child["command"][exports[0]] += "," + assignment
             else:

@@ -50,7 +50,7 @@ def local_reads(inventory, directory):
         source = Path(original).resolve(strict=True)
         dest = Path(directory) / f"source_{i}.sqlite3"
         # Concurrent jobs on the same node reserve disk space by serializing copies.
-        with file_lock(Path(directory).parent / f".jevpfn-a1-copy-{os.getuid()}.lock", timeout=7200):
+        with file_lock(Path(directory).parent / f".decisionlift-a1-copy-{os.getuid()}.lock", timeout=7200):
             if shutil.disk_usage(directory).free < source.stat().st_size + 20 * 1024**3:
                 continue
             with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src, closing(sqlite3.connect(dest)) as dst:
@@ -68,7 +68,7 @@ def shard(cfg, entry, folder):
         if target.is_file():
             read_part(target, identity)
             return
-        with tempfile.TemporaryDirectory(prefix="jevpfn-A1-", dir="/tmp") as work, local_reads(inventory, work) as inv:
+        with tempfile.TemporaryDirectory(prefix="decisionlift-A1-", dir="/tmp") as work, local_reads(inventory, work) as inv:
             options = cfg["comparison"]
             result = _compare_dataset(entry, inv, options=options, comparison_options=options)
             if result.table("pairs").empty:

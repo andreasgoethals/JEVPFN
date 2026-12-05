@@ -1,6 +1,6 @@
 """The approved roster, CPU preparation, native rendering and resumable setup graph.
 
-Tiny contracts run everywhere. Set JEVPFN_TEST_TOKENIZERS to separately staged,
+Tiny contracts run everywhere. Set DECISIONLIFT_TEST_TOKENIZERS to separately staged,
 fingerprinted publisher assets to exercise actual tokenizers without weights.
 """
 
@@ -61,7 +61,7 @@ def test_cpu_graph_before_gpu_with_bounded_builds():
         )
         assert "--partition=gpu_b200" in contracts["flags"]
         assert contracts["cluster"] == "mindwell"
-        assert contracts["args"][2].endswith("/jevpfn-work/" + provider)
+        assert contracts["args"][2].endswith("/decisionlift-work/" + provider)
         assert by_name[provider + "_build"]["args"][3] == "blackwell-cu130"
         assert all(
             by_name[provider + suffix]["cluster"] == "wice"
@@ -357,7 +357,7 @@ def test_missing_prepared_tokens_fail_before_gpu_loading():
 
 @pytest.fixture(scope="module", params=registry.ADDED)
 def real_counter(request):
-    root = os.environ.get("JEVPFN_TEST_TOKENIZERS")
+    root = os.environ.get("DECISIONLIFT_TEST_TOKENIZERS")
     if not root:
         pytest.skip(
             "Separately staged tokenizer assets are optional; full counts run in VSC CPU jobs"

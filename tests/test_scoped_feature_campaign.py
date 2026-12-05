@@ -115,7 +115,7 @@ def test_scoped_start_requires_frozen_source_and_no_existing_consumers(isolated_
     monkeypatch.setattr(campaign, "check_if_present", lambda: {"frozen": True})
 
     def busy():
-        raise RuntimeError("queued/running JEVPFN jobs")
+        raise RuntimeError("queued/running DecisionLift jobs")
 
     monkeypatch.setattr(campaign, "require_idle_vsc", busy)
     with pytest.raises(RuntimeError, match="queued/running"):

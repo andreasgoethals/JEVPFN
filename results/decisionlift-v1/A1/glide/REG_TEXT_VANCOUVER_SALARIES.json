@@ -149,6 +149,169 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 534,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "representation": "per_column",
+     "artifact_id": "d4b2196e41f7568a4886de916c6491d1b42fa524a33b5425030a7cddae783458",
+     "input_set_id": "dce323a4264f80e69a27141b257734fc3f880c2ce65a724d8b3082f2bd4618dd",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 535,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "representation": "joint",
+     "artifact_id": "17057d821f7dba465340aaae4ce0d64392d83a06235d4f6d5bd89c070a14abd6",
+     "input_set_id": "dce323a4264f80e69a27141b257734fc3f880c2ce65a724d8b3082f2bd4618dd",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 8308,
+    "spearman_length_scalar": 0.5015984071860355,
+    "spearman_length_confidence": -0.09207328958750148,
+    "median_length": 10.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1505,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 3118,
+    "spearman_length_scalar": 0.3848573854886162,
+    "spearman_length_confidence": 0.26110567815715446,
+    "median_length": 27.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1506,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 18114,
+    "spearman_length_scalar": 0.16595587065750883,
+    "spearman_length_confidence": 0.04028313538457768,
+    "median_length": 29.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1507,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": 0.44322789633732584,
+    "spearman_length_confidence": 0.08451619428482648,
+    "median_length": 18.5,
+    "text_groups": 2
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 18114,
+    "spearman_joint_vs_columns": 0.9628817606243445,
+    "mean_absolute_difference": 0.3877994183214012,
+    "mean_signed_difference": -0.030796670066364402,
+    "mean_tv_joint_vs_columns": null
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 235,
+     "dataset_id": "REG_TEXT_VANCOUVER_SALARIES",
+     "provider": "glide",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -162,14 +325,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

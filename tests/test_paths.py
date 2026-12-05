@@ -126,9 +126,9 @@ def test_numbered_phases_keep_logical_config_ids_and_valid_folder_numbers(monkey
     assert paths.config_path("question_preparation") == paths.config_path(
         "question_preparation/question_preparation")
     assert paths.config_path("audit").is_file()
-    monkeypatch.setenv("JEVPFN_PHASE", "0")
+    monkeypatch.setenv("DECISIONLIFT_PHASE", "0")
     assert paths.phase_name() == "0"
-    monkeypatch.setenv("JEVPFN_PHASE", "general/0")
+    monkeypatch.setenv("DECISIONLIFT_PHASE", "general/0")
     assert paths.phase_name() == "0"
     for old in ("3. experiment_0", "experiment_0"):
         with pytest.raises(ValueError, match="Unknown research phase"):
@@ -222,15 +222,15 @@ def test_unapproved_experiment_numbers_are_rejected():
 
 def test_existing_project_folder_is_not_inserted_twice(tmp_path, monkeypatch):
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "personal"))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(tmp_path / "project" / "JEVPFN"))
-    assert paths.checkpoints_dir() == tmp_path / "project" / "JEVPFN" / "checkpoints"
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(tmp_path / "project" / "DecisionLift"))
+    assert paths.checkpoints_dir() == tmp_path / "project" / "DecisionLift" / "checkpoints"
     assert (
         paths.dataset_question_path("sample")
-        == tmp_path / "project" / "JEVPFN" / "data" / "decision_inputs" / "sample.sqlite3"
+        == tmp_path / "project" / "DecisionLift" / "data" / "decision_inputs" / "sample.sqlite3"
     )
-    assert paths.token_audit_dir().is_relative_to(tmp_path / "project" / "JEVPFN" / "output")
+    assert paths.token_audit_dir().is_relative_to(tmp_path / "project" / "DecisionLift" / "output")
     assert paths.logs_dir("0").is_relative_to(
-        tmp_path / "personal" / "JEVPFN" / "output"
+        tmp_path / "personal" / "DecisionLift" / "output"
     )
 
 
@@ -238,7 +238,7 @@ def test_large_writes_reject_a_project_root_inside_personal_data(tmp_path, monke
     import pytest
 
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "personal"))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(tmp_path / "personal" / "fake_project"))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(tmp_path / "personal" / "fake_project"))
     with pytest.raises(ValueError, match="personal DATA"):
         paths.require_project_output(paths.token_audit_dir())
 
@@ -278,12 +278,12 @@ def test_non_experiment_outputs_never_create_output_phase_folders(isolated_outpu
 def test_project_root_aliases_and_explicit_native_working_set(tmp_path, monkeypatch):
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "data"))
     monkeypatch.setenv("VSC_PROJECT_ROOT", str(tmp_path / "shared"))
-    assert paths.checkpoints_dir() == tmp_path / "shared" / "JEVPFN" / "checkpoints"
-    monkeypatch.setenv("JEVPFN_PROJECT_ROOT", str(tmp_path / "allocated"))
-    assert paths.checkpoints_dir() == tmp_path / "allocated" / "JEVPFN" / "checkpoints"
+    assert paths.checkpoints_dir() == tmp_path / "shared" / "DecisionLift" / "checkpoints"
+    monkeypatch.setenv("DECISIONLIFT_PROJECT_ROOT", str(tmp_path / "allocated"))
+    assert paths.checkpoints_dir() == tmp_path / "allocated" / "DecisionLift" / "checkpoints"
     # B200 native working-set override must not be redirected to cross-mounted PROJECT.
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(tmp_path / "gpfs-working"))
-    assert paths.checkpoints_dir() == tmp_path / "gpfs-working" / "JEVPFN" / "checkpoints"
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(tmp_path / "gpfs-working"))
+    assert paths.checkpoints_dir() == tmp_path / "gpfs-working" / "DecisionLift" / "checkpoints"
 
 
 def test_direct_research_results_do_not_repeat_the_research_folder():

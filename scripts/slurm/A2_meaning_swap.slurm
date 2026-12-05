@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=jevpfn-A2-meaning-swap
+#SBATCH --job-name=decisionlift-A2-meaning-swap
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=gpu_b200
@@ -14,7 +14,7 @@
 # qualifying datasets (writes A0 receipts). A full run requires this model's completed
 # A2 run on the same frozen sample and runtime plus passing meaning-swap pilots.
 set -euo pipefail
-source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
+source "${DECISIONLIFT_EXECUTION_ROOT:-${VSC_DATA:?}/DecisionLift}/scripts/slurm/_execution_checkout.sh"
 provider="${1:?Pass an open-weight provider}"
 target="${2:?Pass pilots, an eligible dataset, or array followed by its datasets}"
 if [[ "$target" == array ]]; then
@@ -27,7 +27,7 @@ if [[ "$target" == array ]]; then
     fi
     target="${datasets[index]}"
 fi
-export JEVPFN_PHASE=A2 JEVPFN_STORAGE_MODE=a2_replay JEVPFN_PROVIDER="$provider" JEVPFN_CONDA_ENV="$provider"
+export DECISIONLIFT_PHASE=A2 DECISIONLIFT_STORAGE_MODE=a2_replay DECISIONLIFT_PROVIDER="$provider" DECISIONLIFT_CONDA_ENV="$provider"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
@@ -36,4 +36,4 @@ if [[ "$target" == pilots ]]; then
 else
   args=(--dataset "$target")
 fi
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor --host-step -- "${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.meaning_swap --provider "$provider" "${args[@]}"
+decisionlift_run "${DECISIONLIFT_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor --host-step -- "${DECISIONLIFT_PYTHON:?}" -m decisionlift.evaluations.A.meaning_swap --provider "$provider" "${args[@]}"

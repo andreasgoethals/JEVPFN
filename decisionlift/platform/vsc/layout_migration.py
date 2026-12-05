@@ -19,8 +19,8 @@ Preview by default; nothing changes without --apply --writers-stopped:
 
     python -m decisionlift.platform.vsc.layout_migration --tier local
     python -m decisionlift.platform.vsc.layout_migration --tier local --apply --writers-stopped
-    python -m decisionlift.platform.vsc.layout_migration --tier data      # on VSC: $VSC_DATA/JEVPFN/output_JEVPFN
-    python -m decisionlift.platform.vsc.layout_migration --tier project   # on VSC: <durable>/JEVPFN/output_JEVPFN
+    python -m decisionlift.platform.vsc.layout_migration --tier data      # on VSC: $VSC_DATA/DecisionLift/output_JEVPFN
+    python -m decisionlift.platform.vsc.layout_migration --tier project   # on VSC: <durable>/DecisionLift/output_JEVPFN
     python -m decisionlift.platform.vsc.layout_migration --root <.../output_JEVPFN>
 
 Directories are renamed within the output root, into the sibling v5 root or into the sibling

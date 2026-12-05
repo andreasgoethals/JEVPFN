@@ -174,7 +174,7 @@ def test_gpu_sampling_uses_the_captured_host_binary_and_allocated_device(monkeyp
     monkeypatch.delenv("SLURM_STEP_GPUS", raising=False)
     monkeypatch.setenv("SLURM_JOB_GPUS", "3")
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
-    monkeypatch.setenv("JEVPFN_NVIDIA_SMI", "/host/bin/nvidia-smi")
+    monkeypatch.setenv("DECISIONLIFT_NVIDIA_SMI", "/host/bin/nvidia-smi")
 
     def query(command, **kwargs):
         assert command[:3] == ["/host/bin/nvidia-smi", "-i", "3"]

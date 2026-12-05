@@ -1,7 +1,7 @@
 """Fold-specific MulTaBench TAR assets. Preparation is explicit and independently cached.
 
 Upstream training/encoding files are unmodified. This adapter supplies the reviewed
-JEVPFN rows, offline checkpoint and artifact/publication boundaries.
+DecisionLift rows, offline checkpoint and artifact/publication boundaries.
 """
 
 import argparse
@@ -160,7 +160,7 @@ def prepare(dataset, fold, *, execute=False):
 
     check_if_present()
     runtime = execution_runtime()
-    if (not runtime.get("container_id") or os.environ.get("JEVPFN_CONTAINER_PROVIDER") != "e5_tar"
+    if (not runtime.get("container_id") or os.environ.get("DECISIONLIFT_CONTAINER_PROVIDER") != "e5_tar"
             or not os.environ.get("SLURM_JOB_ID") or os.environ.get("SLURM_CLUSTER_NAME") != "mindwell"):
         raise RuntimeError("TAR training requires the reviewed Mindwell allocation")
     runtime["provider"] = "e5_tar"

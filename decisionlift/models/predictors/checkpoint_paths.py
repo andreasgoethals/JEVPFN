@@ -37,7 +37,7 @@ def checkpoint_path(value):
     native_durable = authority.as_posix().startswith("/gpfs") and "/project/" in authority.as_posix()
     durable = (
         authority
-        / "JEVPFN"
+        / "DecisionLift"
         / "checkpoints"
     ).resolve()
     if active.is_relative_to(durable) and not native_durable:

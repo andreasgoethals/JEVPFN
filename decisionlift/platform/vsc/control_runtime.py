@@ -14,12 +14,12 @@ from pathlib import Path
 
 MARKER = "_JEVPFN_CONTAINER.json"
 LEAF = "control-v1"
-HOST_VIEW = Path("/JEVPFN_CONTROL_HOST")
+HOST_VIEW = Path("/DECISIONLIFT_CONTROL_HOST")
 
 
 def host_view(folder):
     """Use the read-only unmasked bind while running inside this image."""
-    image = os.environ.get("JEVPFN_CONTROL_IMAGE")
+    image = os.environ.get("DECISIONLIFT_CONTROL_IMAGE")
     if image and Path(folder).resolve() == Path(image).resolve() and HOST_VIEW.is_dir():
         return HOST_VIEW
     return Path(folder)
@@ -42,7 +42,7 @@ def child_environment():
 def child_command(command):
     """Reuse the current CPU interpreter rather than nesting the same CPU image again."""
     result = list(command)
-    image = os.environ.get("JEVPFN_CONTROL_IMAGE")
+    image = os.environ.get("DECISIONLIFT_CONTROL_IMAGE")
     if image and result and Path(result[0]) == Path(image) / "bin/python":
         result[0] = sys.executable
     return result
@@ -58,7 +58,7 @@ def host_step_command(command):
     import socket
 
     result = list(command)
-    image = os.environ.get("JEVPFN_CONTROL_IMAGE")
+    image = os.environ.get("DECISIONLIFT_CONTROL_IMAGE")
     if (not image or Path(sys.executable) != Path(image) / "bin/python"
             or not result or Path(result[0]) == Path(image) / "bin/python"):
         return result
@@ -80,7 +80,7 @@ def nested_model_probe(root):
 
     source = root / "containers/blackwell-cu130/cloudflare"
     with tempfile.TemporaryDirectory(
-        prefix="jevpfn-control-launch-", dir=os.environ[
+        prefix="decisionlift-control-launch-", dir=os.environ[
             "VSC_SCRATCH_GPFS1" if os.environ.get("SLURM_CLUSTER_NAME") == "mindwell"
             else "VSC_SCRATCH_LUSTRE1"]
     ) as temp:
@@ -110,10 +110,10 @@ def integration_test():
     from decisionlift.core.utils import paths
     from decisionlift.core.utils.serialization import write_json
 
-    image = Path(os.environ["JEVPFN_CONTROL_IMAGE"])
+    image = Path(os.environ["DECISIONLIFT_CONTROL_IMAGE"])
     cluster = os.environ["SLURM_CLUSTER_NAME"]
     manifest = verify(image)
-    root = Path(os.environ["JEVPFN_STAGING_ROOT"]) / "JEVPFN"
+    root = Path(os.environ["DECISIONLIFT_STAGING_ROOT"]) / "DecisionLift"
     commands = [
         [
             "sbatch",
@@ -305,7 +305,7 @@ def gpu_test():
     from decisionlift.core.utils.serialization import write_json
     from decisionlift.platform.vsc.runtime_profiles import gpu_check
 
-    image = Path(os.environ["JEVPFN_CONTROL_IMAGE"])
+    image = Path(os.environ["DECISIONLIFT_CONTROL_IMAGE"])
     if os.environ.get("SLURM_CLUSTER_NAME") != "mindwell" or "gpfs" not in str(image):
         raise ValueError("Migration GPU test requires the native Mindwell working set")
     control = verify(image)
@@ -355,7 +355,7 @@ def retire_legacy(job_id):
     ):
         raise ValueError("A matching real B200 control migration test is required")
     data = Path(os.environ["VSC_DATA"]).resolve(strict=True)
-    target = reject_links(data / "conda_envs/JEVPFN")
+    target = reject_links(data / "conda_envs/DecisionLift")
     if target.resolve() != target or not target.is_relative_to(data / "conda_envs"):
         raise ValueError("Legacy environment escaped its exact DATA destination")
     if target.exists() and not (target / "conda-meta/history").is_file():

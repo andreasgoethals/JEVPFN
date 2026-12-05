@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # Full extraction requires explicit reviewed acceptance in self_hosted.yaml.
-#SBATCH --job-name=jevpfn-features
+#SBATCH --job-name=decisionlift-features
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=gpu_b200
@@ -12,18 +12,18 @@
 #SBATCH --output="output/general/2_feature_creation/logs/%x_%j.log"
 #SBATCH --error="output/general/2_feature_creation/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
-export JEVPFN_PHASE=feature_creation
+source "${VSC_DATA:?}/DecisionLift/scripts/storage_environment.sh"
+export DECISIONLIFT_PHASE=feature_creation
 # Arguments survive KU Leuven's clean batch environment; submitting-shell exports do not.
-export JEVPFN_PROVIDER="${1:?Usage: sbatch script.slurm PROVIDER [ENV_PREFIX] [PROJECT_ROOT]}"
-export JEVPFN_STAGING_ROOT="${3:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
-export JEVPFN_CONDA_ENV="${2:-$JEVPFN_STAGING_ROOT/JEVPFN/environments/$JEVPFN_PROVIDER}"
-cd "${VSC_DATA:?}/JEVPFN"
+export DECISIONLIFT_PROVIDER="${1:?Usage: sbatch script.slurm PROVIDER [ENV_PREFIX] [PROJECT_ROOT]}"
+export DECISIONLIFT_STAGING_ROOT="${3:-${DECISIONLIFT_DURABLE_ROOT:-${DECISIONLIFT_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
+export DECISIONLIFT_CONDA_ENV="${2:-$DECISIONLIFT_STAGING_ROOT/DecisionLift/environments/$DECISIONLIFT_PROVIDER}"
+cd "${VSC_DATA:?}/DecisionLift"
 source scripts/slurm/_provider_memory.sh
 source scripts/slurm/_activate_env.sh
-JEVPFN_FEATURE_ARGS=(--provider "$JEVPFN_PROVIDER" --execute --full)
+DECISIONLIFT_FEATURE_ARGS=(--provider "$DECISIONLIFT_PROVIDER" --execute --full)
 if [[ -n "${4:-}" ]]; then
-    JEVPFN_FEATURE_ARGS+=(--dataset "$4")
-    export JEVPFN_PUBLISH_DATASET="$4"
+    DECISIONLIFT_FEATURE_ARGS+=(--dataset "$4")
+    export DECISIONLIFT_PUBLISH_DATASET="$4"
 fi
-jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${JEVPFN_PYTHON:?}" -m decisionlift.features.extraction.self_hosted "${JEVPFN_FEATURE_ARGS[@]}"
+decisionlift_run "${DECISIONLIFT_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor -- "${DECISIONLIFT_PYTHON:?}" -m decisionlift.features.extraction.self_hosted "${DECISIONLIFT_FEATURE_ARGS[@]}"

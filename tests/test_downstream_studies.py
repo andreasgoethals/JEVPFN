@@ -175,7 +175,7 @@ def test_five_fold_prediction_store_to_rq2e_summary(isolated_output, monkeypatch
 
 
 def test_geometry_joins_raw_encoder_vectors_to_decision_rows(tmp_path, monkeypatch):
-    monkeypatch.setenv("JEVPFN_DECISION_COHORT", "all")  # Two synthetic registered providers.
+    monkeypatch.setenv("DECISIONLIFT_DECISION_COHORT", "all")  # Two synthetic registered providers.
     import sqlite3
     from contextlib import closing
 
@@ -311,7 +311,7 @@ def test_owner_jev_replay_bypasses_other_variants_but_reuses_paid_attempts(
     from tests.test_spending_policy import request
 
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT", raising=False)
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT", raising=False)
     cache_folder = tmp_path / "paid"
     monkeypatch.setattr(paths, "jev_cache_path", lambda: cache_folder)
     cfg = load_yaml("feature_creation")

@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.05310280450429091,
+    "mean_absolute_expected_level_shift_realigned": 0.06110208835467347,
+    "mean_expected_level_shift_realigned": -0.05158720758013078,
+    "mean_tv_realigned": 0.054313610277007686,
+    "mean_tv_unrealigned": 0.21875704497731932,
+    "meaning_following": 0.7517172062612251,
+    "measured": 500,
+    "median_tv_realigned": 0.04786743858130649,
+    "replay_matched": 244
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987116",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_ROTTEN_TOMATOES/sieve/cacc163227ebeebfce0e6f7cb3524c8e820f1390d65c9289b2e1768fe3e0a42e.json": "1b6605dd04a6a9f4df41d49625a249808a2bde6ef906c1b2071213225aa7d4e2",
+   "output/A/A2/results/meaning_swap/REG_TEXT_ROTTEN_TOMATOES/sieve/cacc163227ebeebfce0e6f7cb3524c8e820f1390d65c9289b2e1768fe3e0a42e.sqlite3": "5a0c76a4f5163e716f5b4b2503825df080a5b3c610c0e012dc75cb961363b88b"
   }
  }
 }

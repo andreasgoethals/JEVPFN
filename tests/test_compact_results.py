@@ -85,7 +85,7 @@ def test_transfer_import_merges_evaluation_records(isolated_output, tmp_path, mo
     save(1)
     second = export_bundle()
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT")
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT")
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path / "local")
     import_bundle(first)
     import_bundle(second)

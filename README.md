@@ -2,7 +2,7 @@
 
 DecisionLift is an evaluation framework for turning text in tables into numerical features with decision models. It connects two questions. When several models read the same text and answer the same question, what do their probabilities capture? When those probabilities are added to a table, do predictions on held-out rows improve? A versioned suite defines the datasets, models, comparisons and evidence required to answer both questions.
 
-JEVPFN is the first study. Its open-weight release pairs 16 decision models with 18 text-rich MulTaBench datasets. Each model sees the task description and the available text, once per text column and once with the available fields together. Row labels and structured predictors stay outside the request. The stored features are the positive-class probability for binary tasks, the class probabilities for multiclass tasks and nine ordered probabilities for regression. Empty text leaves the corresponding block missing.
+The first benchmark release pairs 16 decision models with 18 text-rich MulTaBench datasets. Each model sees the task description and the available text, once per text column and once with the available fields together. Row labels and structured predictors stay outside the request. The stored features are the positive-class probability for binary tasks, the class probabilities for multiclass tasks and nine ordered probabilities for regression. Empty text leaves the corresponding block missing.
 
 The [extractor registry](config/general/2_feature_creation/extractors.yaml) records the model repository, exact checkpoint revision and any separate base-model revision. Each published feature block also records the checksum of the staged checkpoint manifest and its inference settings. Hosted Jev is identified by its API model version.
 
@@ -39,7 +39,7 @@ The results have three layers. Bulk evidence stays on project storage. The small
 | [`decisionlift/reporting`](decisionlift/reporting) | Style, `FigureSaver`, every figure, the notebook runner. |
 | [`decisionlift/platform`](decisionlift/platform) | Executors: `local.py` and `vsc/` (Slurm, storage, containers, staging). |
 | [`decisionlift/suites`](decisionlift/suites) | Named, versioned suites (`decisionlift-v1.yaml`). |
-| [`study/`](study) | Study-specific audits, analysis and paper figures for JEVPFN. The framework runs independently of this package. |
+| [`study/`](study) | Study-specific audits, analysis and paper figures for this benchmark. The framework runs independently of this package. |
 | [`src/jev`](src/jev) | The two byte-frozen tokenizers only. |
 
 [`tests/test_import_boundaries.py`](tests/test_import_boundaries.py) enforces the dependency rules. [`config/structure.yaml`](config/structure.yaml) (layout v6) maps every gate and experiment to its config, notebook and output folder.
@@ -60,7 +60,7 @@ Every model component declares uniform capability flags ([`capabilities.py`](dec
 
 The reviewed release configs still fix which decision models and predictors a published run includes. Embedders must also be listed in [`embedding_models.yaml`](config/general/2_feature_creation/embedding_models.yaml). Production extraction for a new decision model requires its signed native Experiment 0 review.
 
-## The JEVPFN study
+## Benchmark design
 
 Use the [study registry](config/structure.yaml) to find each experiment's configuration, notebook and output folder. The general notebooks cover [data and questions](notebooks/general/1_data_and_questions.ipynb), [feature creation](notebooks/general/2_feature_creation.ipynb), [study coverage](notebooks/general/3_study_audit.ipynb) and [synthesis](notebooks/general/4_synthesis.ipynb).
 
@@ -83,7 +83,11 @@ The open-weight design specifies 79,539 predictor configurations in B, or 397,69
 
 ## Available evidence
 
-The open-weight cohort has joint and per-column features for all 288 model–dataset combinations and vectors from three encoders on all 18 datasets. Group A covers all 16 models. A2 measures each intervention against the unchanged request executed in the same run. For Strands 2B, 11 datasets reproduced the archived probabilities exactly. On seven datasets some fresh probabilities differed by up to 0.0192. The export retains those differences alongside the paired effects. The earlier B0 campaign was stopped. A fresh qualification run is pending, and the release has no Group B predictive scores yet. Full hosted Jev extraction is incomplete. Two separately versioned extensions measure response bias from the full feature stores (A1) and answer-meaning reversal on binary and regression tasks (A2). Their scores become available when their complete native exports pass verification. Published results from the earlier protocols retain their original identities. The [study-status figure](notebooks/general/4_synthesis.ipynb) shows which receipt supports each stage. Passing [0](notebooks/general/0.ipynb) qualifies extraction. [A0](notebooks/A/A0.ipynb) checks native replay, answer-meaning reversals and geometry, and [B0](notebooks/B/B0.ipynb) qualifies predictor fitting. For three models whose probabilities depend on the inference batch, A2 keeps the original companion requests and their order fixed during each intervention. Each scientific run uses the evidence required for its own inputs and runtime.
+The release contains verified joint and per-column features for 16 decision models on 18 datasets, plus three frozen encoders on all 18. A1 covers all 576 decision-feature blocks. A2 includes 192 answer-meaning comparisons on the applicable binary and regression datasets. A3 compares decision and embedding distances. The suite records link each reported number to its source.
+
+A2 compares each intervention with an unchanged request executed in the same run. For three batch-sensitive models, companion requests and their order are held fixed. Strands 2B reproduced the archived probabilities exactly on 11 datasets. On seven datasets, some fresh probabilities differed by up to 0.0192. The exports retain those differences and the paired intervention effects.
+
+[Experiment 0](notebooks/general/0.ipynb) qualifies extraction, [A0](notebooks/A/A0.ipynb) qualifies the behavioral comparisons and [B0](notebooks/B/B0.ipynb) qualifies downstream fitting. The public release contains no Group B predictive scores yet. Full hosted Jev extraction is incomplete. See the [study-status figure](notebooks/general/4_synthesis.ipynb) for the evidence available at each stage.
 
 ## Local setup
 

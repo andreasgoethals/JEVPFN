@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # Bounded native-storage cutover QA, no model inference or API calls.
-#SBATCH --job-name=jevpfn-migration-cpu
+#SBATCH --job-name=decisionlift-migration-cpu
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -12,10 +12,10 @@
 #SBATCH --output="output/general/2_feature_creation/manifests/storage_migration/cpu_%j.log"
 #SBATCH --error="output/general/2_feature_creation/manifests/storage_migration/cpu_%j.log"
 set -euo pipefail
-cd "${VSC_DATA:?}/JEVPFN"
+cd "${VSC_DATA:?}/DecisionLift"
 source scripts/storage_environment.sh
-export JEVPFN_STAGING_ROOT="$JEVPFN_DURABLE_ROOT"
-export JEVPFN_PHASE=0 JEVPFN_CONDA_ENV=JEVPFN JEVPFN_RUNTIME_PROFILE=blackwell-cu130
+export DECISIONLIFT_STAGING_ROOT="$DECISIONLIFT_DURABLE_ROOT"
+export DECISIONLIFT_PHASE=0 DECISIONLIFT_CONDA_ENV=DecisionLift DECISIONLIFT_RUNTIME_PROFILE=blackwell-cu130
 source scripts/slurm/_activate_env.sh
 python -m decisionlift.platform.vsc.control_runtime test
 python -m decisionlift.platform.vsc.storage_contracts --execute

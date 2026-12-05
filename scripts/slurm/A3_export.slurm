@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=jevpfn-A3-geometry-export
+#SBATCH --job-name=decisionlift-A3-geometry-export
 #SBATCH --clusters=mindwell
 #SBATCH --account=lp_verbekelab
 #SBATCH --partition=batch_graniterapids
@@ -11,10 +11,10 @@
 #SBATCH --output="output/A/A3/logs/%x_%j.log"
 #SBATCH --error="output/A/A3/logs/%x_%j.log"
 set -euo pipefail
-cd "${VSC_DATA:?}/JEVPFN"
+cd "${VSC_DATA:?}/DecisionLift"
 source scripts/storage_environment.sh
-export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?}"
-export JEVPFN_CONDA_ENV=JEVPFN PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+export DECISIONLIFT_STAGING_ROOT="${DECISIONLIFT_DURABLE_ROOT:?}"
+export DECISIONLIFT_CONDA_ENV=DecisionLift PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 source scripts/activate_conda.sh
-"${JEVPFN_PYTHON:?}" -m decisionlift.evaluations.A.geometry_export "$@"
+"${DECISIONLIFT_PYTHON:?}" -m decisionlift.evaluations.A.geometry_export "$@"

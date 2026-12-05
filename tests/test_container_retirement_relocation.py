@@ -18,11 +18,11 @@ def relocated(request, isolated_output, monkeypatch):
     scratch = isolated_output / "gpfs_scratch"
     durable.mkdir()
     scratch.mkdir()
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(durable))
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
-    monkeypatch.setattr(scratch_stage, "roots", lambda runtime: (durable / "JEVPFN", scratch / "jevpfn-work" / runtime / "JEVPFN"))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
+    monkeypatch.setattr(scratch_stage, "roots", lambda runtime: (durable / "DecisionLift", scratch / "decisionlift-work" / runtime / "DecisionLift"))
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
-    monkeypatch.setenv("JEVPFN_RUNTIME_PROFILE", runtime_profiles.BLACKWELL)
+    monkeypatch.setenv("DECISIONLIFT_RUNTIME_PROFILE", runtime_profiles.BLACKWELL)
     monkeypatch.setenv("SLURM_JOB_ID", "fixture-build")
     source = containers.container_dir(provider)
     for name, content in {
@@ -52,8 +52,8 @@ def relocated(request, isolated_output, monkeypatch):
     destination = work / "containers" / runtime_profiles.BLACKWELL / provider
     shutil.copytree(source, destination)
     relocated_manifest = containers.relocate(source, destination)
-    monkeypatch.setenv("JEVPFN_CONTAINER_PROVIDER", provider)
-    monkeypatch.setenv("JEVPFN_CONTAINER_ID", relocated_manifest["container_id"])
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_PROVIDER", provider)
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_ID", relocated_manifest["container_id"])
     with scratch_stage.staging_environment(work):
         execution = containers.active_identity()
     monkeypatch.delenv("SLURM_JOB_ID")

@@ -71,6 +71,8 @@ SCHEMA = "decisionlift.structure.v6"
 #: The output root (v5) and the root of layouts v1-v4. A path recorded under the old root is
 #: an earlier-layout path; one under the new root is current.
 OUTPUT_ROOT = "output"
+LEGACY_PROJECT_NAME = "JEVPFN"
+PROJECT_NAME = "DecisionLift"
 LEGACY_OUTPUT_ROOT = "output_JEVPFN"
 ALIASES_SCHEMA = "jevpfn.layout-aliases.v1"
 NOTEBOOK_RECORD_KINDS = ("logs", "manifests", "results")
@@ -521,6 +523,14 @@ def recorded_output_path(value, output_dir_name: str = OUTPUT_ROOT) -> Path:
     if root_name is None:
         return path
     index = len(parts) - 1 - parts[::-1].index(root_name)
+    # A signed receipt can name the checkout or allocation as it was before the rename.
+    # Preserve the recorded value and only consider the same path under its sibling.
+    if (path.is_absolute() and ".." not in path.parts and index >= 2
+            and parts[index - 1] == LEGACY_PROJECT_NAME):
+        sibling = Path(*parts[:index - 1], PROJECT_NAME, *parts[index:])
+        canonical = recorded_output_path(sibling, output_dir_name)
+        if canonical.is_file():
+            return canonical
     relative = PurePosixPath(*parts[index + 1:]) if parts[index + 1:] else None
     legacy = root_name == LEGACY_OUTPUT_ROOT != output_dir_name
     moved = translate_output(relative, legacy=legacy) if relative else None

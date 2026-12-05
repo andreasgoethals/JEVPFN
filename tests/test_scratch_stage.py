@@ -21,9 +21,9 @@ def roots(tmp_path, monkeypatch):
     durable.mkdir()
     scratch.mkdir()
     monkeypatch.delenv("VSC_DATA", raising=False)
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
-    monkeypatch.setenv("JEVPFN_RUNTIME_PROFILE", "blackwell-cu130")
+    monkeypatch.setenv("DECISIONLIFT_RUNTIME_PROFILE", "blackwell-cu130")
     # Tiny unit fixtures must not depend on a compute node's real /tmp free space.
     monkeypatch.setattr(stage.shutil, "disk_usage", lambda p: SimpleNamespace(free=10**15))
     config = tmp_path / "repo/config" / paths.phase_folder("0") / "scheduling.yaml"
@@ -500,7 +500,7 @@ def test_periodic_batch_waits_for_a_short_exclusive_writer(roots, monkeypatch):
 
 def test_publication_marks_belong_to_the_actual_source_file(roots):
     durable, first_work = roots
-    second_work = first_work.parents[1] / "glide" / "JEVPFN"
+    second_work = first_work.parents[1] / "glide" / "DecisionLift"
     relative = Path("data/jev_cache/fixture.sqlite3")
     marker(durable, first_work)
     marker(durable, second_work)
@@ -662,7 +662,7 @@ def test_mindwell_publication_uses_native_scratch_when_node_disk_cannot_hold_uni
     source = cache(work / "data/jev_cache/fixture.sqlite3", request("intern"))
     local = tmp_path / "node-local"
     local.mkdir()
-    fallback = work.parents[2] / "jevpfn-transfers" / "publication-temporary"
+    fallback = work.parents[2] / "decisionlift-transfers" / "publication-temporary"
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
     monkeypatch.setenv("SLURM_JOB_ID", "4242")
     monkeypatch.setenv("VSC_SCRATCH_NODE", str(local))
@@ -706,7 +706,7 @@ def test_publication_readback_retries_on_scratch_after_node_disk_fills(roots, mo
 
     monkeypatch.setattr(stage, "snapshot", snapshot)
     assert stage.publish("intern")["decision_stores"] == 1
-    fallback = work.parents[2] / "jevpfn-transfers" / "publication-temporary"
+    fallback = work.parents[2] / "decisionlift-transfers" / "publication-temporary"
     first, second = readbacks
     assert first.is_relative_to(local) and second.is_relative_to(fallback / "4242")
     assert cache(durable / "data/jev_cache/fixture.sqlite3").get(
@@ -758,7 +758,7 @@ def test_runtime_paths_cannot_escape_or_select_other_projects(roots):
         stage.roots("../CreditPFN")
     durable, work = roots
     assert work.parent.name == "intern"
-    assert work.name == durable.name == "JEVPFN"
+    assert work.name == durable.name == "DecisionLift"
 
 
 def test_wrong_publication_destination_refused(roots):
@@ -785,7 +785,7 @@ def test_runtime_marker_is_checked_after_admitting_workspace_lease(roots, monkey
 
     durable, work = roots
     marker(durable, work)
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(work.parent))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(work.parent))
 
     @contextmanager
     def changed_before_lock(*args, **kwargs):
@@ -802,7 +802,7 @@ def test_runtime_marker_is_checked_after_admitting_workspace_lease(roots, monkey
 
 def test_stage_requires_blackwell_and_retains_original_queue(roots, monkeypatch):
     durable, work = roots
-    monkeypatch.setenv("JEVPFN_RUNTIME_PROFILE", "legacy-cu126")
+    monkeypatch.setenv("DECISIONLIFT_RUNTIME_PROFILE", "legacy-cu126")
     with pytest.raises(ValueError, match="blackwell"):
         stage.stage("intern")
     assert not work.exists()
@@ -814,7 +814,7 @@ def test_gpu_failure_still_publishes_and_leaves_working_set(roots, monkeypatch):
     durable, work = roots
     marker(durable, work)
     source = cache(work / "data/jev_cache/fixture.sqlite3", request("intern"))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(work.parent))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(work.parent))
     assert stage.run("intern", [sys.executable, "-c", "raise SystemExit(7)"]) == 7
     assert source.path.is_file()
     assert (durable / "data/jev_cache/fixture.sqlite3").is_file()
@@ -893,7 +893,7 @@ def test_restage_unions_active_dataset_db_on_native_root_and_preserves_its_queue
     (image / "_JEVPFN_CONTAINER.json").write_text("{}")
     monkeypatch.setattr(containers, "relocate", lambda *args: None)
     monkeypatch.setattr(checkpoints, "verify_checkpoint", lambda *args: None)
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(durable.parent))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(durable.parent))
     original = cache(durable / "data/jev_cache/fixture.sqlite3")
     backup = durable / "data/jev_cache/merge_backups/historical.sqlite3"
     backup.parent.mkdir()
@@ -934,7 +934,7 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
     from decisionlift.platform.vsc import containers
 
     durable, _ = roots
-    monkeypatch.setattr(stage, "roots", lambda runtime: (durable, roots[1].parent.parent / runtime / "JEVPFN"))
+    monkeypatch.setattr(stage, "roots", lambda runtime: (durable, roots[1].parent.parent / runtime / "DecisionLift"))
     # Real source/config paths, isolated DATA/PROJECT output paths.
     monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[3])
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "data"))
@@ -973,7 +973,7 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
 
     # The first workspace has no durable prediction database to warm from.
     with monkeypatch.context() as initial:
-        initial.setattr(stage, "roots", lambda runtime: (durable, tmp_path / "initial" / "JEVPFN"))
+        initial.setattr(stage, "roots", lambda runtime: (durable, tmp_path / "initial" / "DecisionLift"))
         cold = Path(stage.stage("linear")["working_root"])
         with stage.staging_environment(cold):
             assert not database("fixture", phase).exists()
@@ -1018,7 +1018,7 @@ def test_fresh_predictor_workspace_reuses_durable_folds_and_unions_later_results
 def test_native_gpfs_predictor_stage_omits_durable_representation_inputs(roots, monkeypatch):
     durable, _ = roots
     monkeypatch.setattr(paths, "native_gpfs_project", lambda root: True)
-    monkeypatch.setenv("JEVPFN_SHARED_IMMUTABLES", "1")
+    monkeypatch.setenv("DECISIONLIFT_SHARED_IMMUTABLES", "1")
     monkeypatch.setattr(paths, "REPO_ROOT", Path(stage.__file__).resolve().parents[3])
     (durable / "data/decision_inputs").mkdir(parents=True)
     inputs = [
@@ -1118,8 +1118,8 @@ def test_scoped_workspace_rejects_unstaged_dataset_before_child(roots, monkeypat
     body = json.loads((work / stage.MARKER).read_text())
     body['datasets'] = ['fixture']
     (work / stage.MARKER).write_text(json.dumps(body))
-    monkeypatch.setenv('JEVPFN_STAGING_ROOT', str(work.parent))
-    monkeypatch.setenv('JEVPFN_PUBLISH_DATASET', 'finished')
+    monkeypatch.setenv('DECISIONLIFT_STAGING_ROOT', str(work.parent))
+    monkeypatch.setenv('DECISIONLIFT_PUBLISH_DATASET', 'finished')
     with pytest.raises(ValueError, match='outside the staged'):
         stage.run('intern', ['never-start-this'])
 

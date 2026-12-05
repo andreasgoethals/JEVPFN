@@ -80,9 +80,9 @@ class ResourceMonitor:
 
 def device_workers():
     """Concurrent benchmark worker processes sharing this allocation's device (1 = exclusive)."""
-    value = os.environ.get("JEVPFN_WORKERS_PER_DEVICE", "1")
+    value = os.environ.get("DECISIONLIFT_WORKERS_PER_DEVICE", "1")
     if not value.isdigit() or int(value) < 1:
-        raise ValueError("JEVPFN_WORKERS_PER_DEVICE must be a positive integer")
+        raise ValueError("DECISIONLIFT_WORKERS_PER_DEVICE must be a positive integer")
     return int(value)
 
 

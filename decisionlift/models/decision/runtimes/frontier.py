@@ -202,7 +202,7 @@ class Runtime:
 
     def predict(self, request):
         if request.get("images") or len(request["questions"]) != 1:
-            raise ValueError("JEVPFN native contract requires one text-only question")
+            raise ValueError("DecisionLift native contract requires one text-only question")
         if self.provider == "mammoth":
             response, meta = self.model.decide(self.counter.schema.SystemOneRequest(**request))
             raw = response.model_dump(mode="json")

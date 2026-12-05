@@ -6,7 +6,12 @@ from pathlib import Path, PurePosixPath
 
 from decisionlift.core.utils import paths
 from decisionlift.core.utils.serialization import file_sha256
-from decisionlift.core.utils.structure import LEGACY_OUTPUT_ROOT, recorded_output_path
+from decisionlift.core.utils.structure import (
+    LEGACY_OUTPUT_ROOT,
+    LEGACY_PROJECT_NAME,
+    PROJECT_NAME,
+    recorded_output_path,
+)
 
 
 def evidence_path(acceptance, item):
@@ -25,7 +30,7 @@ def evidence_path(acceptance, item):
     if output is None or root_name is None:
         return found
     index = remote.parts.index(root_name)
-    if index < 2 or remote.parts[index - 1] != "JEVPFN" or not re.fullmatch("[a-f0-9]{64}", item["sha256"]):
+    if index < 2 or remote.parts[index - 1] not in {PROJECT_NAME, LEGACY_PROJECT_NAME} or not re.fullmatch("[a-f0-9]{64}", item["sha256"]):
         return found
     local = recorded_output_path(output.parent.joinpath(*remote.parts[index:]), output_dir_name=output.name)
     if local.is_file() and file_sha256(local) == item["sha256"]:

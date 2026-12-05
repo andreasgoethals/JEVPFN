@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.08628655376263412,
+    "mean_absolute_expected_level_shift_realigned": 0.13260252260277047,
+    "mean_expected_level_shift_realigned": -0.13010186521941797,
+    "mean_tv_realigned": 0.08536814329988555,
+    "mean_tv_unrealigned": 0.40514504335162926,
+    "meaning_following": 0.7892899229528677,
+    "measured": 500,
+    "median_tv_realigned": 0.08242261089617386,
+    "replay_matched": 253
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986595",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/sieve/d1c18586dd9d92d0c452c668b61be8f3359563c1e11a27ec356d014a294ebe1b.json": "10e9f3398066a119e3b18d4829db05df2d4dbbe22e3bbaacbd130da4d7f034a9",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/sieve/d1c18586dd9d92d0c452c668b61be8f3359563c1e11a27ec356d014a294ebe1b.sqlite3": "6433268b4ad675269ca78fa8ae99009599b3174897126fd7c9ca1cecf2cfeda3"
   }
  }
 }

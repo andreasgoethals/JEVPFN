@@ -146,7 +146,7 @@ def test_unresolved_state_does_not_bypass_safety(scenario, monkeypatch, failure)
     if failure == "active_jobs":
 
         def busy():
-            raise RuntimeError("Wait for queued/running JEVPFN jobs")
+            raise RuntimeError("Wait for queued/running DecisionLift jobs")
 
         monkeypatch.setattr(recovery, "require_idle_vsc", busy)
     elif failure == "scheduler_timeout":

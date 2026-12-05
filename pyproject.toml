@@ -93,7 +93,7 @@ Template = "https://github.com/andreasgoethals/0.-Template"
 # Flat layout (layout v6, 4 December 2026): the framework `decisionlift/` and our paper's
 # `study/` sit at the repository root, so every sealed VSC image imports them from the checkout
 # (their old `jevpfn` editable finder maps only `src`, after PathFinder). `src/` keeps only the
-# byte-frozen tokenizers (`src/jev/`). Distribution renamed jevpfn -> decisionlift (4 Dec 2026).
+# byte-frozen tokenizers (`src/jev/`). The installed distribution is decisionlift.
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["decisionlift*", "study*", "src", "src.jev"]

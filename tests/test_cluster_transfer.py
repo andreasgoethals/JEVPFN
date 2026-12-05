@@ -15,7 +15,7 @@ def test_project_and_data_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "DATA"))
     project = tmp_path / "PROJECT"
     project.mkdir()
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(project))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(project))
     remote = cache(paths.dataset_cache_path("fixture"), request("liquid"))
     log = paths.logs_dir("feature_creation") / "run.log"
     log.parent.mkdir(parents=True)
@@ -27,7 +27,7 @@ def test_project_and_data_roundtrip(tmp_path, monkeypatch):
     assert bundle.is_relative_to(project)
     assert file_sha256(remote.path)
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT")
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT")
     localroot = tmp_path / "LOCAL"
     monkeypatch.setattr(paths, "REPO_ROOT", localroot)
     local = cache(paths.dataset_cache_path("fixture"))

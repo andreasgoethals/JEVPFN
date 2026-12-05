@@ -132,8 +132,8 @@ def test_frozen_native_checkout_uses_campaign_data_for_compact_receipts(tmp_path
     from decisionlift.core.utils import paths
 
     release = tmp_path / "source" / ("a" * 40)
-    data = tmp_path / "data" / "JEVPFN" / "output"
-    durable = tmp_path / "project" / "JEVPFN"
+    data = tmp_path / "data" / "DecisionLift" / "output"
+    durable = tmp_path / "project" / "DecisionLift"
     monkeypatch.setattr(paths, "on_vsc", lambda: True)
     monkeypatch.setattr(paths, "REPO_ROOT", release)
     monkeypatch.setattr(paths, "outputs_dir", lambda: data)

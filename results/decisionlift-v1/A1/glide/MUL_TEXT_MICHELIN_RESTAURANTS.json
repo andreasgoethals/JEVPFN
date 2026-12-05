@@ -231,6 +231,501 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 150,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "representation": "per_column",
+     "artifact_id": "4ca2d1fc83086cdc682c1929c9ff214bcd6a9988595ec600de857659d8f378b5",
+     "input_set_id": "abf5696d9711a8ad1d19f86a737bd6e1ee3b374d7828d40241adbfefbd89d2dc",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 151,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "representation": "joint",
+     "artifact_id": "d4dea536c69058ae7e3711557239a98c4901e941d06a7c69a399d5b514af9c5c",
+     "input_set_id": "abf5696d9711a8ad1d19f86a737bd6e1ee3b374d7828d40241adbfefbd89d2dc",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.29271388533864806,
+    "first_listed_mass": 0.3181508505507536,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.15405808400614818
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 333,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.298262987986501,
+    "first_listed_mass": 0.3091771880520665,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.1450844215074611
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 334,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.2972169707911274,
+    "first_listed_mass": 0.30500415550817034,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.14091138896356492
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 335,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.36949685280902445,
+    "first_listed_mass": 0.29743234943497837,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.13333958289037295
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 336,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 17727,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.1724698881295571,
+    "first_listed_mass": 0.25024540694552805,
+    "first_listed_observed": 0.16883849495120437,
+    "first_listed_bias": 0.08140691199432368
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 337,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.44862895335519243,
+    "first_listed_mass": 0.3987958474472936,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.2347030809026882
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 338,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "rows": 18843,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.4113009467086006,
+    "first_listed_mass": 0.42375988116040764,
+    "first_listed_observed": 0.16409276654460542,
+    "first_listed_bias": 0.2596671146158022
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 339,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.3131315897350084,
+    "first_listed_mass": 0.3131342996564651,
+    "first_listed_observed": 0.16488372127903858,
+    "first_listed_bias": 0.1482505783774265,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 18152,
+    "spearman_length_scalar": -0.19106898635609676,
+    "spearman_length_confidence": 0.18039727739345238,
+    "median_length": 11.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 333,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 18384,
+    "spearman_length_scalar": 0.08275967753666481,
+    "spearman_length_confidence": 0.27833251623621214,
+    "median_length": 48.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 334,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 5950,
+    "spearman_length_scalar": 0.14991659833289747,
+    "spearman_length_confidence": 0.12022409449106441,
+    "median_length": 18.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 335,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 1797,
+    "spearman_length_scalar": 0.3059316766593734,
+    "spearman_length_confidence": -0.16718766351194506,
+    "median_length": 23.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 336,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 630,
+    "spearman_length_scalar": 0.4380293205434627,
+    "spearman_length_confidence": -0.1015172086851172,
+    "median_length": 60.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 337,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 18843,
+    "spearman_length_scalar": 0.060658503671776866,
+    "spearman_length_confidence": 0.05332507523394833,
+    "median_length": 541.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 338,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 18843,
+    "spearman_length_scalar": 0.09437718383918449,
+    "spearman_length_confidence": 0.025419831736464737,
+    "median_length": 671.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 339,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": 0.1410377983980131,
+    "spearman_length_confidence": 0.06059568185960249,
+    "median_length": 116.83333333333333,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 18843,
+    "spearman_joint_vs_columns": null,
+    "mean_absolute_difference": null,
+    "mean_signed_difference": null,
+    "mean_tv_joint_vs_columns": 0.28234099072059937
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 59,
+     "dataset_id": "MUL_TEXT_MICHELIN_RESTAURANTS",
+     "provider": "glide",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -244,14 +739,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.062319069245175,
+    "mean_absolute_expected_level_shift_realigned": 0.11211697929495762,
+    "mean_expected_level_shift_realigned": 0.10666783323454229,
+    "mean_tv_realigned": 0.06173058597155288,
+    "mean_tv_unrealigned": 0.4773226856841602,
+    "meaning_following": 0.8706732618771876,
+    "measured": 500,
+    "median_tv_realigned": 0.057676287785880936,
+    "replay_matched": 253
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986591",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/glide/78105706f129eb526e1b38b4cd32d4afeba0b6093552b83720eb383749457f87.json": "3f3d91360ff295954e266344bc9c9bdf71503cee5f5f2bfeeab41cdc892f3e00",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VIDEO_GAMES_SALES/glide/78105706f129eb526e1b38b4cd32d4afeba0b6093552b83720eb383749457f87.sqlite3": "0d4225b7f5d0bd773c38d307386c87cdcb066d72b11ada79e7292e477a58b850"
   }
  }
 }

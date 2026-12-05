@@ -232,8 +232,8 @@ def test_storage_probe_refuses_login_node(monkeypatch):
 @pytest.mark.parametrize(
     "folder,expected",
     [
-        ("/gpfs1/scratch/user/JEVPFN/results", "gpfs"),
-        ("/lustre1/project/stg_00211/JEVPFN/results", "lustre"),
+        ("/gpfs1/scratch/user/DecisionLift/results", "gpfs"),
+        ("/lustre1/project/stg_00211/DecisionLift/results", "lustre"),
     ],
 )
 def test_storage_backend_uses_actual_native_results_root(folder, expected):

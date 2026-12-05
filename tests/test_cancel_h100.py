@@ -11,12 +11,12 @@ def fixture(monkeypatch):
     monkeypatch.setattr(cancel_h100.paths, "on_vsc", lambda: True)
     monkeypatch.delenv("SLURM_JOB_ID", raising=False)
     monkeypatch.setattr(cancel_h100.getpass, "getuser", lambda: "vsc_user")
-    monkeypatch.setattr(cancel_h100.paths, "REPO_ROOT", Path("/data/user/JEVPFN"))
+    monkeypatch.setattr(cancel_h100.paths, "REPO_ROOT", Path("/data/user/DecisionLift"))
     monkeypatch.setattr(
         cancel_h100,
         "_inside",
         lambda v, root: bool(
-            v and (v == "/data/user/JEVPFN" or v.startswith("/data/user/JEVPFN/"))
+            v and (v == "/data/user/DecisionLift" or v.startswith("/data/user/DecisionLift/"))
         ),
     )
 
@@ -25,17 +25,17 @@ def test_preview_skips_other_projects_even_with_similar_names(monkeypatch):
     fixture(monkeypatch)
     listing = "\n".join(
         [
-            "1|vsc_user|gpu_h100|jevpfn-contracts",
-            "2|vsc_user|gpu_h100|jevpfn-other-checkout",
-            "3|vsc_user|batch|jevpfn-tokens",
-            "4|other_user|gpu_h100|jevpfn-contracts",
-            "5|vsc_user|gpu_b200|jevpfn-contracts",
+            "1|vsc_user|gpu_h100|decisionlift-contracts",
+            "2|vsc_user|gpu_h100|decisionlift-other-checkout",
+            "3|vsc_user|batch|decisionlift-tokens",
+            "4|other_user|gpu_h100|decisionlift-contracts",
+            "5|vsc_user|gpu_b200|decisionlift-contracts",
             "6|vsc_user|gpu_h100|creditpfn",
         ]
     )
     records = {
-        "1": "JobId=1 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/JEVPFN Command=/data/user/JEVPFN/scripts/x.slurm",
-        "2": "JobId=2 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/JEVPFN-other Command=/data/user/JEVPFN-other/scripts/x.slurm",
+        "1": "JobId=1 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/DecisionLift Command=/data/user/DecisionLift/scripts/x.slurm",
+        "2": "JobId=2 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/DecisionLift-other Command=/data/user/DecisionLift-other/scripts/x.slurm",
         "6": "JobId=6 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/CreditPFN Command=/data/user/CreditPFN/scripts/x.slurm",
     }
     monkeypatch.setattr(
@@ -73,9 +73,9 @@ def test_live_owner_and_partition_changes_remove_selection(monkeypatch):
         cancel_h100.subprocess,
         "check_output",
         lambda c, **k: (
-            "1|vsc_user|gpu_h100|jevpfn-contracts"
+            "1|vsc_user|gpu_h100|decisionlift-contracts"
             if c[0] == "squeue"
-            else "JobId=1 UserId=another_user(2) Partition=gpu_b200 WorkDir=/data/user/JEVPFN"
+            else "JobId=1 UserId=another_user(2) Partition=gpu_b200 WorkDir=/data/user/DecisionLift"
         ),
     )
     assert cancel_h100.inspect_jobs()["eligible"] == []
@@ -87,20 +87,20 @@ def test_individual_array_tasks_match_exact_parent_and_task(monkeypatch):
         cancel_h100.subprocess,
         "check_output",
         lambda c, **k: (
-            "100_7|vsc_user|gpu_h100|jevpfn-array"
+            "100_7|vsc_user|gpu_h100|decisionlift-array"
             if c[0] == "squeue"
-            else "JobId=107 ArrayJobId=100 ArrayTaskId=7 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/JEVPFN"
+            else "JobId=107 ArrayJobId=100 ArrayTaskId=7 UserId=vsc_user(1) Partition=gpu_h100 WorkDir=/data/user/DecisionLift"
         ),
     )
     assert [j["job_id"] for j in cancel_h100.inspect_jobs()["eligible"]] == ["100_7"]
 
 
 def test_inside_path_is_component_bounded(tmp_path):
-    checkout = (tmp_path / "JEVPFN").resolve()
+    checkout = (tmp_path / "DecisionLift").resolve()
     # POSIX scheduler paths are required; use an absolute POSIX representation
     # on the local platform only for this pure containment branch.
     if not str(checkout).startswith("/"):
         assert cancel_h100._inside("relative/path", checkout) is False
         return
     assert cancel_h100._inside(str(checkout / "scripts/job.slurm"), checkout)
-    assert not cancel_h100._inside(str(tmp_path / "JEVPFN-other"), checkout)
+    assert not cancel_h100._inside(str(tmp_path / "DecisionLift-other"), checkout)

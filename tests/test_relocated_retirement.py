@@ -18,11 +18,11 @@ def relocated_runtime(request, isolated_output, monkeypatch):
     scratch = isolated_output / "gpfs"
     durable.mkdir()
     scratch.mkdir()
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(durable))
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
-    monkeypatch.setattr(scratch_stage, "roots", lambda runtime: (durable / "JEVPFN", scratch / "jevpfn-work" / runtime / "JEVPFN"))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
+    monkeypatch.setattr(scratch_stage, "roots", lambda runtime: (durable / "DecisionLift", scratch / "decisionlift-work" / runtime / "DecisionLift"))
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
-    monkeypatch.setenv("JEVPFN_RUNTIME_PROFILE", "blackwell-cu130")
+    monkeypatch.setenv("DECISIONLIFT_RUNTIME_PROFILE", "blackwell-cu130")
     monkeypatch.setenv("SLURM_JOB_ID", "fixture-build")
     monkeypatch.setattr(containers, "require_idle_vsc", lambda: None)
     monkeypatch.setattr(
@@ -44,12 +44,12 @@ def relocated_runtime(request, isolated_output, monkeypatch):
     (native / "bin/python").write_bytes(b"unpacked environment; never executed")
     source_seal = containers.seal(provider, wrapped_existing=True)
     _, work = scratch_stage.roots(provider)
-    target = work / source.relative_to(durable / "JEVPFN")
+    target = work / source.relative_to(durable / "DecisionLift")
     shutil.copytree(source, target)
     relocated = containers.relocate(source, target)
     assert relocated["container_id"] != source_seal["container_id"]
-    monkeypatch.setenv("JEVPFN_CONTAINER_PROVIDER", provider)
-    monkeypatch.setenv("JEVPFN_CONTAINER_ID", relocated["container_id"])
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_PROVIDER", provider)
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_ID", relocated["container_id"])
     with scratch_stage.staging_environment(work):
         identity = containers.active_identity()
     assert identity["relocation"]["source_container_id"] == source_seal["container_id"]

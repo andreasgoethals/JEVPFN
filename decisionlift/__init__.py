@@ -16,5 +16,5 @@ and qualifies every component first (gates).
     suites/       named, pinned suites (YAML)
 
 `core` imports nothing else in the package; `tests/test_import_boundaries.py` enforces the
-dependency rules. Nothing here imports `study` (the JEVPFN paper).
+dependency rules. Nothing here imports `study` (the DecisionLift paper).
 """

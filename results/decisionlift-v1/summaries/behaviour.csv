@@ -1,21 +1,21 @@
 component,axis,label,better,value,ci_low,ci_high,datasets,status,source
-cloudflare,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-decision3,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-drex_max,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-glide,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-h2o,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-intern,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+cloudflare,validity,Meaning-following (single and joint requests),higher,0.49134121945699755,0.34237807132991127,0.6312443966403996,12,measured,A2/meaning_swap/all_requests/meaning_following
+decision3,validity,Meaning-following (single and joint requests),higher,0.8036497891904144,0.7585641103547933,0.8544492542993629,12,measured,A2/meaning_swap/all_requests/meaning_following
+drex_max,validity,Meaning-following (single and joint requests),higher,0.6467141845665721,0.5555394595559144,0.7518182137169467,12,measured,A2/meaning_swap/all_requests/meaning_following
+glide,validity,Meaning-following (single and joint requests),higher,0.8654854050733065,0.8330983177923345,0.9026808430603325,12,measured,A2/meaning_swap/all_requests/meaning_following
+h2o,validity,Meaning-following (single and joint requests),higher,0.42964266583827304,0.22217910726367757,0.6411675718675702,12,measured,A2/meaning_swap/all_requests/meaning_following
+intern,validity,Meaning-following (single and joint requests),higher,-0.5703785318236162,-1.3413633647979348,-0.004517575883127981,12,measured,A2/meaning_swap/all_requests/meaning_following
 jev,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-kev,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-knowline,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-liquid,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-liquid_lfm3,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-mammoth,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-nimble,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-perplexity,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-sieve,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-sii,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
-strands,validity,Meaning-following (single and joint requests),higher,,,,0,not_measured,A2/meaning_swap/all_requests/meaning_following
+kev,validity,Meaning-following (single and joint requests),higher,0.6419291417120843,0.513243006872003,0.7554439788846902,12,measured,A2/meaning_swap/all_requests/meaning_following
+knowline,validity,Meaning-following (single and joint requests),higher,0.7764611180486577,0.6670287735137546,0.8492402289571966,12,measured,A2/meaning_swap/all_requests/meaning_following
+liquid,validity,Meaning-following (single and joint requests),higher,-0.38681058362414406,-0.7546634905677115,0.02359865697363229,12,measured,A2/meaning_swap/all_requests/meaning_following
+liquid_lfm3,validity,Meaning-following (single and joint requests),higher,-0.10212517897756301,-0.4340158794075964,0.17515035172408977,12,measured,A2/meaning_swap/all_requests/meaning_following
+mammoth,validity,Meaning-following (single and joint requests),higher,0.7110361216197948,0.6359189689076681,0.7921693518062201,12,measured,A2/meaning_swap/all_requests/meaning_following
+nimble,validity,Meaning-following (single and joint requests),higher,0.01006184751981811,-0.7135147304696194,0.481765794838441,12,measured,A2/meaning_swap/all_requests/meaning_following
+perplexity,validity,Meaning-following (single and joint requests),higher,0.7669789336808318,0.7151803100222136,0.8301804393152703,12,measured,A2/meaning_swap/all_requests/meaning_following
+sieve,validity,Meaning-following (single and joint requests),higher,0.8186011384315065,0.7797796456848869,0.8653534512503255,12,measured,A2/meaning_swap/all_requests/meaning_following
+sii,validity,Meaning-following (single and joint requests),higher,0.18261546910941695,-0.9017226116585857,0.7553185298929498,12,measured,A2/meaning_swap/all_requests/meaning_following
+strands,validity,Meaning-following (single and joint requests),higher,-1.4762450980217066,-2.471516992290241,-0.7022438730500371,12,measured,A2/meaning_swap/all_requests/meaning_following
 cloudflare,stability,Wording excess change over replay (A2),lower,0.0324713611892756,0.022195473583935917,0.04310805338107906,18,measured,A2/stability/wording/joint/excess_tv
 decision3,stability,Wording excess change over replay (A2),lower,0.02852691141818146,0.01997736972359995,0.03769358383034439,18,measured,A2/stability/wording/joint/excess_tv
 drex_max,stability,Wording excess change over replay (A2),lower,0.035152027937029706,0.02446367938387535,0.0467972385731068,18,measured,A2/stability/wording/joint/excess_tv

@@ -11,10 +11,10 @@ def project_export(root):
     """Explicitly carry the durable root across Leuven's submission boundary."""
     root = str(root)
     path = PurePosixPath(root)
-    if (not path.is_absolute() or ".." in path.parts or path.name == "JEVPFN"
+    if (not path.is_absolute() or ".." in path.parts or path.name in {"DecisionLift", "JEVPFN"}
             or any(c in root for c in (",", "\n", "\r"))):
         raise ValueError("PROJECT override must name an absolute allocated shared root")
-    return f"--export=ALL,JEVPFN_DURABLE_ROOT={root}"
+    return f"--export=ALL,DECISIONLIFT_DURABLE_ROOT={root}"
 
 
 def gpu_profile(name=None, *, runtime=None):
@@ -36,7 +36,7 @@ def gpu_profile(name=None, *, runtime=None):
         project = project.as_posix()
         project_path = PurePosixPath(project)
         if (not project_path.is_absolute() or ".." in project_path.parts
-                or project_path.name == "JEVPFN"):
+                or project_path.name in {"DecisionLift", "JEVPFN"}):
             raise ValueError("PROJECT override must name an absolute allocated shared root")
         if profile.get("storage_mode") == "scratch_mirror":
             profile["durable_root"] = project
@@ -61,7 +61,7 @@ def gpu_profile(name=None, *, runtime=None):
             raise ValueError("The B200 working set must use an absolute native GPFS scratch path")
         if runtime is not None and not re.fullmatch(r"[a-z][a-z0-9_]*", runtime):
             raise ValueError("Invalid runtime workspace name")
-        root = str(scratch_path / "jevpfn-work" / (runtime or "shared"))
+        root = str(scratch_path / "decisionlift-work" / (runtime or "shared"))
         profile["staging_root"] = root
     native = "gpfs" if profile["cluster"] == "mindwell" else "lustre"
     if (
@@ -71,8 +71,8 @@ def gpu_profile(name=None, *, runtime=None):
         or ".." in PurePosixPath(root).parts
     ):
         raise ValueError("Supply the verified native GPFS/Lustre project allocation first")
-    if PurePosixPath(root).name == "JEVPFN":
-        raise ValueError("staging_root is the allocation parent, not its JEVPFN directory")
+    if PurePosixPath(root).name in {"DecisionLift", "JEVPFN"}:
+        raise ValueError("staging_root is the allocation parent, not its DecisionLift directory")
     return profile
 
 

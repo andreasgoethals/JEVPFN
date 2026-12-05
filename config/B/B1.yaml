@@ -268,6 +268,8 @@ sections:
         optional_text_configuration_reference: 'inference_config={"TRANSFORM_TEXT": true}; pandas_string_dtype'
         hosted_3_5_plus: separate_service_not_the_local_checkpoint
         categorical: pandas_category_dtype_training_vocabulary_plus_categorical_features_indices
+        asset_sources:
+          - {kind: hub, repository: Prior-Labs/tabpfn_3_5, revision: 06bf2ba35c80a92a3b9abb436b99cf49e7a0365e}
         runtime:
           packages:
             tabpfn: 9.0.0
@@ -276,15 +278,9 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints:
-            binary_classification:
-              path: null
-              sha256: null
-            multiclass_classification:
-              path: null
-              sha256: null
-            regression:
-              path: null
-              sha256: null
+            binary_classification: {path: predictors/tabpfn_3_5/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/tabpfn-v3.5-20260909.safetensors, sha256: ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3}
+            multiclass_classification: {path: predictors/tabpfn_3_5/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/tabpfn-v3.5-20260909.safetensors, sha256: ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3}
+            regression: {path: predictors/tabpfn_3_5/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/tabpfn-v3.5-20260909.safetensors, sha256: ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3}
       catboost:
         name: CatBoost
         priority: selected_decision_and_embedding_experiments
@@ -355,6 +351,8 @@ sections:
         raw_text: no_semantic_encoder_use_external_embeddings
         many_classes: support_many_classes_true_wrapper
         categorical: pandas_category_dtype_training_vocabulary_internal_ordinal_encoding_missing_own_category
+        asset_sources:
+          - {kind: hub, repository: jingang/TabICL, revision: 4dcd344ece2c00be9e831fdd35bed57b5ad83e19}
         runtime:
           packages:
             tabicl: 2.2.0
@@ -363,15 +361,9 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints:
-            binary_classification:
-              path: null
-              sha256: null
-            multiclass_classification:
-              path: null
-              sha256: null
-            regression:
-              path: null
-              sha256: null
+            binary_classification: {path: predictors/tabicl_v2/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-classifier-v2-20260212.ckpt, sha256: bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0}
+            multiclass_classification: {path: predictors/tabicl_v2/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-classifier-v2-20260212.ckpt, sha256: bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0}
+            regression: {path: predictors/tabicl_v2/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-regressor-v2-20260212.ckpt, sha256: 0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a}
       limix_2:
         name: LimiX-2
         priority: selected_decision_and_embedding_experiments
@@ -390,6 +382,9 @@ sections:
         - v2_configuration
         - CUDA
         source: https://github.com/limix-ldm-ai/LimiX
+        asset_sources:
+          - {kind: hub, repository: stable-ai/LimiX-2, revision: de07b679e74a41b50b9de18251a8fa245e537440}
+          - {kind: github, repository: limix-ldm-ai/LimiX, revision: 516bf396333feb3198cf7aff8a6c10421f218e24}
         runtime:
           packages:
             LimiX: git:516bf396333feb3198cf7aff8a6c10421f218e24
@@ -398,25 +393,13 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints:
-            binary_classification:
-              path: null
-              sha256: null
-            multiclass_classification:
-              path: null
-              sha256: null
-            regression:
-              path: null
-              sha256: null
+            binary_classification: {path: predictors/limix_2/de07b679e74a41b50b9de18251a8fa245e537440/LimiX-2.ckpt, sha256: ed01f7a0a18d25451bc9d1058b479ba6b68048aa1ebde06156c8fcfaf8b8fe81}
+            multiclass_classification: {path: predictors/limix_2/de07b679e74a41b50b9de18251a8fa245e537440/LimiX-2.ckpt, sha256: ed01f7a0a18d25451bc9d1058b479ba6b68048aa1ebde06156c8fcfaf8b8fe81}
+            regression: {path: predictors/limix_2/de07b679e74a41b50b9de18251a8fa245e537440/LimiX-2.ckpt, sha256: ed01f7a0a18d25451bc9d1058b479ba6b68048aa1ebde06156c8fcfaf8b8fe81}
           inference_configs:
-            binary_classification:
-              path: null
-              sha256: null
-            multiclass_classification:
-              path: null
-              sha256: null
-            regression:
-              path: null
-              sha256: null
+            binary_classification: {path: predictors/limix_2/516bf396333feb3198cf7aff8a6c10421f218e24/config/cls_default_noretrieval_v2.json, sha256: e3e2b22f0c0c3c862b69372e5f6c5fe7d7984397825595dd8733d376c0abb0d3}
+            multiclass_classification: {path: predictors/limix_2/516bf396333feb3198cf7aff8a6c10421f218e24/config/cls_default_noretrieval_v2.json, sha256: e3e2b22f0c0c3c862b69372e5f6c5fe7d7984397825595dd8733d376c0abb0d3}
+            regression: {path: predictors/limix_2/516bf396333feb3198cf7aff8a6c10421f218e24/config/reg_default_noretrieval_v2.json, sha256: c70eb2e464d5526e314f24fe47eb0f2c666b47eab76200f375c28c19acea33bf}
       tabstar:
         name: TabSTAR v1.1
         model_generation: v1.1
@@ -467,6 +450,9 @@ sections:
         - GPU_memory
         - Python_3_11_reference_environment
         source: https://github.com/SAP-samples/sap-rpt-1-oss
+        asset_sources:
+          - {kind: hub_cache, repository: SAP/sap-rpt-1-oss, revision: bc2c99cc541eeac9d1e10ae79da192d38b9fb27b}
+          - {kind: hub_cache, repository: sentence-transformers/all-MiniLM-L6-v2, revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41}
         runtime:
           packages:
             sap-rpt-oss: git:a0067b3c9db56bc35a6dcab09a9223a3ff0821e0
@@ -475,8 +461,17 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints: {}
-          checkpoint_filename: null
-          assets: []
+          checkpoint_filename: 2025-11-04_sap-rpt-one-oss.pt
+          assets:
+          - {path: huggingface/hub/models--SAP--sap-rpt-1-oss/snapshots/bc2c99cc541eeac9d1e10ae79da192d38b9fb27b/2025-11-04_sap-rpt-one-oss.pt, sha256: 9c587f470e7132d078ce30a68d97f91aa3d5b7bfeb0029e8025bdcf6f1c93286}
+          - {path: huggingface/hub/models--SAP--sap-rpt-1-oss/refs/main, sha256: 25a41b88d53df0e50f32e61cb63889fbcbcf4b6243df8b6461bcfae4cbb868af}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/config.json, sha256: 953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/special_tokens_map.json, sha256: 303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json, sha256: be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer_config.json, sha256: acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/vocab.txt, sha256: 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/model.safetensors, sha256: 53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db}
+          - {path: huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/refs/main, sha256: d36d67e02523717e3871dbcce928f122ed24afbcd375ca81600d4474cb618134}
       ag_mm:
         name: AutoGluon-Multimodal (AG-MM)
         priority: selected_original_text_baseline
@@ -485,6 +480,8 @@ sections:
         raw_text: supervised_text_encoder_and_numeric_categorical_fusion
         fixed_recipe: medium_quality_no_HPO_no_model_ensemble
         text_encoder_source: google/electra-base-discriminator
+        asset_sources:
+          - {kind: hub, repository: google/electra-base-discriminator, revision: 1ae76a97c7e84a4e640876a07453fccd636f0667}
         runtime:
           packages:
             autogluon.multimodal: 1.6.1
@@ -493,8 +490,13 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints: {}
-          text_checkpoint_path: null
-          assets: []
+          text_checkpoint_path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667
+          assets:
+          - {path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667/pytorch_model.bin, sha256: ff381b988006468d184eb8c1c090be15553155daa960587e8d86465969f1a0c1}
+          - {path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667/config.json, sha256: 0a2f56f315dfa0c24d29126fc645031dedb65789c8ac73df486404501c4cdabb}
+          - {path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667/vocab.txt, sha256: 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3}
+          - {path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667/tokenizer_config.json, sha256: a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10}
+          - {path: predictors/ag_mm/1ae76a97c7e84a4e640876a07453fccd636f0667/tokenizer.json, sha256: ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98}
         review:
         - immutable_text_encoder_revision_and_all_file_hashes
         - separate_runtime_transformers_less_than_5_15
@@ -508,6 +510,8 @@ sections:
         checkpoint_revision: v1.0.1
         regression_point: mean_of_999_predicted_quantiles
         priority: selected_decision_and_embedding_experiments
+        asset_sources:
+          - {kind: hub, repository: nvidia/Kumo-Tabular, revision: 3c3e10bbdb590ace29e7026847f92db3c603096d}
         runtime:
           packages:
             structured-data-models: git:bd2d55db104679393fcd6afe13305f37e40b5467
@@ -516,15 +520,9 @@ sections:
           threads: 8  # capped to the actual Slurm CPU allocation
           parameters: {}
           checkpoints:
-            binary_classification:
-              path: null
-              sha256: null
-            multiclass_classification:
-              path: null
-              sha256: null
-            regression:
-              path: null
-              sha256: null
+            binary_classification: {path: predictors/kumo_tabular/3c3e10bbdb590ace29e7026847f92db3c603096d/large/classifier.pt, sha256: cc21484316949641cc3d65a7bb6c36cdea854cc569435755ff23b850018ec613}
+            multiclass_classification: {path: predictors/kumo_tabular/3c3e10bbdb590ace29e7026847f92db3c603096d/large/classifier.pt, sha256: cc21484316949641cc3d65a7bb6c36cdea854cc569435755ff23b850018ec613}
+            regression: {path: predictors/kumo_tabular/3c3e10bbdb590ace29e7026847f92db3c603096d/large/regressor.pt, sha256: 745e0e5d97e4256d8a24cb61c2eecbd1128da6c83938c196b7589ea6f62e7421}
           size: large
           num_estimators: 8
           prediction_batch_size: 256

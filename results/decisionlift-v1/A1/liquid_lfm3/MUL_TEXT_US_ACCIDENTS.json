@@ -231,6 +231,501 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 194,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "representation": "per_column",
+     "artifact_id": "89d1837249f563105cd57265ba3545d1233848e83527b31f34ac5b1c0852de24",
+     "input_set_id": "2cf32be245e00c6478cec71cfef934811a58ebe416f279479ac5a87bbf9b580a",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 195,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "representation": "joint",
+     "artifact_id": "bc69deea30b5fa54e0900eb579fe3db1d8ec526c59ff38bc14045743cca75f26",
+     "input_set_id": "2cf32be245e00c6478cec71cfef934811a58ebe416f279479ac5a87bbf9b580a",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 100001,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.4636658238620325,
+    "first_listed_mass": 0.27973957707423736,
+    "first_listed_observed": 0.008719912800871992,
+    "first_listed_bias": 0.2710196642733654
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 407,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 99855,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.48444495811869076,
+    "first_listed_mass": 0.23525833417242417,
+    "first_listed_observed": 0.008722647839367083,
+    "first_listed_bias": 0.2265356863330571
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 408,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 99995,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.5046164234603485,
+    "first_listed_mass": 0.21020182841577909,
+    "first_listed_observed": 0.00872043602180109,
+    "first_listed_bias": 0.201481392393978
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 409,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 100001,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.4937621094196336,
+    "first_listed_mass": 0.19118091446016997,
+    "first_listed_observed": 0.008719912800871992,
+    "first_listed_bias": 0.18246100165929796
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 410,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 99976,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.5024289155520404,
+    "first_listed_mass": 0.22769439163104258,
+    "first_listed_observed": 0.008722093302392575,
+    "first_listed_bias": 0.21897229832865
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 411,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 99695,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.48706380511639685,
+    "first_listed_mass": 0.2369304737030244,
+    "first_listed_observed": 0.008746677365966196,
+    "first_listed_bias": 0.2281837963370582
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 412,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "rows": 100001,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.3993054795807686,
+    "first_listed_mass": 0.21870356238550628,
+    "first_listed_observed": 0.008719912800871992,
+    "first_listed_bias": 0.20998364958463428
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 413,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.4893303392548571,
+    "first_listed_mass": 0.23016758657611291,
+    "first_listed_observed": 0.008725280021878489,
+    "first_listed_bias": 0.22144230655423444,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 92313,
+    "spearman_length_scalar": 0.2931675841968326,
+    "spearman_length_confidence": 0.20210567921242872,
+    "median_length": 62.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 407,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 32294,
+    "spearman_length_scalar": -0.43067190480309164,
+    "spearman_length_confidence": -0.19258286993053286,
+    "median_length": 12.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 408,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 6341,
+    "spearman_length_scalar": -0.22747561566500227,
+    "spearman_length_confidence": 0.2812194292030522,
+    "median_length": 9.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 409,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 1285,
+    "spearman_length_scalar": -0.12226936842318407,
+    "spearman_length_confidence": 0.20558725013848475,
+    "median_length": 7.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 410,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 36542,
+    "spearman_length_scalar": 0.11944353497562325,
+    "spearman_length_confidence": -0.049185814466696544,
+    "median_length": 10.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 411,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 1615,
+    "spearman_length_scalar": null,
+    "spearman_length_confidence": null,
+    "median_length": 4.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 412,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 96585,
+    "spearman_length_scalar": 0.2676429828312738,
+    "spearman_length_confidence": -0.2732510763228327,
+    "median_length": 101.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 413,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": -0.07356115394376443,
+    "spearman_length_confidence": 0.08942873483134725,
+    "median_length": 17.333333333333332,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 96585,
+    "spearman_joint_vs_columns": null,
+    "mean_absolute_difference": null,
+    "mean_signed_difference": null,
+    "mean_tv_joint_vs_columns": 0.12769075823950576
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 65,
+     "dataset_id": "MUL_TEXT_US_ACCIDENTS",
+     "provider": "liquid_lfm3",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -244,14 +739,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

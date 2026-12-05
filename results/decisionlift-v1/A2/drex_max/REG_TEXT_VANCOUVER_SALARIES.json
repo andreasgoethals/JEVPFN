@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.09406167172332695,
+    "mean_absolute_expected_level_shift_realigned": 0.19314782825538518,
+    "mean_expected_level_shift_realigned": 0.1865768455348328,
+    "mean_tv_realigned": 0.09383432827451277,
+    "mean_tv_unrealigned": 0.23101447050785273,
+    "meaning_following": 0.5938162312160307,
+    "measured": 500,
+    "median_tv_realigned": 0.11398577999929732,
+    "replay_matched": 261
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987066",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VANCOUVER_SALARIES/drex_max/518435cdb7825237ec2149d10ef062cb93b8d35fb89003f02b61f39aefd72da7.json": "7eed6a61ec0a615b80cffaabccaf885efbdd419350b9e6a146d460b0e8a0e4dd",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VANCOUVER_SALARIES/drex_max/518435cdb7825237ec2149d10ef062cb93b8d35fb89003f02b61f39aefd72da7.sqlite3": "82dfdf022ab68cb6a771fd9db682126194a11adc802bf7b95c02df593c3022ff"
   }
  }
 }

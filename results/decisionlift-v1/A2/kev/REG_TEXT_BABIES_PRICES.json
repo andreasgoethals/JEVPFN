@@ -1437,6 +1437,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.10676883412612918,
+    "mean_absolute_expected_level_shift_realigned": 0.40709105515573174,
+    "mean_expected_level_shift_realigned": -0.4065158722521737,
+    "mean_tv_realigned": 0.1061060654555913,
+    "mean_tv_unrealigned": 0.1801318222025875,
+    "meaning_following": 0.41095324436202174,
+    "measured": 500,
+    "median_tv_realigned": 0.10463816905394197,
+    "replay_matched": 265
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1450,14 +1469,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986588",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BABIES_PRICES/kev/d9ff0815734252a8bb26f429fc4369d6103f664057bb2f53b7a918548efe77ca.json": "fb1cc0f32262b4b8d9653d282fbe9862de9a9802993c9cb6d5ad8ec9d703514c",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BABIES_PRICES/kev/d9ff0815734252a8bb26f429fc4369d6103f664057bb2f53b7a918548efe77ca.sqlite3": "e1c82958b809c7691e0863c47fd1ae9ab7f7dd817ed3ac88a07065b8a07366e2"
   }
  }
 }

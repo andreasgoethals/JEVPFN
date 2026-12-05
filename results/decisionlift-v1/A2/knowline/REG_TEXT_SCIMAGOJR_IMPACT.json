@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.08071076317403002,
+    "mean_absolute_expected_level_shift_realigned": 0.16555180320751647,
+    "mean_expected_level_shift_realigned": 0.14663179247526897,
+    "mean_tv_realigned": 0.08235502163645944,
+    "mean_tv_unrealigned": 0.47594674604315584,
+    "meaning_following": 0.82696588994225,
+    "measured": 500,
+    "median_tv_realigned": 0.08565566346267466,
+    "replay_matched": 248
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987111",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/knowline/95157da1bf0a579e0b9de69f0d94df1381d458c425c57a9e73c1b40af64f1e4b.json": "6191927b7acf03ad581f39f25bcfca81beb971955642a11cc649640dc974f96d",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/knowline/95157da1bf0a579e0b9de69f0d94df1381d458c425c57a9e73c1b40af64f1e4b.sqlite3": "4383092e06d3a0a071b3dcfe99f18b37d5208ca75af70aba994089ec35f2db74"
   }
  }
 }

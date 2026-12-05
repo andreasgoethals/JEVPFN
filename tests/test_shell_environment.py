@@ -43,7 +43,7 @@ def test_git_bash_skip_recognizes_only_the_blocked_startup_probe(monkeypatch, co
 ])
 def test_perplexity_guard_accepts_actual_per_cpu_or_per_node_memory(allocation, passed):
     env = {k: v for k, v in os.environ.items() if not k.startswith("SLURM_")}
-    env.update(allocation, JEVPFN_PROVIDER="perplexity")
+    env.update(allocation, DECISIONLIFT_PROVIDER="perplexity")
     result = subprocess.run([bash_executable(), "scripts/slurm/_provider_memory.sh"],
                             cwd=ROOT, env=env, capture_output=True, text=True, timeout=10)
     assert result.returncode == (0 if passed else 2), result.stderr
@@ -85,7 +85,7 @@ def test_new_conda_container_cannot_inherit_host_environment_directory(tmp_path)
     assert (image / "miniforge/envs/env1").is_dir()
     assert list(host.iterdir()) == [host / "preserve"]
     source = (ROOT / "scripts/build_decision_container.sh").read_text()
-    assert '--pre-install "$JEVPFN_BUILD_REPO/scripts/container_conda_pre_install.sh"' in source
+    assert '--pre-install "$DECISIONLIFT_BUILD_REPO/scripts/container_conda_pre_install.sh"' in source
 
 
 @pytest.mark.parametrize("selection", ["packed", "corrupt", "native"])
@@ -93,12 +93,12 @@ def test_compact_runtime_selection_is_verified_before_activation(tmp_path, selec
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     stage = tmp_path / "project"
-    packed = stage / "JEVPFN/containers/cloudflare"
+    packed = stage / "DecisionLift/containers/cloudflare"
     (packed / "bin").mkdir(parents=True)
     (packed / "_JEVPFN_CONTAINER.json").write_text("fixture")
     host = tmp_path / "host_python"
     host.write_text(
-        '#!/bin/bash\n[[ "$TEST_CASE" != corrupt ]] || exit 9\nprintf "export JEVPFN_CONTAINER_PROVIDER=cloudflare\\nexport JEVPFN_CONTAINER_ID=verified\\n"\n'
+        '#!/bin/bash\n[[ "$TEST_CASE" != corrupt ]] || exit 9\nprintf "export DECISIONLIFT_CONTAINER_PROVIDER=cloudflare\\nexport DECISIONLIFT_CONTAINER_ID=verified\\n"\n'
     )
     host.chmod(0o755)
     wrapper = packed / "bin/python"
@@ -111,7 +111,7 @@ def test_compact_runtime_selection_is_verified_before_activation(tmp_path, selec
     )
     wrapper.chmod(0o755)
     (repo / "scripts/activate_conda.sh").write_text(
-        'export JEVPFN_PYTHON="$TEST_HOST"\nprintf "native-activation\\n"\n'
+        'export DECISIONLIFT_PYTHON="$TEST_HOST"\nprintf "native-activation\\n"\n'
     )
     driver = tmp_path / "driver.sh"
     driver.write_text(
@@ -119,16 +119,16 @@ def test_compact_runtime_selection_is_verified_before_activation(tmp_path, selec
         'if [[ "$OSTYPE" == msys* ]]; then\n'
         '  TEST_REPO="$(cygpath -u "$TEST_REPO")"\n'
         '  TEST_HOST="$(cygpath -u "$TEST_HOST")"\n'
-        '  JEVPFN_STAGING_ROOT="$(cygpath -u "$JEVPFN_STAGING_ROOT")"\nfi\n'
-        'export TEST_HOST JEVPFN_STAGING_ROOT JEVPFN_DURABLE_ROOT="$JEVPFN_STAGING_ROOT"\ncd "$TEST_REPO"\n'
-        'export JEVPFN_CONDA_ENV="$JEVPFN_STAGING_ROOT/JEVPFN/environments/cloudflare"\n'
+        '  DECISIONLIFT_STAGING_ROOT="$(cygpath -u "$DECISIONLIFT_STAGING_ROOT")"\nfi\n'
+        'export TEST_HOST DECISIONLIFT_STAGING_ROOT DECISIONLIFT_DURABLE_ROOT="$DECISIONLIFT_STAGING_ROOT"\ncd "$TEST_REPO"\n'
+        'export DECISIONLIFT_CONDA_ENV="$DECISIONLIFT_STAGING_ROOT/DecisionLift/environments/cloudflare"\n'
         "export CONDA_SHLVL=2 CONDA_PREFIX=/host/env CONDA_PREFIX_1=/host/base\n"
-        "export CONDA_DEFAULT_ENV=JEVPFN CONDA_EXE=/host/conda _CONDA_ROOT=/host/base\n"
+        "export CONDA_DEFAULT_ENV=DecisionLift CONDA_EXE=/host/conda _CONDA_ROOT=/host/base\n"
         "export _CE_M=m _CE_CONDA=conda CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=3\n"
-        '[[ "$TEST_CASE" != native ]] || export JEVPFN_CONDA_ENV=JEVPFN\n'
+        '[[ "$TEST_CASE" != native ]] || export DECISIONLIFT_CONDA_ENV=DecisionLift\n'
         'source "$TEST_ACTIVATION"\n'
-        '[[ "$JEVPFN_MONITOR_PYTHON" == "$TEST_HOST" ]]\n'
-        'printf "selected-provider=%s\\n" "${JEVPFN_CONTAINER_PROVIDER:-none}"\n',
+        '[[ "$DECISIONLIFT_MONITOR_PYTHON" == "$TEST_HOST" ]]\n'
+        'printf "selected-provider=%s\\n" "${DECISIONLIFT_CONTAINER_PROVIDER:-none}"\n',
         encoding="utf-8",
     )
     env = dict(
@@ -136,7 +136,7 @@ def test_compact_runtime_selection_is_verified_before_activation(tmp_path, selec
         TEST_CASE=selection,
         TEST_REPO=repo.as_posix(),
         TEST_HOST=host.as_posix(),
-        JEVPFN_STAGING_ROOT=stage.as_posix(),
+        DECISIONLIFT_STAGING_ROOT=stage.as_posix(),
         TEST_ACTIVATION=(ROOT / "scripts/activate_runtime.sh").as_posix(),
     )
     result = subprocess.run(
@@ -187,9 +187,9 @@ def test_setup_selects_only_verified_conda_python(tmp_path, failure):
         "shopt -s expand_aliases\n"
         'alias python="echo WRONG-ALIAS"\n'
         'if source "$TEST_ACTIVATION"; then\n'
-        '  [[ "$JEVPFN_PYTHON" == "$TEST_ENV/bin/python" ]] || exit 11\n'
+        '  [[ "$DECISIONLIFT_PYTHON" == "$TEST_ENV/bin/python" ]] || exit 11\n'
         "else\n"
-        '  [[ -z "${JEVPFN_PYTHON:-}" ]] || exit 12\n'
+        '  [[ -z "${DECISIONLIFT_PYTHON:-}" ]] || exit 12\n'
         '  printf "blocked\\n"\n'
         "fi\n"
         'if [[ "$TEST_FAILURE" == none ]]; then python; fi\n',
@@ -201,8 +201,8 @@ def test_setup_selects_only_verified_conda_python(tmp_path, failure):
         TEST_ENV=selected.as_posix(),
         TEST_FAILURE=failure,
         TEST_ACTIVATION=(ROOT / "scripts" / "activate_conda.sh").as_posix(),
-        JEVPFN_DURABLE_ROOT=(tmp_path / "project").as_posix(),
-        JEVPFN_CONDA_ENV=selected.as_posix(),  # This fixture tests the legacy-prefix route.
+        DECISIONLIFT_DURABLE_ROOT=(tmp_path / "project").as_posix(),
+        DECISIONLIFT_CONDA_ENV=selected.as_posix(),  # This fixture tests the legacy-prefix route.
     )
     result = subprocess.run(
         [bash_executable(), str(driver)],
@@ -226,7 +226,7 @@ def test_setup_selects_only_verified_conda_python(tmp_path, failure):
         (
             "0_decision_contracts",
             ["intern"],
-            ["intern", "/gpfs1/project/example/JEVPFN/environments/intern"],
+            ["intern", "/gpfs1/project/example/DecisionLift/environments/intern"],
         ),
         (
             "0_decision_pilot",
@@ -236,7 +236,7 @@ def test_setup_selects_only_verified_conda_python(tmp_path, failure):
         (
             "feature_creation",
             ["liquid"],
-            ["liquid", "/gpfs1/project/example/JEVPFN/environments/liquid"],
+            ["liquid", "/gpfs1/project/example/DecisionLift/environments/liquid"],
         ),
         (
             "B0_predictor",
@@ -244,27 +244,27 @@ def test_setup_selects_only_verified_conda_python(tmp_path, failure):
             ["catboost", "/project/catboost"],
         ),
         ("0_gpu", ["/project/gpu"], ["/project/gpu"]),
-        ("0_tokens", [], ["JEVPFN", "/gpfs1/project/example"]),
-        ("0_storage", [], ["JEVPFN", "/gpfs1/project/example"]),
-        ("0_cpu", [], ["JEVPFN", "/gpfs1/project/example"]),
+        ("0_tokens", [], ["DecisionLift", "/gpfs1/project/example"]),
+        ("0_storage", [], ["DecisionLift", "/gpfs1/project/example"]),
+        ("0_cpu", [], ["DecisionLift", "/gpfs1/project/example"]),
     ],
 )
 def test_job_arguments_survive_clean_submission_environment(tmp_path, script, args, expected):
     # Execute the real script's setup prefix with no inherited project variables.
     source = (ROOT / "scripts/slurm" / f"{script}.slurm").read_text()
-    prefix = source.split('cd "${VSC_DATA:?}/JEVPFN"')[0]
+    prefix = source.split('cd "${VSC_DATA:?}/DecisionLift"')[0]
     # Deployment bootstrap is tested separately; here exercise only positional arguments.
-    prefix = prefix.replace('source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"\n', "")
-    prefix = prefix.replace('source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"\n', "")
+    prefix = prefix.replace('source "${VSC_DATA:?}/DecisionLift/scripts/storage_environment.sh"\n', "")
+    prefix = prefix.replace('source "${DECISIONLIFT_EXECUTION_ROOT:-${VSC_DATA:?}/DecisionLift}/scripts/slurm/_execution_checkout.sh"\n', "")
     prefix = prefix.split("source scripts/slurm/")[0]
     driver = tmp_path / "job.sh"
     driver.write_text(
         prefix
-        + '\nprintf "%s\\n" "${JEVPFN_PROVIDER:-}" "${JEVPFN_MODEL:-}" "$JEVPFN_CONDA_ENV" "$JEVPFN_STAGING_ROOT"\n',
+        + '\nprintf "%s\\n" "${DECISIONLIFT_PROVIDER:-}" "${DECISIONLIFT_MODEL:-}" "$DECISIONLIFT_CONDA_ENV" "$DECISIONLIFT_STAGING_ROOT"\n',
         encoding="utf-8",
     )
     env = {k: v for k, v in os.environ.items() if not k.startswith(("JEVPFN_", "VSC_", "SLURM_"))}
-    env["JEVPFN_PROJECT_ROOT"] = "/gpfs1/project/example"
+    env["DECISIONLIFT_PROJECT_ROOT"] = "/gpfs1/project/example"
     result = subprocess.run(
         [bash_executable(), str(driver), *args], env=env, capture_output=True, text=True, timeout=20
     )
@@ -296,11 +296,11 @@ def test_rejected_control_activation_clears_a_previous_interpreter(tmp_path):
     (scripts / "activate_control.sh").write_text("return 17\n", encoding="utf-8")
     driver = tmp_path / "reject_control.sh"
     driver.write_text(
-        'export JEVPFN_CONDA_ENV=JEVPFN JEVPFN_CONTROL_TEST=1 JEVPFN_CONTROL_LEGACY=0 JEVPFN_PYTHON=STALE\n'
+        'export DECISIONLIFT_CONDA_ENV=DecisionLift DECISIONLIFT_CONTROL_TEST=1 DECISIONLIFT_CONTROL_LEGACY=0 DECISIONLIFT_PYTHON=STALE\n'
         'if source "$TEST_ACTIVATION"; then exit 99; fi\n'
-        '[[ -z "${JEVPFN_PYTHON:-}" ]]\n', encoding="utf-8")
+        '[[ -z "${DECISIONLIFT_PYTHON:-}" ]]\n', encoding="utf-8")
     result = subprocess.run([bash_executable(), str(driver)], cwd=tmp_path,
-                            env={**os.environ, "TEST_ACTIVATION": (ROOT / "scripts/activate_conda.sh").as_posix(), "JEVPFN_DURABLE_ROOT": "/gpfs1/project/example"},
+                            env={**os.environ, "TEST_ACTIVATION": (ROOT / "scripts/activate_conda.sh").as_posix(), "DECISIONLIFT_DURABLE_ROOT": "/gpfs1/project/example"},
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
 
@@ -327,10 +327,10 @@ def test_a100_override_stops_before_environment_activation(tmp_path):
     ("a2_replay", "A2", "gpu_a100", False),
 ])
 def test_replay_uses_the_matching_native_phase(mode, phase, partition, passes):
-    env = dict(os.environ, JEVPFN_DURABLE_ROOT="/gpfs1/project/example", JEVPFN_STORAGE_MODE=mode,
-               JEVPFN_PHASE=phase, SLURM_CLUSTER_NAME="mindwell", SLURM_JOB_PARTITION=partition)
+    env = dict(os.environ, DECISIONLIFT_DURABLE_ROOT="/gpfs1/project/example", DECISIONLIFT_STORAGE_MODE=mode,
+               DECISIONLIFT_PHASE=phase, SLURM_CLUSTER_NAME="mindwell", SLURM_JOB_PARTITION=partition)
     command = ('source scripts/activate_b200_storage.sh && '
-               '[[ "$JEVPFN_STAGING_ROOT" == "$JEVPFN_DURABLE_ROOT" && "$JEVPFN_RUNTIME_PROFILE" == blackwell-cu130 ]]')
+               '[[ "$DECISIONLIFT_STAGING_ROOT" == "$DECISIONLIFT_DURABLE_ROOT" && "$DECISIONLIFT_RUNTIME_PROFILE" == blackwell-cu130 ]]')
     job = subprocess.run([bash_executable(), "-c", command], cwd=ROOT, env=env, capture_output=True, timeout=10)
     assert (job.returncode == 0) == passes, job.stderr
 
@@ -342,12 +342,12 @@ def test_all_monitored_jobs_separate_host_monitor_from_workload_interpreter():
             line for line in script.read_text().splitlines() if "-m decisionlift.platform.vsc.monitor" in line
         ]
         for call in calls:
-            prefix = 'jevpfn_run "${JEVPFN_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor '
+            prefix = 'decisionlift_run "${DECISIONLIFT_MONITOR_PYTHON:?}" -m decisionlift.platform.vsc.monitor '
             assert call.lstrip().startswith(prefix)
             expected_flags = ("--host-step -- " if script.name in {
                 "B0_predictor_cpu.slurm", "prepare_tar.slurm", "A0_robustness.slurm", "A2_robustness.slurm", "A2_meaning_swap.slurm"} else "-- ")
             assert call.lstrip()[len(prefix):].startswith(expected_flags)
-            assert '-- "${JEVPFN_PYTHON:?}" -m ' in call
+            assert '-- "${DECISIONLIFT_PYTHON:?}" -m ' in call
             monitored.append(script.name)
     assert len(set(monitored)) >= 9
 
@@ -471,7 +471,7 @@ def test_container_tools_resolve_bundle_or_stop_before_build(tmp_path, case):
 @pytest.mark.parametrize("kind", ["missing", "empty", "nonempty", "linked"])
 def test_container_retry_reuses_only_an_empty_destination(tmp_path, kind):
     source = (ROOT / "scripts/build_decision_container.sh").read_text()
-    start = source.index('if [[ -d "$JEVPFN_BUILD_DEST"')
+    start = source.index('if [[ -d "$DECISIONLIFT_BUILD_DEST"')
     guard = source[start : source.index("# The wICE", start)]
     destination = tmp_path / "container with spaces"
     if kind in {"empty", "nonempty"}:
@@ -485,7 +485,7 @@ def test_container_retry_reuses_only_an_empty_destination(tmp_path, kind):
             destination.symlink_to(outside, target_is_directory=True)
         except OSError:
             pytest.skip("Symlink creation unavailable")
-    env = dict(os.environ, JEVPFN_BUILD_DEST=destination.as_posix())
+    env = dict(os.environ, DECISIONLIFT_BUILD_DEST=destination.as_posix())
     result = subprocess.run(
         [bash_executable(), "-c", guard], env=env, capture_output=True, text=True, timeout=15
     )
@@ -695,7 +695,7 @@ def test_b200_bootstrap_propagates_failure_before_exporting_a_bad_root(tmp_path,
     (repo / "scripts/activate_conda.sh").write_text(
         '[[ "$TEST_FAILURE" != activation ]] || return 37\n'
         "test_python() { return 42; }\n"
-        "export JEVPFN_PYTHON=test_python\n",
+        "export DECISIONLIFT_PYTHON=test_python\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -711,11 +711,11 @@ def test_b200_bootstrap_propagates_failure_before_exporting_a_bad_root(tmp_path,
         env=dict(
             os.environ,
             TEST_FAILURE=failure,
-            JEVPFN_DURABLE_ROOT="/gpfs1/project/example",
+            DECISIONLIFT_DURABLE_ROOT="/gpfs1/project/example",
             TEST_B200_SCRIPT=(ROOT / "scripts/activate_b200_storage.sh").as_posix(),
             SLURM_CLUSTER_NAME="mindwell",
             SLURM_JOB_PARTITION="gpu_b200",
-            JEVPFN_CONDA_ENV="cloudflare",
+            DECISIONLIFT_CONDA_ENV="cloudflare",
         ),
         capture_output=True,
         text=True,
@@ -726,11 +726,11 @@ def test_b200_bootstrap_propagates_failure_before_exporting_a_bad_root(tmp_path,
 
 def test_container_build_removes_only_the_inherited_controller_bin():
     result = subprocess.run([bash_executable(), '-c', '''set -eu
-export JEVPFN_BUILD_PYTHON=/gpfs/project/JEVPFN/containers/control-v1/bin/python
-export PATH=/usr/bin:/gpfs/project/JEVPFN/containers/control-v1/bin:/bin:/site/tools
+export DECISIONLIFT_BUILD_PYTHON=/gpfs/project/DecisionLift/containers/control-v1/bin/python
+export PATH=/usr/bin:/gpfs/project/DecisionLift/containers/control-v1/bin:/bin:/site/tools
 source scripts/container_build_path.sh
 [[ "$PATH" == /usr/bin:/bin:/site/tools ]]
-[[ "$JEVPFN_BUILD_PYTHON" == /gpfs/project/JEVPFN/containers/control-v1/bin/python ]]
+[[ "$DECISIONLIFT_BUILD_PYTHON" == /gpfs/project/DecisionLift/containers/control-v1/bin/python ]]
 '''], cwd=ROOT, capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr
     source = (ROOT / 'scripts/build_decision_container.sh').read_text()
@@ -739,7 +739,7 @@ source scripts/container_build_path.sh
 def test_benchmark_job_checkout_verifies_its_release_commit(tmp_path):
     import shutil
 
-    main = tmp_path / "JEVPFN"
+    main = tmp_path / "DecisionLift"
     scripts = main / "scripts"
     scripts.mkdir(parents=True)
     shutil.copyfile(ROOT / "scripts/storage_environment.sh", scripts / "storage_environment.sh")
@@ -753,10 +753,10 @@ def test_benchmark_job_checkout_verifies_its_release_commit(tmp_path):
     release.parent.mkdir(parents=True)
     git("worktree", "add", "--detach", str(release), rev)
     helper = (ROOT / "scripts/slurm/_execution_checkout.sh").as_posix()
-    env = {**os.environ, "VSC_DATA": tmp_path.as_posix(), "JEVPFN_DURABLE_ROOT": "/gpfs1/project/fixture"}
+    env = {**os.environ, "VSC_DATA": tmp_path.as_posix(), "DECISIONLIFT_DURABLE_ROOT": "/gpfs1/project/fixture"}
     for checkout, valid in [(main, True), (release, True), (tmp_path, False)]:
         result = subprocess.run([bash_executable(), "-c", 'source "$1" && pwd -P', "check", helper],
-                                env={**env, "JEVPFN_EXECUTION_ROOT": checkout.as_posix()},
+                                env={**env, "DECISIONLIFT_EXECUTION_ROOT": checkout.as_posix()},
                                 capture_output=True, text=True, timeout=20)
         assert (result.returncode == 0) == valid, result.stderr
         if valid:

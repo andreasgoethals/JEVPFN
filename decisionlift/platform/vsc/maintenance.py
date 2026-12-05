@@ -47,7 +47,7 @@ def require_idle_vsc(*, allow_current=False):
                 active.append(cluster + ":" + job)
     if active:
         raise RuntimeError(
-            "Wait for queued/running JEVPFN jobs before maintenance: " + ", ".join(active)
+            "Wait for queued/running DecisionLift jobs before maintenance: " + ", ".join(active)
         )
 
 

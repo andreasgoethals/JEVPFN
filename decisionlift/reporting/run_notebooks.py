@@ -191,7 +191,7 @@ def run_one(
             encoding="utf-8",
             env={
                 **os.environ,
-                "JEVPFN_NOTEBOOK_SCRATCH": scratch or str(notebook_cache_dir()),
+                "DECISIONLIFT_NOTEBOOK_SCRATCH": scratch or str(notebook_cache_dir()),
                 "PYTHONIOENCODING": "utf-8",
                 "OMP_NUM_THREADS": "1",
                 "MKL_NUM_THREADS": "1",
@@ -354,7 +354,7 @@ def run_all(
 
     results: list[NotebookResult] = []
     with (
-        tempfile.TemporaryDirectory(prefix="jevpfn-run-") as scratch,
+        tempfile.TemporaryDirectory(prefix="decisionlift-run-") as scratch,
         ThreadPoolExecutor(max_workers=workers) as pool,
     ):
         synthesis = "general/4_synthesis"

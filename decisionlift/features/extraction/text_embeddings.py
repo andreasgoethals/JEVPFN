@@ -245,7 +245,7 @@ class E5Encoder:
             self.tokenizer, prefix=cfg["prefix"], max_tokens=cfg["max_tokens"]
         )
         self.timings = TimingJournal(
-            "embeddings", phase=os.environ.get("JEVPFN_PHASE", "feature_creation"),
+            "embeddings", phase=os.environ.get("DECISIONLIFT_PHASE", "feature_creation"),
             context={"model": cfg["model"], "revision": cfg["revision"],
                      "device": cfg["device"], "dimensions": cfg["dimensions"]},
         )
@@ -354,7 +354,7 @@ def build(dataset, cfg, encoder, *, destination=None):
     destination = Path(destination or cache_path(dataset.metadata.dataset_id, cfg))
     unique, columns = input_rows(dataset)
     timings = getattr(encoder, "timings", None) or TimingJournal(
-        "embeddings", phase=os.environ.get("JEVPFN_PHASE", "feature_creation")
+        "embeddings", phase=os.environ.get("DECISIONLIFT_PHASE", "feature_creation")
     )
     dataset_id = dataset.metadata.dataset_id
     recipe = {

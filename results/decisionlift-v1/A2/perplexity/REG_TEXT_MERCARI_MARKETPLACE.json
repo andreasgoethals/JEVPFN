@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.09223670324140713,
+    "mean_absolute_expected_level_shift_realigned": 0.14123003387702154,
+    "mean_expected_level_shift_realigned": 0.11169123806491092,
+    "mean_tv_realigned": 0.09095334804649832,
+    "mean_tv_unrealigned": 0.3070054676076069,
+    "meaning_following": 0.7037402989749075,
+    "measured": 500,
+    "median_tv_realigned": 0.08740302859779474,
+    "replay_matched": 260
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986931",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MERCARI_MARKETPLACE/perplexity/d737b7ccb8e04ddb8fc7951913815323f2a3cf13b93c70307aef8bd73acdbde8.json": "f09729855f0846a926cfb173f75e3fd164a25c02cf76fc6ea6248f1ad1143880",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MERCARI_MARKETPLACE/perplexity/d737b7ccb8e04ddb8fc7951913815323f2a3cf13b93c70307aef8bd73acdbde8.sqlite3": "955a3f1e9197819b9fc8b5e8e379b8456fbc6313b2dd635d1781b489f379bedc"
   }
  }
 }

@@ -1,10 +1,10 @@
 #!/bin/bash
-jevpfn_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]//\\//}")" && pwd)"
-source "$jevpfn_script_dir/storage_environment.sh" || return 2 2>/dev/null || exit 2
+decisionlift_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]//\\//}")" && pwd)"
+source "$decisionlift_script_dir/storage_environment.sh" || return 2 2>/dev/null || exit 2
 # Invoked by activate_conda only after the CPU image is explicitly selected.
-jevpfn_activate_control() {
+decisionlift_activate_control() {
     local image="$1"
-    local active="${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}/JEVPFN/containers/control.active.json"
+    local active="${DECISIONLIFT_DURABLE_ROOT:-${DECISIONLIFT_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}/DecisionLift/containers/control.active.json"
     local verification=()
     if [[ -f "$active" ]]; then verification=(--active "$active"); fi
     /usr/bin/python3 -I decisionlift/platform/vsc/control_runtime.py verify "$image" "${verification[@]}" >/dev/null || return
@@ -15,7 +15,7 @@ jevpfn_activate_control() {
     unset -f conda __conda_activate __conda_exe __conda_reactivate __conda_hashr
     unalias python python3 pip pip3 2>/dev/null || true
     unset -f python python3 pip pip3 2>/dev/null || true
-    export PYTHONNOUSERSITE=1 PATH="$image/bin:$PATH" JEVPFN_PYTHON="$image/bin/python"
+    export PYTHONNOUSERSITE=1 PATH="$image/bin:$PATH" DECISIONLIFT_PYTHON="$image/bin/python"
     # Slurm clients and the nested image launcher belong to the host installation.
     # Bind only its tools/plugins/config; the image retains its own Python dependencies.
     local tool
@@ -27,19 +27,19 @@ jevpfn_activate_control() {
             esac
         fi
     done
-    export JEVPFN_CONTROL_IMAGE="$image"
+    export DECISIONLIFT_CONTROL_IMAGE="$image"
     # Tykky masks bin while executing. Retain an unmasked read-only host view for
     # identical integrity checks and copying the sealed tree to native scratch.
     local bindings="" item
     local -a previous_bindings
     IFS=',' read -ra previous_bindings <<< "${APPTAINER_BINDPATH:-}"
     for item in "${previous_bindings[@]}"; do
-        if [[ -n "$item" && "$item" != *":/JEVPFN_CONTROL_HOST:"* ]]; then
+        if [[ -n "$item" && "$item" != *":/DECISIONLIFT_CONTROL_HOST:"* ]]; then
             bindings="${bindings:+$bindings,}$item"
         fi
     done
-    export APPTAINER_BINDPATH="${bindings:+$bindings,}$image:/JEVPFN_CONTROL_HOST:ro"
+    export APPTAINER_BINDPATH="${bindings:+$bindings,}$image:/DECISIONLIFT_CONTROL_HOST:ro"
     hash -r
-    "$JEVPFN_PYTHON" -I -c 'import sys; assert sys.version_info[:2]==(3,12); print("JEVPFN control container:",sys.executable)' || return
+    "$DECISIONLIFT_PYTHON" -I -c 'import sys; assert sys.version_info[:2]==(3,12); print("DecisionLift control container:",sys.executable)' || return
 }
-jevpfn_activate_control "$1"
+decisionlift_activate_control "$1"

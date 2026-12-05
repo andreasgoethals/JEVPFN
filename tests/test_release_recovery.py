@@ -15,8 +15,8 @@ def test_only_reviewed_same_cluster_job_is_excluded(tmp_path):
 
     def read(cmd):
         if cmd[0] == "squeue":
-            return "12|jevpfn-native|/data/JEVPFN\n13|jevpfn-unknown|/data/JEVPFN\n"
-        return f"JobId=12 Command={script} WorkDir=/data/JEVPFN"
+            return "12|decisionlift-native|/data/DecisionLift\n13|decisionlift-unknown|/data/DecisionLift\n"
+        return f"JobId=12 Command={script} WorkDir=/data/DecisionLift"
 
     checked = filtered_reader(read, proof, "liquid_lfm3")
     assert checked(["squeue", "--clusters=mindwell"]).startswith("13|")
@@ -50,6 +50,6 @@ def test_changed_scheduler_command_is_rejected(tmp_path):
     proof = dict(release_runtime="x", independent_jobs=[dict(
         cluster="mindwell", job_id="1", script=str(tmp_path / "expected"), sha256="x")])
     def read(cmd):
-        return "1|jevpfn|/data/JEVPFN" if cmd[0] == "squeue" else "Command=/other WorkDir=/data"
+        return "1|jevpfn|/data/DecisionLift" if cmd[0] == "squeue" else "Command=/other WorkDir=/data"
     with pytest.raises(ValueError, match="command changed"):
         filtered_reader(read, proof, "x")(["squeue", "--clusters=mindwell"])

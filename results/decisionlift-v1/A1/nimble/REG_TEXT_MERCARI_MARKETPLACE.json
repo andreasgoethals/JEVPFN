@@ -149,6 +149,273 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 404,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "representation": "per_column",
+     "artifact_id": "7bebce59f8b55528b3f5edeaafc1f8fc88ae3a4a0be77b796161f63d17897acf",
+     "input_set_id": "732c48cb8a12218c82ca71d7943dc0879dcf95f9b749b6b17f90617b8aee6ad3",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 405,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "representation": "joint",
+     "artifact_id": "7dbf9155f0b3b883bad81abf14514413f9a4be86a579aec664456b92802c7775",
+     "input_set_id": "732c48cb8a12218c82ca71d7943dc0879dcf95f9b749b6b17f90617b8aee6ad3",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 94033,
+    "spearman_length_scalar": 0.23208067601400922,
+    "spearman_length_confidence": -0.3830428524850762,
+    "median_length": 27.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 966,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 987,
+    "spearman_length_scalar": 0.38686139293485444,
+    "spearman_length_confidence": -0.39240196073654876,
+    "median_length": 30.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 967,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 2023,
+    "spearman_length_scalar": 0.17887987910970934,
+    "spearman_length_confidence": -0.23082645444567648,
+    "median_length": 9.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 968,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 90584,
+    "spearman_length_scalar": 0.044051057451038926,
+    "spearman_length_confidence": -0.3040424575281461,
+    "median_length": 95.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 969,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 113,
+    "spearman_length_scalar": -0.03562669835119211,
+    "spearman_length_confidence": 0.19757650243247332,
+    "median_length": 9.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 970,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 705,
+    "spearman_length_scalar": 0.05624320655171449,
+    "spearman_length_confidence": 0.06513742151091373,
+    "median_length": 10.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 971,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 99995,
+    "spearman_length_scalar": 0.058925232407268234,
+    "spearman_length_confidence": -0.39812008310842684,
+    "median_length": 170.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 972,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": 0.14374825228502236,
+    "spearman_length_confidence": -0.1745999668753434,
+    "median_length": 30.0,
+    "text_groups": 6
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 99995,
+    "spearman_joint_vs_columns": 0.7644651887075951,
+    "mean_absolute_difference": 0.39971401787652044,
+    "mean_signed_difference": -0.11186203093433608,
+    "mean_tv_joint_vs_columns": null
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 170,
+     "dataset_id": "REG_TEXT_MERCARI_MARKETPLACE",
+     "provider": "nimble",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -162,14 +429,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

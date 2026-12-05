@@ -1437,6 +1437,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.09546233895496972,
+    "mean_absolute_expected_level_shift_realigned": 0.1871203371825395,
+    "mean_expected_level_shift_realigned": -0.15492519629368326,
+    "mean_tv_realigned": 0.09562681629278813,
+    "mean_tv_unrealigned": 0.2849530760639464,
+    "meaning_following": 0.664412058245939,
+    "measured": 500,
+    "median_tv_realigned": 0.07022359887196217,
+    "replay_matched": 265
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1450,14 +1469,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986587",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BABIES_PRICES/sii/44079065b281a9cbc031ae85533dd3602759d03c7655f41d254323f1e58eb59d.json": "41d4fe74f2c1205ebbca941a6b03d044297c34aee9b3ed91cdb92d2de7f29242",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BABIES_PRICES/sii/44079065b281a9cbc031ae85533dd3602759d03c7655f41d254323f1e58eb59d.sqlite3": "fdb99581e8364f20983948d533910e27886615808229ef289db85b33eba0badf"
   }
  }
 }

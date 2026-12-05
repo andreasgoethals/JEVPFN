@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=jevpfn-input-install
+#SBATCH --job-name=decisionlift-input-install
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -10,9 +10,9 @@
 #SBATCH --output="output/general/0/logs/%x_%j.log"
 #SBATCH --error="output/general/0/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
-cd "${VSC_DATA:?}/JEVPFN"
-export JEVPFN_CONDA_ENV=JEVPFN
-export JEVPFN_STAGING_ROOT="${JEVPFN_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}"
+source "${VSC_DATA:?}/DecisionLift/scripts/storage_environment.sh"
+cd "${VSC_DATA:?}/DecisionLift"
+export DECISIONLIFT_CONDA_ENV=DecisionLift
+export DECISIONLIFT_STAGING_ROOT="${DECISIONLIFT_PROJECT_ROOT:-${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}}"
 source scripts/activate_conda.sh
-"$JEVPFN_PYTHON" -m decisionlift.platform.vsc.input_transfer install "$JEVPFN_STAGING_ROOT/JEVPFN/uploads/decision_inputs_v3.zip" --writers-stopped
+"$DECISIONLIFT_PYTHON" -m decisionlift.platform.vsc.input_transfer install "$DECISIONLIFT_STAGING_ROOT/DecisionLift/uploads/decision_inputs_v3.zip" --writers-stopped

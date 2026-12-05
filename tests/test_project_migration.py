@@ -10,8 +10,8 @@ from decisionlift.platform.vsc import storage_config
 
 
 def test_inventory_and_relocated_internal_links_preserve_identity(tmp_path):
-    source = tmp_path / "old/JEVPFN"
-    target = tmp_path / "new/JEVPFN"
+    source = tmp_path / "old/DecisionLift"
+    target = tmp_path / "new/DecisionLift"
     for p in (source, target):
         p.mkdir(parents=True)
         (p / "weights").write_bytes(b"exact weights")
@@ -43,7 +43,7 @@ def test_sqlite_wal_requires_snapshot_or_quiescence(tmp_path):
 
 
 def test_checkpoint_rewrite_leaves_container_image_prefixes_to_sealed_relocator(tmp_path):
-    source, target = tmp_path / "old/JEVPFN", tmp_path / "new/JEVPFN"
+    source, target = tmp_path / "old/DecisionLift", tmp_path / "new/DecisionLift"
     target.mkdir(parents=True)
     link = target / "containers/legacy/_bin/python"
     link.parent.mkdir(parents=True)
@@ -60,22 +60,22 @@ def test_shared_root_configuration_does_not_infer_site_allocation(tmp_path, monk
     import json
 
     file = tmp_path / "private.json"
-    monkeypatch.setenv("JEVPFN_STORAGE_CONFIG", str(file))
+    monkeypatch.setenv("DECISIONLIFT_STORAGE_CONFIG", str(file))
     monkeypatch.setenv("VSC_PROJECT_GPFS1", "/gpfs1/project")
     assert storage_config.configured_root() is None
     file.write_text(json.dumps({"durable_root": str(tmp_path / "allocated")}))
     assert storage_config.configured_root() == tmp_path / "allocated"
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(tmp_path / "explicit"))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(tmp_path / "explicit"))
     assert storage_config.configured_root() == tmp_path / "explicit"
 
 
 def test_migration_rejects_parent_allocation_and_nested_destination(tmp_path):
-    source = tmp_path / "allocation/JEVPFN"
+    source = tmp_path / "allocation/DecisionLift"
     source.mkdir(parents=True)
     with pytest.raises(ValueError, match="exact"):
         migration.roots(source.parent, tmp_path / "other")
     with pytest.raises(ValueError, match="disjoint"):
-        migration.roots(source, source / "child/JEVPFN")
+        migration.roots(source, source / "child/DecisionLift")
 
 
 def test_hardlinks_are_kept_and_checked(tmp_path):
@@ -98,7 +98,7 @@ def test_native_verification_refuses_a_stale_same_size_destination(tmp_path, mon
     import json
     import shutil
 
-    source, target = tmp_path / "a/JEVPFN", tmp_path / "b/JEVPFN"
+    source, target = tmp_path / "a/DecisionLift", tmp_path / "b/DecisionLift"
     source.mkdir(parents=True)
     target.parent.mkdir()
     (source / "weights").write_bytes(b"correct")

@@ -44,8 +44,8 @@ def selected_roots(tier="auto"):
             from decisionlift.platform.vsc.containers import RUNTIMES
             from decisionlift.platform.vsc.scratch_stage import MARKER
 
-            base = reject_links(Path(scratch) / "jevpfn-work")
-            for marker in sorted(base.glob(f"*/JEVPFN/{MARKER}")):
+            base = reject_links(Path(scratch) / "decisionlift-work")
+            for marker in sorted(base.glob(f"*/DecisionLift/{MARKER}")):
                 root = reject_links(marker.parent)
                 selected["GPFS_" + root.parent.name] = root / paths.OUTPUT_DIR_NAME
             # A failed initial stage can copy token output before writing its marker.

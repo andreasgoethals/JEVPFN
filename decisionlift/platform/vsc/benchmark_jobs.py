@@ -50,7 +50,7 @@ def plan(phase, model, *, profile=None, concurrency=8, profile_fold=False, worke
     if type(concurrency) is not int or concurrency < 1:
         raise ValueError("Positive array concurrency required")
     if profile_runtime is not None and (
-        model != "linear" or not profile_fold or profile_runtime not in {"JEVPFN", "linear"}
+        model != "linear" or not profile_fold or profile_runtime not in {"DecisionLift", "linear"}
     ):
         raise ValueError("Only linear fold profiling can select the controller or linear predictor image")
     runtime = load_yaml("B1/models")["models"][model]["runtime"]
@@ -171,8 +171,8 @@ def write_plan(body):
         if active.is_file():
             control_id = json.loads(active.read_text(encoding="utf-8"))["container_id"]
         if body["profile_fold"]:
-            environment = body.get("profile_runtime") or ("JEVPFN" if control_id else "linear")
-            if environment == "JEVPFN" and not control_id:
+            environment = body.get("profile_runtime") or ("DecisionLift" if control_id else "linear")
+            if environment == "DecisionLift" and not control_id:
                 raise ValueError("Linear profiling requires the active sealed CPU controller")
     if not body["profile_fold"]:
         from decisionlift.evaluations.common.qualification import (
@@ -199,7 +199,7 @@ def write_plan(body):
         if len(linear_ids) > 1:
             raise ValueError("The selected B0 reviews qualify different linear predictor images")
         if control_id and linear_ids == {control_id}:
-            environment = "JEVPFN"
+            environment = "DecisionLift"
     output_phase = "B0" if body["profile_fold"] else body["phase"]
     logs = paths.logs_dir(output_phase)
     logs.mkdir(parents=True, exist_ok=True)
@@ -224,7 +224,7 @@ def write_plan(body):
             cpus = max(cpus, (request["mem_mib"] + mib_per_cpu - 1) // mib_per_cpu)
         export = project_export(route.get("durable_root", route["staging_root"]))
         if paths.on_vsc() and paths.REPO_ROOT.name == frozen.get("git_head"):
-            export += f",JEVPFN_EXECUTION_ROOT={paths.REPO_ROOT}"
+            export += f",DECISIONLIFT_EXECUTION_ROOT={paths.REPO_ROOT}"
         command = [
             "sbatch",
             "--parsable",
@@ -235,8 +235,8 @@ def write_plan(body):
             f"--array=0-{len(tier) - 1}%{body['concurrency']}",
             f"--cpus-per-task={cpus}",
             f"--time={request['time_hours']}:00:00",
-            f"--output={logs}/jevpfn-benchmark_%A_%a.log",
-            f"--error={logs}/jevpfn-benchmark_%A_%a.log",
+            f"--output={logs}/decisionlift-benchmark_%A_%a.log",
+            f"--error={logs}/decisionlift-benchmark_%A_%a.log",
         ]
         if request["mem_mib"] and route["cluster"] != "mindwell":
             command.append(f"--mem={request['mem_mib']}M")
@@ -271,10 +271,10 @@ def array_item(path, expected, index):
         raise ValueError("Array manifest or frozen source changed")
     if os.environ.get("SLURM_CLUSTER_NAME") != body["route"]["cluster"]:
         raise ValueError("Array launched on a different cluster")
-    if body.get("predictor_environment") == "JEVPFN":
+    if body.get("predictor_environment") == "DecisionLift":
         from decisionlift.platform.vsc.control_runtime import MARKER
 
-        image = os.environ.get("JEVPFN_CONTROL_IMAGE")
+        image = os.environ.get("DECISIONLIFT_CONTROL_IMAGE")
         if (not image or not body.get("control_container_id") or
                 json.loads((Path(image) / MARKER).read_text(encoding="utf-8"))["container_id"] != body["control_container_id"]):
             raise ValueError("Linear array must run in its recorded sealed CPU controller")
@@ -286,14 +286,14 @@ def array_item(path, expected, index):
 
 def worker_environment(base, *, threads, workers, worker, gpu, devices=1):
     """Each worker sees exactly the reviewed thread count, as a single-arm task did."""
-    env = {**base, "SLURM_CPUS_PER_TASK": str(threads), "JEVPFN_WORKER_INDEX": str(worker),
-           "JEVPFN_WORKERS_PER_DEVICE": str(workers if gpu else 1)}
+    env = {**base, "SLURM_CPUS_PER_TASK": str(threads), "DECISIONLIFT_WORKER_INDEX": str(worker),
+           "DECISIONLIFT_WORKERS_PER_DEVICE": str(workers if gpu else 1)}
     if devices > 1:
         visible = base.get("CUDA_VISIBLE_DEVICES", "").split(",")
         if (not gpu or workers != devices or len(visible) != devices or any(not v for v in visible)
                 or len(set(visible)) != devices):
             raise RuntimeError("Multi-GPU benchmark requires one unique Slurm-visible device per worker")
-        env.update(CUDA_VISIBLE_DEVICES=visible[worker], JEVPFN_WORKERS_PER_DEVICE="1")
+        env.update(CUDA_VISIBLE_DEVICES=visible[worker], DECISIONLIFT_WORKERS_PER_DEVICE="1")
     env.update({name: str(threads) for name in THREAD_VARIABLES})
     return env
 
@@ -421,7 +421,7 @@ def main():
     parser.add_argument("--workers", type=int, default=None,
                         help="Cap workers per task below the resource-based limit")
     parser.add_argument("--profile-fold", action="store_true")
-    parser.add_argument("--profile-runtime", choices=("JEVPFN", "linear"),
+    parser.add_argument("--profile-runtime", choices=("DecisionLift", "linear"),
                         help="Select the sealed controller or model image for a linear fold profile")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--run-manifest")

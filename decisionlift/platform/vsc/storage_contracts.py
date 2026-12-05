@@ -175,7 +175,7 @@ def run(*, execute=False):
         "cluster": os.environ.get("SLURM_CLUSTER_NAME"),
         "storage_backend": backend,
         "lock_implementation": "posix_lockf",
-        "runtime": os.environ.get("JEVPFN_STORAGE_RUNTIME"),
+        "runtime": os.environ.get("DECISIONLIFT_STORAGE_RUNTIME"),
         "nodes": [local, others[0]],
         "results": str(folder),
         "worker_receipts": {

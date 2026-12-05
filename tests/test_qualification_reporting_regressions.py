@@ -100,7 +100,7 @@ def test_saved_fold_modes_reach_paired_tables_without_colliding(isolated_output,
                 model_id="linear", checkpoint_id="fixed", feature_set="non_text",
                 phase="B1", allow_model_runs=True, estimator_settings={"fixture": "different-image"},
                 feature_artifact_ids=[], representation_recipe={"provider": None})
-    monkeypatch.setenv("JEVPFN_NOTEBOOK_SCRATCH", str(tmp_path / "notebooks"))
+    monkeypatch.setenv("DECISIONLIFT_NOTEBOOK_SCRATCH", str(tmp_path / "notebooks"))
     status, folds, _, gains = results.collect_for_notebook()
     assert status["complete_arms"] == 6
     assert gains.difference_from_non_text.isna().all()

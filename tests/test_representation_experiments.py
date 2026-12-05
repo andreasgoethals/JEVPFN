@@ -231,7 +231,7 @@ def test_all_encoder_caches_transfer_without_namespace_collision(
         text_embeddings.build(fixture_data(), cfg, Encoder())
     bundle = export_bundle()
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT")
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT")
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path / "new_checkout")
     report = import_bundle(bundle)
     assert len(report["embedding_caches"]) == 3

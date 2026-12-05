@@ -233,7 +233,7 @@ hosted_candidates:
     max_text_bytes_per_question: 250000
     max_request_body_bytes: 4500000  # Documented "4.5 MB"; the decimal reading is the smaller bound.
     max_options: 255  # API reference: Choice criteria 2-255.
-    max_score_levels: 10  # API reference: Score criteria 2-10; JEVPFN sends 9.
+    max_score_levels: 10  # API reference: Score criteria 2-10; DecisionLift sends 9.
     input_price_per_million_usd: 0.042
     output_price_per_million_usd: 0
     price_checked_on: '2026-11-19'

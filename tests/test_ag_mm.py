@@ -57,9 +57,9 @@ def test_agmm_fixed_recipe_official_text_and_class_alignment(
 
         durable = tmp_path / "lustre"
         monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
-        monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
+        monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
         monkeypatch.setattr(paths, "checkpoints_dir", lambda: tmp_path / "native")
-        pin = durable / "JEVPFN/checkpoints/encoder"
+        pin = durable / "DecisionLift/checkpoints/encoder"
         settings["text_checkpoint_path"] = str(pin)
         settings["assets"][0]["path"] = str(pin / "config.json")
     x = pd.DataFrame(

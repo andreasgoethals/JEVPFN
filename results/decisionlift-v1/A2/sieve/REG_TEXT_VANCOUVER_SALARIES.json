@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.07488486780818755,
+    "mean_absolute_expected_level_shift_realigned": 0.08701097160922655,
+    "mean_expected_level_shift_realigned": -0.07686177330809005,
+    "mean_tv_realigned": 0.07558809022269998,
+    "mean_tv_unrealigned": 0.3856043536178404,
+    "meaning_following": 0.80397500828631,
+    "measured": 500,
+    "median_tv_realigned": 0.08723885199287906,
+    "replay_matched": 261
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987139",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VANCOUVER_SALARIES/sieve/26a36e8cd0bb5da5a5487122af15821e4a2dc81c65e7edb201e6304bfd666834.json": "ddf9b08fb15e9513a64081b644cbe0794e3e579533715533c864abe72c954653",
+   "output/A/A2/results/meaning_swap/REG_TEXT_VANCOUVER_SALARIES/sieve/26a36e8cd0bb5da5a5487122af15821e4a2dc81c65e7edb201e6304bfd666834.sqlite3": "6c08470de97ac57772b4fa0901f63eaa4ea75d930b6847d232f65cee0355fc14"
   }
  }
 }

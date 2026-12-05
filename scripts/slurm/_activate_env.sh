@@ -3,7 +3,7 @@
 set -euo pipefail
 case "${SLURM_JOB_PARTITION:-}" in
     gpu|gpu_a100*)
-        echo 'A100 allocations are disabled for JEVPFN. Use Mindwell gpu_b200.' >&2
+        echo 'A100 allocations are disabled for DecisionLift. Use Mindwell gpu_b200.' >&2
         exit 2
         ;;
 esac
@@ -23,15 +23,15 @@ export OMP_MAX_ACTIVE_LEVELS=1
 # cross-mounted generic VSC_SCRATCH or persistent PROJECT fallback.
 XDG_CACHE_HOME="$(/usr/bin/python3 -I decisionlift/platform/vsc/runtime_cache.py create)"
 export XDG_CACHE_HOME
-jevpfn_cleanup_runtime_cache() {
+decisionlift_cleanup_runtime_cache() {
     local result=$?
     trap - EXIT
-    if ! /usr/bin/python3 -I "$VSC_DATA/JEVPFN/decisionlift/platform/vsc/runtime_cache.py" cleanup "$XDG_CACHE_HOME"; then
+    if ! /usr/bin/python3 -I "$VSC_DATA/DecisionLift/decisionlift/platform/vsc/runtime_cache.py" cleanup "$XDG_CACHE_HOME"; then
         if [[ "$result" == 0 ]]; then result=1; fi
     fi
     exit "$result"
 }
-trap jevpfn_cleanup_runtime_cache EXIT
+trap decisionlift_cleanup_runtime_cache EXIT
 export MPLCONFIGDIR="$XDG_CACHE_HOME/matplotlib"
 # Every model's durable weights belong on project storage, including HF/Torch downloads.
 TORCH_HOME="$(python -c 'from decisionlift.core.utils.paths import checkpoints_dir; print(checkpoints_dir("torch"))')"

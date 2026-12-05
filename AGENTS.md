@@ -1,10 +1,10 @@
-# Agent instructions — DecisionLift and the JEVPFN study
+# Agent instructions — DecisionLift
 
 Start with the [README](README.md) and [study configuration](config/). When working in the owner's local checkout, also consult the private manuals in `docs/` for the template, study design, literature and operational history. They are optional local references and must stay outside Git. Preserve unrelated local changes.
 
 ## Authorized work
 
-- Since 28 October 2026, the owner permits committing and pushing reviewed JEVPFN changes.
+- Since 28 October 2026, the owner permits committing and pushing reviewed DecisionLift changes.
   Later read-only/no-publication instructions take precedence. Publish only relevant
   changes; do not change branches, remotes or history without explicit instruction.
 - The authorized campaign includes CPU-container cutover, verified output reset, fresh
@@ -107,8 +107,8 @@ an explicit request and grants no new execution or cleanup authority.
   replace populated caches wholesale.
 
 The durable allocation comes from ignored `.vsc-storage.local.json`,
-`JEVPFN_DURABLE_ROOT`, `JEVPFN_PROJECT_ROOT` or `VSC_PROJECT_ROOT`.
-`JEVPFN_STAGING_ROOT` is an explicit working-set override, not durable authority. Never
+`DECISIONLIFT_DURABLE_ROOT`, `DECISIONLIFT_PROJECT_ROOT` or `VSC_PROJECT_ROOT`.
+`DECISIONLIFT_STAGING_ROOT` is an explicit working-set override, not durable authority. Never
 silently fall back to DATA or stream bulk cross-mounted Lustre assets during B200 inference.
 The owner excludes A100, including debug/MIG. Use Mindwell B200 and the validated native
 CPU route. The controller image is selected by `control.active.json`; B200 model images

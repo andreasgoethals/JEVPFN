@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.05666993237704918,
+    "mean_absolute_expected_level_shift_realigned": 0.116019546,
+    "mean_expected_level_shift_realigned": 0.105578714,
+    "mean_tv_realigned": 0.057014526,
+    "mean_tv_unrealigned": 0.166839742,
+    "meaning_following": 0.6582677165731892,
+    "measured": 500,
+    "median_tv_realigned": 0.05220325,
+    "replay_matched": 244
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987036",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_ROTTEN_TOMATOES/mammoth/484af6171144e4b5f3796ed73c94df89dee8ab210f3f4ecb37419882ed2ef6f3.json": "f511b72055d488e46e58c0d8d2623ef2f0ace2e4aa6f36bb2f0ca1abb567d580",
+   "output/A/A2/results/meaning_swap/REG_TEXT_ROTTEN_TOMATOES/mammoth/484af6171144e4b5f3796ed73c94df89dee8ab210f3f4ecb37419882ed2ef6f3.sqlite3": "a184506ce8f90b72f5e9db915a7c51f80193ebfdb9d4d94ba29c61187d11657f"
   }
  }
 }

@@ -27,7 +27,7 @@ def gpu_sample():
     devices = os.environ.get("SLURM_STEP_GPUS") or os.environ.get("SLURM_JOB_GPUS")
     if not devices:
         return []  # Never attribute another user's GPU to a CPU-only job.
-    executable = os.environ.get("JEVPFN_NVIDIA_SMI") or "nvidia-smi"
+    executable = os.environ.get("DECISIONLIFT_NVIDIA_SMI") or "nvidia-smi"
     query = [
         executable, "-i", devices,
         "--query-gpu=uuid,name,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw",
@@ -68,7 +68,7 @@ def run(command, *, interval=10, host_step=False):
     job = os.environ.get("SLURM_JOB_ID")
     if not job or not paths.on_vsc():
         raise RuntimeError("Telemetry belongs inside a VSC allocation")
-    phase = os.environ.get("JEVPFN_PHASE", "0")
+    phase = os.environ.get("DECISIONLIFT_PHASE", "0")
     from uuid import uuid4
 
     identity = f"{job}_{os.environ.get('SLURM_ARRAY_TASK_ID', '0')}_{uuid4().hex[:8]}"
@@ -159,7 +159,7 @@ def run(command, *, interval=10, host_step=False):
                 "sampling_errors": errors,
                 "sampling_error_details": error_details,
                 "monitor_python": sys.executable,
-                "nvidia_smi": os.environ.get("JEVPFN_NVIDIA_SMI") or shutil.which("nvidia-smi"),
+                "nvidia_smi": os.environ.get("DECISIONLIFT_NVIDIA_SMI") or shutil.which("nvidia-smi"),
                 "gpu_allocation": {
                     k: os.environ.get(k) for k in (
                         "SLURM_JOB_GPUS", "SLURM_STEP_GPUS", "CUDA_VISIBLE_DEVICES"

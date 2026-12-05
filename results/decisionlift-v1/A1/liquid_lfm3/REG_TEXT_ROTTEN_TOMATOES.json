@@ -149,6 +149,455 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 450,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "representation": "per_column",
+     "artifact_id": "c55e437fbd5ca90bfaffed9bf92ea4c69207ef2648dacbb7d985405a54c12509",
+     "input_set_id": "1386cf8af6458e00d8e56d35cd6418cd8ae6897c82912425484210491c84cf9e",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 451,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "representation": "joint",
+     "artifact_id": "77e022507daa822ba70dda13a3f1032b9e299b3d8bc86e0ac44f06b39c166d54",
+     "input_set_id": "1386cf8af6458e00d8e56d35cd6418cd8ae6897c82912425484210491c84cf9e",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 6975,
+    "spearman_length_scalar": -0.2327419552446157,
+    "spearman_length_confidence": -0.15015834429754146,
+    "median_length": 14.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1086,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 4710,
+    "spearman_length_scalar": 0.06689147923807907,
+    "spearman_length_confidence": 0.10171309048039542,
+    "median_length": 20.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1087,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 3586,
+    "spearman_length_scalar": -0.43822402300255725,
+    "spearman_length_confidence": -0.42400329053771924,
+    "median_length": 13.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1088,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 5982,
+    "spearman_length_scalar": -0.5700179999207856,
+    "spearman_length_confidence": -0.35496433867952293,
+    "median_length": 25.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1089,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 6999,
+    "spearman_length_scalar": 0.023886808090016733,
+    "spearman_length_confidence": 0.07428961991533894,
+    "median_length": 41.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1090,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_005",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 7092,
+    "spearman_length_scalar": 0.19629733700914273,
+    "spearman_length_confidence": 0.26418673185391434,
+    "median_length": 207.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1091,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_005",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_006",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 500,
+    "spearman_length_scalar": -0.2641770985837386,
+    "spearman_length_confidence": -0.25192030201664284,
+    "median_length": 25.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1092,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_006",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_007",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 393,
+    "spearman_length_scalar": -0.3738921179950791,
+    "spearman_length_confidence": -0.27712558451213426,
+    "median_length": 18.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1093,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_007",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_008",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 5902,
+    "spearman_length_scalar": -0.35938100871455003,
+    "spearman_length_confidence": -0.21089510112267593,
+    "median_length": 6.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1094,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_008",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_009",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 5292,
+    "spearman_length_scalar": 0.511190162706461,
+    "spearman_length_confidence": 0.3964821026109769,
+    "median_length": 18.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1095,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_009",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_010",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 627,
+    "spearman_length_scalar": -0.30767051403729506,
+    "spearman_length_confidence": -0.1074093917093466,
+    "median_length": 21.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1096,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_010",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_011",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 3154,
+    "spearman_length_scalar": -0.48674766129555036,
+    "spearman_length_confidence": -0.2851090050572186,
+    "median_length": 42.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1097,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_011",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_012",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 7088,
+    "spearman_length_scalar": 0.301878879856532,
+    "spearman_length_confidence": 0.46337139433538166,
+    "median_length": 154.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1098,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "per_column",
+     "group": "text_012",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 7158,
+    "spearman_length_scalar": 0.20317261416818716,
+    "spearman_length_confidence": 0.2831418114460408,
+    "median_length": 557.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 1099,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": -0.14866982399184153,
+    "spearman_length_confidence": -0.0585801860566765,
+    "median_length": 46.46153846153846,
+    "text_groups": 13
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 7158,
+    "spearman_joint_vs_columns": 0.3565977716913442,
+    "mean_absolute_difference": 0.03818193235324592,
+    "mean_signed_difference": -0.019887498312178235,
+    "mean_tv_joint_vs_columns": null
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 193,
+     "dataset_id": "REG_TEXT_ROTTEN_TOMATOES",
+     "provider": "liquid_lfm3",
+     "task": "regression",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -162,14 +611,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

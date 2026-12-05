@@ -163,10 +163,10 @@ def test_discard_failed_build_is_guarded_and_scoped(isolated_output, monkeypatch
 
 def test_active_identity_rejects_different_launch_image(packed, monkeypatch):
     marker = containers.verify("cloudflare")
-    monkeypatch.setenv("JEVPFN_CONTAINER_PROVIDER", "cloudflare")
-    monkeypatch.setenv("JEVPFN_CONTAINER_ID", marker["container_id"])
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_PROVIDER", "cloudflare")
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_ID", marker["container_id"])
     assert containers.active_identity()["container_id"] == marker["container_id"]
-    monkeypatch.setenv("JEVPFN_CONTAINER_ID", "changed")
+    monkeypatch.setenv("DECISIONLIFT_CONTAINER_ID", "changed")
     with pytest.raises(ValueError, match="launch identity"):
         containers.active_identity()
 

@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.08595146441737012,
+    "mean_absolute_expected_level_shift_realigned": 0.12561422717650414,
+    "mean_expected_level_shift_realigned": 0.10876748266776763,
+    "mean_tv_realigned": 0.08475391239300921,
+    "mean_tv_unrealigned": 0.38192683236174957,
+    "meaning_following": 0.7780886148561228,
+    "measured": 500,
+    "median_tv_realigned": 0.08772674597777122,
+    "replay_matched": 246
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987110",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BOOK_PRICE/knowline/618ce0a8e7199cc1ecc7fedb097fb45328bacaaf12c05e355331524ecde51a99.json": "2cd16e4f21baa64e6ee1ebd4af8f955984d136165ab39613ac102e60af990d95",
+   "output/A/A2/results/meaning_swap/REG_TEXT_BOOK_PRICE/knowline/618ce0a8e7199cc1ecc7fedb097fb45328bacaaf12c05e355331524ecde51a99.sqlite3": "0ea115a16bc5426727961bfb56576640e67ce0bb2bc6bf54bb5179f2e7fc7db7"
   }
  }
 }

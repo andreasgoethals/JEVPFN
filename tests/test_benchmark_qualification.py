@@ -342,7 +342,7 @@ def test_benchmark_publication_copies_only_selected_evaluation_store(tmp_path):
     from decisionlift.evaluations.common.predictions import connect
     from decisionlift.platform.vsc.scratch_stage import _publish
 
-    work, durable = tmp_path / "scratch" / "JEVPFN", tmp_path / "project" / "JEVPFN"
+    work, durable = tmp_path / "scratch" / "DecisionLift", tmp_path / "project" / "DecisionLift"
     results = work / "output" / "B" / "B1" / "results"
     evaluation = results / "evaluation"
     evaluation.mkdir(parents=True)

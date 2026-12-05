@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.05510005523040034,
+    "mean_absolute_expected_level_shift_realigned": 0.07584615947110057,
+    "mean_expected_level_shift_realigned": 0.06647431077707021,
+    "mean_tv_realigned": 0.05394450647038805,
+    "mean_tv_unrealigned": 0.36278113797146705,
+    "meaning_following": 0.8513028908503208,
+    "measured": 500,
+    "median_tv_realigned": 0.05647491527359973,
+    "replay_matched": 264
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986594",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MONTGOMERY_SALARIES/knowline/bf78587bc407295f7b25f9b4048bfbe060696655f80a4b7b73522522e17758dd.json": "6ec4806fe88f8a553aedc1160b46a4b739324a10f29053d8cb13b44f49fba671",
+   "output/A/A2/results/meaning_swap/REG_TEXT_MONTGOMERY_SALARIES/knowline/bf78587bc407295f7b25f9b4048bfbe060696655f80a4b7b73522522e17758dd.sqlite3": "14a8597dcab4232d6a65d32e98dee0294dbd33fa4e806d2c86bd6d9f73ad8c1f"
   }
  }
 }

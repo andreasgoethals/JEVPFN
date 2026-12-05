@@ -12,7 +12,7 @@ url: https://github.com/andreasgoethals/DecisionLift
 license: MIT
 abstract: >-
   DecisionLift provides a versioned evaluation framework for decision models that
-  turn tabular text into numerical features. The JEVPFN study uses 18 datasets
+  turn tabular text into numerical features. The DecisionLift study uses 18 datasets
   and 16 open-weight decision models to study agreement, presentation sensitivity
   and the relationship between decision probabilities and frozen text embeddings.
   Its predictive protocol compares representations with the same structured

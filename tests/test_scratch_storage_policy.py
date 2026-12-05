@@ -10,13 +10,13 @@ def test_output_reset_includes_registered_scratch_only_and_preserves_features(
     personal, project, scratch = [tmp_path / p for p in ("data", "lustre", "gpfs")]
     for root in (personal, project, scratch):
         root.mkdir()
-    (personal / "JEVPFN").mkdir()
-    (project / "JEVPFN").mkdir()
+    (personal / "DecisionLift").mkdir()
+    (project / "DecisionLift").mkdir()
     monkeypatch.setenv("VSC_DATA", str(personal))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(project))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(project))
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", str(scratch))
     monkeypatch.setattr(output_cleanup, "require_idle_vsc", lambda: None)
-    work = scratch / "jevpfn-work/intern/JEVPFN"
+    work = scratch / "decisionlift-work/intern/DecisionLift"
     work.mkdir(parents=True)
     (work / "_JEVPFN_WORKSPACE.json").write_text("{}")
     output = work / "output/3. experiment_0/results/probe.txt"
@@ -38,15 +38,15 @@ def test_output_reset_includes_registered_scratch_only_and_preserves_features(
 
 def test_frozen_b200_identity_uses_durable_pins_not_staged_subset(tmp_path, monkeypatch):
     durable = tmp_path / "lustre"
-    native = tmp_path / "gpfs/jevpfn-work/intern"
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
-    monkeypatch.setenv("JEVPFN_STORAGE_MODE", "scratch_mirror")
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(native))
+    native = tmp_path / "gpfs/decisionlift-work/intern"
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_STORAGE_MODE", "scratch_mirror")
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(native))
     monkeypatch.setattr(paths, "on_vsc", lambda: True)
-    pin = durable / "JEVPFN/containers/blackwell-cu130/liquid/_JEVPFN_CONTAINER.json"
+    pin = durable / "DecisionLift/containers/blackwell-cu130/liquid/_JEVPFN_CONTAINER.json"
     pin.parent.mkdir(parents=True)
     pin.write_text('{"identity":"durable"}')
-    staged = native / "JEVPFN/containers/blackwell-cu130/intern/_JEVPFN_CONTAINER.json"
+    staged = native / "DecisionLift/containers/blackwell-cu130/intern/_JEVPFN_CONTAINER.json"
     staged.parent.mkdir(parents=True)
     staged.write_text('{"identity":"relocated"}')
     pins = freeze.runtime_pins()

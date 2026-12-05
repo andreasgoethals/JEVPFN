@@ -120,7 +120,7 @@ def test_concurrent_release_cannot_use_the_active_freeze(tmp_path, monkeypatch):
 
     data = tmp_path / "DATA"
     monkeypatch.setenv("VSC_DATA", str(data))
-    monkeypatch.setattr(paths, "REPO_ROOT", data / "JEVPFN")
+    monkeypatch.setattr(paths, "REPO_ROOT", data / "DecisionLift")
     shared = freeze.receipt_path()
     sha = "a" * 40
     release = paths.outputs_dir() / "manifests" / "execution_sources" / sha

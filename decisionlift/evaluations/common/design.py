@@ -92,7 +92,7 @@ def decision_versions(providers):
 
 
 def cohort_name(cohort=None):
-    return cohort or os.environ.get("JEVPFN_DECISION_COHORT") or "open_weight"
+    return cohort or os.environ.get("DECISIONLIFT_DECISION_COHORT") or "open_weight"
 
 
 def cohort_record(cohort=None, *, main=None):

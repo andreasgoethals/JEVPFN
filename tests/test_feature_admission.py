@@ -169,7 +169,7 @@ def test_encoder_partitions_cover_each_dataset_once_and_bind_publication():
         children = [s for s in expanded if s.get("encoder_group") == encoder]
         assert len(children) == 18
         assert {s["command"][-1] for s in children} == {str(n) for n in range(18)}
-        assert all("JEVPFN_PUBLISH_DATASET=" + s["dataset"] in s["command"][1] for s in children)
+        assert all("DECISIONLIFT_PUBLISH_DATASET=" + s["dataset"] in s["command"][1] for s in children)
     release = next(s for s in expanded if s["name"] == "cloudflare_release")
     assert all(s["name"] in release["terminal_dependencies"] for s in expanded if s.get("encoder_group"))
     already = copy.deepcopy(steps)
@@ -378,7 +378,7 @@ def test_staging_reports_a_full_budget_with_its_own_exit_status(monkeypatch):
     from decisionlift.platform.vsc import scratch_capacity, scratch_stage
 
     def full(runtime, **kwargs):
-        raise scratch_capacity.ScratchCapacityUnavailable("JEVPFN GPFS byte budget exceeded")
+        raise scratch_capacity.ScratchCapacityUnavailable("DecisionLift GPFS byte budget exceeded")
 
     monkeypatch.setattr(scratch_stage, "stage", full)
     monkeypatch.setattr("sys.argv", ["scratch_stage", "stage", "--runtime", "kev"])

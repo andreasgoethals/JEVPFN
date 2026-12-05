@@ -81,7 +81,7 @@ def storage_policy_failures(cluster: str | None = None) -> list[str]:
     if cluster == "wice" and "gpfs" in location:
         failures.append("wICE requires native Lustre project storage, not cross-mounted GPFS.")
     scratch_mode = (
-        cluster == "mindwell" and os.environ.get("JEVPFN_STORAGE_MODE") == "scratch_mirror"
+        cluster == "mindwell" and os.environ.get("DECISIONLIFT_STORAGE_MODE") == "scratch_mirror"
     )
     native_variable = (
         "VSC_SCRATCH_GPFS1"
@@ -95,7 +95,7 @@ def storage_policy_failures(cluster: str | None = None) -> list[str]:
     if scratch_mode:
         from decisionlift.platform.vsc.scratch_stage import MARKER
 
-        durable = os.environ.get("JEVPFN_DURABLE_ROOT", "")
+        durable = os.environ.get("DECISIONLIFT_DURABLE_ROOT", "")
         if (
             not durable
             or not Path(durable).is_dir()
@@ -107,7 +107,7 @@ def storage_policy_failures(cluster: str | None = None) -> list[str]:
             failures.append(
                 "B200 scratch needs an explicitly selected existing durable PROJECT allocation."
             )
-        if not (project / "JEVPFN" / MARKER).is_file():
+        if not (project / "DecisionLift" / MARKER).is_file():
             failures.append("B200 working set has not been CPU-staged and fingerprinted.")
     return failures
 
@@ -434,7 +434,7 @@ def _feature_inputs(cfg):
 
 def _check_feature_inputs(cfg):
     """Partition only by dataset. The parent applies the same full-cohort acceptance check."""
-    workers = int(os.environ.get("JEVPFN_B0_WORKERS", "1"))
+    workers = int(os.environ.get("DECISIONLIFT_B0_WORKERS", "1"))
     if workers < 1:
         raise ValueError("B0 requires at least one feature-validation worker")
     if workers == 1:
@@ -476,7 +476,7 @@ def run_preflight(
     cfg = load_yaml(config)
     if stage not in cfg["stages"]:
         raise ValueError("Unknown Experiment 0 stage")
-    os.environ["JEVPFN_PHASE"] = "B0" if stage == "B0" else "0"
+    os.environ["DECISIONLIFT_PHASE"] = "B0" if stage == "B0" else "0"
     report = {
         "phase": "preflight",
         "stage": stage,

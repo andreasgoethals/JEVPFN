@@ -2,9 +2,9 @@
 # Read-only login check; also sourced by the build to retain the resolved PATH.
 set -euo pipefail
 module load hpc-container-wrapper/0.4.2
-for JEVPFN_TOOL in apptainer wrap-install conda-containerize; do
-    command -v "$JEVPFN_TOOL" >/dev/null || {
-        echo "Container prerequisite missing after module load: $JEVPFN_TOOL" >&2
+for DECISIONLIFT_TOOL in apptainer wrap-install conda-containerize; do
+    command -v "$DECISIONLIFT_TOOL" >/dev/null || {
+        echo "Container prerequisite missing after module load: $DECISIONLIFT_TOOL" >&2
         exit 2
     }
 done
@@ -13,16 +13,16 @@ done
 # bundled binary. Resolve that documented directory from the installed buildcfg;
 # do not guess paths, evaluate configuration as shell code or install packages.
 if ! command -v mksquashfs >/dev/null; then
-    JEVPFN_LIBEXECDIR=''
-    if JEVPFN_APPTAINER_CONFIG="$(apptainer buildcfg)"; then
-        while IFS= read -r JEVPFN_CONFIG_LINE; do
-            case "$JEVPFN_CONFIG_LINE" in
-                LIBEXECDIR=/*) JEVPFN_LIBEXECDIR="${JEVPFN_CONFIG_LINE#LIBEXECDIR=}" ;;
+    DECISIONLIFT_LIBEXECDIR=''
+    if DECISIONLIFT_APPTAINER_CONFIG="$(apptainer buildcfg)"; then
+        while IFS= read -r DECISIONLIFT_CONFIG_LINE; do
+            case "$DECISIONLIFT_CONFIG_LINE" in
+                LIBEXECDIR=/*) DECISIONLIFT_LIBEXECDIR="${DECISIONLIFT_CONFIG_LINE#LIBEXECDIR=}" ;;
             esac
-        done <<< "$JEVPFN_APPTAINER_CONFIG"
+        done <<< "$DECISIONLIFT_APPTAINER_CONFIG"
     fi
-    if [[ -n "$JEVPFN_LIBEXECDIR" && -x "$JEVPFN_LIBEXECDIR/apptainer/bin/mksquashfs" ]]; then
-        export PATH="$JEVPFN_LIBEXECDIR/apptainer/bin:$PATH"
+    if [[ -n "$DECISIONLIFT_LIBEXECDIR" && -x "$DECISIONLIFT_LIBEXECDIR/apptainer/bin/mksquashfs" ]]; then
+        export PATH="$DECISIONLIFT_LIBEXECDIR/apptainer/bin:$PATH"
     else
         echo 'mksquashfs is absent from PATH and the installed Apptainer bundle.' >&2
         echo 'No build started. Ask VSC support for squashfs-tools or a working module; retain this diagnostic.' >&2

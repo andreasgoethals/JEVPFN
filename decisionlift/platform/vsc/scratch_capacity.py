@@ -33,7 +33,7 @@ class QueueCheckUnavailable(RuntimeError):
 
 
 class ScratchConsumerActive(QueueCheckUnavailable):
-    """A queued/running JEVPFN job may still use this working set; release later."""
+    """A queued/running DecisionLift job may still use this working set; release later."""
 
 
 def tree_bytes(root):
@@ -129,7 +129,7 @@ def check_capacity(work, candidates, source_container, *, additional_containers=
         if type(settings[key]) is not int or settings[key] <= 0:
             raise ValueError(f"{key} must be a positive integer")
     root = work.parent.parent
-    existing = [p / "JEVPFN" for p in root.iterdir() if p.is_dir()]
+    existing = [p / "DecisionLift" for p in root.iterdir() if p.is_dir()]
     def resident_workspace(p):
         if disposable_paths(p):
             return True
@@ -140,10 +140,10 @@ def check_capacity(work, candidates, source_container, *, additional_containers=
 
     resident = [p for p in existing if p != work and resident_workspace(p)]
     if len(resident) >= settings["max_resident_workspaces"]:
-        raise ScratchCapacityUnavailable("GPFS working-set slots are full; publish/release idle JEVPFN copies first")
+        raise ScratchCapacityUnavailable("GPFS working-set slots are full; publish/release idle DecisionLift copies first")
     sources = [(source, work / relative) for relative, source in candidates.items()]
     container_relative = source_container.relative_to(source_container.parents[2])
-    # Container paths always live under JEVPFN/containers/<profile>/<runtime>.
+    # Container paths always live under DecisionLift/containers/<profile>/<runtime>.
     sources += [] if shared_assets else [
         (p, work / container_relative / p.relative_to(source_container))
         for p in source_container.rglob("*")
@@ -169,7 +169,7 @@ def check_capacity(work, candidates, source_container, *, additional_containers=
                       "working_budget_gib": settings["scratch_working_set_gib"]}), flush=True)
     if project_bytes + extra > settings["scratch_working_set_gib"] * GIB:
         raise ScratchCapacityUnavailable(
-            "JEVPFN GPFS byte budget exceeded; publish/release idle copies before staging"
+            "DecisionLift GPFS byte budget exceeded; publish/release idle copies before staging"
         )
     if personal_bytes + extra > settings["scratch_allocation_gib"] * GIB:
         raise ScratchCapacityUnavailable(
@@ -208,7 +208,7 @@ def require_runtime_idle(runtime):
                 "SLURM_CLUSTER_NAME"
             ):
                 continue
-            if not name.startswith("jevpfn") and "JEVPFN" not in directory:
+            if not name.startswith(("decisionlift-", "jevpfn-")) and not {"DecisionLift", "JEVPFN"}.intersection(Path(directory).parts):
                 continue
             detail = _scheduler_read(["scontrol", "--clusters=" + cluster, "show", "job", job, "-o"])
             tokens = shlex.split(detail)
@@ -230,14 +230,14 @@ def require_runtime_idle(runtime):
             command = next(
                 (t.removeprefix("Command=") for t in tokens if t.startswith("Command=")), ""
             )
-            if Path(command).name in independent and "/JEVPFN/scripts/slurm/" in command:
+            if Path(command).name in independent and "/DecisionLift/scripts/slurm/" in command:
                 continue
-            owners = {r for r in RUNTIMES if r in tokens or f"/jevpfn-work/{r}/" in detail}
-            # Unknown JEVPFN consumers fail closed, including manually queued scripts
+            owners = {r for r in RUNTIMES if r in tokens or f"/decisionlift-work/{r}/" in detail}
+            # Unknown DecisionLift consumers fail closed, including manually queued scripts
             # whose omitted arguments select a default runtime.
             if runtime in owners or not owners:
                 raise ScratchConsumerActive(
-                    f"Scratch release deferred: JEVPFN job {job} may use {runtime}")
+                    f"Scratch release deferred: DecisionLift job {job} may use {runtime}")
 
 
 def retire_publication_snapshots(work):

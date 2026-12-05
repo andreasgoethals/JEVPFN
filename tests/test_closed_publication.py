@@ -141,15 +141,15 @@ def test_disjoint_unions_can_use_spawned_cpu_processes(tmp_path):
 
 
 def test_native_allocated_project_closed_union_and_resume():
-    context = os.environ.get("JEVPFN_MIGRATION_QA_CONTEXT")
+    context = os.environ.get("DECISIONLIFT_MIGRATION_QA_CONTEXT")
     if not context:
         pytest.skip("Explicit native GPFS PROJECT/Slurm integration only")
     context = json.loads(context)
     assert context["cluster"] == "mindwell"
     target = Path(context["retained_root"]) / ("closed_publication_" + context["job_id"])
     target.mkdir(parents=True, exist_ok=False)
-    with (tempfile.TemporaryDirectory(prefix="jevpfn-publication-qa-", dir=context["gpfs_scratch"]) as source,
-          tempfile.TemporaryDirectory(prefix="jevpfn-publication-qa-", dir=context["node_scratch"]) as node):
+    with (tempfile.TemporaryDirectory(prefix="decisionlift-publication-qa-", dir=context["gpfs_scratch"]) as source,
+          tempfile.TemporaryDirectory(prefix="decisionlift-publication-qa-", dir=context["node_scratch"]) as node):
         sources = [cache(Path(source) / (p + ".sqlite3"), request(p)).path for p in ("intern", "cloudflare")]
         destination = target / "fixture.sqlite3"
         cache(destination)

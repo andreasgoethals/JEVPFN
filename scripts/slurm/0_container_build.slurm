@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --job-name=jevpfn-container-build
+#SBATCH --job-name=decisionlift-container-build
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -10,8 +10,8 @@
 #SBATCH --output="output/general/0/logs/%x_%j.log"
 #SBATCH --error="output/general/0/logs/%x_%j.log"
 set -euo pipefail
-source "${VSC_DATA:?}/JEVPFN/scripts/storage_environment.sh"
-export JEVPFN_STAGING_ROOT="${3:-${JEVPFN_DURABLE_ROOT:-${JEVPFN_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
-export JEVPFN_RUNTIME_PROFILE="${4:-blackwell-cu130}"
-cd "${VSC_DATA:?}/JEVPFN"
+source "${VSC_DATA:?}/DecisionLift/scripts/storage_environment.sh"
+export DECISIONLIFT_STAGING_ROOT="${3:-${DECISIONLIFT_DURABLE_ROOT:-${DECISIONLIFT_PROJECT_ROOT:-${VSC_PROJECT_ROOT:-${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}}}}}"
+export DECISIONLIFT_RUNTIME_PROFILE="${4:-blackwell-cu130}"
+cd "${VSC_DATA:?}/DecisionLift"
 bash scripts/build_decision_container.sh "${1:?Pass provider}" "${2:-wrap}"

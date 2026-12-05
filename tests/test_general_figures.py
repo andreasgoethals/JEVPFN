@@ -73,14 +73,14 @@ def fixture_timings():
 
 
 def fixture_ledger():
-    names = {"jevpfn-features": 120, "jevpfn-embeddings": 54, "jevpfn-benchmark": 400, "jevpfn-tar": 90,
-             "jevpfn-prepare-pca": 90,
-             "jevpfn-prepare-probe": 54, "jevpfn-exp0-contracts": 30, "jevpfn-group-b-export": 5}
+    names = {"decisionlift-features": 120, "decisionlift-embeddings": 54, "decisionlift-benchmark": 400, "decisionlift-tar": 90,
+             "decisionlift-prepare-pca": 90,
+             "decisionlift-prepare-probe": 54, "decisionlift-exp0-contracts": 30, "decisionlift-group-b-export": 5}
     states = ["COMPLETED"] * 8 + ["FAILED", "TIMEOUT", "CANCELLED"]
     jobs, k = [], 0
     for name, count in names.items():
         for i in range(count):
-            gpus = 0 if name in ("jevpfn-prepare-pca", "jevpfn-prepare-probe", "jevpfn-group-b-export") else 1
+            gpus = 0 if name in ("decisionlift-prepare-pca", "decisionlift-prepare-probe", "decisionlift-group-b-export") else 1
             seconds = 600 + 37 * (i % 13)
             jobs.append({"job_id": str(k), "job_name": name, "state": states[(i * 7 + k) % len(states)],
                          "gpus": gpus, "cpus": 8, "elapsed_seconds": seconds,
@@ -311,8 +311,8 @@ def test_arm_completeness_separates_roster_gaps_missing_and_excluded():
 def test_ledger_views_classify_group_b_jobs_and_draw():
     from decisionlift.platform.vsc.compute_ledger import stage_of
 
-    assert stage_of("jevpfn-prepare-probe") == "label_trained_classifier"
-    assert stage_of("jevpfn-group-b-export") == "result_export"
+    assert stage_of("decisionlift-prepare-probe") == "label_trained_classifier"
+    assert stage_of("decisionlift-group-b-export") == "result_export"
     jobs, by_study = study_audit.ledger_tables(fixture_ledger())
     assert "Other" not in set(by_study.study)
     assert (by_study.successful_gpu_hours <= by_study.gpu_hours + 1e-12).all()

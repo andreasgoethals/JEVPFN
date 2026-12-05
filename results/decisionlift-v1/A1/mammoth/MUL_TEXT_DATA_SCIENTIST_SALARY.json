@@ -231,6 +231,445 @@
     }
    ],
    "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 120,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "representation": "per_column",
+     "artifact_id": "d613e608e8d61c4a3014204729be72b405e0da98e1cf992c2009ba6dfdf42546",
+     "input_set_id": "0a548be2ac252daf7d050ef70f4da69f15f3207b23f67529be76dbe877d3d165",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/inventory",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {},
+   "per_fold": [
+    {
+     "source": "response_bias/inventory",
+     "row": 121,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "representation": "joint",
+     "artifact_id": "24bc690accc012eb303295670fc9796f8ad6c7667b942f26c4614049b6e284f2",
+     "input_set_id": "0a548be2ac252daf7d050ef70f4da69f15f3207b23f67529be76dbe877d3d165",
+     "status": "available",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.18835353893395432,
+    "first_listed_mass": 0.013628187519615101,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.14999784619037798
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 232,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 12333,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.15674503107058224,
+    "first_listed_mass": 0.04049829157800138,
+    "first_listed_observed": 0.11003000081083272,
+    "first_listed_bias": -0.06953170923283133
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 233,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.15337789280884673,
+    "first_listed_mass": 0.044138628486498646,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.11948740522349442
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 234,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15840,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.222969566270068,
+    "first_listed_mass": 0.05609804049412168,
+    "first_listed_observed": 0.16363636363636364,
+    "first_listed_bias": -0.10753832314224196
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 235,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.14264235127531832,
+    "first_listed_mass": 0.020983682434650708,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.14264235127534236
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 236,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "rows": 15841,
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.1353532195034309,
+    "first_listed_mass": 0.028272814206562177,
+    "first_listed_observed": 0.16362603370999307,
+    "first_listed_bias": -0.13535321950343088
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/calibration",
+     "row": 237,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/calibration",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "mean_predicted": null,
+    "observed_rate": null,
+    "calibration_in_the_large": null,
+    "class_mix_tv": 0.17281767607175394,
+    "first_listed_mass": 0.03506936610257751,
+    "first_listed_observed": 0.15290889311543512,
+    "first_listed_bias": -0.1178395270128576,
+    "text_groups": 5
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_000",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 128,
+    "spearman_length_scalar": -0.7667700557222915,
+    "spearman_length_confidence": 0.7892628600195349,
+    "median_length": 9.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 232,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_000",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_001",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 7859,
+    "spearman_length_scalar": -0.1366918675701813,
+    "spearman_length_confidence": 0.01226184345046983,
+    "median_length": 104.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 233,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_001",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_002",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 10097,
+    "spearman_length_scalar": -0.02914692916033458,
+    "spearman_length_confidence": 0.09224917050009335,
+    "median_length": 40.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 234,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_002",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_003",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 11155,
+    "spearman_length_scalar": -0.042516270329254625,
+    "spearman_length_confidence": -0.012560634690161223,
+    "median_length": 70.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 235,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_003",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity/text_004",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 1355,
+    "spearman_length_scalar": -0.2772537100585993,
+    "spearman_length_confidence": -0.267803126242825,
+    "median_length": 22.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 236,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "per_column",
+     "group": "text_004",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "unique_inputs": 12074,
+    "spearman_length_scalar": -0.2718548711104443,
+    "spearman_length_confidence": -0.05118786808467809,
+    "median_length": 216.0
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/length_sensitivity",
+     "row": 237,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/length_sensitivity",
+   "predictor": null,
+   "feature_set": "per_column",
+   "status": "ok",
+   "metrics": {
+    "spearman_length_scalar": -0.25047576656813225,
+    "spearman_length_confidence": 0.1226820226074224,
+    "median_length": 49.0,
+    "text_groups": 5
+   },
+   "per_fold": [],
+   "ci": {}
+  },
+  {
+   "arm": "response_bias/coherence",
+   "predictor": null,
+   "feature_set": "joint",
+   "status": "ok",
+   "metrics": {
+    "coherence_inputs": 12074,
+    "spearman_joint_vs_columns": null,
+    "mean_absolute_difference": null,
+    "mean_signed_difference": null,
+    "mean_tv_joint_vs_columns": 0.23608948962070256
+   },
+   "per_fold": [
+    {
+     "source": "response_bias/coherence",
+     "row": 44,
+     "dataset_id": "MUL_TEXT_DATA_SCIENTIST_SALARY",
+     "provider": "mammoth",
+     "task": "multiclass_classification",
+     "representation": "joint",
+     "group": "all_text",
+     "_bool": [],
+     "_array": []
+    }
+   ],
+   "ci": {}
   }
  ],
  "cost": {
@@ -244,14 +683,18 @@
   "versions": {
    "A1": 1,
    "export_schema": "jevpfn.rq1a.report.v2",
-   "run:A1": 1
+   "run:A1": 1,
+   "run:A1/response_bias": 2,
+   "A1/response_bias:export_schema": "jevpfn.a1.response_bias.v1"
   },
   "created": "2026-12-01T11:36:42.379270+00:00",
   "job_ids": [
-   "11924008"
+   "11924008",
+   "11986558"
   ],
   "artifact_checksums": {
-   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b"
+   "output/A/A1/results/outputs/comparison.open_weight-5baeccd37d70d034.zip": "dc3d372c1f809bb45d56b9795a5bc788b58581f5bc30535f897e193ddcce893b",
+   "output/A/A1/results/response_bias/response_bias.zip": "8c8c0549b9dad9c8ada075fbaf8923a00b2b31193188d9c8929e30adbbf15151"
   }
  }
 }

@@ -1,34 +1,34 @@
 #!/bin/bash
-jevpfn_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]//\\//}")" && pwd)"
-source "$jevpfn_script_dir/storage_environment.sh" || return 2 2>/dev/null || exit 2
+decisionlift_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]//\\//}")" && pwd)"
+source "$decisionlift_script_dir/storage_environment.sh" || return 2 2>/dev/null || exit 2
 # Recreate the recorded CPU dependencies; no populated environment is relocated.
 set -euo pipefail
 [[ -n "${SLURM_JOB_ID:-}" ]] || { echo 'Use a CPU Slurm build allocation.' >&2; exit 2; }
-cd "${VSC_DATA:?}/JEVPFN"
-export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select the allocated durable PROJECT root}"
-control_parent="$JEVPFN_DURABLE_ROOT/JEVPFN/containers"
-if [[ -n "${JEVPFN_BUILD_PYTHON:-}" ]]; then
-    control_python="$JEVPFN_BUILD_PYTHON"
+cd "${VSC_DATA:?}/DecisionLift"
+export DECISIONLIFT_STAGING_ROOT="${DECISIONLIFT_DURABLE_ROOT:?Select the allocated durable PROJECT root}"
+control_parent="$DECISIONLIFT_DURABLE_ROOT/DecisionLift/containers"
+if [[ -n "${DECISIONLIFT_BUILD_PYTHON:-}" ]]; then
+    control_python="$DECISIONLIFT_BUILD_PYTHON"
 elif [[ -f "$control_parent/control.active.json" ]]; then
-    export JEVPFN_CONDA_ENV=JEVPFN
+    export DECISIONLIFT_CONDA_ENV=DecisionLift
     source scripts/activate_control.sh "$control_parent/control-v1"
-    control_python="${JEVPFN_PYTHON:?}"
+    control_python="${DECISIONLIFT_PYTHON:?}"
 else
     control_python="$(command -v python3)"
 fi
 "$control_python" -c 'from decisionlift.core.utils.config import load_yaml; load_yaml("0/control_runtime")' || {
-    echo 'Choose a build Python with the project control dependencies using JEVPFN_BUILD_PYTHON.' >&2; exit 2; }
+    echo 'Choose a build Python with the project control dependencies using DECISIONLIFT_BUILD_PYTHON.' >&2; exit 2; }
 source scripts/check_container_tools.sh
-if [[ -n "${JEVPFN_CONTROL_IMAGE:-}" ]]; then
-    JEVPFN_BUILD_PYTHON="$control_python"
+if [[ -n "${DECISIONLIFT_CONTROL_IMAGE:-}" ]]; then
+    DECISIONLIFT_BUILD_PYTHON="$control_python"
     source scripts/container_build_path.sh
 fi
 control_repo="$PWD"
-control_name="${JEVPFN_CONTROL_BUILD_NAME:-control-v1}"
+control_name="${DECISIONLIFT_CONTROL_BUILD_NAME:-control-v1}"
 [[ "$control_name" =~ ^control-v1(-[a-zA-Z0-9_-]+)?$ ]] || { echo 'Invalid control image name.' >&2; exit 2; }
 control_dest="$control_parent/$control_name"
 [[ ! -e "$control_dest" && ! -L "$control_dest" ]] || { echo 'Control destination exists; inspect before rebuilding.' >&2; exit 2; }
-control_work="$(mktemp -d "${VSC_SCRATCH_GPFS1:?Mindwell requires native GPFS scratch}/jevpfn-control-build-XXXXXX")"
+control_work="$(mktemp -d "${VSC_SCRATCH_GPFS1:?Mindwell requires native GPFS scratch}/decisionlift-control-build-XXXXXX")"
 export APPTAINER_TMPDIR="$control_work/apptainer-tmp" APPTAINER_CACHEDIR="$control_work/apptainer-cache"
 export PIP_CACHE_DIR="$control_work/pip-cache" CONDA_PKGS_DIRS="$control_work/conda-packages"
 mkdir -p "$APPTAINER_TMPDIR" "$APPTAINER_CACHEDIR"

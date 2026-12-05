@@ -1,4 +1,4 @@
-"""Shared JEVPFN figure style and named canvases.
+"""Shared DecisionLift figure style and named canvases.
 
 Standard figures use final A4 print dimensions and embedded TrueType fonts.
 Dense diagnostics are paginated at final print dimensions. Every notebook calls apply() and takes its visual
@@ -84,7 +84,7 @@ _RC = {
 }
 
 # ---------------------------------------------------------------------------
-# JEVPFN visual conventions.
+# DecisionLift visual conventions.
 #
 # Colours, grid, spines, line widths, marker shapes, colormaps: whatever this project's figures
 # need. Put them here rather than in a notebook, so every figure changes together and a reader

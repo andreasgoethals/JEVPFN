@@ -126,8 +126,8 @@ def union_closed_stores(sources, destination, temporary_root, *, writers_stopped
     if shutil.disk_usage(temporary_root).free < 3 * required + 512 * 2**20:
         raise OSError("Insufficient node-local space for a closed database union")
     with (file_lock(destination.with_suffix(".extraction.lock"), timeout=1),
-          tempfile.TemporaryDirectory(prefix="jevpfn-migration-union-", dir=temporary_root) as temp):
-        root = Path(temp) / "JEVPFN"
+          tempfile.TemporaryDirectory(prefix="decisionlift-migration-union-", dir=temporary_root) as temp):
+        root = Path(temp) / "DecisionLift"
         native = root / "data/jev_cache" / destination.name
         native.parent.mkdir(parents=True)
         original_hash = None

@@ -1,4 +1,4 @@
-"""Preview/cancel only this user's verified JEVPFN H100 jobs; CPU jobs are untouched.
+"""Preview/cancel only this user's verified DecisionLift H100 jobs; CPU jobs are untouched.
 
 No cancellation happens without --apply. A project-like job name alone is never
 enough: live Slurm WorkDir or Command must also resolve inside this checkout.

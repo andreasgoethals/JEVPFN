@@ -19,12 +19,12 @@ def local_preflight(tmp_path, monkeypatch):
     control = preflight.load_yaml("0/control_runtime")
     cfg["dataset_selection"]["exclude"] = []
     cfg["candidate_extractors"] = []
-    monkeypatch.setenv("JEVPFN_PHASE", "0")
+    monkeypatch.setenv("DECISIONLIFT_PHASE", "0")
     for variable in (
         "VSC_DATA",
         "SLURM_JOB_ID",
         "SLURM_CLUSTER_NAME",
-        "JEVPFN_STAGING_ROOT",
+        "DECISIONLIFT_STAGING_ROOT",
         "VSC_STAGING_ROOT",
         "VSC_PROJECT_LUSTRE1",
         "VSC_PROJECT_GPFS1",
@@ -116,7 +116,7 @@ def test_b0_parallel_partitions_preserve_exclusions_and_check_each_dataset_once(
     from concurrent import futures
     from contextlib import nullcontext
 
-    monkeypatch.setenv("JEVPFN_B0_WORKERS", "3")
+    monkeypatch.setenv("DECISIONLIFT_B0_WORKERS", "3")
     monkeypatch.setenv("SLURM_CPUS_PER_TASK", "3")
     monkeypatch.setattr(preflight, "load_catalog", lambda: {"datasets": [{"id": x} for x in "abc"]})
     monkeypatch.setattr(futures, "ProcessPoolExecutor", lambda **kwargs: nullcontext(SimpleNamespace(map=map)))
@@ -138,7 +138,7 @@ def test_cross_mounted_project_storage_rejected(
     project = tmp_path / allocation / "allocation"
     project.mkdir(parents=True)
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "personal"))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(project))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(project))
     assert any(message in failure for failure in preflight.storage_policy_failures(cluster))
 
 
@@ -146,7 +146,7 @@ def test_missing_project_mount_is_not_created(local_preflight, monkeypatch, tmp_
     project = tmp_path / "absent-project"
     monkeypatch.setenv("VSC_DATA", str(tmp_path / "personal"))
     monkeypatch.setenv("SLURM_JOB_ID", "synthetic-job")
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(project))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(project))
     report = preflight.run_preflight()
     assert report["status"] == "failed"
     assert any("must already exist" in failure for failure in report["failures"])
@@ -158,7 +158,7 @@ def test_project_cannot_be_under_data(local_preflight, monkeypatch, tmp_path):
     project = personal / "misplaced-project"
     project.mkdir(parents=True)
     monkeypatch.setenv("VSC_DATA", str(personal))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(project))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(project))
     assert any("outside personal DATA" in fail for fail in preflight.storage_policy_failures())
 
 

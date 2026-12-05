@@ -112,10 +112,10 @@ def probe(python, sentinel=None):
         "import json,sys,os,platform,importlib.metadata as m; from pathlib import Path; "
         "import src; import importlib.util; "
         "torch=__import__('torch') if importlib.util.find_spec('torch') else None; "
-        "print('JEVPFN_RUNTIME='+json.dumps(dict(python=platform.python_version(),"
+        "print('DECISIONLIFT_RUNTIME='+json.dumps(dict(python=platform.python_version(),"
         "prefix=sys.prefix, source=str(Path(src.__file__).resolve()), "
         "torch_cuda=torch.version.cuda if torch else None, "
-        "project_visible=(Path(os.environ['JEVPFN_STAGING_ROOT'])/'JEVPFN/checkpoints').is_dir(), "
+        "project_visible=(Path(os.environ['DECISIONLIFT_STAGING_ROOT'])/'DecisionLift/checkpoints').is_dir(), "
         "sentinel_visible=Path(sys.argv[1]).exists() if sys.argv[1] else False, "
         "packages={d.metadata['Name']:d.version for d in m.distributions() if d.metadata['Name']})))"
     )
@@ -124,7 +124,7 @@ def probe(python, sentinel=None):
         env=child_environment(), text=True, timeout=180
     )
     records = [
-        line.partition("=")[2] for line in output.splitlines() if line.startswith("JEVPFN_RUNTIME=")
+        line.partition("=")[2] for line in output.splitlines() if line.startswith("DECISIONLIFT_RUNTIME=")
     ]
     if len(records) != 1:
         raise ValueError("Container runtime did not return one unambiguous receipt")
@@ -152,7 +152,7 @@ def seal(provider, *, wrapped_existing=False, profile=None):
         if wrapped_existing:
             original = reject_links(native_dir(provider))
             baseline = probe(original / "bin/python")
-            sentinel = original / f".jevpfn_source_only_{uuid4().hex}"
+            sentinel = original / f".decisionlift_source_only_{uuid4().hex}"
             sentinel.write_text(
                 "Must not be visible inside the already-built image", encoding="utf-8"
             )
@@ -329,7 +329,7 @@ def relocate(source, destination, *, source_view=None):
 
 def active_identity():
     """The job launcher verifies image bytes before exposing this immutable identity."""
-    provider = os.environ.get("JEVPFN_CONTAINER_PROVIDER")
+    provider = os.environ.get("DECISIONLIFT_CONTAINER_PROVIDER")
     if not provider:
         return None
     manifest = json.loads((container_dir(provider) / MARKER).read_text(encoding="utf-8"))
@@ -337,7 +337,7 @@ def active_identity():
     if manifest.get("runtime_profile", runtime_profiles.LEGACY) != profile:
         raise ValueError("Active container has the wrong hardware profile")
     runtime_profiles.validate_build(manifest.get("runtime", {}), profile)
-    if manifest.get("container_id") != os.environ.get("JEVPFN_CONTAINER_ID") or manifest[
+    if manifest.get("container_id") != os.environ.get("DECISIONLIFT_CONTAINER_ID") or manifest[
         "container_id"
     ] != digest({k: v for k, v in manifest.items() if k != "container_id"}):
         raise ValueError("Active container does not match its verified launch identity")
@@ -408,7 +408,7 @@ def _retirement_image_matches(provider, image, manifest):
 
 
 def inventory():
-    """Count only JEVPFN runtime entries; shared-project quota must be checked separately."""
+    """Count only DecisionLift runtime entries; shared-project quota must be checked separately."""
     records = []
     for provider in RUNTIMES:
         native, image = native_dir(provider), container_dir(provider)
@@ -425,7 +425,7 @@ def inventory():
                 "retirement_recorded": (image / "retired_source.json").is_file(),
             }
         )
-    return {"scope": "JEVPFN only; not other projects or a quota measurement", "providers": records}
+    return {"scope": "DecisionLift only; not other projects or a quota measurement", "providers": records}
 
 
 def retire(provider, *, apply=False, writers_stopped=False, allow_replacement=False):
@@ -543,7 +543,7 @@ def main():
     parser.add_argument("--profile", choices=runtime_profiles.PROFILES)
     args = parser.parse_args()
     if args.profile:
-        os.environ["JEVPFN_RUNTIME_PROFILE"] = runtime_profiles.selected(args.profile)
+        os.environ["DECISIONLIFT_RUNTIME_PROFILE"] = runtime_profiles.selected(args.profile)
     if args.action == "inventory":
         print(json.dumps(inventory(), indent=2))
         return
@@ -567,8 +567,8 @@ def main():
             allow_replacement=args.allow_replacement,
         )
     if args.shell:
-        print(f"export JEVPFN_CONTAINER_PROVIDER={shlex.quote(args.provider)}")
-        print(f"export JEVPFN_CONTAINER_ID={shlex.quote(result['container_id'])}")
+        print(f"export DECISIONLIFT_CONTAINER_PROVIDER={shlex.quote(args.provider)}")
+        print(f"export DECISIONLIFT_CONTAINER_ID={shlex.quote(result['container_id'])}")
     else:
         print(json.dumps(result, indent=2))
 

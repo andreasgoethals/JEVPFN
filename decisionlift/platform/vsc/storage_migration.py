@@ -105,11 +105,11 @@ def relocate():
     write_json(destination / "_JEVPFN_PROJECT_MIGRATION.json", result)
     from decisionlift.features.catalog import SELF_HOSTED
 
-    validation = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "jevpfn-migration-validation/jevpfn-work"
+    validation = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "decisionlift-migration-validation/decisionlift-work"
     for provider in SELF_HOSTED:
         # Dedicated empty diagnostic stores, never mutate historical workspaces
         # or copy production response histories merely to probe relocation.
-        root = validation / provider / "JEVPFN"
+        root = validation / provider / "DecisionLift"
         root.mkdir(parents=True, exist_ok=True)
         write_json(root / "_JEVPFN_WORKSPACE.json", {
             "runtime": provider, "durable_root": str(destination),
@@ -151,10 +151,10 @@ def publish_workspaces():
     _, _, source, destination = load_copy()
     if paths.checkpoints_dir().parent != destination:
         raise ValueError("Publication must select the verified new durable authority")
-    parent = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "jevpfn-work"
+    parent = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "decisionlift-work"
     reports, datasets, workspaces = [], {}, []
     with file_lock(records() / ".closed-publication.lock", timeout=1), ExitStack() as leases:
-        for marker in sorted(parent.glob("*/JEVPFN/" + MARKER)):
+        for marker in sorted(parent.glob("*/DecisionLift/" + MARKER)):
             work = marker.parent
             leases.enter_context(workspace_lease(work))
             saved = json.loads(marker.read_text())
@@ -268,7 +268,7 @@ def legacy_prefixes():
     previous = os.environ.get("APPTAINER_BINDPATH")
     result = {"status": "failed", "job_id": os.environ["SLURM_JOB_ID"], "runtimes": []}
     try:
-        with tempfile.TemporaryDirectory(prefix="jevpfn-retired-root-mask-", dir=os.environ["VSC_SCRATCH_NODE"]) as temp:
+        with tempfile.TemporaryDirectory(prefix="decisionlift-retired-root-mask-", dir=os.environ["VSC_SCRATCH_NODE"]) as temp:
             os.environ["APPTAINER_BINDPATH"] = (previous + "," if previous else "") + temp + ":" + str(source) + ":ro"
             for provider in ("cloudflare", "intern"):
                 folder = destination / "containers" / provider
@@ -297,7 +297,7 @@ def numeric_backup():
     if target.exists():
         raise ValueError("Numeric backup already exists; verify the saved bundle instead of replacing it")
     stores = []
-    with tempfile.TemporaryDirectory(prefix="jevpfn-numeric-backup-", dir=destination) as temp:
+    with tempfile.TemporaryDirectory(prefix="decisionlift-numeric-backup-", dir=destination) as temp:
         building = Path(temp) / "numeric_features.zip"
         with zipfile.ZipFile(building, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=3) as archive:
             for source in sorted((destination / "data/jev_cache").glob("*.sqlite3")):
@@ -434,10 +434,10 @@ def retire_old(*, native_only=False, source_only=False):
     if not source_only:
         published = json.loads((records() / "workspaces_published.json").read_text())
         retired = []
-        native_parent = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "jevpfn-work"
+        native_parent = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "decisionlift-work"
         for item in published["workspaces"]:
             work = reject_links(Path(item["working_root"]))
-            if work.parent.parent != native_parent or work.name != "JEVPFN" or work.is_symlink():
+            if work.parent.parent != native_parent or work.name != "DecisionLift" or work.is_symlink():
                 raise ValueError("Old workspace escaped its owned native leaf")
             with workspace_lease(work):
                 if file_sha256(work / MARKER) != item["old_marker_sha256"]:
@@ -462,8 +462,8 @@ def retire_old(*, native_only=False, source_only=False):
             shutil.rmtree(work)
             if not any(work.parent.iterdir()):
                 work.parent.rmdir()
-        validation = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "jevpfn-migration-validation"
-        for marker in sorted(validation.glob("jevpfn-work/*/JEVPFN/" + MARKER)):
+        validation = Path(os.environ["VSC_SCRATCH_GPFS1"]) / "decisionlift-migration-validation"
+        for marker in sorted(validation.glob("decisionlift-work/*/DecisionLift/" + MARKER)):
             work = reject_links(marker.parent)
             with workspace_lease(work):
                 saved = json.loads(marker.read_text())
@@ -474,7 +474,7 @@ def retire_old(*, native_only=False, source_only=False):
             if not any(work.parent.iterdir()):
                 work.parent.rmdir()
         # Only empty parents may be removed; an unexpected file/cache is preserved.
-        for p in (validation / "jevpfn-work", validation):
+        for p in (validation / "decisionlift-work", validation):
             if p.is_dir() and not any(p.iterdir()):
                 p.rmdir()
         native_result = {"status": "native_published_copies_retired", "workspaces": retired,

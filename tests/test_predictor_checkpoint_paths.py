@@ -14,12 +14,12 @@ from decisionlift.models.predictors import checkpoint_paths
 @pytest.fixture
 def trees(tmp_path, monkeypatch):
     durable = tmp_path / "lustre"
-    native = tmp_path / "gpfs" / "JEVPFN" / "checkpoints"
-    durable_checkpoints = durable / "JEVPFN" / "checkpoints"
+    native = tmp_path / "gpfs" / "DecisionLift" / "checkpoints"
+    durable_checkpoints = durable / "DecisionLift" / "checkpoints"
     native.mkdir(parents=True)
     durable_checkpoints.mkdir(parents=True)
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
     monkeypatch.setattr(paths, "checkpoints_dir", lambda *parts: native.joinpath(*parts))
     return durable_checkpoints, native
 
@@ -71,7 +71,7 @@ def test_native_allocated_gpfs_assets_can_be_shared_directly(monkeypatch):
     from pathlib import Path
 
     authority = Path("/gpfs1/project/example")
-    active = authority / "JEVPFN/checkpoints"
+    active = authority / "DecisionLift/checkpoints"
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
     monkeypatch.setattr(paths, "durable_project_override", lambda: authority)
     monkeypatch.setattr(paths, "checkpoints_dir", lambda: active)
@@ -122,9 +122,10 @@ def test_native_predictor_constructor_uses_staged_asset(trees, monkeypatch, mode
         models.FoldInput().fit(pd.DataFrame({"x": [1, 2]})),
         2,
     )
-    assert calls["pretrain_dataset_or_path" if model_id == "tabstar" else "checkpoint"] == str(
-        asset
-    )
+    if model_id == "tabstar":
+        assert calls["pretrain_dataset_or_path"] == str(asset)
+    else:
+        assert calls["checkpoint"] == asset.name
 
 
 def test_limix_loads_both_weights_and_recipe_from_native_copy(trees, monkeypatch):

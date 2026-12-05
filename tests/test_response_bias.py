@@ -214,7 +214,7 @@ def test_native_entry_points_bind_the_measured_sources(isolated_output, monkeypa
 
     # Real SQLite stores in isolated DATA and PROJECT tiers, including repeated text
     # with different targets, a missing joint request and a newer active question revision.
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(paths.staging_root()))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(paths.staging_root()))
     monkeypatch.setattr(paths, "native_gpfs_project", lambda root: root == paths.staging_root())
     monkeypatch.setenv("SLURM_CLUSTER_NAME", "mindwell")
     monkeypatch.setenv("SLURM_JOB_ID", "123")

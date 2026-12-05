@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.07315542705398384,
+    "mean_absolute_expected_level_shift_realigned": 0.16721964330621994,
+    "mean_expected_level_shift_realigned": -0.16079315527109428,
+    "mean_tv_realigned": 0.0745497888007958,
+    "mean_tv_unrealigned": 0.10812917175274925,
+    "meaning_following": 0.3105487853799238,
+    "measured": 500,
+    "median_tv_realigned": 0.053477290930459276,
+    "replay_matched": 248
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11987025",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/nimble/adcaf9c14dcf2693677b1659777cb8c8b95141faf2570540de3635eba812c4ad.json": "0f718d05a13a319cddd70e8166eb59d68568b192cfb161101c54fbf8ed18407f",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/nimble/adcaf9c14dcf2693677b1659777cb8c8b95141faf2570540de3635eba812c4ad.sqlite3": "733c6482628ca1f8202c5b52ce28c171da308269626887b42a9dd3ce307debda"
   }
  }
 }

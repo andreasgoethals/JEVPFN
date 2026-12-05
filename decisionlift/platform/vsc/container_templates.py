@@ -21,10 +21,10 @@ def pinned_miniforge(source: str) -> str:
     lines[
         download[0]
     ] = f"""        [[ "$CW_CONDA_ARCH" == Linux-x86_64 ]] || {{ echo 'Unreviewed Miniforge architecture' >&2; exit 2; }}
-        jevpfn_miniforge_url="https://github.com/conda-forge/miniforge/releases/download/$CW_CONDA_VERSION/Miniforge3-$CW_CONDA_VERSION-$CW_CONDA_ARCH.sh"
-        curl --fail --location --show-error --retry 2 "$jevpfn_miniforge_url" --output Miniforge_inst.sh
-        jevpfn_expected_sha={MINIFORGE_SHA256}
-        printf '%s  Miniforge_inst.sh\\n' "$jevpfn_expected_sha" | sha256sum --check -
+        decisionlift_miniforge_url="https://github.com/conda-forge/miniforge/releases/download/$CW_CONDA_VERSION/Miniforge3-$CW_CONDA_VERSION-$CW_CONDA_ARCH.sh"
+        curl --fail --location --show-error --retry 2 "$decisionlift_miniforge_url" --output Miniforge_inst.sh
+        decisionlift_expected_sha={MINIFORGE_SHA256}
+        printf '%s  Miniforge_inst.sh\\n' "$decisionlift_expected_sha" | sha256sum --check -
         head -c 2 Miniforge_inst.sh | grep -q '^#!' || {{ echo 'Downloaded Miniforge installer is not a shell script' >&2; exit 2; }}"""
     for i, line in enumerate(lines):
         if "follow_log" in line and "_inst_miniforge.log" in line:

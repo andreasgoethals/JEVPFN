@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # Operational recovery QA only: no inference, API calls or accepted-report replacement.
-#SBATCH --job-name=jevpfn-feature-recovery-qa
+#SBATCH --job-name=decisionlift-feature-recovery-qa
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -12,20 +12,20 @@
 #SBATCH --error="output/general/2_feature_creation/logs/%x_%j.log"
 set -euo pipefail
 # A separately published DATA checkout permits QA while the old publisher finishes.
-cd "${1:-${VSC_DATA:?}/JEVPFN}"
+cd "${1:-${VSC_DATA:?}/DecisionLift}"
 case "$(pwd -P)/" in
     "$(cd "${VSC_DATA:?}" && pwd -P)/"*) ;;
     *) echo 'Recovery QA checkout must be on this account DATA.' >&2; exit 2 ;;
 esac
 source scripts/storage_environment.sh
-export JEVPFN_PHASE=feature_creation
-export JEVPFN_STAGING_ROOT=${JEVPFN_PROJECT_ROOT:?Select the allocated durable PROJECT root}
-export JEVPFN_DURABLE_ROOT="$JEVPFN_STAGING_ROOT"
-export JEVPFN_RUNTIME_PROFILE=blackwell-cu130
-export JEVPFN_CONDA_ENV=JEVPFN
+export DECISIONLIFT_PHASE=feature_creation
+export DECISIONLIFT_STAGING_ROOT=${DECISIONLIFT_PROJECT_ROOT:?Select the allocated durable PROJECT root}
+export DECISIONLIFT_DURABLE_ROOT="$DECISIONLIFT_STAGING_ROOT"
+export DECISIONLIFT_RUNTIME_PROFILE=blackwell-cu130
+export DECISIONLIFT_CONDA_ENV=DecisionLift
 source scripts/activate_conda.sh
-"${JEVPFN_PYTHON:?}" -m pytest -q tests/test_feature_campaign.py tests/test_feature_admission.py tests/test_scratch_stage.py tests/test_scratch_capacity.py tests/test_cache_merge.py tests/test_parallel_diagnostics.py tests/test_freeze.py tests/test_shell_environment.py
-"$JEVPFN_PYTHON" - <<'PY'
+"${DECISIONLIFT_PYTHON:?}" -m pytest -q tests/test_feature_campaign.py tests/test_feature_admission.py tests/test_scratch_stage.py tests/test_scratch_capacity.py tests/test_cache_merge.py tests/test_parallel_diagnostics.py tests/test_freeze.py tests/test_shell_environment.py
+"$DECISIONLIFT_PYTHON" - <<'PY'
 import json, os, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 from decisionlift.platform.vsc.freeze import source_snapshot
@@ -43,7 +43,7 @@ unchanged = [
     'decisionlift/features/questions/question_bank.py', 'decisionlift/features/stores/merge.py',
     'decisionlift/features/extraction/text_embeddings.py',
 ]
-reference = os.environ.get("JEVPFN_RECOVERY_COMPARE_REF")
+reference = os.environ.get("DECISIONLIFT_RECOVERY_COMPARE_REF")
 if reference:
     reference = subprocess.check_output(
         ['git', 'rev-parse', '--verify', '--end-of-options', reference + '^{commit}'], text=True
@@ -65,9 +65,9 @@ project = paths.results_dir('recovery_qa', phase='feature_creation')
 project.mkdir(parents=True, exist_ok=True)
 with (
     tempfile.TemporaryDirectory(prefix='fixture-', dir=project) as durable_tmp,
-    tempfile.TemporaryDirectory(prefix='jevpfn-recovery-', dir=os.environ['VSC_SCRATCH_GPFS1']) as native_tmp,
+    tempfile.TemporaryDirectory(prefix='decisionlift-recovery-', dir=os.environ['VSC_SCRATCH_GPFS1']) as native_tmp,
 ):
-    durable, work = Path(durable_tmp) / 'JEVPFN', Path(native_tmp) / 'JEVPFN'
+    durable, work = Path(durable_tmp) / 'DecisionLift', Path(native_tmp) / 'DecisionLift'
     target = cache(durable / 'data/jev_cache/fixture.sqlite3', request('liquid'))
     source = cache(work / 'data/jev_cache/fixture.sqlite3', request('intern'))
     first = _publish(durable, work, dataset_id='fixture')

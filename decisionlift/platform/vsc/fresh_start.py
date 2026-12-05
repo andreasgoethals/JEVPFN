@@ -2,7 +2,7 @@
 
 Default: preview. --delete permanently removes output instead of archiving it.
 --include-archives also removes earlier output archives; it requires --delete.
-Changes require --apply --writers-stopped, with no active JEVPFN jobs on VSC.
+Changes require --apply --writers-stopped, with no active DecisionLift jobs on VSC.
 Use --local for the local notebook output tree; otherwise both VSC tiers are required.
 Never removes data, prepared inputs, permanent features, weights or environments.
 """
@@ -55,7 +55,7 @@ def output_roots(*, local=False):
         parent = root.parent.resolve(strict=True)
         root = parent / root.name
         if root.name != paths.OUTPUT_DIR_NAME or (not local and parent.name != paths.PROJECT_NAME):
-            raise ValueError("Only the exact JEVPFN output folder can be reset")
+            raise ValueError("Only the exact DecisionLift output folder can be reset")
         reject_links(root)
         if root.exists() and not root.is_dir():
             raise ValueError("Output root is not a directory")

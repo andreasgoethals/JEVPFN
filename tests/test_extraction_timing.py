@@ -56,7 +56,7 @@ def test_concurrent_journal_and_transfer_preserve_every_observation(
     bundle = export_bundle()
     relative = journal.path.relative_to(paths.large_outputs_dir())
     monkeypatch.delenv("VSC_DATA")
-    monkeypatch.delenv("JEVPFN_STAGING_ROOT")
+    monkeypatch.delenv("DECISIONLIFT_STAGING_ROOT")
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path / "imported")
     import_bundle(bundle)
     with sqlite3.connect(paths.outputs_dir() / relative) as db:

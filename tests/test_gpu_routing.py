@@ -5,7 +5,7 @@ import pytest
 from decisionlift.platform.vsc import scheduling
 
 
-@pytest.mark.parametrize("variable", ["JEVPFN_PROJECT_ROOT", "VSC_PROJECT_ROOT"])
+@pytest.mark.parametrize("variable", ["DECISIONLIFT_PROJECT_ROOT", "VSC_PROJECT_ROOT"])
 def test_project_override_reaches_every_submission_and_release(monkeypatch, variable):
     from decisionlift.platform.vsc.experiment_zero import steps
     from decisionlift.platform.vsc.setup_extractors import plan
@@ -27,7 +27,7 @@ def test_project_override_reaches_every_submission_and_release(monkeypatch, vari
     assert profile["staging_root"].startswith("/gpfs1/scratch/")
 
 
-@pytest.mark.parametrize("root", ["relative", "/lustre1/project/JEVPFN", "/lustre1/../data", "/lustre1/a,OTHER=x", "/lustre1/a\n"])
+@pytest.mark.parametrize("root", ["relative", "/lustre1/project/DecisionLift", "/lustre1/../data", "/lustre1/a,OTHER=x", "/lustre1/a\n"])
 def test_project_export_rejects_ambiguous_roots(root):
     with pytest.raises(ValueError, match="allocated shared root"):
         scheduling.project_export(root)
@@ -57,10 +57,10 @@ def test_default_gpu_plans_use_b200_and_cpu_jobs_stay_on_cpu():
 
 
 def test_b200_runtime_workspaces_use_native_scratch_and_explicit_durable_project(monkeypatch):
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", "/gpfs1/project/example")
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", "/gpfs1/project/example")
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", "/gpfs1/scratch/example/user")
     profile = scheduling.gpu_profile(runtime="intern")
-    assert profile["staging_root"] == "/gpfs1/scratch/example/user/jevpfn-work/intern"
+    assert profile["staging_root"] == "/gpfs1/scratch/example/user/decisionlift-work/intern"
     assert profile["durable_root"] == "/gpfs1/project/example"
     assert profile["runtime_profile"] == "blackwell-cu130"
     with pytest.raises(ValueError, match="Invalid runtime"):

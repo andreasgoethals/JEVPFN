@@ -16,21 +16,21 @@ from decisionlift.platform.vsc.storage_migration import same_science
 def test_shared_immutable_paths_keep_mutable_stores_isolated(tmp_path, monkeypatch):
     durable, native = tmp_path / "allocated", tmp_path / "scratch/runtime"
     monkeypatch.setattr(paths, "on_vsc", lambda: True)
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(durable))
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(native))
-    monkeypatch.setenv("JEVPFN_SHARED_IMMUTABLES", "1")
-    assert paths.checkpoints_dir() == durable / "JEVPFN/checkpoints"
-    assert paths.raw_dir() == durable / "JEVPFN/data/raw"
-    assert paths.dataset_question_path("DATASET") == durable / "JEVPFN/data/decision_inputs/DATASET.sqlite3"
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(durable))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(native))
+    monkeypatch.setenv("DECISIONLIFT_SHARED_IMMUTABLES", "1")
+    assert paths.checkpoints_dir() == durable / "DecisionLift/checkpoints"
+    assert paths.raw_dir() == durable / "DecisionLift/data/raw"
+    assert paths.dataset_question_path("DATASET") == durable / "DecisionLift/data/decision_inputs/DATASET.sqlite3"
     assert paths.token_audit_dir().is_relative_to(durable)
     assert paths.dataset_cache_path("DATASET").is_relative_to(native)
     assert paths.results_dir(phase="B1").is_relative_to(native)
 
 
 def test_cpu_execution_follows_explicit_authority(monkeypatch):
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", "/gpfs1/project/example")
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", "/gpfs1/project/example")
     assert scheduling.cpu_cluster() == "mindwell"
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", "/lustre1/project/example")
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", "/lustre1/project/example")
     assert scheduling.cpu_cluster() == "wice"
 
 
@@ -53,7 +53,7 @@ def _node_with_free(tmp_path, monkeypatch, cluster, free_by_root):
     local = tmp_path / "node"
     local.mkdir()
     scratch = tmp_path / "scratch"
-    work = scratch / "jevpfn-work" / "kev" / "JEVPFN"
+    work = scratch / "decisionlift-work" / "kev" / "DecisionLift"
     work.mkdir(parents=True)
     monkeypatch.setenv("SLURM_CLUSTER_NAME", cluster)
     monkeypatch.setenv("SLURM_JOB_ID", "99")
@@ -76,7 +76,7 @@ def test_publication_union_falls_back_to_native_scratch_when_node_disk_is_too_sm
         tmp_path, monkeypatch, "mindwell", lambda local, scratch: {local: 2**30, scratch: 2**42})
     assert stage._publication_temporary_root(work, 2**29) == local
     fallback = stage._publication_temporary_root(work, 140 * 2**30)
-    assert fallback == scratch / "jevpfn-transfers" / "publication-temporary" / "99"
+    assert fallback == scratch / "decisionlift-transfers" / "publication-temporary" / "99"
     assert not fallback.is_relative_to(work.parent.parent)  # Outside every workspace.
     assert stage._publication_temporary_root(work) == local  # Unsized callers are unchanged.
 
@@ -93,7 +93,7 @@ def test_stale_fallbacks_are_removed_only_for_terminal_jobs(tmp_path, monkeypatc
 
     stage, _, scratch, work = _node_with_free(
         tmp_path, monkeypatch, "mindwell", lambda local, scratch: {local: 2**30, scratch: 2**42})
-    root = scratch / "jevpfn-transfers" / "publication-temporary"
+    root = scratch / "decisionlift-transfers" / "publication-temporary"
     for job in ("11", "12", "13", "99"):
         (root / job / ".union-x").mkdir(parents=True)
     (root / "notes").mkdir()
@@ -115,7 +115,7 @@ def test_stale_fallbacks_stay_when_slurm_cannot_be_queried(tmp_path, monkeypatch
 
     stage, _, scratch, work = _node_with_free(
         tmp_path, monkeypatch, "mindwell", lambda local, scratch: {local: 2**30, scratch: 2**42})
-    stale = scratch / "jevpfn-transfers" / "publication-temporary" / "11"
+    stale = scratch / "decisionlift-transfers" / "publication-temporary" / "11"
     stale.mkdir(parents=True)
 
     def unavailable(command):
@@ -135,10 +135,10 @@ def test_wice_publication_never_falls_back_to_cross_mounted_scratch(tmp_path, mo
 
 def test_explicit_durable_authority_wins_over_old_project_alias(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "on_vsc", lambda: True)
-    monkeypatch.setenv("JEVPFN_PROJECT_ROOT", str(tmp_path / "old"))
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", str(tmp_path / "new"))
+    monkeypatch.setenv("DECISIONLIFT_PROJECT_ROOT", str(tmp_path / "old"))
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", str(tmp_path / "new"))
     assert paths.staging_root() == tmp_path / "new"
-    monkeypatch.setenv("JEVPFN_STAGING_ROOT", str(tmp_path / "native"))
+    monkeypatch.setenv("DECISIONLIFT_STAGING_ROOT", str(tmp_path / "native"))
     assert paths.staging_root() == tmp_path / "native"
 
 
@@ -169,9 +169,9 @@ def test_historical_cuda_field_uses_only_its_exact_pinned_wheel_and_profile():
 
 def test_missing_private_authority_never_infers_a_project(monkeypatch, tmp_path):
     monkeypatch.setattr(paths, "on_vsc", lambda: True)
-    for name in ("JEVPFN_STAGING_ROOT", "JEVPFN_DURABLE_ROOT", "JEVPFN_PROJECT_ROOT", "VSC_PROJECT_ROOT"):
+    for name in ("DECISIONLIFT_STAGING_ROOT", "DECISIONLIFT_DURABLE_ROOT", "DECISIONLIFT_PROJECT_ROOT", "VSC_PROJECT_ROOT"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("JEVPFN_STORAGE_CONFIG", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("DECISIONLIFT_STORAGE_CONFIG", str(tmp_path / "absent.json"))
     with pytest.raises(ValueError, match="explicitly"):
         paths.staging_root()
 
@@ -186,7 +186,7 @@ def test_migration_rebind_preserves_36_completed_jobs_and_all_encoder_partitions
         storage_migration,
     )
 
-    monkeypatch.setenv("JEVPFN_DURABLE_ROOT", "/gpfs1/project/example")
+    monkeypatch.setenv("DECISIONLIFT_DURABLE_ROOT", "/gpfs1/project/example")
     monkeypatch.setenv("VSC_SCRATCH_GPFS1", "/gpfs1/scratch/example")
     monkeypatch.setattr(paths, "manifests_dir", lambda *a: tmp_path)
     monkeypatch.setattr(maintenance, "require_idle_vsc", lambda: None)
@@ -233,7 +233,7 @@ def test_retirement_removes_only_verified_old_project_and_preserves_allocation(t
     from decisionlift.core.utils.serialization import file_sha256
     from decisionlift.platform.vsc import maintenance, project_migration, storage_migration
 
-    source, destination = tmp_path / "old/JEVPFN", tmp_path / "new/JEVPFN"
+    source, destination = tmp_path / "old/DecisionLift", tmp_path / "new/DecisionLift"
     unrelated = source.parent / "another-project"
     unrelated.mkdir(parents=True)
     (unrelated / "keep").write_bytes(b"other research")
@@ -262,7 +262,7 @@ def test_retirement_removes_only_verified_old_project_and_preserves_allocation(t
                                        "evidence": [{"path": str(proof), "sha256": file_sha256(proof)}]})
     from decisionlift.platform.vsc.scratch_stage import MARKER
 
-    work = tmp_path / "scratch/jevpfn-work/fixture/JEVPFN"
+    work = tmp_path / "scratch/decisionlift-work/fixture/DecisionLift"
     write_json(work / MARKER, {"runtime": "fixture", "durable_root": str(source), "files": {}})
     write_json(root / "workspaces_published.json", {"workspaces": [{
         "runtime": "fixture", "working_root": str(work), "old_marker_sha256": file_sha256(work / MARKER)}]})
@@ -280,7 +280,7 @@ def test_retirement_removes_only_verified_old_project_and_preserves_allocation(t
     seal = {"files": containers.files(host)}
     seal["container_id"] = digest(seal)
     write_json(executing / containers.MARKER, seal)
-    monkeypatch.setenv("JEVPFN_CONTROL_IMAGE", str(executing))
+    monkeypatch.setenv("DECISIONLIFT_CONTROL_IMAGE", str(executing))
     monkeypatch.setattr(control_runtime, "HOST_VIEW", host)
     if changed:
         (source / "weights").write_bytes(b"unreviewed change")

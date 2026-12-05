@@ -25,7 +25,9 @@ def check_wheels(provider, profile=None):
     """Resolve exact wheel presence before an image build, without downloading wheels."""
     profile = selected(profile)
     suffix = "cu130" if profile == BLACKWELL else "cu126"
-    torch = registry.decision_model(provider).resources.torch
+    from decisionlift.platform.vsc.containers import PREDICTORS
+
+    torch = "2.12.1" if provider in (*PREDICTORS, "e5_tar") else registry.decision_model(provider).resources.torch
     versions = {"torch": torch, "torchvision": TORCHVISION[torch]}
     for package, version in versions.items():
         url = f"https://download.pytorch.org/whl/{suffix}/{package}/"
@@ -54,7 +56,7 @@ def check_wheels(provider, profile=None):
 def selected(profile=None):
     profile = (
         profile
-        or os.environ.get("JEVPFN_RUNTIME_PROFILE")
+        or os.environ.get("DECISIONLIFT_RUNTIME_PROFILE")
         or (BLACKWELL if os.environ.get("SLURM_CLUSTER_NAME") == "mindwell" else LEGACY)
     )
     if profile not in PROFILES:
@@ -75,7 +77,7 @@ def driver_version():
     """Read the host driver exposed to this allocation, without changing it."""
     text = subprocess.check_output(
         [
-            os.environ.get("JEVPFN_NVIDIA_SMI") or "nvidia-smi",
+            os.environ.get("DECISIONLIFT_NVIDIA_SMI") or "nvidia-smi",
             "--query-gpu=driver_version",
             "--format=csv,noheader",
         ],

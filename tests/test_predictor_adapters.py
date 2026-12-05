@@ -212,7 +212,7 @@ def test_constructor_contracts_and_full_context(monkeypatch, tmp_path):
     model = _backend("contexttab", "binary_classification", settings, encoder, 9000)
     assert calls[-1]["max_context_size"] == 9000 and calls[-1]["bagging"] == 1
     assert model.seed == model.tokenizer.random_seed == 123
-    monkeypatch.setenv("JEVPFN_LOCAL_STORAGE_ROOT", str(tmp_path))
+    monkeypatch.setenv("DECISIONLIFT_LOCAL_STORAGE_ROOT", str(tmp_path))
     _backend("tabstar", "binary_classification", settings, encoder, 9000)
     output_one = calls[-1]["output_dir"]
     _backend("tabstar", "binary_classification", settings, encoder, 9000)

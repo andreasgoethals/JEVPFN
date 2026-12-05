@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # One dataset, five outer-fold tasks; submit after its TAR training array succeeds.
-#SBATCH --job-name=jevpfn-tar-pca
+#SBATCH --job-name=decisionlift-tar-pca
 #SBATCH --account=lp_verbekelab
 #SBATCH --clusters=mindwell
 #SBATCH --partition=batch_graniterapids
@@ -12,9 +12,9 @@
 #SBATCH --output="output/B/B3/logs/%x_%A_%a.log"
 #SBATCH --error="output/B/B3/logs/%x_%A_%a.log"
 set -euo pipefail
-source "${JEVPFN_EXECUTION_ROOT:-${VSC_DATA:?}/JEVPFN}/scripts/slurm/_execution_checkout.sh"
-export JEVPFN_PHASE=B3
-export JEVPFN_CONDA_ENV=JEVPFN
-export JEVPFN_STAGING_ROOT="${JEVPFN_DURABLE_ROOT:?Select allocated GPFS PROJECT}"
+source "${DECISIONLIFT_EXECUTION_ROOT:-${VSC_DATA:?}/DecisionLift}/scripts/slurm/_execution_checkout.sh"
+export DECISIONLIFT_PHASE=B3
+export DECISIONLIFT_CONDA_ENV=DecisionLift
+export DECISIONLIFT_STAGING_ROOT="${DECISIONLIFT_DURABLE_ROOT:?Select allocated GPFS PROJECT}"
 source scripts/slurm/_activate_env.sh
-"${JEVPFN_PYTHON:?}" -m decisionlift.models.encoders.tar --dataset "${1:?Pass dataset ID}" --fold "${SLURM_ARRAY_TASK_ID:?}" --pca --execute
+"${DECISIONLIFT_PYTHON:?}" -m decisionlift.models.encoders.tar --dataset "${1:?Pass dataset ID}" --fold "${SLURM_ARRAY_TASK_ID:?}" --pca --execute

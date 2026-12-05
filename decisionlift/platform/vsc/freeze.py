@@ -40,8 +40,8 @@ def receipt_path():
 def runtime_pins():
     # The frozen campaign pins durable assets, independent of each staged subset.
     root = (
-        Path(os.environ["JEVPFN_DURABLE_ROOT"]) / "JEVPFN"
-        if os.environ.get("JEVPFN_STORAGE_MODE") == "scratch_mirror"
+        Path(os.environ["DECISIONLIFT_DURABLE_ROOT"]) / "DecisionLift"
+        if os.environ.get("DECISIONLIFT_STORAGE_MODE") == "scratch_mirror"
         else paths.checkpoints_dir().parent
     )
     patterns = (

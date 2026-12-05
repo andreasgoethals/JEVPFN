@@ -451,3 +451,14 @@ def test_recorded_legacy_paths_resolve_in_the_v5_root_or_the_unmigrated_one(tmp_
     migrated.write_bytes(b"v5")
     unmigrated.unlink()
     assert structure.recorded_output_path(legacy) == migrated
+
+def test_signed_receipt_survives_checkout_rename(tmp_path):
+    from decisionlift.core.utils.structure import recorded_output_path
+
+    relative = Path("output/A/A2/results/meaning_swap/cell.json")
+    archived = tmp_path / "JEVPFN" / relative
+    current = tmp_path / "DecisionLift" / relative
+    current.parent.mkdir(parents=True)
+    current.write_text("signed input")
+    assert recorded_output_path(archived) == current
+    assert recorded_output_path(tmp_path / "other" / relative) != current

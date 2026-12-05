@@ -1,6 +1,6 @@
 """Compute-time ledger from Slurm accounting: GPU-hours and CPU core-hours per stage.
 
-Only compute time is reported (no token or API prices). Every terminal JEVPFN job is
+Only compute time is reported (no token or API prices). Every terminal DecisionLift job is
 counted once; failed, cancelled and timed-out attempts are kept separately so the paper
 can report both the successful cost and the total spent. Run on a VSC login node:
 
@@ -21,28 +21,28 @@ FIELDS = ("JobIDRaw", "JobName", "State", "ElapsedRaw", "AllocTRES", "Partition"
           "End", "Cluster", "SubmitLine")
 # Job name -> stage. Names come from scripts/slurm/*.slurm and the dispatcher.
 STAGES = (
-    ("jevpfn-features", "decision_feature_creation"),
-    ("jevpfn-scratch-release", "decision_feature_creation"),
-    ("jevpfn-exp0-stage-gpfs", "decision_feature_creation"),
-    ("jevpfn-feature-recovery-qa", "decision_feature_creation"),
-    ("jevpfn-embeddings", "frozen_embedding_creation"),
-    ("jevpfn-exp0-encoder-stage", "frozen_embedding_creation"),
-    ("jevpfn-prepare-pca", "fold_pca"),
-    ("jevpfn-tar-pca", "tar"),
-    ("jevpfn-tar", "tar"),
-    ("jevpfn-benchmark", "benchmark"),
-    ("jevpfn-A", "label_free_studies"),  # A0 pilots and A1-A3 exports (26-11-2026 onwards)
-    ("jevpfn-rq1", "label_free_studies"),  # Job names of Group A jobs before 26-11-2026.
-    ("jevpfn-0b-replay", "label_free_studies"),
-    ("jevpfn-exp0", "qualification"),
-    ("jevpfn-control", "infrastructure"),
-    ("jevpfn-container", "infrastructure"),
-    ("jevpfn-migration", "infrastructure"),
-    ("jevpfn-input-install", "infrastructure"),
-    ("jevpfn-stage-tabstar", "infrastructure"),
+    ("decisionlift-features", "decision_feature_creation"),
+    ("decisionlift-scratch-release", "decision_feature_creation"),
+    ("decisionlift-exp0-stage-gpfs", "decision_feature_creation"),
+    ("decisionlift-feature-recovery-qa", "decision_feature_creation"),
+    ("decisionlift-embeddings", "frozen_embedding_creation"),
+    ("decisionlift-exp0-encoder-stage", "frozen_embedding_creation"),
+    ("decisionlift-prepare-pca", "fold_pca"),
+    ("decisionlift-tar-pca", "tar"),
+    ("decisionlift-tar", "tar"),
+    ("decisionlift-benchmark", "benchmark"),
+    ("decisionlift-A", "label_free_studies"),  # A0 pilots and A1-A3 exports (26-11-2026 onwards)
+    ("decisionlift-rq1", "label_free_studies"),  # Job names of Group A jobs before 26-11-2026.
+    ("decisionlift-0b-replay", "label_free_studies"),
+    ("decisionlift-exp0", "qualification"),
+    ("decisionlift-control", "infrastructure"),
+    ("decisionlift-container", "infrastructure"),
+    ("decisionlift-migration", "infrastructure"),
+    ("decisionlift-input-install", "infrastructure"),
+    ("decisionlift-stage-tabstar", "infrastructure"),
     # Added 23-11-2026: Group B jobs previously fell through to "other".
-    ("jevpfn-prepare-probe", "label_trained_classifier"),
-    ("jevpfn-group-b-export", "result_export"),
+    ("decisionlift-prepare-probe", "label_trained_classifier"),
+    ("decisionlift-group-b-export", "result_export"),
 )
 #: The study each stage serves, for per-experiment compute in the study audit.
 STAGE_STUDY = {
@@ -57,7 +57,10 @@ TERMINAL = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_
 
 
 def stage_of(name: str) -> str | None:
-    if not name.startswith("jevpfn"):
+    name = name.lower()
+    if name.startswith("jevpfn-"):  # Slurm preserves the original job name in accounting.
+        name = "decisionlift-" + name.partition("-")[2]
+    if not name.startswith("decisionlift-"):
         return None
     return next((stage for prefix, stage in STAGES if name.lower().startswith(prefix.lower())), "other")
 

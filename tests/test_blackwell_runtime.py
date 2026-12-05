@@ -47,7 +47,7 @@ def test_driver_query_requires_unambiguous_numeric_result(monkeypatch, listing):
     "case", ["pass", "cpu", "h100", "missing_kernel", "wrong_result", "old_driver"]
 )
 def test_blackwell_kernel_contract_requires_allocated_architecture_and_math(monkeypatch, case):
-    monkeypatch.setenv("JEVPFN_RUNTIME_PROFILE", rp.BLACKWELL)
+    monkeypatch.setenv("DECISIONLIFT_RUNTIME_PROFILE", rp.BLACKWELL)
     monkeypatch.setattr(
         rp, "driver_version", lambda: "575.1" if case == "old_driver" else "580.105.08"
     )

@@ -1313,6 +1313,25 @@
    },
    "per_fold": [],
    "ci": {}
+  },
+  {
+   "arm": "meaning_swap",
+   "predictor": null,
+   "feature_set": "all_requests",
+   "status": "ok",
+   "metrics": {
+    "excess_over_a2_replay_tv": 0.05253190787228842,
+    "mean_absolute_expected_level_shift_realigned": 0.09703024676861241,
+    "mean_expected_level_shift_realigned": 0.08195315080555156,
+    "mean_tv_realigned": 0.05297105566074606,
+    "mean_tv_unrealigned": 0.30921880473266355,
+    "meaning_following": 0.8286939382404559,
+    "measured": 500,
+    "median_tv_realigned": 0.05048366417759098,
+    "replay_matched": 248
+   },
+   "per_fold": [],
+   "ci": {}
   }
  ],
  "cost": {
@@ -1326,14 +1345,22 @@
   "versions": {
    "A2": 1,
    "export_schema": "jevpfn.rq1b.export.v5",
-   "run:A2": 1
+   "run:A2": 1,
+   "run:A2/meaning_swap": 2,
+   "meaning_swap_export_schema": "decisionlift.meaning_swap.v2",
+   "meaning_swap_commit": "160ad94a0b6e07ada193a419f1aa002ede257fc5"
   },
-  "created": "2026-12-02T14:01:07.044722+00:00",
+  "created": "2026-12-05T01:28:55.061216+00:00",
   "job_ids": [
-   "11955867"
+   "11955867",
+   "11986997",
+   "11986596"
   ],
   "artifact_checksums": {
-   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70"
+   "output/A/A2/results/robustness/robustness.open_weight-5baeccd37d70d034.paired-v1.zip": "53b12c03b2ab7fa41a54778085915361f0df42cbf8132cd311479eaf3f5aee70",
+   "output/A/A2/results/meaning_swap/meaning_swap.zip": "594ad896c20fcf8450b612de4bcd38d14c8b9c68dc0fc5fd6b3da3d2e9461961",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/decision3/a48cd0e7bcb693f7d8c8aaa6615cb881ac66df3655202e56df2f04936f522130.json": "821c1b3fb3ecaf0277b4b8406fb9b2be65fccec13556cb1d2bfee63d8b4adb6d",
+   "output/A/A2/results/meaning_swap/REG_TEXT_SCIMAGOJR_IMPACT/decision3/a48cd0e7bcb693f7d8c8aaa6615cb881ac66df3655202e56df2f04936f522130.sqlite3": "6f288cba6a0a3dc6f29aa049266f0371043bc2102b4e368617cfda75330e44bc"
   }
  }
 }
