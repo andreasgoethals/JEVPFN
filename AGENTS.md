@@ -16,12 +16,13 @@ Start with the [README](README.md) and [study configuration](config/). When work
   under the cumulative USD 5.50 ceiling and existing dataset allocations. Preserve all
   historical charges/reservations. No top-up or larger budget is approved. Test credit
   exhaustion and shared rate backoff before changing dispatch behavior.
-- On 12 November, the owner authorized independent B0 (then part of 0B) predictor contracts and TAR
-  preparation at a safe handover, alongside recovery of remaining extraction. Full
-  benchmark execution still requires separate authorization and reviewed B0. Cleanup does not
-  authorize jobs or paid calls. Access alone does not authorize cancellation or migration.
-- Existing environment-setup authorization persists within JEVPFN. Verify the actual
-  interpreter; never change another project's jobs, files or shared environment.
+- The current campaign covers the remaining Group A evaluations. Start a fresh B0 after
+  both the A1 response-bias and A2 answer-meaning exports pass verification. Production
+  Group B runs require a reviewed B0 and separate authorization.
+- Environment setup applies to this project. Verify the actual interpreter. The owner permits
+  this campaign to take priority over their own pending jobs on the same partition. Apply
+  the smallest necessary increase to the competing job's Slurm nice value and record the
+  job IDs and resulting priorities. Preserve running jobs, other users and shared environments.
 - Plans and requested explanations belong in chat, not temporary planning documents.
 
 ## Scientific constraints
@@ -84,9 +85,9 @@ Reconcile exact IDs, process identities, locks and recovery data before cutover.
 reviewed local fixes only after validation and consumer-safe handover. Failed attempts
 remain historical evidence; do not erase them to make a campaign look successful.
 
-The owner requested parallel admission of remaining extraction/embedding work. Use
-`feature_admission`, all ready datasets per staged runtime, dataset-partitioned encoders,
-and the existing two-workspace/byte and bulk-transfer safeguards. A reviewed scheduling
+For parallel feature creation, use `feature_admission`, all ready datasets per staged
+runtime, and dataset-partitioned encoders. Read workspace, byte and transfer limits from
+[the scheduling configuration](config/general/0/scheduling.yaml). A reviewed scheduling
 companion outside frozen source may replace the controller only with recorded hashes,
 policy and original/execution identities. Never alter scientific inputs for admission.
 
