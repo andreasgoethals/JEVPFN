@@ -78,7 +78,11 @@ cfg.setdefault('force',{}).update(build_tmpdir_base=str(work),workdir=str(work),
 (work/'site.yaml').write_text(yaml.safe_dump(cfg),encoding='utf-8')
 PY
 export CW_GLOBAL_YAML="$DECISIONLIFT_BUILD_WORK/site.yaml"
-cd "$DECISIONLIFT_BUILD_WORK"
+# Tykky writes working files in scratch. The host controller imports from the DATA checkout.
+decisionlift_assemble_image() (
+    cd "$DECISIONLIFT_BUILD_WORK"
+    bash "$@"
+)
 if [[ "$DECISIONLIFT_BUILD_MODE" == wrap ]]; then
     DECISIONLIFT_BUILD_SOURCE="$DECISIONLIFT_STAGING_ROOT/DecisionLift/environments/$DECISIONLIFT_BUILD_PROVIDER"
     [[ -x "$DECISIONLIFT_BUILD_SOURCE/bin/python" ]] || { echo 'No complete source environment; use new mode.' >&2; exit 2; }
@@ -103,7 +107,7 @@ alias.symlink_to('containerize')
 print('Private scratch wrapper: copy contents/links/times without source ACLs or owners')
 PY
     export CW_DEBUG_KEEP_FILES=1
-    bash "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/wrap-install" --mask -w bin "$DECISIONLIFT_BUILD_SOURCE" --prefix "$DECISIONLIFT_BUILD_DEST"
+    decisionlift_assemble_image "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/wrap-install" --mask -w bin "$DECISIONLIFT_BUILD_SOURCE" --prefix "$DECISIONLIFT_BUILD_DEST"
 else
     # Fail before building/copying an environment if the allocation has no index access.
     "$DECISIONLIFT_BUILD_PYTHON" -m decisionlift.platform.vsc.build_network
@@ -159,7 +163,7 @@ alias.unlink(missing_ok=True)
 alias.symlink_to('containerize')
 print('Private Conda template: explicit image prefix for creation and activation')
 PY
-    bash "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/conda-containerize" new --prefix "$DECISIONLIFT_BUILD_DEST" --pre-install "$DECISIONLIFT_BUILD_REPO/scripts/container_conda_pre_install.sh" --post-install "$DECISIONLIFT_BUILD_WORK/post_install.sh" "$DECISIONLIFT_BUILD_WORK/environment.yaml"
+    decisionlift_assemble_image "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/conda-containerize" new --prefix "$DECISIONLIFT_BUILD_DEST" --pre-install "$DECISIONLIFT_BUILD_REPO/scripts/container_conda_pre_install.sh" --post-install "$DECISIONLIFT_BUILD_WORK/post_install.sh" "$DECISIONLIFT_BUILD_WORK/environment.yaml"
 fi
 cd "$DECISIONLIFT_BUILD_REPO"
 if [[ "$DECISIONLIFT_BUILD_MODE" == wrap ]]; then

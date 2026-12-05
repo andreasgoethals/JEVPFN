@@ -37,3 +37,10 @@ def test_native_publisher_cache_pins_checkpoint_and_text_encoder():
     assert sum(name.endswith("/refs/main") for name in names) == 2
     assert any("sentence-transformers--all-MiniLM-L6-v2" in name and name.endswith("model.safetensors")
                for name in names)
+
+
+def test_controller_checks_run_from_source_while_image_tools_run_in_scratch():
+    script = (Path(__file__).resolve().parents[1] / "scripts/build_decision_container.sh").read_text()
+    scope = 'decisionlift_assemble_image() (\n    cd "$DECISIONLIFT_BUILD_WORK"\n    bash "$@"\n)'
+    assert scope in script and 'cd "$DECISIONLIFT_BUILD_WORK"' not in script.replace(scope, "")
+    assert script.count('decisionlift_assemble_image "$DECISIONLIFT_PRIVATE_WRAPPER/frontends/') == 2
